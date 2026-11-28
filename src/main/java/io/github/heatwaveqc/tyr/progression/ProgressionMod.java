@@ -45,6 +45,7 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineItems.ITEMS.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineRecipes.SERIALIZERS.register(modBus);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.PathResourceNetwork::register);
+        modBus.addListener(io.github.heatwaveqc.tyr.progression.network.RootsResourceNetwork::register);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.ChallengeHudNetwork::register);
         modBus.addListener(AbilityNetwork::register);
         modBus.addListener(PassivePowerNetwork::register);

@@ -22,6 +22,7 @@
     "HexInventoryPaymentMixin",
     "HexPackagedPaymentMixin",
     "RootsTerraPaymentMixin",
+    "RootsResourceRegenMixin",
     "EmberPersonalPaymentMixin",
     "EmberCuriosPaymentMixin",
     "GoetySoulPaymentMixin",

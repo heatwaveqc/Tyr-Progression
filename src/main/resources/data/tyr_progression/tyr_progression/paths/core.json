@@ -66,6 +66,28 @@
             0.8,
             1
           ]
+        },
+        {
+          "type": "magic_resource_capacity",
+          "target": "rootsclassic:terra",
+          "rank_values": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1
+          ]
+        },
+        {
+          "type": "magic_resource_capacity",
+          "target": "witchery:player_blood",
+          "rank_values": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1
+          ]
         }
       ]
     },
@@ -136,6 +158,28 @@
         {
           "type": "magic_resource_recovery",
           "target": "mahoutsukai:personal_mana",
+          "rank_values": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1
+          ]
+        },
+        {
+          "type": "magic_resource_recovery",
+          "target": "rootsclassic:terra",
+          "rank_values": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1
+          ]
+        },
+        {
+          "type": "magic_resource_recovery",
+          "target": "witchery:player_blood",
           "rank_values": [
             0.2,
             0.4,
