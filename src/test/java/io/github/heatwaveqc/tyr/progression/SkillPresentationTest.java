@@ -8,6 +8,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SkillPresentationTest {
+    @Test void activePathFallbackNeverReturnsInactivePath(){
+        var active=List.of("core","monk");
+        assertEquals("monk",SkillPresentation.activePath(active,"monk"));
+        assertEquals("core",SkillPresentation.activePath(active,"hunter"));
+        assertEquals("core",SkillPresentation.activePath(active,""));
+        assertEquals("",SkillPresentation.activePath(List.of(),"monk"));
+    }
     @Test void distinguishesAllFourStates(){
         assertEquals(SkillPresentation.State.LOCKED,SkillPresentation.state(0,5,false));
         assertEquals(SkillPresentation.State.AVAILABLE,SkillPresentation.state(0,5,true));
