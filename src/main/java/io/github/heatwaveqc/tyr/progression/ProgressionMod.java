@@ -52,6 +52,7 @@ public final class ProgressionMod {
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.VisionNetwork::register);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.DangerSenseNetwork::register);
         modBus.addListener(ProgressionMenuNetwork::register);
+        modBus.addListener(io.github.heatwaveqc.tyr.progression.network.MxpGainNetwork::register);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.TooltipMilestoneNetwork::register);
         NeoForge.EVENT_BUS.addListener(ProgressionCommands::register);
         NeoForge.EVENT_BUS.addListener(HunterBrewing::register);
@@ -76,6 +77,7 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tmm.transformations.TransformationsMod.register(modBus, container);
         ProgressionEvents.register();
         io.github.heatwaveqc.tyr.progression.runtime.ChallengeHudRuntime.register();
+        io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.register();
         io.github.heatwaveqc.tyr.progression.runtime.BountifulDecreeSeals.register();
         io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.charm.CharmRuntime.register();
