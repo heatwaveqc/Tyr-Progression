@@ -209,6 +209,15 @@ public final class ProgressionMenuNetwork {
         }
         json.add("wallets",wallets);
         json.add("completed_milestones", strings(state.milestones()));
+        var completion=PathRegistry.masteryCompletions().get(pathId);
+        if(completion!=null){
+            json.addProperty("phase_gate",completion.milestone());
+            json.addProperty("phase_unlocked",state.completed(completion.milestone()));
+            json.addProperty("classic_label","Classic");
+            json.addProperty("unlimited_label","Unlimited");
+        }
+        json.add("challenge_lanes",io.github.heatwaveqc.tyr.progression.data.ChallengeMenuProjection.project(
+            path,state,PathRegistry.challengeHuds().getOrDefault(pathId,java.util.List.of())));
         var upcoming=state.joined()
             ? io.github.heatwaveqc.tyr.progression.core.MilestoneFeedback.next(path,state) : null;
         if(upcoming!=null){
@@ -227,6 +236,8 @@ public final class ProgressionMenuNetwork {
             item.addProperty("id", skill.id());
             var present=PathRegistry.presentation(pathId,skill.id());
             item.addProperty("title",present.title());item.addProperty("description",present.description());item.addProperty("lane",present.lane());
+            item.addProperty("phase",present.phase());
+            item.add("auto_achievements",strings(PathRegistry.config().achievements().getOrDefault(new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id()),java.util.List.of())));
             item.addProperty("owned", owned);
             item.addProperty("maximum", skill.maxRank());
             item.addProperty("required_rank", skill.nextRequiredRank(owned));
