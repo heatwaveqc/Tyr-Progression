@@ -312,6 +312,11 @@ public final class ProgressionMenuNetwork {
         }
         json.add("skills", skills);
         String payload=json.toString();
+        if(payload.length()>262144){
+            // Optional numerical previews must not prevent the ordinary tree from opening.
+            for(var entry:skills)entry.getAsJsonObject().remove("effect_preview");
+            payload=json.toString();
+        }
         if(payload.length()>262144){ProgressionMod.LOGGER.warn("Tree snapshot too large: {}",pathId);return;}
         PacketDistributor.sendToPlayer(player, new Snapshot(payload));
     }
