@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.client;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
+import io.github.heatwaveqc.tyr.progression.foundation.MxpFeedbackMath;
 import io.github.heatwaveqc.tyr.progression.network.MxpGainNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -35,21 +36,29 @@ public final class MxpGainHud {
         }catch(NumberFormatException ignored){}
     }
     private static int alpha(int rgb,int a){return (a<<24)|(rgb&0xffffff);}
-    @SubscribeEvent public static void render(RenderGuiEvent.Post event){
+    private static int visibleAlpha(){
         var mc=Minecraft.getInstance();var p=mc.player;
-        if(p==null||p!=owner.get()||!p.isAlive()||p.isSpectator()||p.isCreative()||mc.options.hideGui||mc.screen!=null||received<0)return;
-        int age=p.tickCount-received;
-        if(age<0||age>=HOLD+FADE)return;
-        int a=age<HOLD?255:Math.max(0,255*(HOLD+FADE-age)/FADE);
-        if(a<8)return;
-        var g=event.getGuiGraphics();
-        int width=Math.min(182,g.guiWidth()-20);if(width<100)return;
-        int x=(g.guiWidth()-width)/2;
-        // Allow extra vertical space for health rows/armor and avoid the vanilla XP/Botania area.
+        if(p==null||p!=owner.get()||!p.isAlive()||p.isSpectator()||p.isCreative()||mc.options.hideGui||mc.screen!=null||received<0)return 0;
+        return MxpFeedbackMath.alpha(p.tickCount-received,HOLD,FADE);
+    }
+    private static int barY(int guiHeight){
+        var p=Minecraft.getInstance().player;
         int healthRows=Math.max(1,(int)Math.ceil((p.getMaxHealth()+p.getAbsorptionAmount())/20.0));
-        int y=g.guiHeight()-64-Math.min(36,(healthRows-1)*5);
+        // Above vanilla health, armor, air/vehicle indicators and actionbar.
+        int y=guiHeight-90-Math.min(48,(healthRows-1)*5);
         if(p.getVehicle()!=null||p.isUnderWater())y-=12;
-        if(y<18)return;
+        return y;
+    }
+    /** Reserve vertical space for our own challenge overlay only while actually visible. */
+    public static int challengeBottom(int width,int height,int normalBottom){
+        if(visibleAlpha()<8||width<120||barY(height)<18)return normalBottom;
+        return Math.min(normalBottom,barY(height)-16);
+    }
+    @SubscribeEvent public static void render(RenderGuiEvent.Post event){
+        int a=visibleAlpha();if(a<8)return;
+        var mc=Minecraft.getInstance();var g=event.getGuiGraphics();
+        int width=Math.min(184,g.guiWidth()-20);if(width<100)return;
+        int x=(g.guiWidth()-width)/2,y=barY(g.guiHeight());if(y<18)return;
         int filled=(int)Math.round((width-2)*fraction);
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
