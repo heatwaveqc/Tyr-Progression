@@ -129,8 +129,8 @@ public final class HarvestGeneration {
                     var hud=new JsonObject();hud.addProperty("group",hudGroup);
                     var objective=new JsonObject();
                     var examples=selected.stream().limit(2).map(HarvestGeneration::readableId).toList();
-                    String message="Break blocks for "+readableId(tool)+": "+String.join(", ",examples);
-                    if(selected.size()>examples.size())message+=" or equivalent blocks";
+                    String message="Break "+String.join(" or ",examples)+(unarmored?" barehanded and unarmored":" barehanded");
+                    if(selected.size()>examples.size())message+=" (or other eligible blocks)";
                     objective.addProperty("text",message.length()<=240?message:message.substring(0,240));
                     var objectives=new JsonArray();objectives.add(objective);hud.add("objectives",objectives);
                     milestone.add("hud",hud);
@@ -169,9 +169,12 @@ public final class HarvestGeneration {
         copy.add("milestones",milestones);copy.add("skills",skills);
         return new Result(copy,trials);
     }
-    private static String readableId(String id){return id.replace(':',' ').replace('_',' ').replace('/',' ');}
+    private static String readableId(String id){
+        String[] parts=id.split(":",2);String name=parts[parts.length-1].replace('_',' ').replace('/',' ');
+        return parts.length==2&&!parts[0].equals("minecraft")?name+" ("+parts[0].replace('_',' ')+")":name;
+    }
     private static String title(String prefix,String tool){
-        String title=prefix+tool;
+        String name=readableId(tool);String title=prefix+java.util.Arrays.stream(name.split(" ")).filter(s->!s.isBlank()).map(s->Character.toUpperCase(s.charAt(0))+s.substring(1)).collect(java.util.stream.Collectors.joining(" "));
         return title.length()<=120?title:title.substring(0,120);
     }
 }
