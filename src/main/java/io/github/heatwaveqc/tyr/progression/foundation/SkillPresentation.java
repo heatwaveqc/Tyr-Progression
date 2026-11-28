@@ -11,6 +11,10 @@ public final class SkillPresentation {
         if(owned>0)return State.IN_PROGRESS;
         return buyable?State.AVAILABLE:State.LOCKED;
     }
+    /** Only server-projected active paths may be selected; empty is an explicit empty view. */
+    public static String activePath(List<String> active,String requested){
+        return active.contains(requested)?requested:active.isEmpty()?"":active.getFirst();
+    }
     public record Choice(String id,String group,int owned,List<String> required,List<String> alternatives) {}
     /** Hide only unowned nodes excluded by a committed choice and its strictly impossible descendants. */
     public static Set<String> hiddenChoices(List<Choice> nodes){
