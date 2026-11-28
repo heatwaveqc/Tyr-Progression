@@ -7,7 +7,7 @@ import io.github.heatwaveqc.tyr.progression.network.MxpGainNetwork;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import io.github.heatwaveqc.tyr.progression.foundation.MxpFeedbackMath;
 import java.util.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
@@ -29,7 +29,7 @@ public final class MxpGainFeedback {
     }
     public static BigDecimal xp(Ledger ledger){return ledger.economy().currentXp().getOrDefault(XpChannel.MXP,BigDecimal.ZERO);}
     public static void committed(ServerPlayer player,Ledger before,Ledger after){
-        var old=xp(before);var next=xp(after);var delta=next.subtract(old);
+        var old=xp(before);var next=xp(after);var delta=MxpFeedbackMath.positiveDelta(old,next);
         if(delta.signum()<=0)return;
         var previous=pending.get(player.getUUID());
         if(previous!=null&&previous.lastXp().compareTo(old)==0)delta=delta.add(previous.delta());
@@ -42,7 +42,7 @@ public final class MxpGainFeedback {
         var ledger=p.getData(ProgressionAttachments.LEDGER.get());
         if(xp(ledger).compareTo(award.lastXp())!=0)return;
         long level=ExperienceEconomy.level(ledger.economy(),spec);
-        double fraction=level>=spec.maxLevel()?1:xp(ledger).remainder(spec.xpPerPoint()).divide(spec.xpPerPoint(),8,RoundingMode.DOWN).doubleValue();
+        double fraction=MxpFeedbackMath.fraction(xp(ledger),spec.xpPerPoint(),level>=spec.maxLevel());
         String amount=award.delta().stripTrailingZeros().toPlainString();
         if(amount.length()>64)amount=award.delta().round(java.math.MathContext.DECIMAL64).toEngineeringString();
         MxpGainNetwork.send(p,new MxpGainNetwork.Gain(level,fraction,amount));
