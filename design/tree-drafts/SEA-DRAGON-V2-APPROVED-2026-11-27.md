@@ -47,7 +47,7 @@ Exactly 1 advancement point per rank, 100 total points, 14 skills. Shared founda
 - **No extra magic cooldown reduction, cost reduction, or magic recovery** in Dragon Path, including native cooldown reduction. Core and existing native Dragon Survival mechanics remain unchanged. No new MXP multiplier.
 - Claws apply to natural melee; Talons to native shovel/pickaxe/axe specialty only, no harvest-tier entitlement.
 - Slipstream is aquatic evasion; Brine Scales reduces eligible remaining physical damage after ordinary armor while submerged; Deepwater Refuge is health (not magic) recovery and operates in combat.
-- Luck is flat +100 at ten ranks, subject to actual attribute/loot consumer verification, not unconditional loot duplication or boss/quest bypass.
+- Luck is flat +100 at ten ranks, not a global cap or unconditional loot duplication/boss/quest bypass. Reopened exact-JAR Apotheosis audit #754 at 2b957d33ef3b0f7a42826d7e1b8b77c3f79babcd: conventional optimized raw Luck 150.65 before tier augment, independent stat objective (not simultaneous max or verified Dragon-legal loadout); Pinnacle Luck ×2 separately. +5 Fortunate, +6 Lucky, +5 Perfect Splendor, Royalty ×1.15. Retain +100 as an intrinsic contribution; loaded cap and loot consumer behavior still require testing. [Audit](https://github.com/heatwaveqc/Too-Much-Magic-Modpack/pull/754), [numerical witness](https://github.com/heatwaveqc/Too-Much-Magic-Modpack/issues/410#issuecomment-7173919013).
 - Actual species gating and compatible Dracolich pairing follow #452/#468 and existing Path policy. No duplicate species benefits.
 
 ## Draconic Vitality growth gates — 2026-11-27 owner direction
@@ -66,7 +66,17 @@ Growth 50 is a design-selected intermediate threshold (not a native named stage)
 
 ## Zero-point capabilities
 
-Candidate challenge-earned entitlements accepted as targets; exact unlock deeds, gates and mechanics remain to be specified: Aquatic Communion (appropriate aquatic creatures neutral); Ocean Leap (powerful water-to-air breach); Undertow (natural aquatic attacks slow enemies); Wakebreaker (native aquatic Spin gains offensive component only if not already present). No extra hotkey or duplicate native ability presumed.
+Owner direction 2026-11-28: Aquatic Communion unlocks upon defeating an Elder Guardian; Ocean Leap has three challenge ranks tied to Nether travel, End travel and resolving the Ender Dragon; drop Wakebreaker; consider an Aquamirae boss for Undertow. These are free challenge entitlements, outside the 100-point purchased budget, no additional keybind.
+
+| Entitlement | Challenge | Design target |
+|---|---|---|
+| Aquatic Communion | Personally defeat an Elder Guardian as Sea Dragon | Neutrality with eligible aquatic creatures. Proposed scope: ordinary Guardians, Drowned and eligible tagged aquatic mobs; exclude bosses, preserve retaliation and encounter rules. Exact tag review pending. |
+| Ocean Leap I | Enter Nether as Sea Dragon | Proposed water breach target 2 blocks above surface |
+| Ocean Leap II | Enter End as Sea Dragon | Proposed water breach target 4 blocks above surface |
+| Ocean Leap III | Resolve Ender Dragon relationship through native blessing | Proposed water breach target 8 blocks above surface |
+| Undertow | Proposed: defeat Ghost of Captain Cornelia (Aquamirae) as Sea Dragon | Proposed Slowness II for 3 seconds on natural melee hits while swimming; refresh not stack. |
+
+Ocean Leap ranks sequential; recognize eligible individual milestones already achieved if supported by the engine; no automatic jump on normal swimming, use intentional jump at water surface; proposed heights are total target breach heights (not additive launch velocity), tune with size/physics. Exact height and trigger details, Aquatic Communion scope and Undertow boss/mechanics are proposals pending owner confirmation. Native peaceful route is successful Primordial Anchor use granting flight (default config), clears Ender Dragon mark; if dragon killed, resurrection and anchor can restore blessing. Do not require dragon death as sole criterion or bypass native curse. Proposed rank III proof: native flight grant with no active mark, after prior challenge ranks; verify loaded config and authoritative event/state. Native source [PrimordialAnchorBlock](https://github.com/DragonSurvivalTeam/DragonSurvival/blob/658c63608adc0194c9c9516804ecd66c1fd10112/src/main/java/by/dragonsurvivalteam/dragonsurvival/common/blocks/PrimordialAnchorBlock.java), [EnderDragonMarkHandler](https://github.com/DragonSurvivalTeam/DragonSurvival/blob/658c63608adc0194c9c9516804ecd66c1fd10112/src/main/java/by/dragonsurvivalteam/dragonsurvival/common/handlers/EnderDragonMarkHandler.java). Aquamirae pinned 7.2.13; [Cornelia encounter](https://www.minecraft-guides.com/mod/aquamirae/wiki/ghost-of-captain-cornelia/) documented publicly, actual entity ID and kill predicate need exact JAR audit. Mother of the Maze is an alternate miniboss; Cornelia recommended as major boss. Wakebreaker removed; native Spin unchanged.
 
 Native Dragon Survival abilities remain native, not bought again in Progression: Storm Breath, Ball Lightning, Sea Vision, Ore Glow, Soul Revelation, Sea Magic, Sea Athletics, Hydration, Spectral Impact, Electric Immunity, Claws and Teeth, Amphibious, Diver, Sea Wings, Sea Spin. Preserve innate effective Aquamirae Depths Fury V and Resilience V only in Sea form against relevant native-tagged combatants per #404; no PvP adapter/global player tag. Food policy #444 unchanged.
 
