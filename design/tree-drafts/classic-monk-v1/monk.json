@@ -1916,6 +1916,70 @@
           "per_rank": 0.005,
           "operation": "add_value",
           "unarmored": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "goety:casting_speed",
+          "per_rank": 0.005,
+          "operation": "add_value",
+          "unarmored": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "goety:cooldown_discount",
+          "per_rank": 0.005,
+          "operation": "add_value",
+          "unarmored": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "ars_conflux:cast_time_reduction",
+          "per_rank": 0.005,
+          "operation": "add_value",
+          "unarmored": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "ars_conflux:cooldown_reduction",
+          "per_rank": 0.005,
+          "operation": "add_value",
+          "unarmored": true
+        },
+        {
+          "type": "magic_cooldown_reduction",
+          "target": "primalmagick:spell",
+          "per_rank": 0.005,
+          "unarmored": true
+        },
+        {
+          "type": "magic_cooldown_reduction",
+          "target": "scriptor:personal_spell",
+          "per_rank": 0.005,
+          "unarmored": true
+        },
+        {
+          "type": "magic_cooldown_reduction",
+          "target": "scriptor:artifact_spell",
+          "per_rank": 0.005,
+          "unarmored": true
+        },
+        {
+          "type": "magic_cast_time_reduction",
+          "target": "voidscape:spell_tome",
+          "per_rank": 0.005,
+          "unarmored": true
+        },
+        {
+          "type": "magic_cooldown_reduction",
+          "target": "voidscape:spell_tome",
+          "per_rank": 0.005,
+          "unarmored": true
+        },
+        {
+          "type": "magic_cooldown_reduction",
+          "target": "hexcasting:packaged_hex",
+          "per_rank": 0.005,
+          "unarmored": true
         }
       ]
     }

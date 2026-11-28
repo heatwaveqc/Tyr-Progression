@@ -36,7 +36,7 @@ class CoreMagicPilotTest {
                 assertFalse(skill.getAsJsonArray("effects").isEmpty());
                 for (var fxEl : skill.getAsJsonArray("effects")) {
                     var fx = fxEl.getAsJsonObject();
-                    assertTrue(java.util.Set.of("attribute","magic_potency","magic_resource_capacity","magic_resource_recovery").contains(fx.get("type").getAsString()));
+                    assertTrue(java.util.Set.of("attribute","magic_potency","magic_resource_capacity","magic_resource_recovery","magic_cast_time_reduction","magic_cooldown_reduction").contains(fx.get("type").getAsString()));
                     assertEquals(ranks, fx.getAsJsonArray("rank_values").size());
                 }
             }
@@ -69,7 +69,13 @@ class CoreMagicPilotTest {
                 java.util.Map.entry("goety:casting_speed",.5d),
                 java.util.Map.entry("goety:cooldown_discount",.5d),
                 java.util.Map.entry("ars_conflux:cast_time_reduction",.5d),
-                java.util.Map.entry("ars_conflux:cooldown_reduction",.5d));
+                java.util.Map.entry("ars_conflux:cooldown_reduction",.5d),
+                java.util.Map.entry("magic_cooldown_reduction/primalmagick:spell",.5d),
+                java.util.Map.entry("magic_cooldown_reduction/scriptor:personal_spell",.5d),
+                java.util.Map.entry("magic_cooldown_reduction/scriptor:artifact_spell",.5d),
+                java.util.Map.entry("magic_cast_time_reduction/voidscape:spell_tome",.5d),
+                java.util.Map.entry("magic_cooldown_reduction/voidscape:spell_tome",.5d),
+                java.util.Map.entry("magic_cooldown_reduction/hexcasting:packaged_hex",.5d));
             var seen=new HashSet<String>();
             for(var el:skills)for(var fxEl:el.getAsJsonObject().getAsJsonArray("effects")){
                 var fx=fxEl.getAsJsonObject();
