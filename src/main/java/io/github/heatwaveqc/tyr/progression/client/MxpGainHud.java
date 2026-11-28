@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 public final class MxpGainHud {
     private MxpGainHud(){}
     private static final int HOLD=60,FADE=20;
+    private static final ResourceLocation TEXTURE=ResourceLocation.fromNamespaceAndPath(ProgressionMod.MOD_ID,"textures/gui/mxp_gain.png");
     private static WeakReference<LocalPlayer> owner=new WeakReference<>(null);
     private static int received=-1;
     private static long level;
@@ -49,13 +50,16 @@ public final class MxpGainHud {
         int y=g.guiHeight()-64-Math.min(36,(healthRows-1)*5);
         if(p.getVehicle()!=null||p.isUnderWater())y-=12;
         if(y<18)return;
-        g.fill(x-1,y-1,x+width+1,y+6,alpha(0x3b294c,a));
-        g.fill(x,y,x+width,y+5,alpha(0x1b1427,a));
-        int fill=(int)Math.round(width*fraction);
-        if(fill>0){
-            g.fill(x,y,x+fill,y+5,alpha(0x9866cc,a));
-            g.fill(x,y,x+fill,y+1,alpha(0xe0b2ff,a));
-            for(int i=3;i<fill;i+=5)g.fill(x+i,y+2,x+i+1,y+4,alpha(0xc68bef,a));
+        int filled=(int)Math.round((width-2)*fraction);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,a/255f);
+        try{
+            g.blit(TEXTURE,x,y,0f,0f,width,7,184,14);
+            if(filled>0)g.blit(TEXTURE,x+1,y+1,1f,8f,filled,5,184,14);
+        }finally{
+            com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,1f);
+            com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         }
         String gain=earned.round(new java.math.MathContext(5)).stripTrailingZeros().toPlainString();
         String title=mc.font.plainSubstrByWidth("MXP "+level+"  +"+gain,width);
