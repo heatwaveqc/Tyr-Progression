@@ -120,10 +120,17 @@ public final class ProgressionMenuNetwork {
     }
 
     private static void send(ServerPlayer player, String pathId) {
-        if(pathId.isEmpty()||!PathRegistry.all().containsKey(pathId)){
-            pathId=PathRegistry.all().keySet().stream().sorted()
-                .filter(id->ProgressionApi.track(player,id).joined()&&PathRegistry.eligible(player,id)).findFirst()
-                .orElseGet(()->PathRegistry.all().keySet().stream().sorted().findFirst().orElse(""));
+        var activePaths=PathRegistry.all().keySet().stream().sorted()
+            .filter(id->ProgressionApi.track(player,id).joined()&&PathRegistry.eligible(player,id)).toList();
+        if(!activePaths.contains(pathId))pathId=activePaths.isEmpty()?"":activePaths.getFirst();
+        if(pathId.isEmpty()){
+            LAST_VIEW.put(player.getUUID(),"");
+            var empty=new JsonObject();
+            empty.addProperty("path","");
+            empty.add("paths",strings(activePaths));
+            empty.add("skills",new JsonArray());
+            PacketDistributor.sendToPlayer(player,new Snapshot(empty.toString()));
+            return;
         }
         if (!validId(pathId)) return;
         Definition.Path path = PathRegistry.get(pathId);
@@ -135,7 +142,7 @@ public final class ProgressionMenuNetwork {
         json.addProperty("title",PathRegistry.presentation(pathId,"").title());
         var channel=PathRegistry.channel(pathId);
         json.addProperty("xp_channel",channel==null?"":channel.id());
-        json.add("paths",strings(PathRegistry.all().keySet().stream().sorted().toList()));
+        json.add("paths",strings(activePaths));
         json.addProperty("joined", state.joined());
         json.addProperty("eligible",PathRegistry.eligible(player,pathId));
         var ledger=player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get());
