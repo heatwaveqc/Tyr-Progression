@@ -160,6 +160,7 @@ public final class ProgressionScreen extends Screen {
             hidden.forEach(next::remove);
             screen.nodes.clear();screen.nodes.putAll(next);screen.data=parsed;
             if(!screen.phaseUnlocked())screen.unlimitedView=false;
+            if(screen.challengeLanes().isEmpty())screen.challengeOnly=false;
             screen.relayout();
             if(!next.containsKey(screen.selection)||!screen.graph.layout().positions().containsKey(screen.selection)){screen.selection="";screen.currencyChoice="";}
             var current=screen.nodes.get(screen.selection);
@@ -270,10 +271,10 @@ public final class ProgressionScreen extends Screen {
         // Fully opaque: never show a blurred/dimmed world through the skills.
         g.fill(0,0,width,height,0xFF13101D);
         g.fill(4,4,width-4,height-4,0xFF1A1725);
-        line(g,"PROGRESSION",12,12,width-24,0xFFE8DFC9);
+        line(g,"PROGRESSION · "+title(data,pathId),12,12,Math.max(20,width-160),0xFFE8DFC9);
         int titleSpace=width-80-(phased()?118:0)-(!wideRails()&&!challengeLanes().isEmpty()?104:0);
         line(g,title(data,pathId)+(data==null?"":data.get("eligible").getAsBoolean()?"":"  [locked]"),69,34,titleSpace,0xFFD4C4F0);
-        if(phaseToggle!=null){phaseToggle.visible=phased();phaseToggle.active=phaseUnlocked();phaseToggle.setMessage(Component.literal(unlimitedView?"Unlimited":phaseUnlocked()?"Classic":"Classic (locked)"));}
+        if(phaseToggle!=null){phaseToggle.visible=phased();phaseToggle.active=phaseUnlocked();phaseToggle.setMessage(Component.literal(unlimitedView?"Unlimited":phaseUnlocked()?"Classic":"Unlimited locked"));}
         if(railToggle!=null){railToggle.visible=!wideRails()&&!challengeLanes().isEmpty();railToggle.active=railToggle.visible;railToggle.setMessage(Component.literal(challengeOnly?"Skills":"Challenges"));}
         JsonObject chosen=nodes.get(selection);
         if(previousPath!=null)previousPath.visible=paths.size()>1;
