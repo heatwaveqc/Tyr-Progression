@@ -565,7 +565,7 @@ public final class ProgressionScreen extends Screen {
     private int modalHeight(){return Math.min(270,height-12);}
     private int modalX(){return (width-modalWidth())/2;}
     private int modalY(){return (height-modalHeight())/2;}
-    private int modalRows(){return Math.max(1,(modalHeight()-90)/18);}
+    private int modalRows(){return Math.max(1,(modalHeight()-103)/18);}
     private void clampChoice(){choiceScroll=Math.max(0,Math.min(choiceScroll,Math.max(0,options(choiceGroup).size()-modalRows())));}
     private JsonObject choiceSource(){var node=nodes.get(choiceCandidate);return purchaseSources(node).stream().filter(s->s.get("system").getAsString().equals(choiceCurrency)).findFirst().orElse(null);}
     private void selectChoice(String id){choiceCandidate=id;var sources=purchaseSources(nodes.get(id));choiceCurrency=sources.stream().filter(s->s.get("buyable").getAsBoolean()).findFirst().or(()->sources.stream().findFirst()).map(s->s.get("system").getAsString()).orElse("");}
@@ -584,8 +584,8 @@ public final class ProgressionScreen extends Screen {
         var n=nodes.get(choiceCandidate);var source=choiceSource();
         if(n!=null){
             String description=n.has("description")?n.get("description").getAsString():"";String first=font.plainSubstrByWidth(description,w-16);
-            line(g,first,x+8,y+h-62,w-16,0xFFD0CCDD);
-            if(first.length()<description.length())line(g,description.substring(first.length()).stripLeading(),x+8,y+h-51,w-16,0xFFD0CCDD);
+            line(g,first,x+8,y+h-75,w-16,0xFFD0CCDD);
+            if(first.length()<description.length())line(g,description.substring(first.length()).stripLeading(),x+8,y+h-64,w-16,0xFFD0CCDD);
             if(!n.get("buyable").getAsBoolean()){
                 var req=new ArrayList<String>();for(String key:List.of("requires","requires_any","milestones"))if(!strings(n,key).isEmpty())req.add(label(key)+": "+String.join(", ",strings(n,key).stream().map(ProgressionScreen::label).toList()));
                 if(n.get("required_rank").getAsInt()>1)req.add("Level "+n.get("required_rank").getAsInt());
