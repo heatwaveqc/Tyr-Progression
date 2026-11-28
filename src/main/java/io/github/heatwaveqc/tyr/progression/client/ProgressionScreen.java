@@ -16,12 +16,29 @@ import java.util.*;
  * Uses the attributed Epiphany-derived TreeLayout. No upstream LDLib2 UI or assets required.
  */
 public final class ProgressionScreen extends Screen {
-    private static final int NODE_W=98,NODE_H=42,GAP_X=18,GAP_Y=22;
+    private static final int NODE_W=88,NODE_H=34,GAP_X=8,GAP_Y=9;
     private String pathId,selection="";
     private JsonObject data;
     private List<String> paths=List.of();
     private final Map<String,JsonObject> nodes=new LinkedHashMap<>();
     private SkillGraph.Graph graph;
+    private int layoutColumns;
+    private static boolean reward(JsonObject n){return n.has("auto")&&n.get("auto").getAsBoolean();}
+    private static boolean toggle(JsonObject n){return n.has("activation_mode")&&n.get("activation_mode").getAsString().equals("toggle")&&n.get("owned").getAsInt()>0;}
+    private static boolean mastered(JsonObject n){return n.get("owned").getAsInt()>=n.get("maximum").getAsInt();}
+    private int columns(){return Math.max(1,Math.min(16,(viewportRight()-viewportLeft()-16+GAP_X)/(NODE_W+GAP_X)));}
+    private void relayout(){
+        layoutColumns=columns();
+        var specs=new ArrayList<SkillGraph.Skill>();
+        var lanes=new LinkedHashMap<String,Integer>();
+        for(var row:nodes.values()){
+            String id=row.get("id").getAsString();
+            String lane=row.has("lane")?row.get("lane").getAsString():"";
+            int order=lanes.computeIfAbsent(lane,k->lanes.size());
+            specs.add(new SkillGraph.Skill(id,order,strings(row,"requires").stream().filter(nodes::containsKey).toList(),strings(row,"requires_any").stream().filter(nodes::containsKey).toList()));
+        }
+        graph=SkillGraph.arrangeGrouped(specs,layoutColumns,NODE_W,NODE_H,GAP_X,GAP_Y);
+    }
     private final Map<String,int[]> panByPath=new HashMap<>();
     private int panX,panY,ticks;
     private Button purchase,respec,activate,currencyButton,bindKey;
@@ -77,13 +94,15 @@ public final class ProgressionScreen extends Screen {
             String received=parsed.get("path").getAsString();
             if(!screen.pathId.isEmpty()&&!screen.pathId.equals(received)&&strings(parsed,"paths").contains(screen.pathId))return;
             screen.pathId=received;screen.paths=List.copyOf(strings(parsed,"paths"));
-            var next=new LinkedHashMap<String,JsonObject>();var specs=new ArrayList<SkillGraph.Skill>();
+            var next=new LinkedHashMap<String,JsonObject>();
             for(var entry:parsed.getAsJsonArray("skills")){
                 var row=entry.getAsJsonObject();String id=row.get("id").getAsString();
-                next.put(id,row);specs.add(new SkillGraph.Skill(id,row.get("required_rank").getAsInt(),strings(row,"requires"),strings(row,"requires_any")));
+                next.put(id,row);
             }
-            var layout=SkillGraph.arrange(specs,4,NODE_W,NODE_H,GAP_X,GAP_Y);
-            screen.nodes.clear();screen.nodes.putAll(next);screen.graph=layout;screen.data=parsed;
+            // Filter only alternatives made impossible by an already committed choice.
+            var hidden=io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.hiddenChoices(next.values().stream().map(n->new io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.Choice(n.get("id").getAsString(),n.has("choice_group")?n.get("choice_group").getAsString():"",n.get("owned").getAsInt(),strings(n,"requires"),strings(n,"requires_any"))).toList());
+            hidden.forEach(next::remove);
+            screen.nodes.clear();screen.nodes.putAll(next);screen.relayout();screen.data=parsed;
             if(!next.containsKey(screen.selection)){screen.selection="";screen.currencyChoice="";}
             var current=screen.nodes.get(screen.selection);
             if(current!=null)screen.currencyChoice=screen.selectedCurrency(current);
@@ -126,6 +145,7 @@ public final class ProgressionScreen extends Screen {
                 capturePath=pathId;captureSkill=selection;bindingNotice="";
             }
         }).bounds(Math.max(12,width-150),6,138,20).build());
+        if(data!=null&&layoutColumns!=columns())relayout();
         clampPan();request();
     }
     @Override public void tick(){if(++ticks%40==0)request();}
@@ -140,7 +160,7 @@ public final class ProgressionScreen extends Screen {
         if(respec!=null)respec.setMessage(Component.literal("Respec"));request();
     }
     private int viewportLeft(){return 10;}
-    private int viewportRight(){return width>=510?width-178:width-10;}
+    private int viewportRight(){return width-10;}
     private int viewportTop(){return 76;}
     private int viewportBottom(){return height>=200?height-65:height-32;}
     private boolean inside(double x,double y){return x>=viewportLeft()&&x<viewportRight()&&y>=viewportTop()&&y<viewportBottom();}
@@ -156,10 +176,20 @@ public final class ProgressionScreen extends Screen {
         if(available>0)g.drawString(font,font.plainSubstrByWidth(text,available),x,y,color,false);
     }
     private static int color(JsonObject n){
-        if(n.get("owned").getAsInt()>0)return 0xFF284C42;
-        if(n.get("buyable").getAsBoolean())return 0xFF72602C;
-        if(n.get("auto").getAsBoolean())return 0xFF283C5B;
-        return 0xFF302E3B;
+        return switch(io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.state(n.get("owned").getAsInt(),n.get("maximum").getAsInt(),n.get("buyable").getAsBoolean())){
+            case MASTERED -> 0xFF51401F;
+            case IN_PROGRESS -> 0xFF203C57;
+            case AVAILABLE -> 0xFF234937;
+            case LOCKED -> 0xFF292632;
+        };
+    }
+    private static int accent(JsonObject n){
+        return switch(io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.state(n.get("owned").getAsInt(),n.get("maximum").getAsInt(),n.get("buyable").getAsBoolean())){
+            case MASTERED -> 0xFFF1CF71;
+            case IN_PROGRESS -> 0xFF81B9EF;
+            case AVAILABLE -> 0xFF78CA93;
+            case LOCKED -> 0xFF827D90;
+        };
     }
     /**
      * Our progression canvas supplies its own opaque backdrop in render().
@@ -223,33 +253,40 @@ public final class ProgressionScreen extends Screen {
             for(var row:nodes.entrySet()){
                 var n=row.getValue();var pos=graph.layout().positions().get(row.getKey());
                 int x=ox+pos.x(),y=oy+pos.y();
-                int border=row.getKey().equals(selection)?0xFFF3D375:n.get("buyable").getAsBoolean()?0xFFB9A165:0xFF686477;
+                int a=accent(n),border=row.getKey().equals(selection)?0xFFF4F0E7:a;
                 g.fill(x,y,x+NODE_W,y+NODE_H,border);g.fill(x+1,y+1,x+NODE_W-1,y+NODE_H-1,color(n));
-                line(g,title(n,row.getKey()),x+5,y+6,NODE_W-10,0xFFF2EDEA);
-                String owned=n.get("owned").getAsInt()+"/"+n.get("maximum").getAsInt();
-                line(g,owned+(n.get("auto").getAsBoolean()?" · auto":" · "+n.get("price").getAsInt()+" pts"),x+5,y+20,NODE_W-10,0xFFD0CCDD);
-                line(g,n.has("external_reward")?"Native mastery":n.get("level_system").getAsString()+" "+n.get("required_rank").getAsInt(),x+5,y+31,NODE_W-10,0xFFA9C1CC);
+                String name=title(n,row.getKey());
+                if(reward(n))name="◆ "+name;
+                String first=font.plainSubstrByWidth(name,NODE_W-8);
+                line(g,first,x+4,y+3,NODE_W-8,0xFFF2EDEA);
+                if(first.length()<name.length())line(g,name.substring(first.length()).stripLeading(),x+4,y+12,NODE_W-8,0xFFF2EDEA);
+                int rank=n.get("owned").getAsInt(),max=n.get("maximum").getAsInt();
+                String status=reward(n)?(mastered(n)?"Earned":"Challenge"):rank+"/"+max;
+                if(mastered(n)&&!reward(n))status+=" ✓";
+                line(g,status,x+4,y+21,NODE_W-(toggle(n)?32:8),a);
+                if(toggle(n)){
+                    boolean on=n.get("activation_active").getAsBoolean(),ready=n.get("activation_ready").getAsBoolean();
+                    int sx=x+NODE_W-24,sy=y+20;
+                    g.fill(sx,sy,sx+20,sy+10,ready?(on?0xFF388755:0xFF55515E):0xFF383641);
+                    int thumb=on?sx+11:sx+2;
+                    g.fill(thumb,sy+2,thumb+7,sy+8,0xFFF2F0F5);
+                }
+                if(!reward(n)&&max>0){
+                    g.fill(x+4,y+31,x+NODE_W-4,y+33,0xFF171720);
+                    int progress=(int)((long)(NODE_W-8)*Math.min(rank,max)/max);
+                    if(progress>0)g.fill(x+4,y+31,x+4+progress,y+33,a);
+                }
             }
             if(nodes.isEmpty())line(g,"No configured skills in this tree.",viewportLeft()+10,viewportTop()+10,viewportRight()-viewportLeft()-20,0xFFB8B3C6);
             g.disableScissor();
-            if(width>=510){
-                int x=viewportRight()+8,w=width-x-10,y=viewportTop()+5;
-                line(g,"EXPERIENCE WALLETS",x,y,w,0xFFE5C87D);y+=13;
-                for(var entry:data.getAsJsonArray("wallets")){
-                    if(y+22>=viewportBottom()-18)break;
-                    var wallet=entry.getAsJsonObject();
-                    line(g,wallet.get("name").getAsString()+" · L"+wallet.get("level").getAsInt(),x,y,w,0xFFD7CAE9);
-                    line(g,wallet.has("debt")&&wallet.get("debt").getAsLong()>0?"Debt: "+wallet.get("debt").getAsLong()+" · "+wallet.get("xp").getAsLong()+" XP":wallet.get("points").getAsInt()+" points · "+wallet.get("xp").getAsLong()+" XP",x,y+10,w,0xFFBCB9C7);y+=23;
-                }
-                line(g,"Solid: all of · violet: any of",x,viewportBottom()-13,w,0xFFC0A7E1);
-            }
             if(chosen!=null){
                 int y=viewportBottom()+4;
                 var source=selectedSource(chosen);
                 int price=source==null?chosen.get("price").getAsInt():source.get("price").getAsInt();
-                line(g,title(chosen,selection)+" | "+price+" points via "+label(selectedCurrency(chosen))+
-                    (chosen.has("required_invested_ranks")?" | Path ranks "+chosen.get("invested_ranks").getAsLong()+"/"+chosen.get("required_invested_ranks").getAsInt():" | "+(chosen.has("external_reward")?"Native Astral mastery":chosen.get("level_system").getAsString()+" level "+chosen.get("required_rank").getAsInt())),12,y,width-24,0xFFF0D997);
-                line(g,String.join(", ",strings(chosen,"effects"))+" | "+(selectedBuyable(chosen)?"Ready to learn":"Locked, automatic, or max rank"),12,y+11,width-24,0xFFD0CCDD);
+                String detail=reward(chosen)?(mastered(chosen)?"Challenge earned":"Challenge reward"):mastered(chosen)?"Mastered":price+" point"+(price==1?"":"s")+" via "+label(selectedCurrency(chosen));
+                if(!mastered(chosen)&&chosen.has("required_invested_ranks"))detail+=" | Path ranks "+chosen.get("invested_ranks").getAsLong()+"/"+chosen.get("required_invested_ranks").getAsInt();
+                line(g,title(chosen,selection)+" | "+detail,12,y,width-24,0xFFF0D997);
+                line(g,chosen.has("description")?chosen.get("description").getAsString():"",12,y+11,width-24,0xFFD0CCDD);
             }
             if(inside(mx,my)){
                 for(var row:nodes.entrySet()){
@@ -270,12 +307,12 @@ public final class ProgressionScreen extends Screen {
                                 }
                             }
                         }
-                        for(var source:purchaseSources(n))
+                        if(!reward(n)&&!mastered(n))for(var source:purchaseSources(n))
                             tooltip.add(Component.literal(
                                 label(source.get("system").getAsString())+": "+
                                 source.get("owned").getAsInt()+"/"+source.get("max_ranks").getAsInt()+
                                 " ranks, "+source.get("price").getAsInt()+" pts/rank"));
-                        tooltip.add(Component.literal(n.has("external_reward")?"Requires native Astral mastery":"Level: "+n.get("level_system").getAsString()+" "+n.get("required_rank").getAsInt()));
+                        if(!mastered(n)&&!reward(n)&&n.get("required_rank").getAsInt()>1)tooltip.add(Component.literal(n.has("external_reward")?"Requires native Astral mastery":"Level: "+n.get("level_system").getAsString()+" "+n.get("required_rank").getAsInt()));
                         if(n.has("required_invested_ranks"))tooltip.add(Component.literal("Path ranks invested: "+n.get("invested_ranks").getAsLong()+" / "+n.get("required_invested_ranks").getAsInt()));
                         if(!strings(n,"requires").isEmpty())tooltip.add(Component.literal("All: "+String.join(", ",strings(n,"requires").stream().map(ProgressionScreen::label).toList())));
                         if(!strings(n,"requires_any").isEmpty())tooltip.add(Component.literal("Any: "+String.join(", ",strings(n,"requires_any").stream().map(ProgressionScreen::label).toList())));
@@ -314,7 +351,11 @@ public final class ProgressionScreen extends Screen {
         for(var row:nodes.entrySet()){
             var pos=graph.layout().positions().get(row.getKey());int x=ox+pos.x(),y=oy+pos.y();
             if(mx>=x&&mx<x+NODE_W&&my>=y&&my<y+NODE_H){
-                selection=row.getKey();currencyChoice=selectedCurrency(nodes.get(selection));bindingNotice="";break;
+                selection=row.getKey();currencyChoice=selectedCurrency(nodes.get(selection));bindingNotice="";
+                var n=row.getValue();
+                if(toggle(n)&&mx>=x+NODE_W-24&&my>=y+20&&my<y+30&&n.get("activation_ready").getAsBoolean())
+                    PacketDistributor.sendToServer(new ProgressionMenuNetwork.Mutate(pathId,"activate",selection,""));
+                break;
             }
         }
         return true;
