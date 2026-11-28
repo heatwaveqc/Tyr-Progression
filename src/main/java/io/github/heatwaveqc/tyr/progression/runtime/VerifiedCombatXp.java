@@ -1,6 +1,8 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
+import io.github.heatwaveqc.tyr.progression.foundation.PhysicalCombatWeight;
+import java.math.BigDecimal;
 import io.github.heatwaveqc.tyr.progression.state.CombatProof;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
 import net.minecraft.server.level.ServerLevel;
@@ -25,8 +27,24 @@ import java.util.UUID;
 public final class VerifiedCombatXp {
     private VerifiedCombatXp() {}
     private record Before(float health,double max,boolean fist,String attacker,
-                          DamageSource source,long tick) {}
+                          DamageSource source,long tick,String physicalActor,BigDecimal weightMultiplier) {}
     private static final Map<UUID,Before> PENDING=new HashMap<>();
+    private record PhysicalReceipt(PhysicalCombatWeight proof,DamageSource lastSource,long tick){}
+    private static final Map<UUID,PhysicalReceipt> WEIGHT_PROOFS=new HashMap<>();
+    private static final int MAX_WEIGHT_PROOFS=20000;
+    private static void recordWeight(LivingEntity victim,Before first,boolean full){
+        var id=victim.getUUID();
+        var previous=WEIGHT_PROOFS.get(id);
+        if(previous==null&&WEIGHT_PROOFS.size()>=MAX_WEIGHT_PROOFS)return;
+        var next=PhysicalCombatWeight.hit(previous==null?null:previous.proof(),full,
+                first.physicalActor(),first.weightMultiplier());
+        WEIGHT_PROOFS.put(id,new PhysicalReceipt(next,first.source(),first.tick()));
+    }
+    private static void invalidateWeight(LivingEntity victim){
+        var id=victim.getUUID();
+        if(!WEIGHT_PROOFS.containsKey(id)&&WEIGHT_PROOFS.size()>=MAX_WEIGHT_PROOFS)return;
+        WEIGHT_PROOFS.put(id,new PhysicalReceipt(PhysicalCombatWeight.invalid(),null,victim.level().getGameTime()));
+    }
     @FunctionalInterface public interface StrictVictory {
         void completed(ServerPlayer owner,LivingEntity victim,String verifiedPath);
     }
@@ -63,13 +81,20 @@ public final class VerifiedCombatXp {
                 ||!trainingActor(player))return "";
         return player.getUUID().toString();
     }
+    private static ServerPlayer physicalAttacker(DamageSource source){
+        if(source.is(DamageTypes.PLAYER_ATTACK)&&source.getEntity() instanceof ServerPlayer player
+                &&source.getDirectEntity()==player&&trainingActor(player))return player;
+        return null;
+    }
     public static void beforeDamage(LivingDamageEvent.Pre event){
         LivingEntity victim=event.getEntity();
         if(!validVictim(victim))return;
         String owner=barehandOwner(victim,event.getSource());
+        var physical=physicalAttacker(event.getSource());
         PENDING.put(victim.getUUID(),new Before(victim.getHealth(),
             victim.getMaxHealth(),!owner.isEmpty(),owner,event.getSource(),
-            victim.level().getGameTime()));
+            victim.level().getGameTime(),physical==null?"":physical.getUUID().toString(),
+            physical==null?BigDecimal.ONE:TrainingRewards.physicalMultiplier(physical)));
         if(PENDING.size()>20000)PENDING.clear();
     }
     private static int window(){
@@ -80,6 +105,7 @@ public final class VerifiedCombatXp {
         CombatProof current=victim.getData(ProgressionAttachments.COMBAT_PROOF.get());
         String owner=barehandOwner(victim,damage);
         boolean full=first.health()>=first.max()-0.0001d;
+        recordWeight(victim,first,full);
         var next=current.hit(full,!owner.isEmpty()&&owner.equals(first.attacker()),
             owner,first.tick(),first.max(),window());
         if(!current.equals(next))victim.setData(ProgressionAttachments.COMBAT_PROOF.get(),next);
@@ -94,6 +120,7 @@ public final class VerifiedCombatXp {
         }else{
             // Damage lacking its matching pre-state may count toward an
             // ordinary kill, but can NEVER initiate a strict fist ordeal.
+            invalidateWeight(victim);
             CombatProof before=victim.getData(ProgressionAttachments.COMBAT_PROOF.get());
             var after=before.hit(false,false,"",victim.level().getGameTime(),
                 victim.getMaxHealth(),window());
@@ -110,7 +137,7 @@ public final class VerifiedCombatXp {
         if(pending!=null&&victim.getHealth()<pending.health())return pending.max();
         return victim.getMaxHealth();
     }
-    public static void forget(LivingEntity victim){PENDING.remove(victim.getUUID());}
+    public static void forget(LivingEntity victim){PENDING.remove(victim.getUUID());WEIGHT_PROOFS.remove(victim.getUUID());}
     public static void death(LivingDeathEvent event){
         if(event.isCanceled()||!validVictim(event.getEntity()))return;
         LivingEntity victim=event.getEntity();
@@ -120,6 +147,7 @@ public final class VerifiedCombatXp {
         if(pending!=null&&pending.source()==event.getSource()
                 &&victim.getHealth()<pending.health())apply(victim,pending,event.getSource());
 
+        var weightReceipt=WEIGHT_PROOFS.remove(victim.getUUID());
         CombatProof proof=victim.getData(ProgressionAttachments.COMBAT_PROOF.get());
         if(proof.settled())return;
         victim.setData(ProgressionAttachments.COMBAT_PROOF.get(),proof.finish());
@@ -129,11 +157,13 @@ public final class VerifiedCombatXp {
         boolean directFistFinisher=credited.getUUID().toString()
             .equals(barehandOwner(victim,event.getSource()));
         long now=victim.level().getGameTime();
-        // Only the native direct physical player attack gets the training weight
-        // bonus. Other accepted combat (projectiles, spells, owned magic) retains base XP.
-        boolean physical=event.getSource().is(DamageTypes.PLAYER_ATTACK)
-                &&event.getSource().getEntity()==credited&&event.getSource().getDirectEntity()==credited;
-        TrainingRewards.kill(credited,baseline,proof,directFistFinisher,now,physical);
+        // A finishing punch after magical/indirect damage must not multiply the
+        // full kill payout. Use observed committed hits and their actual gear.
+        var multiplier=weightReceipt!=null&&weightReceipt.lastSource()==event.getSource()
+                &&now>=weightReceipt.tick()&&now-weightReceipt.tick()<=1
+                &&physicalAttacker(event.getSource())==credited
+                ?weightReceipt.proof().rewardMultiplier(credited.getUUID().toString()):BigDecimal.ONE;
+        TrainingRewards.kill(credited,baseline,proof,directFistFinisher,now,multiplier);
         if(directFistFinisher)for(var entry:PathRegistry.trainingXp().entrySet()){
             if(TrainingRewards.eligible(credited,entry.getKey())
                     &&proof.strict(credited.getUUID().toString(),

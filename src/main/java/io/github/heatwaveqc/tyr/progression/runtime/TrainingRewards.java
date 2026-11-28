@@ -78,7 +78,11 @@ public final class TrainingRewards {
     }
     public static void kill(ServerPlayer player,double baselineHealth,
                             CombatProof proof,boolean directFistFinisher,long tick,boolean verifiedPhysical) {
-        batch(player,"combat",verifiedPhysical?physicalMultiplier(player):BigDecimal.ONE,rates->rates.kill(baselineHealth,directFistFinisher &&
+        kill(player,baselineHealth,proof,directFistFinisher,tick,verifiedPhysical?physicalMultiplier(player):BigDecimal.ONE);
+    }
+    static void kill(ServerPlayer player,double baselineHealth,CombatProof proof,
+                     boolean directFistFinisher,long tick,BigDecimal capturedMultiplier){
+        batch(player,"combat",capturedMultiplier,rates->rates.kill(baselineHealth,directFistFinisher &&
                 proof.strict(player.getUUID().toString(),tick,rates.strictWindow())));
     }
 }
