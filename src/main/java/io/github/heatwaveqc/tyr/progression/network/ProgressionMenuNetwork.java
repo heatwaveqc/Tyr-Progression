@@ -294,6 +294,7 @@ public final class ProgressionMenuNetwork {
             JsonArray effects = new JsonArray();
             for (Definition.Effect fx : skill.effects()) effects.add(fx.type());
             item.add("effects", effects);
+            item.add("effect_preview",io.github.heatwaveqc.tyr.progression.data.SkillEffectPreview.project(skill,owned));
             skills.add(item);
         }
         // External native rewards are ordinary graph nodes in Core's server
