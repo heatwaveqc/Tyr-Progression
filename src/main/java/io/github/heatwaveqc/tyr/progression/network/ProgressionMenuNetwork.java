@@ -82,6 +82,8 @@ public final class ProgressionMenuNetwork {
                         boolean changed = switch (payload.action()) {
                             case "buy" -> validId(payload.skill()) && validId(payload.currency())
                                     && ProgressionApi.buy(player, payload.path(), payload.skill(),payload.currency());
+                            case "choose" -> validId(payload.skill()) && validId(payload.currency())
+                                    && choose(player,payload.path(),payload.skill(),payload.currency());
                             case "external_buy" -> "tyr_progression:core".equals(payload.path())
                                     && validId(payload.skill())
                                     && io.github.heatwaveqc.tyr.progression.runtime.external.ExternalRewardService.purchase(player,payload.skill());
@@ -89,7 +91,7 @@ public final class ProgressionMenuNetwork {
                             case "activate","activate_key" -> validId(payload.skill()) && io.github.heatwaveqc.tyr.progression.runtime.SkillActivation.request(player,payload.path(),payload.skill());
                             default -> false;
                         };
-                        if (changed && ("buy".equals(payload.action()) || "respec".equals(payload.action()))) {
+                        if (changed && ("buy".equals(payload.action()) || "choose".equals(payload.action()) || "respec".equals(payload.action()))) {
                             io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime.reconcile(player);
                             io.github.heatwaveqc.tyr.progression.runtime.VirtualElytra.reconcile(player,true);
                         }
@@ -108,6 +110,14 @@ public final class ProgressionMenuNetwork {
                         context.enqueueWork(() -> ProgressionScreen.receive(payload.json())));
     }
 
+    /** Modal confirmation is first-rank-only; repeated packets cannot buy extra ranks. */
+    private static boolean choose(ServerPlayer player,String pathId,String skillId,String currency){
+        var path=PathRegistry.get(pathId);
+        if(path==null||ProgressionApi.track(player,pathId).skillRank(skillId)!=0)return false;
+        if(path.skills().stream().noneMatch(s->s.id().equals(skillId)&&!s.choiceGroup().isEmpty()))return false;
+        return ProgressionApi.buy(player,pathId,skillId,currency);
+    }
+
     private static boolean validId(String value) {
         return value != null && value.length() <= 128 &&
                 value.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
@@ -122,7 +132,7 @@ public final class ProgressionMenuNetwork {
     private static void send(ServerPlayer player, String pathId) {
         var activePaths=PathRegistry.all().keySet().stream().sorted()
             .filter(id->ProgressionApi.track(player,id).joined()&&PathRegistry.eligible(player,id)).toList();
-        if(!activePaths.contains(pathId))pathId=activePaths.isEmpty()?"":activePaths.getFirst();
+        pathId=io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.activePath(activePaths,pathId);
         if(pathId.isEmpty()){
             LAST_VIEW.put(player.getUUID(),"");
             var empty=new JsonObject();
