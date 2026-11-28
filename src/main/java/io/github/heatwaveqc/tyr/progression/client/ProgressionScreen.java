@@ -2,7 +2,6 @@ package io.github.heatwaveqc.tyr.progression.client;
 
 import com.google.gson.*;
 import io.github.heatwaveqc.tyr.progression.foundation.SkillGraph;
-import io.github.heatwaveqc.tyr.progression.foundation.TreeLayout;
 import io.github.heatwaveqc.tyr.progression.network.ProgressionMenuNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -284,6 +283,10 @@ public final class ProgressionScreen extends Screen {
                 var source=selectedSource(chosen);
                 int price=source==null?chosen.get("price").getAsInt():source.get("price").getAsInt();
                 String detail=reward(chosen)?(mastered(chosen)?"Challenge earned":"Challenge reward"):mastered(chosen)?"Mastered":price+" point"+(price==1?"":"s")+" via "+label(selectedCurrency(chosen));
+                if(!reward(chosen)&&!mastered(chosen)&&data.has("wallets"))for(var walletEntry:data.getAsJsonArray("wallets")){
+                    var wallet=walletEntry.getAsJsonObject();
+                    if(wallet.get("id").getAsString().equals(selectedCurrency(chosen))){detail+=" · "+wallet.get("points").getAsInt()+" available";break;}
+                }
                 if(!mastered(chosen)&&chosen.has("required_invested_ranks"))detail+=" | Path ranks "+chosen.get("invested_ranks").getAsLong()+"/"+chosen.get("required_invested_ranks").getAsInt();
                 line(g,title(chosen,selection)+" | "+detail,12,y,width-24,0xFFF0D997);
                 line(g,chosen.has("description")?chosen.get("description").getAsString():"",12,y+11,width-24,0xFFD0CCDD);
@@ -312,7 +315,8 @@ public final class ProgressionScreen extends Screen {
                                 label(source.get("system").getAsString())+": "+
                                 source.get("owned").getAsInt()+"/"+source.get("max_ranks").getAsInt()+
                                 " ranks, "+source.get("price").getAsInt()+" pts/rank"));
-                        if(!mastered(n)&&!reward(n)&&n.get("required_rank").getAsInt()>1)tooltip.add(Component.literal(n.has("external_reward")?"Requires native Astral mastery":"Level: "+n.get("level_system").getAsString()+" "+n.get("required_rank").getAsInt()));
+                        if(!mastered(n)&&!reward(n)&&n.has("external_reward"))tooltip.add(Component.literal("Requires native Astral mastery"));
+                        else if(!mastered(n)&&!reward(n)&&n.get("required_rank").getAsInt()>1)tooltip.add(Component.literal("Level: "+n.get("level_system").getAsString()+" "+n.get("required_rank").getAsInt()));
                         if(n.has("required_invested_ranks"))tooltip.add(Component.literal("Path ranks invested: "+n.get("invested_ranks").getAsLong()+" / "+n.get("required_invested_ranks").getAsInt()));
                         if(!strings(n,"requires").isEmpty())tooltip.add(Component.literal("All: "+String.join(", ",strings(n,"requires").stream().map(ProgressionScreen::label).toList())));
                         if(!strings(n,"requires_any").isEmpty())tooltip.add(Component.literal("Any: "+String.join(", ",strings(n,"requires_any").stream().map(ProgressionScreen::label).toList())));
