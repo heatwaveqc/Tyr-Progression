@@ -218,7 +218,7 @@ public final class ProgressionMenuNetwork {
                 item.addProperty("invested_ranks",invested);
             }
             item.addProperty("eligible",PathRegistry.skillEligible(player,pathId,skill.id()));
-            item.addProperty("auto", !skill.autoRanks().isEmpty());
+            item.addProperty("auto", !skill.autoRanks().isEmpty() || !PathRegistry.config().achievements().getOrDefault(new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id()),java.util.List.of()).isEmpty());
             var binding=PathRegistry.config().skills().get(new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id()));
             item.addProperty("currency",binding.currency().id());
             item.addProperty("permanent",binding.permanent());
