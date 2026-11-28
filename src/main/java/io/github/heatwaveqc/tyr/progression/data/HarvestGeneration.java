@@ -171,7 +171,7 @@ public final class HarvestGeneration {
     }
     private static String readableId(String id){
         String[] parts=id.split(":",2);String name=parts[parts.length-1].replace('_',' ').replace('/',' ');
-        return parts.length==2&&!parts[0].equals("minecraft")?name+" ("+parts[0].replace('_',' ')+")":name;
+        return parts.length==2&&!parts[0].equals("minecraft")?parts[0].replace('_',' ')+" "+name:name;
     }
     private static String title(String prefix,String tool){
         String name=readableId(tool);String title=prefix+java.util.Arrays.stream(name.split(" ")).filter(s->!s.isBlank()).map(s->Character.toUpperCase(s.charAt(0))+s.substring(1)).collect(java.util.stream.Collectors.joining(" "));
