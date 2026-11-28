@@ -414,7 +414,7 @@ public final class ProgressionScreen extends Screen {
         if(mx<x||mx>=x+w||my<y||my>=y+h)return true;
         if(my>=y+h-23&&my<y+h-6){
             if(mx<x+w/2){closeChoice();return true;}
-            if(confirmable()){choicePending=true;PacketDistributor.sendToServer(new ProgressionMenuNetwork.Mutate(pathId,"buy",choiceCandidate,choiceCurrency));}return true;
+            if(confirmable()){choicePending=true;PacketDistributor.sendToServer(new ProgressionMenuNetwork.Mutate(pathId,"choose",choiceCandidate,choiceCurrency));}return true;
         }
         if(choicePending)return true;
         if(my>=y+h-40&&my<y+h-28){var sources=purchaseSources(nodes.get(choiceCandidate));if(sources.size()>1){for(int i=0;i<sources.size();i++)if(sources.get(i).get("system").getAsString().equals(choiceCurrency)){choiceCurrency=sources.get((i+1)%sources.size()).get("system").getAsString();break;}}return true;}
