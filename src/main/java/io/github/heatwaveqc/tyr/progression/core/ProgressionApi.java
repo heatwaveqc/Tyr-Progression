@@ -392,7 +392,10 @@ public final class ProgressionApi {
                 next=ChannelEngine.ownership(next,path,state,PathRegistry.config());
             }
         }
-        if (next != ledger) player.setData(ProgressionAttachments.LEDGER.get(),next);
+        if (next != ledger) {
+            player.setData(ProgressionAttachments.LEDGER.get(),next);
+            io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.committed(player,ledger,next);
+        }
         // Notifications follow committed server-side state; they never issue XP.
         if(progressNotice!=null)
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(progressNotice.message()),true);
@@ -477,6 +480,7 @@ public final class ProgressionApi {
     private static boolean publishAward(ServerPlayer player,Ledger prior,Ledger next){
         if(next==prior)return false;
         player.setData(ProgressionAttachments.LEDGER.get(),next);
+        io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.committed(player,prior,next);
         return true;
     }
 
