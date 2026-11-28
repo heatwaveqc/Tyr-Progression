@@ -19,6 +19,19 @@ import net.minecraft.world.level.Level;
 public final class WeightGarmentRecipe extends CustomRecipe {
     private static final TagKey<Item> NUGGET=lead("nuggets/lead"), INGOT=lead("ingots/lead"), BLOCK=lead("storage_blocks/lead");
     private static TagKey<Item> lead(String id){return TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("c",id));}
+    public static TagKey<Item> leadTag(TrainingWeight tier){
+        return switch(tier){
+            case LIGHT -> NUGGET;
+            case HEAVY -> INGOT;
+            case EXTREME -> BLOCK;
+            case NORMAL -> throw new IllegalArgumentException("Normal is not an upgrade");
+        };
+    }
+    public static TrainingWeight leadTier(ItemStack stack){
+        int count=(stack.is(NUGGET)?1:0)+(stack.is(INGOT)?1:0)+(stack.is(BLOCK)?1:0);
+        return count!=1?TrainingWeight.NORMAL:stack.is(BLOCK)?TrainingWeight.EXTREME:
+                stack.is(INGOT)?TrainingWeight.HEAVY:TrainingWeight.LIGHT;
+    }
     public WeightGarmentRecipe(CraftingBookCategory category){super(category);}
     private record Match(ItemStack garment,TrainingWeight tier){}
     private static Match match(CraftingInput input){
@@ -32,9 +45,8 @@ public final class WeightGarmentRecipe extends CustomRecipe {
                 garment=stack;
             }else{
                 if(tier!=TrainingWeight.NORMAL)return null;
-                int count=(stack.is(NUGGET)?1:0)+(stack.is(INGOT)?1:0)+(stack.is(BLOCK)?1:0);
-                if(count!=1)return null;
-                tier=stack.is(BLOCK)?TrainingWeight.EXTREME:stack.is(INGOT)?TrainingWeight.HEAVY:TrainingWeight.LIGHT;
+                tier=leadTier(stack);
+                if(tier==TrainingWeight.NORMAL)return null;
             }
         }
         if(garment.isEmpty()||!WeightedClothing.tier(garment).canUpgradeTo(tier))return null;

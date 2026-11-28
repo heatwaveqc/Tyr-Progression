@@ -87,6 +87,19 @@ public final class ClothingItems {
         return Map.copyOf(sets);
     }
 
+    /** Registry-order-independent catalog for optional recipe browser integration. */
+    public static List<ClothingItem> trainingGarments(){
+        var result=new ArrayList<ClothingItem>();
+        for(var style:MartialGarmentStyle.values()){
+            var set=MARTIAL.get(style);
+            result.add(set.upper().get());
+            result.add(set.lower().get());
+        }
+        result.add(TRAINING_HEADBAND.get());
+        result.add(TRAINING_SLIPPERS.get());
+        return List.copyOf(result);
+    }
+
     public static Optional<MartialGarmentStyle> martialStyle(ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
         for (var entry : MARTIAL.entrySet()) {

@@ -19,6 +19,8 @@ public final class TartanCrafting {
             Items.LIGHT_GRAY_WOOL, Items.CYAN_WOOL, Items.PURPLE_WOOL, Items.BLUE_WOOL,
             Items.BROWN_WOOL, Items.GREEN_WOOL, Items.RED_WOOL, Items.BLACK_WOOL);
 
+    public static List<Item> woolItems() { return WOOL; }
+
     public static int dyeId(ItemStack stack) {
         if (stack.isEmpty()) return TartanPalette.EMPTY;
         int id = WOOL.indexOf(stack.getItem());

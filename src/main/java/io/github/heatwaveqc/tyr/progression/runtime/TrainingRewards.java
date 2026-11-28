@@ -42,14 +42,13 @@ public final class TrainingRewards {
                 rates.system(),"tyr_progression:training_"+category,receipt,nominal,fixed);
     }
 
-    private static void batch(ServerPlayer player,String category,boolean verifiedPhysical,
+    private static void batch(ServerPlayer player,String category,BigDecimal physicalMultiplier,
                               java.util.function.Function<TrainingXpSpec,BigDecimal> nominal) {
-        var weight=WeightedClothing.equipped(player);
         var candidates=new java.util.ArrayList<io.github.heatwaveqc.tyr.progression.data.XpSourceRouting.Candidate>();
         for(var row:PathRegistry.trainingXp().entrySet()){
             if(!eligible(player,row.getKey()))continue;
             var rates=row.getValue();
-            candidates.add(candidate(rates,category,weight.nominal(nominal.apply(rates),verifiedPhysical,false),false,null));
+            candidates.add(candidate(rates,category,nominal.apply(rates).multiply(physicalMultiplier),false,null));
         }
         ProgressionApi.awardSourceBatch(player,"training:"+UUID.randomUUID(),candidates);
     }
@@ -57,11 +56,21 @@ public final class TrainingRewards {
         mining(player,hardness,false);
     }
     public static void mining(ServerPlayer player,double hardness,boolean verifiedPhysical) {
-        batch(player,"mining",verifiedPhysical,rates->rates.mining(hardness));
+        mining(player,hardness,verifiedPhysical?physicalMultiplier(player):BigDecimal.ONE);
+    }
+    static BigDecimal physicalMultiplier(ServerPlayer player){
+        return player==null?BigDecimal.ONE:WeightedClothing.equipped(player).multiplier();
+    }
+    static void mining(ServerPlayer player,double hardness,BigDecimal capturedMultiplier){
+        batch(player,"mining",capturedMultiplier,rates->rates.mining(hardness));
     }
     public static void sprint(ServerPlayer player,long fullBlocks) {
         if(fullBlocks<=0)return;
-        batch(player,"sprint",true,rates->rates.sprint().multiply(BigDecimal.valueOf(fullBlocks)));
+        sprint(player,fullBlocks,physicalMultiplier(player));
+    }
+    static void sprint(ServerPlayer player,long fullBlocks,BigDecimal capturedMultiplier){
+        if(fullBlocks<=0)return;
+        batch(player,"sprint",capturedMultiplier,rates->rates.sprint().multiply(BigDecimal.valueOf(fullBlocks)));
     }
     public static void kill(ServerPlayer player,double baselineHealth,
                             CombatProof proof,boolean directFistFinisher,long tick) {
@@ -69,7 +78,7 @@ public final class TrainingRewards {
     }
     public static void kill(ServerPlayer player,double baselineHealth,
                             CombatProof proof,boolean directFistFinisher,long tick,boolean verifiedPhysical) {
-        batch(player,"combat",verifiedPhysical,rates->rates.kill(baselineHealth,directFistFinisher &&
+        batch(player,"combat",verifiedPhysical?physicalMultiplier(player):BigDecimal.ONE,rates->rates.kill(baselineHealth,directFistFinisher &&
                 proof.strict(player.getUUID().toString(),tick,rates.strictWindow())));
     }
 }

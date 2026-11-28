@@ -22,6 +22,8 @@ repositories {
 }
 dependencies {
     compileOnly('maven.modrinth:jade:15.10.6+neoforge') { transitive = false }
+    // Exact live EMI pin (5sIPA1To); discovered only by EMI, never bundled/required.
+    compileOnly('maven.modrinth:fRiHVvU7:5sIPA1To') { transitive = false }
     testImplementation 'com.google.code.gson:gson:2.11.0'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
