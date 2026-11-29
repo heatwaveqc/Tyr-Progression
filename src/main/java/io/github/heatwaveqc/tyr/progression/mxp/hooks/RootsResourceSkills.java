@@ -21,7 +21,7 @@ public final class RootsResourceSkills {
     private static final Map<Object,Float> OWNED=Collections.synchronizedMap(new WeakHashMap<>());
     public static boolean supported(){
         return ModList.get().getModContainerById("rootsclassic")
-            .filter(c->c.getModInfo().getVersion().toString().equals("1.5.10")).isPresent();
+            .filter(c->c.getModInfo().getVersion().toString().equals("1.21.1-1.5.10")).isPresent();
     }
     public static void regen(LivingEntity entity,Object attachment,float target,Consumer<Float> nativeSet){
         if(!(entity instanceof ServerPlayer p)||!supported()){nativeSet.accept(target);return;}
