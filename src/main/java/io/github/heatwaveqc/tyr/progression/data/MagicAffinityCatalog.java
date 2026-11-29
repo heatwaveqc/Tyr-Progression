@@ -10,11 +10,11 @@ import java.util.Set;
  * Membership is classification only: no authority to charge, award, damage or heal. */
 public final class MagicAffinityCatalog {
     private MagicAffinityCatalog(){}
-    private static final Set<String> KINDS=Set.of("school","spell","glyph","focus","ritual","ability","effect","program_action","payload_source","spirit_aspect");
+    private static final Set<String> KINDS=Set.of("school","spell","glyph","focus","ritual","ability","effect","program_action","payload_source","spirit_aspect","provider");
     private static boolean validId(String id){return id!=null&&id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");}
     public record Action(String kind,String id){
         public Action {
-            if(!KINDS.contains(kind)||!validId(id))throw new IllegalArgumentException("Invalid magic action "+kind+" "+id);
+            if(!KINDS.contains(kind)||!validId(id)||("provider".equals(kind)&&!id.endsWith(":magic")))throw new IllegalArgumentException("Invalid magic action "+kind+" "+id);
         }
     }
     public static Map<Action,Set<String>> read(Map<String,JsonElement> files){
@@ -41,6 +41,13 @@ public final class MagicAffinityCatalog {
     public static Set<String> tagsFor(Map<Action,Set<String>> catalog,Iterable<Action> actions){
         var result=new HashSet<String>();
         for(var action:actions)result.addAll(tags(catalog,action));
+        return Set.copyOf(result);
+    }
+    /** Provider-wide default is explicit, not inferred from namespace, item or payer.
+     * Call only at a verified magical action boundary with the originating provider. */
+    public static Set<String> tagsForProvider(Map<Action,Set<String>> catalog,String provider,Iterable<Action> actions){
+        var result=new HashSet<>(tagsFor(catalog,actions));
+        if(provider!=null)result.addAll(tags(catalog,new Action("provider",provider+":magic")));
         return Set.copyOf(result);
     }
     public static Set<String> tags(Map<Action,Set<String>> catalog,Action action){

@@ -26,6 +26,10 @@ public final class MagicAffinityRegistry extends SimpleJsonResourceReloadListene
     }
     public static Set<String> tags(MagicAffinityCatalog.Action action){return MagicAffinityCatalog.tags(active,action);}
     public static Set<String> tagsFor(Iterable<MagicAffinityCatalog.Action> actions){return MagicAffinityCatalog.tagsFor(active,actions);}
+    /** Origin must be a verified magical provider, never a payer or arbitrary item namespace. */
+    public static Set<String> tagsForProvider(String provider,Iterable<MagicAffinityCatalog.Action> actions){
+        return MagicAffinityCatalog.tagsForProvider(active,provider,actions);
+    }
     public static boolean damageHas(DamageSource source,ResourceLocation affinity){
         return source!=null&&affinity!=null&&affinity.getPath().startsWith("magic/")&&
             source.is(TagKey.create(Registries.DAMAGE_TYPE,affinity));

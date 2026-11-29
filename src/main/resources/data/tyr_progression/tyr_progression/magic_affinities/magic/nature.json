@@ -8,6 +8,18 @@
     {
       "kind": "school",
       "id": "goety:wild"
+    },
+    {
+      "kind": "provider",
+      "id": "totemic:magic"
+    },
+    {
+      "kind": "provider",
+      "id": "botania:magic"
+    },
+    {
+      "kind": "provider",
+      "id": "rootsclassic:magic"
     }
   ]
 }

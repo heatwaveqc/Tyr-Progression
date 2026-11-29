@@ -8,6 +8,14 @@
     {
       "kind": "payload_source",
       "id": "primalmagick:blood"
+    },
+    {
+      "kind": "provider",
+      "id": "neovitae:magic"
+    },
+    {
+      "kind": "provider",
+      "id": "mahoutsukai:magic"
     }
   ]
 }

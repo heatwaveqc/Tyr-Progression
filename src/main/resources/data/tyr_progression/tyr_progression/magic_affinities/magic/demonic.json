@@ -8,6 +8,18 @@
     {
       "kind": "spirit_aspect",
       "id": "malum:infernal"
+    },
+    {
+      "kind": "focus",
+      "id": "goety:killing_focus"
+    },
+    {
+      "kind": "spirit_aspect",
+      "id": "malum:wicked"
+    },
+    {
+      "kind": "provider",
+      "id": "occultism:magic"
     }
   ]
 }

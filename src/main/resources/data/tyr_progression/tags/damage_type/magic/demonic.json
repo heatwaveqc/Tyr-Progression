@@ -16,6 +16,10 @@
     {
       "id": "goety:indirect_hellfire",
       "required": false
+    },
+    {
+      "id": "goety:death",
+      "required": false
     }
   ]
 }

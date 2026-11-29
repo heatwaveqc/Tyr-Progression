@@ -8,6 +8,10 @@
     {
       "kind": "payload_source",
       "id": "primalmagick:moon"
+    },
+    {
+      "kind": "provider",
+      "id": "astralsorcery:magic"
     }
   ]
 }
