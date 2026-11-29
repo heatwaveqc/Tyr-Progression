@@ -212,9 +212,12 @@ public final class MxpCastHooks {
     private static void deliver(Cast cast, double firstPool, double actuallySpent) {
         if (!MxpPlayerPolicy.eligible(cast.player) || !Double.isFinite(firstPool) || firstPool <= 0) return;
         try {
-            MxpService.resource(cast.player, cast.origin == MxpManaProbe.Origin.ARS
+            MagicAffinityReceipts.resource(cast.player, cast.origin == MxpManaProbe.Origin.ARS
                     ? "ars_nouveau:spell" : "irons_spellbooks:spell",
-                    cast.tx, cast.originalCost, firstPool, actuallySpent);
+                    cast.tx, cast.originalCost, firstPool, actuallySpent,
+                    cast.origin == MxpManaProbe.Origin.ARS ? NativeMagicIdentity.ars(cast.context) :
+                        NativeMagicIdentity.iron(MxpReflect.field(cast.context,"spell")!=null?MxpReflect.field(cast.context,"spell"):cast.context,
+                            io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence.PAID_EFFECT_RETURN));
         } catch (RuntimeException e) {
             MxpMod.LOGGER.warn("MXP spell observation rejected: {}", e.toString(), e);
         }
