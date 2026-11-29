@@ -20,6 +20,38 @@
     {
       "kind": "provider",
       "id": "occultism:magic"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/summon_demon"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/summon_imp"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/infuse_infernal"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/curse_of_insanity"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/curse_of_overheating"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/curse_of_misfortune"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/curse_of_sinking"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/corrupt_poppet"
     }
   ]
 }

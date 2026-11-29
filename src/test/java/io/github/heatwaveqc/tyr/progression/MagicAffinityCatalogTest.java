@@ -76,6 +76,35 @@ class MagicAffinityCatalogTest {
         assertTrue(MagicAffinityCatalog.tags(catalog,new Action("spell","occultism:unknown")).isEmpty());
         assertThrows(IllegalArgumentException.class,()->new Action("provider","occultism:all"));
     }
+    @Test void witchyProvidersAndUnicornNativeElements()throws Exception{
+        var files=new HashMap<String,JsonElement>();
+        for(String tag:Set.of("light","nature","frost","water","fire","storm","witchy","blood","lunar","solar","demonic","curse","arcane","spirit")){
+            files.put("tyr_progression:magic/"+tag,resource("/data/tyr_progression/tyr_progression/magic_affinities/magic/"+tag+".json"));
+        }
+        var catalog=MagicAffinityCatalog.read(files);
+        for(String provider:java.util.List.of("witchery","enchanted","hexerei"))
+            assertEquals(Set.of("tyr_progression:magic/witchy"),MagicAffinityCatalog.tagsForProvider(catalog,provider,java.util.List.of()));
+        assertEquals(Set.of("tyr_progression:magic/witchy","tyr_progression:magic/blood"),
+            MagicAffinityCatalog.tagsForProvider(catalog,"witchery",java.util.List.of(new Action("ability","witchery:drink_blood"))));
+        assertEquals(Set.of("tyr_progression:magic/witchy","tyr_progression:magic/lunar","tyr_progression:magic/curse"),
+            MagicAffinityCatalog.tagsForProvider(catalog,"witchery",java.util.List.of(new Action("ritual","witchery:ritual/curse_of_the_wolf"))));
+        assertEquals(Set.of("tyr_progression:magic/witchy","tyr_progression:magic/demonic"),
+            MagicAffinityCatalog.tagsForProvider(catalog,"witchery",java.util.List.of(new Action("ritual","witchery:ritual/summon_demon"))));
+        for(String id:java.util.List.of("rainbow_bridge","light_flash","guiding_light","light_blast","light_shield","rainbow_vision","rainbow_starfall"))
+            assertEquals(Set.of("tyr_progression:magic/light"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
+        for(String id:java.util.List.of("vine_manipulation","plant_growth","plant_resizing","vine_barrier","butterfly_vision"))
+            assertEquals(Set.of("tyr_progression:magic/nature"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
+        for(String id:java.util.List.of("ground_freeze","ice_blast","ice_wall","ice_slide","time_freeze"))
+            assertEquals(Set.of("tyr_progression:magic/frost"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
+        for(String id:java.util.List.of("water_creation","water_manipulation","water_shield","bubble"))
+            assertEquals(Set.of("tyr_progression:magic/water"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
+        for(String id:java.util.List.of("fireball","heated_hooves","fire_wall","fire_pillar","fiery_speed"))
+            assertEquals(Set.of("tyr_progression:magic/fire"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
+        for(String id:java.util.List.of("lightning_strike","weather_manipulation","tornado","thunder_shockwave","flying_lightning"))
+            assertEquals(Set.of("tyr_progression:magic/storm"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
+        assertTrue(MagicAffinityCatalog.tagsForProvider(catalog,"unicornacademy",java.util.List.of()).isEmpty());
+        assertTrue(MagicAffinityCatalog.tagsForProvider(catalog,"swem",java.util.List.of()).isEmpty());
+    }
     @Test void badKindsWildcardsAndDuplicateMembersRejected(){
         assertThrows(IllegalArgumentException.class,()->new Action("mod","goety:all"));
         assertThrows(IllegalArgumentException.class,()->new Action("spell","goety:*"));

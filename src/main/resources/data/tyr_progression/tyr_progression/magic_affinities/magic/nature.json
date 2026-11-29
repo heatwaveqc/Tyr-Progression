@@ -20,6 +20,26 @@
     {
       "kind": "provider",
       "id": "rootsclassic:magic"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:vine_manipulation"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:plant_growth"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:plant_resizing"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:vine_barrier"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:butterfly_vision"
     }
   ]
 }

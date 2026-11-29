@@ -16,6 +16,22 @@
     {
       "kind": "spirit_aspect",
       "id": "malum:aqueous"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:water_creation"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:water_manipulation"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:water_shield"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:bubble"
     }
   ]
 }

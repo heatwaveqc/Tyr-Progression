@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "values": [
+    {
+      "kind": "provider",
+      "id": "witchery:magic"
+    },
+    {
+      "kind": "provider",
+      "id": "enchanted:magic"
+    },
+    {
+      "kind": "provider",
+      "id": "hexerei:magic"
+    }
+  ]
+}

@@ -8,6 +8,26 @@
     {
       "kind": "school",
       "id": "ars_nouveau:fire"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:fireball"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:heated_hooves"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:fire_wall"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:fire_pillar"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:fiery_speed"
     }
   ]
 }

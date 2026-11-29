@@ -8,6 +8,26 @@
     {
       "kind": "school",
       "id": "goety:storm"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:lightning_strike"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:weather_manipulation"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:tornado"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:thunder_shockwave"
+    },
+    {
+      "kind": "ability",
+      "id": "unicornacademy:flying_lightning"
     }
   ]
 }

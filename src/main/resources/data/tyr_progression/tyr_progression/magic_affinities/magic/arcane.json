@@ -84,6 +84,30 @@
     {
       "kind": "glyph",
       "id": "ars_nouveau:glyph_ender_chest"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/teleport_taglock_to_waystone"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/teleport_owner_to_waystone"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/push_mobs"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/pull_mobs"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/mirror_pair"
+    },
+    {
+      "kind": "ritual",
+      "id": "witchery:ritual/infuse_otherwhere"
     }
   ]
 }
