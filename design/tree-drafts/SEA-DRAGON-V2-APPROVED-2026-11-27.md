@@ -70,7 +70,7 @@ Owner-approved development targets 2026-11-28: Aquatic Communion unlocks upon de
 
 | Entitlement | Challenge | Design target |
 |---|---|---|
-| Aquatic Communion | Personally defeat an Elder Guardian as Sea Dragon | Neutrality with eligible aquatic creatures. Approved scope: ordinary Guardians, Drowned and eligible tagged aquatic mobs; exclude bosses, preserve retaliation and encounter rules. Exact tag review pending. |
+| Aquatic Communion | Personally defeat an Elder Guardian as Sea Dragon | Neutrality with eligible aquatic creatures. Approved scope: #tyr_progression:aquatic, with the shared affinity policy's boss/story/forced-encounter, commanded-defender and retaliation exceptions. Includes ordinary Guardians and Drowned. Retaliation lasts 600 ticks (30 seconds) under the shared policy; membership is data-driven, not inferred from ocean location. Preserve native ownership and PvP rules. |
 | Ocean Leap I | Enter Nether as Sea Dragon | Water breach target 2 blocks above surface |
 | Ocean Leap II | Enter End as Sea Dragon | Water breach target 4 blocks above surface |
 | Ocean Leap III | Resolve Ender Dragon relationship through native blessing | Water breach target 8 blocks above surface |
@@ -83,7 +83,7 @@ Native Dragon Survival abilities remain native, not bought again in Progression:
 ## Development target acceptance
 
 - Paid tree: exactly 14 skills, 100 one-point ranks, including +100 intrinsic Luck and growth-gated +92 HP/rank Vitality.
-- Free challenge tree: five entitlements across three skills. Verify personal Elder Guardian kill unlocks eligible aquatic neutrality without boss immunity; Nether/End/native blessing unlock sequential 2/4/8-block surface breaches without extra hotkeys; personal Cornelia kill unlocks swimming natural melee Slowness II for 60 ticks, refreshed rather than stacked. No Wakebreaker. Preserve native flight/curse and Spin.
+- Free challenge tree: five entitlements across three skills. Verify personal Elder Guardian kill unlocks canonical #tyr_progression:aquatic neutrality with shared affinity exceptions, without boss immunity; Nether/End/native blessing unlock sequential 2/4/8-block surface breaches without extra hotkeys; personal Cornelia kill unlocks swimming natural melee Slowness II for 60 ticks, refreshed rather than stacked. No Wakebreaker. Preserve native flight/curse and Spin.
 - No outstanding owner decisions for this enumerated scope. Technical dependencies remain: generic engine predicates/effects, exact registry and provider verification, runtime caps and acceptance. Do not treat documentation approval as authorization to implement engine code in this branch.
 
 ## Provenance and handoff
