@@ -14,9 +14,6 @@ public final class CurioSlotRuntime {
     public static final String SPELLBOOK = "spellbook";
     public static final ResourceLocation FIRST_BOOK = ResourceLocation.fromNamespaceAndPath("tyr_progression", "first_spellbook");
     private CurioSlotRuntime() {}
-    public static int spellbookCapacity(boolean acquired, int paid) {
-        return acquired ? 1 + Math.clamp(paid, 0, 2) : 0;
-    }
     private static boolean acquired(ServerPlayer player) {
         var server = player.getServer();
         if (server == null) return false;
@@ -37,7 +34,7 @@ public final class CurioSlotRuntime {
             if (amount > 0) desired.put(slot, modifier("effect/" + active.id(), amount));
         }
         if (ModList.get().isLoaded("irons_spellbooks")) {
-            int total = spellbookCapacity(acquired(player), paidBooks);
+            int total = io.github.heatwaveqc.tyr.progression.foundation.CurioCapacityMath.spellbookCapacity(acquired(player), paidBooks);
             if (total > 0) desired.put(SPELLBOOK, modifier("spellbook", total));
         }
         CurioAccess.reconcile(player, desired);
