@@ -136,7 +136,7 @@ public final class MxpCastHooks {
             Object quote=MxpReflect.field(plan,"quote");
             if(quote==null||quote!=MxpReflect.call(attempt,"quote")||
                 !"COMPLETED".equals(String.valueOf(MxpReflect.call(attempt,"state"))))return;
-            double debit = settledMana("ARS_MANA",quote,MxpReflect.call(attempt,"paidLegs"));
+            double debit = settledMana("ARS_MANA",quote,MxpReflect.call(attempt,"paidLegs"),MxpReflect.call(attempt,"movements"));
             double nominal = MxpReflect.number(MxpReflect.call(MxpReflect.call(context, "getSpell"), "getCost"));
             if (!PaymentReceiptPolicy.positive(debit) || !PaymentReceiptPolicy.positive(nominal)) return;
             deliver(new Cast(sp, nominal, Double.NaN, MxpManaProbe.Origin.ARS,
@@ -168,7 +168,7 @@ public final class MxpCastHooks {
             Object refunded = MxpReflect.call(payment, "refunded");
             if (!(refunded instanceof java.util.Collection<?> refunds) || !refunds.isEmpty()) return;
             Object quote=MxpReflect.field(frame,"quote");
-            double debit = settledMana("IRONS_MANA",quote,MxpReflect.call(payment,"debited"));
+            double debit = settledMana("IRONS_MANA",quote,MxpReflect.call(payment,"debited"),MxpReflect.call(payment,"movements"));
             Object origin = MxpReflect.call(quote, "origin");
             if (!"IRONS_MANA".equals(String.valueOf(MxpReflect.call(origin, "unit")))) return;
             double nominal = MxpReflect.number(MxpReflect.call(origin, "amount"));
@@ -185,12 +185,18 @@ public final class MxpCastHooks {
     }
 
     /** Verify paid typed legs against the actual latched quote, not the currently visible mana pool. */
-    private static double settledMana(String expectedOrigin,Object quote,Object paid){
+    private static double settledMana(String expectedOrigin,Object quote,Object paid,Object rawMoves){
         Object origin=MxpReflect.call(quote,"origin");
         if(!expectedOrigin.equals(String.valueOf(MxpReflect.call(origin,"unit"))))return 0;
         var quoted=typedLegs(MxpReflect.call(quote,"legs"));
         var actual=typedLegs(paid);
-        return io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.settledMana(quoted,actual);
+        if(!(rawMoves instanceof Iterable<?> iterable))return 0;
+        var moves=new java.util.ArrayList<io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.Movement>();
+        for(Object move:iterable)moves.add(new io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.Movement(
+            MxpReflect.number(MxpReflect.call(move,"before")),MxpReflect.number(MxpReflect.call(move,"requested")),
+            MxpReflect.number(MxpReflect.call(move,"after")),MxpReflect.number(MxpReflect.call(move,"reported")),
+            MxpReflect.call(move,"error")==null&&Boolean.TRUE.equals(MxpReflect.call(move,"known"))));
+        return io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.settledMana(quoted,actual,moves);
     }
     private static java.util.List<io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.Leg> typedLegs(Object legs){
         if(!(legs instanceof Iterable<?> iterable))return null;

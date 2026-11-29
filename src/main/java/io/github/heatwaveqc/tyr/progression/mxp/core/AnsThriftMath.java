@@ -22,18 +22,28 @@ public final class AnsThriftMath {
     }
 
     public record Leg(String unit,double amount){}
-    /** Require matching positive typed legs (including split payments); zero legs may be omitted.
-     * Native floating-point resource writes permit a small numerical tolerance, never a different payer. */
-    public static double settledMana(List<Leg> quote,List<Leg> paid){
-        var expected=totals(quote);
-        var actual=totals(paid);
-        if(expected==null||actual==null||!expected.keySet().equals(actual.keySet()))return 0;
-        double total=0;
-        for(var entry:expected.entrySet()){
-            double amount=actual.get(entry.getKey());
-            if(Math.abs(amount-entry.getValue())>Math.max(1e-6,Math.ulp((float)entry.getValue().doubleValue())*2.0))return 0;
-            total+=amount;
+    public record Movement(double before,double requested,double after,double reported,boolean clean){}
+    /** Mirror ANS 3.3.5 ResourceAccess.acceptsDebit and BridgeResourceAccess subtraction.
+     * Iron is float-backed; the native actual debit need not equal the nominal integer quote. */
+    public static double settledMana(List<Leg> quote,List<Leg> paid,List<Movement> moves){
+        if(quote==null||moves==null||quote.size()!=moves.size())return 0;
+        var expected=new ArrayList<Leg>();
+        for(int i=0;i<quote.size();i++){
+            Leg leg=quote.get(i);Movement move=moves.get(i);
+            if(leg==null||!mana(leg.unit())||!Double.isFinite(leg.amount())||leg.amount()<0||
+                move==null||!move.clean()||!Double.isFinite(move.before())||!Double.isFinite(move.after())||
+                !Double.isFinite(move.reported())||move.reported()<0||move.before()<leg.amount()||
+                move.requested()!=leg.amount())return 0;
+            double after="IRONS_MANA".equals(leg.unit())?
+                (double)((float)move.before()-(float)leg.amount()):move.before()-leg.amount();
+            double debit=move.before()-move.after();
+            if(move.after()!=after||debit<0||(leg.amount()>0&&(debit<=0||move.reported()<=0)))return 0;
+            expected.add(new Leg(leg.unit(),debit));
         }
+        var measured=totals(expected);
+        var actual=totals(paid);
+        if(measured==null||actual==null||!measured.equals(actual))return 0;
+        double total=actual.values().stream().mapToDouble(Double::doubleValue).sum();
         return Double.isFinite(total)?total:0;
     }
     private static java.util.Map<String,Double> totals(List<Leg> legs){
