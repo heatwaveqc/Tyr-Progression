@@ -34,6 +34,9 @@ public final class HoverRuntime {
         Integer until=INTERRUPTED.get(p);
         if(until!=null&&p.tickCount<until)return false;
         if(until!=null)INTERRUPTED.remove(p);
+        return ownsHover(p);
+    }
+    private static boolean ownsHover(ServerPlayer p){
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
             &&!(p instanceof net.neoforged.neoforge.common.util.FakePlayer)
             &&EffectRuntime.active(p).stream().anyMatch(a->a.effect().type().equals("surface_hover"));
@@ -67,7 +70,9 @@ public final class HoverRuntime {
         return p instanceof ServerPlayer s?granted(s):p.level().isClientSide()&&ClientPowerSnapshot.active(p,POWER);
     }
     public static boolean hovering(Player p){
-        return permitted(p)&&pose(p)&&Double.isFinite(gap(p));
+        if(!permitted(p)||!pose(p))return false;
+        double gap=gap(p);
+        return Double.isFinite(gap)&&(gap>=HEIGHT||p.level().noCollision(p,p.getBoundingBox().move(0,HEIGHT-gap,0)));
     }
     private static void tick(PlayerTickEvent.Post event){
         Player p=event.getEntity();
@@ -76,10 +81,12 @@ public final class HoverRuntime {
         if(p instanceof ServerPlayer s)updateSpeed(s,active);
         if(!active)return;
         double error=HEIGHT-gap(p);
-        double lift=Math.max(-0.12,Math.min(0.16,error*0.45+0.075));
+        double lift=Math.max(-0.12,Math.min(0.16,error*0.45));
         if(lift>0&&!p.level().noCollision(p,p.getBoundingBox().move(0,lift,0)))return;
         var velocity=p.getDeltaMovement();
         p.setDeltaMovement(velocity.x,lift,velocity.z);
+        // Reset only already-small fall distance while supported; never catch a damaging fall.
+        p.fallDistance=0;
         // Native collision, jump, damage and movement validation remain active.
     }
     private static void updateSpeed(ServerPlayer p,boolean hovering){
@@ -93,7 +100,7 @@ public final class HoverRuntime {
         if(next>0)attribute.addTransientModifier(new AttributeModifier(SPEED,next,AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
     private static void knockback(LivingKnockBackEvent event){
-        if(event.isCanceled()||event.getStrength()<=0||!(event.getEntity() instanceof ServerPlayer p)||!granted(p))return;
+        if(event.isCanceled()||event.getStrength()<=0||!(event.getEntity() instanceof ServerPlayer p)||!ownsHover(p))return;
         INTERRUPTED.put(p,p.tickCount+40);
         updateSpeed(p,false);
         PassivePowers.reconcile(p,true);
