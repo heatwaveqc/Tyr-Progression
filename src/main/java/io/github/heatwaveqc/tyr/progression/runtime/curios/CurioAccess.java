@@ -72,6 +72,9 @@ public final class CurioAccess {
                 && (boolean) api.active.invoke(inventory, slot, index);
         } catch (ReflectiveOperationException | RuntimeException e) { report(e); return false; }
     }
+    private static boolean same(AttributeModifier a, AttributeModifier b) {
+        return a.id().equals(b.id()) && a.amount() == b.amount() && a.operation() == b.operation();
+    }
     /** Reconcile only this engine's namespaced modifiers, never external provider grants. */
     @SuppressWarnings("unchecked")
     public static void reconcile(LivingEntity entity, Multimap<String, AttributeModifier> desired) {
@@ -87,10 +90,10 @@ public final class CurioAccess {
             existing.entries().forEach(entry -> {
                 ResourceLocation id = entry.getValue().id();
                 if (id.getNamespace().equals("tyr_progression") && id.getPath().startsWith("curio_capacity/")
-                    && !desired.containsEntry(entry.getKey(), entry.getValue())) remove.put(entry.getKey(), entry.getValue());
+                    && desired.get(entry.getKey()).stream().noneMatch(wanted -> same(wanted, entry.getValue()))) remove.put(entry.getKey(), entry.getValue());
             });
             desired.entries().forEach(entry -> {
-                if (!existing.containsEntry(entry.getKey(), entry.getValue())) add.put(entry.getKey(), entry.getValue());
+                if (existing.get(entry.getKey()).stream().noneMatch(old -> same(old, entry.getValue()))) add.put(entry.getKey(), entry.getValue());
             });
             if (!remove.isEmpty()) api.remove.invoke(inventory, remove);
             if (!add.isEmpty()) api.add.invoke(inventory, add);
