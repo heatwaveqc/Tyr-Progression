@@ -4,6 +4,18 @@
     {
       "kind": "school",
       "id": "goety:abyss"
+    },
+    {
+      "kind": "school",
+      "id": "ars_nouveau:water"
+    },
+    {
+      "kind": "payload_source",
+      "id": "primalmagick:sea"
+    },
+    {
+      "kind": "spirit_aspect",
+      "id": "malum:aqueous"
     }
   ]
 }

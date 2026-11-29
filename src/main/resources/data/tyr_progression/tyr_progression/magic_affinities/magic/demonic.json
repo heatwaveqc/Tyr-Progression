@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "values": []
+  "values": [
+    {
+      "kind": "payload_source",
+      "id": "primalmagick:infernal"
+    },
+    {
+      "kind": "spirit_aspect",
+      "id": "malum:infernal"
+    }
+  ]
 }

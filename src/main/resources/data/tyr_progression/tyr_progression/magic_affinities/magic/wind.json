@@ -4,6 +4,18 @@
     {
       "kind": "school",
       "id": "goety:wind"
+    },
+    {
+      "kind": "school",
+      "id": "ars_nouveau:air"
+    },
+    {
+      "kind": "payload_source",
+      "id": "primalmagick:sky"
+    },
+    {
+      "kind": "spirit_aspect",
+      "id": "malum:aerial"
     }
   ]
 }

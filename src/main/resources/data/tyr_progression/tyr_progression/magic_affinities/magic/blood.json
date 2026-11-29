@@ -4,6 +4,10 @@
     {
       "kind": "school",
       "id": "irons_spellbooks:blood"
+    },
+    {
+      "kind": "payload_source",
+      "id": "primalmagick:blood"
     }
   ]
 }

@@ -4,6 +4,10 @@
     {
       "kind": "school",
       "id": "goety:void"
+    },
+    {
+      "kind": "payload_source",
+      "id": "primalmagick:void"
     }
   ]
 }

@@ -8,6 +8,10 @@
     {
       "kind": "focus",
       "id": "goety:killing_focus"
+    },
+    {
+      "kind": "school",
+      "id": "ars_nouveau:necromancy"
     }
   ]
 }

@@ -4,6 +4,14 @@
     {
       "kind": "school",
       "id": "irons_spellbooks:holy"
+    },
+    {
+      "kind": "payload_source",
+      "id": "primalmagick:hallowed"
+    },
+    {
+      "kind": "spirit_aspect",
+      "id": "malum:sacred"
     }
   ]
 }

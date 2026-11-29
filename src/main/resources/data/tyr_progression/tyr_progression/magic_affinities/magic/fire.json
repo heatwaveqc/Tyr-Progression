@@ -4,6 +4,10 @@
     {
       "kind": "school",
       "id": "irons_spellbooks:fire"
+    },
+    {
+      "kind": "school",
+      "id": "ars_nouveau:fire"
     }
   ]
 }

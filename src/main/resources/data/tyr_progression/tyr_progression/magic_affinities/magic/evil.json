@@ -4,6 +4,10 @@
     {
       "kind": "focus",
       "id": "goety:killing_focus"
+    },
+    {
+      "kind": "spirit_aspect",
+      "id": "malum:wicked"
     }
   ]
 }

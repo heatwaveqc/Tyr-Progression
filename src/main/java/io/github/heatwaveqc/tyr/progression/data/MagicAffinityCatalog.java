@@ -10,7 +10,7 @@ import java.util.Set;
  * Membership is classification only: no authority to charge, award, damage or heal. */
 public final class MagicAffinityCatalog {
     private MagicAffinityCatalog(){}
-    private static final Set<String> KINDS=Set.of("school","spell","glyph","focus","ritual","ability","effect","program_action");
+    private static final Set<String> KINDS=Set.of("school","spell","glyph","focus","ritual","ability","effect","program_action","payload_source","spirit_aspect");
     private static boolean validId(String id){return id!=null&&id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");}
     public record Action(String kind,String id){
         public Action {
@@ -36,6 +36,12 @@ public final class MagicAffinityCatalog {
         }
         result.replaceAll((action,affinities)->Set.copyOf(affinities));
         return Map.copyOf(result);
+    }
+    /** Union of verified native categories and exact action IDs, not payment resources. */
+    public static Set<String> tagsFor(Map<Action,Set<String>> catalog,Iterable<Action> actions){
+        var result=new HashSet<String>();
+        for(var action:actions)result.addAll(tags(catalog,action));
+        return Set.copyOf(result);
     }
     public static Set<String> tags(Map<Action,Set<String>> catalog,Action action){
         return catalog.getOrDefault(action,Set.of());

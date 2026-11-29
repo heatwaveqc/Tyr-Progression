@@ -1,4 +1,9 @@
 {
   "schema": 1,
-  "values": []
+  "values": [
+    {
+      "kind": "payload_source",
+      "id": "primalmagick:sun"
+    }
+  ]
 }

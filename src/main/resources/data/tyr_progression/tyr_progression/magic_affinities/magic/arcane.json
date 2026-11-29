@@ -4,6 +4,10 @@
     {
       "kind": "school",
       "id": "irons_spellbooks:evocation"
+    },
+    {
+      "kind": "spirit_aspect",
+      "id": "malum:arcane"
     }
   ]
 }

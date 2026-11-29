@@ -25,6 +25,7 @@ public final class MagicAffinityRegistry extends SimpleJsonResourceReloadListene
         active=MagicAffinityCatalog.read(files);
     }
     public static Set<String> tags(MagicAffinityCatalog.Action action){return MagicAffinityCatalog.tags(active,action);}
+    public static Set<String> tagsFor(Iterable<MagicAffinityCatalog.Action> actions){return MagicAffinityCatalog.tagsFor(active,actions);}
     public static boolean damageHas(DamageSource source,ResourceLocation affinity){
         return source!=null&&affinity!=null&&affinity.getPath().startsWith("magic/")&&
             source.is(TagKey.create(Registries.DAMAGE_TYPE,affinity));

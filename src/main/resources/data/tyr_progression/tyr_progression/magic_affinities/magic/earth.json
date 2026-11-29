@@ -4,6 +4,18 @@
     {
       "kind": "school",
       "id": "goety:geomancy"
+    },
+    {
+      "kind": "school",
+      "id": "ars_nouveau:earth"
+    },
+    {
+      "kind": "payload_source",
+      "id": "primalmagick:earth"
+    },
+    {
+      "kind": "spirit_aspect",
+      "id": "malum:earthen"
     }
   ]
 }
