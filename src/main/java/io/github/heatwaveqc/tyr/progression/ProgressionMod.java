@@ -41,12 +41,15 @@ public final class ProgressionMod {
         ProgressionAttachments.ATTACHMENTS.register(modBus);
         VirtualElytra.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.WallClimbing.register();
+        io.github.heatwaveqc.tyr.progression.runtime.HoverRuntime.register();
+        io.github.heatwaveqc.tyr.progression.runtime.AppearanceRuntime.register();
         HunterItems.ITEMS.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineItems.ITEMS.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineRecipes.SERIALIZERS.register(modBus);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.PathResourceNetwork::register);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.ChallengeHudNetwork::register);
         modBus.addListener(AbilityNetwork::register);
+        modBus.addListener(io.github.heatwaveqc.tyr.progression.network.AppearanceNetwork::register);
         modBus.addListener(PassivePowerNetwork::register);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.DietNetwork::register);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.VisionNetwork::register);
