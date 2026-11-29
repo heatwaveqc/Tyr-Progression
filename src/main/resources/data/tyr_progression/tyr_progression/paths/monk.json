@@ -20,6 +20,14 @@
     "sunrise_end_time": 1000,
     "sunrise_min_look_x": 0.7
   },
+  "lane_order": [
+    "Martial Arts",
+    "Tempering the Body",
+    "Lightness Arts",
+    "Earthly Arts",
+    "Magical Cultivation",
+    "Spiritual Journey"
+  ],
   "mastery_stages": {
     "system": "tyr_progression:mxp",
     "points_per_stage": 50,
@@ -59,19 +67,23 @@
   "challenge_hud": [
     {
       "id": "journey",
-      "title": "Monk's Journey"
+      "title": "Spiritual Journey",
+      "menu_side": "left"
     },
     {
       "id": "harvesting",
-      "title": "Harvesting"
+      "title": "Harvesting Trials",
+      "menu_side": "right"
     },
     {
       "id": "tools",
-      "title": "Earthly Arts"
+      "title": "Tool Forms",
+      "menu_side": "right"
     },
     {
       "id": "magic",
-      "title": "Otherworldly Discoveries"
+      "title": "Otherworldly Discoveries",
+      "menu_side": "left"
     }
   ],
   "milestones": [
@@ -85,7 +97,16 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "title": "First Light",
+      "hud": {
+        "group": "journey",
+        "objectives": [
+          {
+            "text": "In the Overworld, face the sunrise or sunset for ten consecutive seconds under a clear, dry sky, with an empty hand and no armor."
+          }
+        ]
+      }
     },
     {
       "id": "tyr_progression:classic/deep_breath",
@@ -614,7 +635,8 @@
     {
       "id": "tyr_progression:classic/reserved_fist",
       "title": "Reserved Fist",
-      "lane": "Journey",
+      "lane": "Spiritual Journey",
+      "phase": "classic",
       "description": "Reserve the first hotbar slot for your fist.",
       "max_rank": 1,
       "base_cost": 0,
@@ -630,7 +652,8 @@
     {
       "id": "tyr_progression:classic/armor_lock",
       "title": "Armor Lock",
-      "lane": "Journey",
+      "lane": "Spiritual Journey",
+      "phase": "classic",
       "description": "Your training requires freedom from armor.",
       "max_rank": 1,
       "base_cost": 0,
@@ -646,7 +669,8 @@
     {
       "id": "tyr_progression:classic/water_breathing",
       "title": "Water Breathing",
-      "lane": "Journey",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Breathe freely underwater.",
       "max_rank": 1,
       "base_cost": 0,
@@ -665,7 +689,8 @@
     {
       "id": "tyr_progression:classic/aqua_affinity",
       "title": "Aqua Affinity",
-      "lane": "Harvesting",
+      "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Mine underwater at normal submerged mining speed with bare hands and no armor. Floating mining penalty still applies.",
       "max_rank": 1,
       "base_cost": 0,
@@ -687,6 +712,7 @@
       "id": "tyr_progression:classic/patient_defense",
       "title": "Patient Defense",
       "lane": "Martial Arts",
+      "phase": "classic",
       "description": "Gain Resistance I after two seconds without attacking.",
       "max_rank": 1,
       "base_cost": 0,
@@ -706,7 +732,8 @@
     {
       "id": "tyr_progression:classic/animal_friendship",
       "title": "Animal Friendship",
-      "lane": "Journey",
+      "lane": "Spiritual Journey",
+      "phase": "classic",
       "description": "Pet eligible animals with empty hands.",
       "max_rank": 1,
       "base_cost": 0,
@@ -727,7 +754,8 @@
     {
       "id": "tyr_progression:classic/catch_arrows",
       "title": "Arrow Catching",
-      "lane": "Journey",
+      "lane": "Martial Arts",
+      "phase": "classic",
       "description": "Automatically return incoming arrows and ghast fireballs toward your aim; legacy catching handles other eligible arrows.",
       "max_rank": 1,
       "base_cost": 0,
@@ -752,7 +780,8 @@
     {
       "id": "tyr_progression:classic/step_assist",
       "title": "Step Assist",
-      "lane": "Journey",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Step up higher blocks while not sneaking.",
       "max_rank": 1,
       "base_cost": 0,
@@ -775,7 +804,8 @@
     {
       "id": "tyr_progression:classic/water_walking",
       "title": "Water Walking",
-      "lane": "Journey",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Walk across the surface of water; crouch to dive.",
       "max_rank": 1,
       "base_cost": 0,
@@ -791,7 +821,8 @@
     {
       "id": "tyr_progression:classic/fire_immunity",
       "title": "Fire Discipline",
-      "lane": "Journey",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Become immune to fire and lava damage.",
       "max_rank": 1,
       "base_cost": 0,
@@ -811,7 +842,8 @@
     {
       "id": "tyr_progression:classic/creeper_kiss",
       "title": "Creeper Kiss",
-      "lane": "Journey",
+      "lane": "Spiritual Journey",
+      "phase": "classic",
       "description": "Pacify eligible creepers barehanded.",
       "max_rank": 1,
       "base_cost": 0,
@@ -831,7 +863,8 @@
     {
       "id": "tyr_progression:classic/fall_immunity",
       "title": "Feather Fall",
-      "lane": "Journey",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Ignore fall damage.",
       "max_rank": 1,
       "base_cost": 0,
@@ -849,7 +882,8 @@
     {
       "id": "tyr_progression:classic/wall_climbing",
       "title": "Wall Climbing",
-      "lane": "Movement",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Toggle native climbing against solid walls.",
       "max_rank": 1,
       "base_cost": 0,
@@ -869,7 +903,8 @@
     {
       "id": "tyr_progression:classic/bedrock_rest",
       "title": "Bedrock Rest",
-      "lane": "Journey",
+      "lane": "Spiritual Journey",
+      "phase": "classic",
       "description": "Rest against exposed bedrock without resetting your spawn.",
       "max_rank": 1,
       "base_cost": 0,
@@ -891,6 +926,7 @@
       "id": "tyr_progression:classic/feign_death",
       "title": "Feign Death",
       "lane": "Martial Arts",
+      "phase": "classic",
       "description": "Toggle with your Feign Death key; pause regeneration and shed ordinary enemy aggro until you move or attack.",
       "max_rank": 1,
       "base_cost": 0,
@@ -912,7 +948,8 @@
     {
       "id": "tyr_progression:classic/blindness_ordeal",
       "title": "Blindness Ordeal",
-      "lane": "Journey",
+      "lane": "Spiritual Journey",
+      "phase": "classic",
       "description": "Use the ordeal binding to practice blind combat.",
       "max_rank": 1,
       "base_cost": 0,
@@ -934,7 +971,8 @@
     {
       "id": "tyr_progression:classic/night_vision",
       "title": "Night Vision",
-      "lane": "Journey",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "See in darkness.",
       "max_rank": 1,
       "base_cost": 0,
@@ -954,7 +992,8 @@
     {
       "id": "tyr_progression:classic/purification",
       "title": "Purification",
-      "lane": "Journey",
+      "lane": "Spiritual Journey",
+      "phase": "classic",
       "description": "Clear harmful effects quickly without interrupting an active ordeal.",
       "max_rank": 1,
       "base_cost": 0,
@@ -974,7 +1013,8 @@
     {
       "id": "tyr_progression:classic/momentum_glide",
       "title": "Momentum Glide",
-      "lane": "Journey",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Toggle native wingless gliding.",
       "max_rank": 1,
       "base_cost": 0,
@@ -993,7 +1033,8 @@
     {
       "id": "tyr_progression:classic/wood_speed",
       "title": "Wooden Hands",
-      "lane": "Harvesting",
+      "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Double base barehand mining speed on tool-mineable blocks; no material permissions.",
       "max_rank": 1,
       "base_cost": 0,
@@ -1014,6 +1055,7 @@
       "id": "tyr_progression:classic/silk_touch",
       "title": "Silk Touch",
       "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Select Silk Touch to harvest eligible blocks intact with your bare hands; replaces Fortune while active and never bypasses material harvest requirements.",
       "max_rank": 1,
       "base_cost": 0,
@@ -1038,6 +1080,7 @@
       "id": "tyr_progression:classic/shears",
       "title": "Shearing Hands",
       "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Select this native tool form in place of your empty hand.",
       "max_rank": 1,
       "base_cost": 0,
@@ -1064,6 +1107,7 @@
       "id": "tyr_progression:classic/shovel",
       "title": "Earth Shaping",
       "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Select this native tool form in place of your empty hand.",
       "max_rank": 1,
       "base_cost": 0,
@@ -1089,6 +1133,7 @@
       "id": "tyr_progression:classic/hoe",
       "title": "Cultivating Hands",
       "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Select this native tool form in place of your empty hand.",
       "max_rank": 1,
       "base_cost": 0,
@@ -1114,6 +1159,7 @@
       "id": "tyr_progression:classic/axe",
       "title": "Wood Shaping",
       "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Select this native tool form in place of your empty hand.",
       "max_rank": 1,
       "base_cost": 0,
@@ -1138,7 +1184,8 @@
     {
       "id": "tyr_progression:classic/otherworld_sight",
       "title": "Otherworld Sight",
-      "lane": "Otherworldly Discoveries",
+      "lane": "Magical Cultivation",
+      "phase": "classic",
       "description": "See the Otherworld without a potion.",
       "max_rank": 1,
       "base_cost": 0,
@@ -1155,7 +1202,8 @@
     {
       "id": "tyr_progression:classic/iesnium_palm",
       "title": "Iesnium Palm",
-      "lane": "Otherworldly Discoveries",
+      "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Native Iesnium harvesting, subject to sight and harvest permission.",
       "max_rank": 1,
       "base_cost": 0,
@@ -1176,6 +1224,7 @@
       "id": "tyr_progression:classic/iron_palm",
       "title": "Iron Palm",
       "lane": "Martial Arts",
+      "phase": "classic",
       "description": "Add 3.8 raw fist damage per rank.",
       "max_rank": 5,
       "base_cost": 1,
@@ -1194,6 +1243,7 @@
       "id": "tyr_progression:classic/fist_tempo",
       "title": "Fist Tempo",
       "lane": "Martial Arts",
+      "phase": "classic",
       "description": "Increase fist attack speed by 0.4 per rank.",
       "max_rank": 2,
       "base_cost": 1,
@@ -1213,6 +1263,7 @@
       "id": "tyr_progression:classic/forceful_palm",
       "title": "Forceful Palm",
       "lane": "Martial Arts",
+      "phase": "classic",
       "description": "Increase native barehand attack knockback by one per rank.",
       "max_rank": 2,
       "base_cost": 1,
@@ -1232,6 +1283,7 @@
       "id": "tyr_progression:classic/flying_kick",
       "title": "Flying Kick",
       "lane": "Martial Arts",
+      "phase": "classic",
       "description": "A charged aerial critical attack at least one block above ground becomes a full-damage area kick; radius increases from 3 to 5 blocks. No additional cooldown.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1254,6 +1306,7 @@
       "id": "tyr_progression:classic/reaping_palm",
       "title": "Reaping Palm",
       "lane": "Martial Arts",
+      "phase": "classic",
       "description": "Gain one native Looting level per rank against scoped hostiles.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1276,6 +1329,7 @@
       "id": "tyr_progression:classic/stunning_palm",
       "title": "Stunning Palm",
       "lane": "Martial Arts",
+      "phase": "classic",
       "description": "Ten ticks of stun per rank, with five seconds of enemy-wide recovery.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1297,7 +1351,8 @@
     {
       "id": "tyr_progression:classic/natural_armor",
       "title": "Natural Armor",
-      "lane": "Body",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Gain two natural armor per rank.",
       "max_rank": 10,
       "base_cost": 1,
@@ -1315,7 +1370,8 @@
     {
       "id": "tyr_progression:classic/natural_toughness",
       "title": "Natural Toughness",
-      "lane": "Body",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Gain two toughness per rank.",
       "max_rank": 6,
       "base_cost": 1,
@@ -1333,7 +1389,8 @@
     {
       "id": "tyr_progression:classic/protection",
       "title": "Protection",
-      "lane": "Body",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Gain two enchantment protection points per rank while unarmored; native protection cap applies.",
       "max_rank": 8,
       "base_cost": 1,
@@ -1349,7 +1406,8 @@
     {
       "id": "tyr_progression:classic/vitality",
       "title": "Vitality",
-      "lane": "Body",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Gain four maximum health per rank.",
       "max_rank": 5,
       "base_cost": 1,
@@ -1367,7 +1425,8 @@
     {
       "id": "tyr_progression:classic/rooted_body",
       "title": "Rooted Body",
-      "lane": "Body",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Gain ten percentage points of knockback resistance per rank.",
       "max_rank": 4,
       "base_cost": 1,
@@ -1385,7 +1444,8 @@
     {
       "id": "tyr_progression:classic/regeneration",
       "title": "Regeneration",
-      "lane": "Body",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Recover 0.2 health per second per rank.",
       "max_rank": 4,
       "base_cost": 1,
@@ -1405,7 +1465,8 @@
     {
       "id": "tyr_progression:classic/hunger_discipline",
       "title": "Hunger Discipline",
-      "lane": "Body",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Reduce exhaustion ten percentage points per rank.",
       "max_rank": 5,
       "base_cost": 1,
@@ -1421,7 +1482,8 @@
     {
       "id": "tyr_progression:classic/swift_step",
       "title": "Swift Step",
-      "lane": "Movement",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Increase walk speed by 0.01 per rank, double intrinsic bonus when sprinting.",
       "max_rank": 8,
       "base_cost": 1,
@@ -1449,7 +1511,8 @@
     {
       "id": "tyr_progression:classic/monk_leap",
       "title": "Monk Leap",
-      "lane": "Movement",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Increase jump impulse by 0.1 per rank.",
       "max_rank": 2,
       "base_cost": 1,
@@ -1467,7 +1530,8 @@
     {
       "id": "tyr_progression:classic/depth_strider",
       "title": "Depth Strider",
-      "lane": "Movement",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Improve water movement efficiency by one third per rank.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1485,7 +1549,8 @@
     {
       "id": "tyr_progression:classic/soul_step",
       "title": "Soul Step",
-      "lane": "Movement",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Move across soul sand and soul soil with native Soul Speed I–III equivalent speed and no soul sand slowdown.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1501,7 +1566,8 @@
     {
       "id": "tyr_progression:classic/silent_step",
       "title": "Silent Step",
-      "lane": "Movement",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Increase sneak movement ratio by 0.15 per rank.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1519,7 +1585,8 @@
     {
       "id": "tyr_progression:classic/hide_in_shadows",
       "title": "Hide in Shadows",
-      "lane": "Movement",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "While sneaking, reduce hostile acquisition range by ten percentage points per rank.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1539,7 +1606,8 @@
     {
       "id": "tyr_progression:classic/danger_sense",
       "title": "Danger Sense",
-      "lane": "Movement",
+      "lane": "Lightness Arts",
+      "phase": "classic",
       "description": "Sense mobs targeting you within eight blocks per rank.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1558,7 +1626,8 @@
     {
       "id": "tyr_progression:classic/dodge",
       "title": "Dodge",
-      "lane": "Movement",
+      "lane": "Tempering the Body",
+      "phase": "classic",
       "description": "Chance to evade a verified direct hit: 10/20/30%. Area damage and unclassified damage cannot be dodged.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1574,7 +1643,8 @@
     {
       "id": "tyr_progression:classic/hand_mining",
       "title": "Hand Mining",
-      "lane": "Harvesting",
+      "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Increase native barehand mining-speed factor; 49 with Wooden Hands at full rank.",
       "max_rank": 9,
       "base_cost": 1,
@@ -1592,7 +1662,8 @@
     {
       "id": "tyr_progression:classic/fortunate_hands",
       "title": "Fortunate Hands",
-      "lane": "Harvesting",
+      "lane": "Earthly Arts",
+      "phase": "classic",
       "description": "Gain one native Fortune level per rank for scoped pickaxe blocks.",
       "max_rank": 3,
       "base_cost": 1,
@@ -1614,6 +1685,7 @@
       "id": "tyr_progression:classic/inner_reservoir",
       "title": "Inner Reservoir",
       "lane": "Magical Cultivation",
+      "phase": "classic",
       "description": "Increase personal magical capacity through supported native attributes.",
       "max_rank": 5,
       "base_cost": 1,
@@ -1664,6 +1736,7 @@
       "id": "tyr_progression:classic/inner_wellspring",
       "title": "Inner Wellspring",
       "lane": "Magical Cultivation",
+      "phase": "classic",
       "description": "Recover personal magical resources more quickly.",
       "max_rank": 5,
       "base_cost": 1,
@@ -1727,6 +1800,7 @@
       "id": "tyr_progression:classic/inner_thrift",
       "title": "Inner Thrift",
       "lane": "Magical Cultivation",
+      "phase": "classic",
       "description": "Reduce supported personal magical resource costs.",
       "max_rank": 5,
       "base_cost": 1,
@@ -1764,6 +1838,7 @@
       "id": "tyr_progression:classic/inner_potency",
       "title": "Inner Potency",
       "lane": "Magical Cultivation",
+      "phase": "classic",
       "description": "Improve personal spell power in supported magic systems.",
       "max_rank": 5,
       "base_cost": 1,
@@ -1827,6 +1902,7 @@
       "id": "tyr_progression:classic/arcane_attunement",
       "title": "Arcane Attunement",
       "lane": "Magical Cultivation",
+      "phase": "classic",
       "description": "Improve native casting speed and spell cooldown recovery.",
       "max_rank": 5,
       "base_cost": 1,
@@ -1879,7 +1955,7 @@
           "minecraft:obsidian"
         ]
       },
-      "lane": "Harvesting",
+      "lane": "Earthly Arts",
       "hud_group": "harvesting",
       "unarmored": true,
       "exclude_tools": [
