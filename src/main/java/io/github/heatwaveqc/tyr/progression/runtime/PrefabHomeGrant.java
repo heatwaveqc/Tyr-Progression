@@ -50,6 +50,18 @@ final class PrefabHomeGrant {
             ProgressionMod.LOGGER.warn("Starter home disabled: cannot verify Prefab native automatic-grant policy",ex);
         }
     }
+    /** For old paper migration only; an uncertain native build is never regranted. */
+    static boolean nativeBuildAbsent(ServerPlayer player) {
+        if (!suppress()) return false;
+        try {
+            Class<?> config=Class.forName("com.prefab.config.EntityPlayerConfiguration");
+            Object record=config.getMethod("loadFromEntity",net.minecraft.world.entity.player.Player.class).invoke(null,player);
+            return !config.getField("builtStarterHouse").getBoolean(record)
+                && !config.getField("givenHouseBuilder").getBoolean(record);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
+            warn(ex); return false;
+        }
+    }
     static NativeGrant nativeGrant(ServerPlayer player) {
         if (!suppress()) return NativeGrant.UNKNOWN;
         try {

@@ -79,6 +79,19 @@ public class RegularHomePolicyTest {
     }
 
     @Test
+    void nativeGrantAndLegacyExchangeAreMutuallyExclusive() {
+        assertEquals("reserved_generic",RegularHomePolicy.reserveNative(true,"available"));
+        assertNull(RegularHomePolicy.reserveNative(false,"available"));
+        assertNull(RegularHomePolicy.reserveNative(true,"spent_generic"));
+        assertNull(RegularHomePolicy.reserveNative(true,"selected_witch_cottage"));
+        assertEquals("reserved_generic",RegularHomePolicy.reserveLegacyExchange(true,"selected_witch_cottage","witch_cottage",true,true));
+        assertNull(RegularHomePolicy.reserveLegacyExchange(true,"selected_witch_cottage","witch_cottage",false,true));
+        assertNull(RegularHomePolicy.reserveLegacyExchange(true,"selected_witch_cottage","witch_cottage",true,false));
+        assertNull(RegularHomePolicy.reserveLegacyExchange(true,"reserved_witch_cottage","witch_cottage",true,true));
+        assertNull(RegularHomePolicy.reserveLegacyExchange(true,"spent_witch_cottage","witch_cottage",true,true));
+        assertNull(RegularHomePolicy.reserveLegacyExchange(true,"selected_witch_cottage","hearthkeeper",true,true));
+    }
+    @Test
     void wrongBuildReceiptCannotConsumeOrReleaseAnotherHouse() {
         assertEquals("reserved_hearthkeeper",
             RegularHomePolicy.finish("reserved_hearthkeeper", "wizards_tower", true));
