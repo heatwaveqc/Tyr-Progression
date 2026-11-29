@@ -119,14 +119,22 @@ public final class SkillActivation {
         for(var tree:PathRegistry.all().values())for(var skill:tree.skills()){
             if(PathRegistry.activation(tree.id(),skill.id())==null)continue;
             var state=get(p,tree.id(),skill.id());
+            // A purely cosmetic selection is a saved preference, not a timed gameplay buff.
+            if(purelyCosmetic(tree.id(),skill.id()))continue;
             if(state.until()!=0&&(!state.active(now(p))||!owned(p,tree.id(),skill.id())))stop(p,tree.id(),skill.id());
         }
+    }
+    private static boolean purelyCosmetic(String path,String skill){
+        var tree=PathRegistry.get(path);var spec=PathRegistry.activation(path,skill);
+        if(tree==null||spec==null||!spec.mode().equals("toggle"))return false;
+        var node=tree.skill(skill);
+        return node!=null&&!node.effects().isEmpty()&&node.effects().stream().allMatch(e->e.type().equals("cosmetic_horns")||e.type().equals("cosmetic_torso"));
     }
     public static void stopAll(ServerPlayer p){
         // Death/clone stops mechanical toggles, but a purely visual preference persists.
         for(var tree:PathRegistry.all().values())for(var skill:tree.skills()){
             if(PathRegistry.activation(tree.id(),skill.id())==null)continue;
-            if(!skill.effects().isEmpty()&&skill.effects().stream().allMatch(e->e.type().equals("cosmetic_horns")||e.type().equals("cosmetic_torso")))continue;
+            if(purelyCosmetic(tree.id(),skill.id()))continue;
             stop(p,tree.id(),skill.id());
         }
     }
