@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "values": [
+    {
+      "kind": "school",
+      "id": "goety:necromancy"
+    },
+    {
+      "kind": "focus",
+      "id": "goety:killing_focus"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "values": [
+    {
+      "kind": "school",
+      "id": "irons_spellbooks:ice"
+    },
+    {
+      "kind": "school",
+      "id": "goety:frost"
+    }
+  ]
+}

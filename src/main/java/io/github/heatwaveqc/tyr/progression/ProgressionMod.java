@@ -7,6 +7,7 @@ import io.github.heatwaveqc.tyr.progression.network.PassivePowerNetwork;
 import io.github.heatwaveqc.tyr.progression.network.ProgressionMenuNetwork;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.data.FoodPolicyRegistry;
+import io.github.heatwaveqc.tyr.progression.data.MagicAffinityRegistry;
 import io.github.heatwaveqc.tyr.progression.runtime.ProgressionEvents;
 import io.github.heatwaveqc.tyr.progression.runtime.NewbieMode;
 import io.github.heatwaveqc.tyr.progression.runtime.VirtualElytra;
@@ -59,11 +60,13 @@ public final class ProgressionMod {
         NeoForge.EVENT_BUS.addListener(StandPotionEligibility::serverStarted);
         NeoForge.EVENT_BUS.addListener(StandPotionEligibility::serverStopped);
         NeoForge.EVENT_BUS.addListener(FoodPolicyRegistry::serverStopped);
+        NeoForge.EVENT_BUS.addListener(MagicAffinityRegistry::serverStopped);
         NeoForge.EVENT_BUS.addListener(PathRegistry::tagsUpdated);
         NeoForge.EVENT_BUS.addListener(PathRegistry::serverStopped);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
             e.addListener(new PathRegistry());
             e.addListener(new FoodPolicyRegistry());
+            e.addListener(new MagicAffinityRegistry());
         });
         io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags.register();
         // Single server-authoritative Path admission gate. The native provider

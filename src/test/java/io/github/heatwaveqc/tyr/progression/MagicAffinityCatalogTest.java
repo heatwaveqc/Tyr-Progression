@@ -1,0 +1,45 @@
+package io.github.heatwaveqc.tyr.progression;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import io.github.heatwaveqc.tyr.progression.data.MagicAffinityCatalog;
+import io.github.heatwaveqc.tyr.progression.data.MagicAffinityCatalog.Action;
+import org.junit.jupiter.api.Test;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import static org.junit.jupiter.api.Assertions.*;
+
+class MagicAffinityCatalogTest {
+    private static JsonElement resource(String path)throws Exception{
+        try(var input=MagicAffinityCatalogTest.class.getResourceAsStream(path)){
+            assertNotNull(input,path);
+            return JsonParser.parseReader(new InputStreamReader(input,StandardCharsets.UTF_8));
+        }
+    }
+    @Test void exactMultiAffinitySeedAndSeparateDamageTags()throws Exception{
+        var files=new HashMap<String,JsonElement>();
+        for(String tag:Set.of("holy","demonic","evil","nature","necromancy","blood","celestial","solar","lunar","fire","frost","storm","water","earth","wind","void","ender","eldritch","arcane","spirit","curse","life","healing","protection","summoning")){
+            files.put("tyr_progression:magic/"+tag,resource("/data/tyr_progression/tyr_progression/magic_affinities/magic/"+tag+".json"));
+            var damage=resource("/data/tyr_progression/tags/damage_type/magic/"+tag+".json").getAsJsonObject();
+            assertFalse(damage.get("replace").getAsBoolean());
+            for(var member:damage.getAsJsonArray("values"))assertFalse(member.getAsJsonObject().get("required").getAsBoolean());
+        }
+        var catalog=MagicAffinityCatalog.read(files);
+        assertEquals(Set.of("tyr_progression:magic/holy"),MagicAffinityCatalog.tags(catalog,new Action("school","irons_spellbooks:holy")));
+        assertEquals(Set.of("tyr_progression:magic/evil","tyr_progression:magic/necromancy","tyr_progression:magic/curse"),
+            MagicAffinityCatalog.tags(catalog,new Action("focus","goety:killing_focus")));
+        assertTrue(MagicAffinityCatalog.tags(catalog,new Action("spell","goety:killing_focus")).isEmpty());
+        assertTrue(MagicAffinityCatalog.tags(catalog,new Action("school","goety:nether")).isEmpty());
+        assertTrue(MagicAffinityCatalog.tags(catalog,new Action("spell","example:unknown")).isEmpty());
+        assertThrows(UnsupportedOperationException.class,()->catalog.clear());
+    }
+    @Test void badKindsWildcardsAndDuplicateMembersRejected(){
+        assertThrows(IllegalArgumentException.class,()->new Action("mod","goety:all"));
+        assertThrows(IllegalArgumentException.class,()->new Action("spell","goety:*"));
+        var member="{\"kind\":\"spell\",\"id\":\"example:spell\"}";
+        var json=JsonParser.parseString("{\"schema\":1,\"values\":["+member+","+member+"]}");
+        assertThrows(IllegalArgumentException.class,()->MagicAffinityCatalog.read(Map.of("tyr_progression:magic/test",json)));
+    }
+}
