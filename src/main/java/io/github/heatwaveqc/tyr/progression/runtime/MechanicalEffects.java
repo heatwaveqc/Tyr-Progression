@@ -227,6 +227,21 @@ public final class MechanicalEffects {
                 healing+=amount(a,20);
         }
         if(healing>0&&!FeignDeath.active(p)&&p.getHealth()<p.getMaxHealth())p.heal((float)Math.min(20,healing));
+        double saturation=0,selfDamage=0;
+        for(var a:EffectRuntime.active(p)){
+            String type=a.effect().type();
+            if(!type.equals("saturation_regeneration")&&!type.equals("periodic_self_damage"))continue;
+            int interval=integer(a,"interval_ticks",20,20,200);
+            if(p.tickCount%(((interval+4)/5)*5)!=0)continue;
+            if(type.equals("saturation_regeneration"))saturation+=amount(a,20);
+            else selfDamage+=amount(a,20);
+        }
+        if(saturation>0&&!FeignDeath.active(p)){
+            var food=p.getFoodData();
+            food.setSaturation((float)Math.min(food.getFoodLevel(),food.getSaturationLevel()+Math.min(20,saturation)));
+        }
+        // Native damage event, immunity and death rules remain authoritative.
+        if(selfDamage>0&&p.isAlive())p.hurt(p.damageSources().generic(),(float)Math.min(20,selfDamage));
         int budget=32,operations=4;
         var due=EffectRuntime.active(p).stream().filter(a->{
             String type=a.effect().type();
