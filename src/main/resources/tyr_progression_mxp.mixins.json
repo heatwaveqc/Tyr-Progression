@@ -26,6 +26,7 @@
     "EmberPersonalPaymentMixin",
     "EmberCuriosPaymentMixin",
     "GoetySoulPaymentMixin",
+    "GoetySchoolStatsMixin",
     "PrimalWandPaymentMixin",
     "PrimalSpellTimingMixin",
     "ScriptorCastTimingMixin",

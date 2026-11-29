@@ -15,7 +15,39 @@ public final class AnsThriftMath {
         return BigDecimal.ONE.subtract(BigDecimal.valueOf(Math.min(.95,fraction))).doubleValue();
     }
 
+    /** ANS only owns the two native spell systems. Until matched admission and debit
+     * are proven, unmanaged native Ars under ANS remains undiscounted as before. */
+    public static boolean nativeQuoteHeld(String source,boolean ansLoaded){
+        return ansLoaded&&("ars_nouveau:spell".equals(source)||"irons_spellbooks:spell".equals(source));
+    }
+
     public record Leg(String unit,double amount){}
+    /** Require matching positive typed legs (including split payments); zero legs may be omitted.
+     * Native floating-point resource writes permit a small numerical tolerance, never a different payer. */
+    public static double settledMana(List<Leg> quote,List<Leg> paid){
+        var expected=totals(quote);
+        var actual=totals(paid);
+        if(expected==null||actual==null||!expected.keySet().equals(actual.keySet()))return 0;
+        double total=0;
+        for(var entry:expected.entrySet()){
+            double amount=actual.get(entry.getKey());
+            if(Math.abs(amount-entry.getValue())>Math.max(1e-6,Math.ulp((float)entry.getValue().doubleValue())*2.0))return 0;
+            total+=amount;
+        }
+        return Double.isFinite(total)?total:0;
+    }
+    private static java.util.Map<String,Double> totals(List<Leg> legs){
+        if(legs==null)return null;
+        var totals=new java.util.HashMap<String,Double>();
+        for(var leg:legs){
+            if(leg==null||!Double.isFinite(leg.amount())||leg.amount()<0||leg.amount()>Integer.MAX_VALUE)return null;
+            if(leg.amount()==0)continue;
+            if(!mana(leg.unit()))return null;
+            double sum=totals.merge(leg.unit(),leg.amount(),Double::sum);
+            if(!Double.isFinite(sum)||sum>Integer.MAX_VALUE)return null;
+        }
+        return totals;
+    }
     public static boolean validFactor(double f){return Double.isFinite(f)&&f>=.05&&f<=1;}
     public static boolean mana(String unit){return "ARS_MANA".equals(unit)||"IRONS_MANA".equals(unit);}
 

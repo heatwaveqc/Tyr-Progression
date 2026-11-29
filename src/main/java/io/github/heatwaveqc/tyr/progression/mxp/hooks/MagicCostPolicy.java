@@ -13,7 +13,7 @@ public final class MagicCostPolicy {
     }
     public static int quote(ServerPlayer player,String source,int price){
         // Managed ANS quotes alone own shared pricing; never discount again at native debit.
-        if(!source.equals("psi:cad_cast")&&ModList.get().isLoaded("ars_n_spells"))return price;
+        if(io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.nativeQuoteHeld(source,ModList.get().isLoaded("ars_n_spells")))return price;
         return discounted(price,rate(player,source));
     }
 

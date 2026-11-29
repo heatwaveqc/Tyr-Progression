@@ -133,7 +133,10 @@ public final class MxpCastHooks {
                     || !Boolean.TRUE.equals(MxpReflect.call(attempt, "paymentAccepted"))) return;
             Object id = MxpReflect.call(attempt, "attemptId");
             if (!(id instanceof UUID paymentId)) return;
-            double debit = manaLegs(MxpReflect.call(attempt, "paidLegs"));
+            Object quote=MxpReflect.field(plan,"quote");
+            if(quote==null||quote!=MxpReflect.call(attempt,"quote")||
+                !"COMPLETED".equals(String.valueOf(MxpReflect.call(attempt,"state"))))return;
+            double debit = settledMana("ARS_MANA",quote,MxpReflect.call(attempt,"paidLegs"));
             double nominal = MxpReflect.number(MxpReflect.call(MxpReflect.call(context, "getSpell"), "getCost"));
             if (!PaymentReceiptPolicy.positive(debit) || !PaymentReceiptPolicy.positive(nominal)) return;
             deliver(new Cast(sp, nominal, Double.NaN, MxpManaProbe.Origin.ARS,
@@ -164,8 +167,9 @@ public final class MxpCastHooks {
             if (!(id instanceof UUID paymentId)) return;
             Object refunded = MxpReflect.call(payment, "refunded");
             if (!(refunded instanceof java.util.Collection<?> refunds) || !refunds.isEmpty()) return;
-            double debit = manaLegs(MxpReflect.call(payment, "debited"));
-            Object origin = MxpReflect.call(MxpReflect.field(frame, "quote"), "origin");
+            Object quote=MxpReflect.field(frame,"quote");
+            double debit = settledMana("IRONS_MANA",quote,MxpReflect.call(payment,"debited"));
+            Object origin = MxpReflect.call(quote, "origin");
             if (!"IRONS_MANA".equals(String.valueOf(MxpReflect.call(origin, "unit")))) return;
             double nominal = MxpReflect.number(MxpReflect.call(origin, "amount"));
             ManagedQuote original=MANAGED_IRON.get();
@@ -180,19 +184,20 @@ public final class MxpCastHooks {
         }
     }
 
-    // All positive legs must be mana; no alternative LP/aura or nonfinite mixed receipts.
-    private static double manaLegs(Object legs) {
-        if (!(legs instanceof Iterable<?> iterable)) return 0;
-        double debit = 0;
-        for (Object leg : iterable) {
-            String unit = String.valueOf(MxpReflect.call(leg, "unit"));
-            double amount = MxpReflect.number(MxpReflect.call(leg, "amount"));
-            if (!Double.isFinite(amount) || amount < 0) return 0;
-            if (amount == 0) continue;
-            if (!unit.equals("ARS_MANA") && !unit.equals("IRONS_MANA")) return 0;
-            debit += amount;
-        }
-        return Double.isFinite(debit) ? debit : 0;
+    /** Verify paid typed legs against the actual latched quote, not the currently visible mana pool. */
+    private static double settledMana(String expectedOrigin,Object quote,Object paid){
+        Object origin=MxpReflect.call(quote,"origin");
+        if(!expectedOrigin.equals(String.valueOf(MxpReflect.call(origin,"unit"))))return 0;
+        var quoted=typedLegs(MxpReflect.call(quote,"legs"));
+        var actual=typedLegs(paid);
+        return io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.settledMana(quoted,actual);
+    }
+    private static java.util.List<io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.Leg> typedLegs(Object legs){
+        if(!(legs instanceof Iterable<?> iterable))return null;
+        var result=new java.util.ArrayList<io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.Leg>();
+        for(Object leg:iterable)result.add(new io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath.Leg(
+            String.valueOf(MxpReflect.call(leg,"unit")),MxpReflect.number(MxpReflect.call(leg,"amount"))));
+        return result;
     }
 
     /** Native callbacks are synchronous; discard incomplete observations at tick end. */
