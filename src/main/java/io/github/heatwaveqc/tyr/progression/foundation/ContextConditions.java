@@ -66,13 +66,15 @@ public final class ContextConditions {
         };
     }
     public static Condition<ServerPlayer> state(String name,boolean expected){
-        if(!Set.of("sneaking","sprinting","underwater","in_lava","on_ground","sky_visible","empty_hand","empty_hands","curios_empty","unarmored").contains(name))
+        if(!Set.of("sneaking","sprinting","underwater","in_lava","burning","wet","on_ground","sky_visible","empty_hand","empty_hands","curios_empty","unarmored").contains(name))
             throw new IllegalArgumentException("Unknown movement/environment state");
         return p->truth(expected==switch(name){
             case "sneaking"->p.isCrouching();
             case "sprinting"->p.isSprinting();
             case "underwater"->p.isUnderWater();
             case "in_lava"->p.isInLava();
+            case "burning"->p.isOnFire();
+            case "wet"->p.isInWaterOrRain();
             case "on_ground"->p.onGround();
             case "sky_visible"->p.level().canSeeSky(p.blockPosition().above());
             case "empty_hand"->p.getMainHandItem().isEmpty();
