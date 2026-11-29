@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "irons_spellbooks:copper_spell_book"
+    },
+    "title": {
+      "text": "A Library of One"
+    },
+    "description": {
+      "text": "Acquire your first Iron's spellbook to unlock your first spellbook slot."
+    },
+    "announce_to_chat": true,
+    "show_toast": true,
+    "frame": "task"
+  },
+  "parent": "irons_spellbooks:irons_spellbooks/root",
+  "criteria": {
+    "acquire_book": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#curios:spellbook"
+          }
+        ]
+      }
+    }
+  }
+}
