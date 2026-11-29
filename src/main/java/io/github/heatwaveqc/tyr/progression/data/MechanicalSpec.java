@@ -7,7 +7,7 @@ import java.util.Set;
 /** Strict, pure schema for shared mechanical effects. No registry or client classes here. */
 public final class MechanicalSpec {
     private MechanicalSpec(){}
-    public static final Set<String> TYPES=Set.of("tame","charm","charm_range_bonus","charm_cooldown_reduction","companion_damage","companion_health","companion_armor","companion_regeneration","companion_speed","magnet","status_pulse","status_on_hit","status_on_hurt","heal_on_kill",
+    public static final Set<String> TYPES=Set.of("surface_hover","hover_speed","cosmetic_horns","cosmetic_torso","tame","charm","charm_range_bonus","charm_cooldown_reduction","companion_damage","companion_health","companion_armor","companion_regeneration","companion_speed","magnet","status_pulse","status_on_hit","status_on_hurt","heal_on_kill",
         "heal_on_hit","critical_hit","damage_at_low_health","enhanced_night_vision","otherworld_sight","otherworld_harvest","personal_elixir","lava_vision","food_efficiency","vanilla_xp_bonus","status_immunity",
         "crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","delayed_regeneration","saturation_regeneration","periodic_self_damage","hunger_efficiency","jump_bonus","fall_reduction","experience_gain_bonus","xp_growth_reduction","glide_control_bonus","backstab","counter_attack","breeding_cooldown","baby_growth","bonemeal_growth","projectile_deflection","hit_streak","health_threshold_status","melee_reflection","quarry_mark","area_pull","landing_shockwave","detection_range","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","direct_dodge","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
     public static boolean known(String type){return TYPES.contains(type);}
@@ -42,6 +42,8 @@ public final class MechanicalSpec {
         if(!fx.weapon().isEmpty()&&!Set.of("status_on_hit","heal_on_hit","heal_on_kill","critical_hit","damage_at_low_health","ordinary_drop_bonus","crop_bonus","virtual_fortune","virtual_looting","backstab","hit_streak","held_harvest_tier","vein_mining","radial_mining","ammo_conservation").contains(type))
             throw new IllegalArgumentException("Weapon selector not supported for "+type);
         switch(type){
+            case "surface_hover","cosmetic_horns","cosmetic_torso" -> bounded(a,0,1);
+            case "hover_speed" -> bounded(a,0,1);
             case "charm_range_bonus" -> bounded(a,0,8);
             case "charm_cooldown_reduction" -> bounded(a,0,40);
             case "companion_damage","companion_health","companion_speed" -> {bounded(a,0,1);scoped(fx);}
