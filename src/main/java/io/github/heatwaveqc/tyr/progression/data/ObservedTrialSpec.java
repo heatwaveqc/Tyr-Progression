@@ -16,7 +16,7 @@ public record ObservedTrialSpec(String milestone,String kind,String dimension,in
     }
     private static boolean id(String s){return s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");}
     public ObservedTrialSpec{
-        if(!id(milestone)||!id(dimension)||!Set.of("underwater","moon_boat","fire_walk","arrow_dodge").contains(kind)
+        if(!id(milestone)||!id(dimension)||!Set.of("underwater","moon_boat","fire_walk","arrow_dodge","dark_night","lava_submerged","lava_travel").contains(kind)
             ||ticks<1||ticks>72000||!Double.isFinite(distance)||distance<1||distance>1000
             ||!Double.isFinite(lookCosine)||lookCosine<0||lookCosine>1||!Double.isFinite(radius)||radius<1||radius>4
             ||!id(shooter))throw new IllegalArgumentException("Invalid observed trial");
@@ -41,8 +41,8 @@ public record ObservedTrialSpec(String milestone,String kind,String dimension,in
                 throw new IllegalArgumentException("Observed trial requires a strict single criterion targeting itself");
             double ticks=num(o,"ticks",1);
             if(ticks!=Math.rint(ticks)||ticks<1||ticks>72000)throw new IllegalArgumentException("Invalid ticks");
-            if((kind.equals("underwater")||kind.equals("moon_boat"))&&!o.has("ticks")
-                ||kind.equals("fire_walk")&&!o.has("distance"))
+            if((kind.equals("underwater")||kind.equals("moon_boat")||kind.equals("dark_night")||kind.equals("lava_submerged"))&&!o.has("ticks")
+                ||(kind.equals("fire_walk")||kind.equals("lava_travel"))&&!o.has("distance"))
                 throw new IllegalArgumentException("Observed trial threshold missing");
             out.add(new ObservedTrialSpec(mid,kind,str(o,"dimension","minecraft:overworld"),(int)ticks,
                 num(o,"distance",10),num(o,"look_cosine",0.92),num(o,"radius",2.5),str(o,"shooter","minecraft:skeleton")));
