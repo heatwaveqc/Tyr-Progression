@@ -40,6 +40,10 @@
     {
       "kind": "ability",
       "id": "unicornacademy:butterfly_vision"
+    },
+    {
+      "kind": "provider",
+      "id": "feywild:magic"
     }
   ]
 }

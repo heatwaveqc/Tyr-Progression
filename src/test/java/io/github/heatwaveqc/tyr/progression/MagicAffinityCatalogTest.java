@@ -61,7 +61,7 @@ class MagicAffinityCatalogTest {
         var catalog=MagicAffinityCatalog.read(files);
         for(String provider:java.util.List.of("psi","hexcasting"))
             assertEquals(Set.of("tyr_progression:magic/arcane"),MagicAffinityCatalog.tagsForProvider(catalog,provider,java.util.List.of()));
-        for(String provider:java.util.List.of("botania","totemic","rootsclassic"))
+        for(String provider:java.util.List.of("botania","totemic","rootsclassic","feywild"))
             assertEquals(Set.of("tyr_progression:magic/nature"),MagicAffinityCatalog.tagsForProvider(catalog,provider,java.util.List.of()));
         for(String provider:java.util.List.of("neovitae","mahoutsukai"))
             assertEquals(Set.of("tyr_progression:magic/blood"),MagicAffinityCatalog.tagsForProvider(catalog,provider,java.util.List.of()));
@@ -78,7 +78,7 @@ class MagicAffinityCatalogTest {
     }
     @Test void witchyProvidersAndUnicornNativeElements()throws Exception{
         var files=new HashMap<String,JsonElement>();
-        for(String tag:Set.of("light","nature","frost","water","fire","storm","witchy","blood","lunar","solar","demonic","curse","arcane","spirit")){
+        for(String tag:Set.of("holy","nature","frost","water","fire","storm","witchy","blood","lunar","solar","demonic","curse","arcane","spirit")){
             files.put("tyr_progression:magic/"+tag,resource("/data/tyr_progression/tyr_progression/magic_affinities/magic/"+tag+".json"));
         }
         var catalog=MagicAffinityCatalog.read(files);
@@ -91,7 +91,7 @@ class MagicAffinityCatalogTest {
         assertEquals(Set.of("tyr_progression:magic/witchy","tyr_progression:magic/demonic"),
             MagicAffinityCatalog.tagsForProvider(catalog,"witchery",java.util.List.of(new Action("ritual","witchery:ritual/summon_demon"))));
         for(String id:java.util.List.of("rainbow_bridge","light_flash","guiding_light","light_blast","light_shield","rainbow_vision","rainbow_starfall"))
-            assertEquals(Set.of("tyr_progression:magic/light"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
+            assertEquals(Set.of("tyr_progression:magic/holy"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
         for(String id:java.util.List.of("vine_manipulation","plant_growth","plant_resizing","vine_barrier","butterfly_vision"))
             assertEquals(Set.of("tyr_progression:magic/nature"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
         for(String id:java.util.List.of("ground_freeze","ice_blast","ice_wall","ice_slide","time_freeze"))
@@ -104,6 +104,10 @@ class MagicAffinityCatalogTest {
             assertEquals(Set.of("tyr_progression:magic/storm"),MagicAffinityCatalog.tags(catalog,new Action("ability","unicornacademy:"+id)));
         assertTrue(MagicAffinityCatalog.tagsForProvider(catalog,"unicornacademy",java.util.List.of()).isEmpty());
         assertTrue(MagicAffinityCatalog.tagsForProvider(catalog,"swem",java.util.List.of()).isEmpty());
+        for(String provider:java.util.List.of("ribbits","ghosts","golemoverhaul","crittersandcompanions"))
+            assertTrue(MagicAffinityCatalog.tagsForProvider(catalog,provider,java.util.List.of()).isEmpty());
+        assertEquals(Set.of("tyr_progression:magic/nature"),MagicAffinityCatalog.tagsForProvider(catalog,"feywild",java.util.List.of()));
+        assertNull(MagicAffinityCatalogTest.class.getResource("/data/tyr_progression/tyr_progression/magic_affinities/magic/light.json"));
     }
     @Test void badKindsWildcardsAndDuplicateMembersRejected(){
         assertThrows(IllegalArgumentException.class,()->new Action("mod","goety:all"));
