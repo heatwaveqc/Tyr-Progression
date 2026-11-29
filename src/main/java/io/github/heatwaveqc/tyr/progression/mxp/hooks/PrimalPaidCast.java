@@ -33,7 +33,7 @@ public final class PrimalPaidCast {
         }finally{ACTIVE.remove();}
     }
     /** The exact package actually invoked by native wand.use, not the payment source list. */
-    public static void castPackage(Object spellPackage,Player player,ItemStack wand,Runnable original){
+    public static void castPackage(Object spellPackage,net.minecraft.world.entity.LivingEntity player,ItemStack wand,Runnable original){
         Scope s=ACTIVE.get();
         if(s==null||s.player!=player||s.wand!=wand||!s.accepted){original.run();return;}
         var identity=NativeMagicIdentity.primal(spellPackage);
