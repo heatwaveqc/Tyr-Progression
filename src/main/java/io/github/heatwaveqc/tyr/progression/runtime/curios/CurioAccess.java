@@ -1,0 +1,99 @@
+package io.github.heatwaveqc.tyr.progression.runtime.curios;
+
+import com.google.common.collect.Multimap;
+import com.mojang.logging.LogUtils;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
+import org.slf4j.Logger;
+import java.lang.reflect.Method;
+import java.util.Optional;
+
+/** Optional, pinned Curios API bridge. No Curios classes link into standalone Progression. */
+public final class CurioAccess {
+    private static final Logger LOG = LogUtils.getLogger();
+    private CurioAccess() {}
+    private static final class Binding {
+        static final Api API = load();
+        private static Api load() {
+            if (!ModList.get().isLoaded("curios")) return null;
+            try { return new Api(); }
+            catch (ReflectiveOperationException | LinkageError e) {
+                LOG.error("Curios slot bridge unavailable; no slot grants or secondary book reads", e);
+                return null;
+            }
+        }
+    }
+    private static final class Api {
+        final Method inventory, find, stack, stacks, size, active, modifiers, add, remove;
+        Api() throws ReflectiveOperationException {
+            Class<?> curios = Class.forName("top.theillusivec4.curios.api.CuriosApi");
+            Class<?> handler = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
+            Class<?> slot = Class.forName("top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler");
+            Class<?> result = Class.forName("top.theillusivec4.curios.api.SlotResult");
+            inventory = curios.getMethod("getCuriosInventory", LivingEntity.class);
+            find = handler.getMethod("findCurio", String.class, int.class);
+            stack = result.getMethod("stack");
+            stacks = handler.getMethod("getStacksHandler", String.class);
+            size = slot.getMethod("getSlots");
+            active = handler.getMethod("isSlotActive", String.class, int.class);
+            modifiers = handler.getMethod("getModifiers");
+            add = handler.getMethod("addTransientSlotModifiers", Multimap.class);
+            remove = handler.getMethod("removeSlotModifiers", Multimap.class);
+        }
+        Object inventory(LivingEntity entity) throws ReflectiveOperationException {
+            return ((Optional<?>) inventory.invoke(null, entity)).orElse(null);
+        }
+    }
+    private static boolean reported;
+    private static void report(Exception error) {
+        if (!reported) { reported = true; LOG.error("Curios slot bridge invocation failed", error); }
+    }
+    public static ItemStack equipped(LivingEntity entity, String slot, int index) {
+        Api api = Binding.API;
+        if (api == null) return ItemStack.EMPTY;
+        try {
+            Object inventory = api.inventory(entity);
+            if (inventory == null) return ItemStack.EMPTY;
+            Object result = ((Optional<?>) api.find.invoke(inventory, slot, index)).orElse(null);
+            return result == null ? ItemStack.EMPTY : (ItemStack) api.stack.invoke(result);
+        } catch (ReflectiveOperationException | RuntimeException e) { report(e); return ItemStack.EMPTY; }
+    }
+    public static boolean hasActiveSlot(LivingEntity entity, String slot, int index) {
+        Api api = Binding.API;
+        if (api == null) return false;
+        try {
+            Object inventory = api.inventory(entity);
+            if (inventory == null) return false;
+            Object handler = ((Optional<?>) api.stacks.invoke(inventory, slot)).orElse(null);
+            return handler != null && index >= 0 && index < (int) api.size.invoke(handler)
+                && (boolean) api.active.invoke(inventory, slot, index);
+        } catch (ReflectiveOperationException | RuntimeException e) { report(e); return false; }
+    }
+    /** Reconcile only this engine's namespaced modifiers, never external provider grants. */
+    @SuppressWarnings("unchecked")
+    public static void reconcile(LivingEntity entity, Multimap<String, AttributeModifier> desired) {
+        Api api = Binding.API;
+        if (api == null) return;
+        try {
+            Object inventory = api.inventory(entity);
+            if (inventory == null) return;
+            Multimap<String, AttributeModifier> existing =
+                (Multimap<String, AttributeModifier>) api.modifiers.invoke(inventory);
+            var remove = com.google.common.collect.HashMultimap.<String, AttributeModifier>create();
+            var add = com.google.common.collect.HashMultimap.<String, AttributeModifier>create();
+            existing.entries().forEach(entry -> {
+                ResourceLocation id = entry.getValue().id();
+                if (id.getNamespace().equals("tyr_progression") && id.getPath().startsWith("curio_capacity/")
+                    && !desired.containsEntry(entry.getKey(), entry.getValue())) remove.put(entry.getKey(), entry.getValue());
+            });
+            desired.entries().forEach(entry -> {
+                if (!existing.containsEntry(entry.getKey(), entry.getValue())) add.put(entry.getKey(), entry.getValue());
+            });
+            if (!remove.isEmpty()) api.remove.invoke(inventory, remove);
+            if (!add.isEmpty()) api.add.invoke(inventory, add);
+        } catch (ReflectiveOperationException | RuntimeException e) { report(e); }
+    }
+}
