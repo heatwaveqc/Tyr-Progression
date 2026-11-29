@@ -91,6 +91,7 @@ public final class ProgressionScreen extends Screen {
         }
         var specs=new ArrayList<SkillGraph.Skill>();
         var lanes=new LinkedHashMap<String,Integer>();
+        if(data!=null)for(String lane:strings(data,"lane_order"))lanes.putIfAbsent(lane,lanes.size());
         for(var row:nodes.values()){
             String id=row.get("id").getAsString();
             if(suppressed.contains(id)||!onCanvas(row))continue;

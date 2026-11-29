@@ -150,6 +150,7 @@ public final class ProgressionMenuNetwork {
         JsonObject json = new JsonObject();
         json.addProperty("path", pathId);
         json.addProperty("title",PathRegistry.presentation(pathId,"").title());
+        json.add("lane_order",strings(PathRegistry.presentation(pathId,"").laneOrder()));
         var channel=PathRegistry.channel(pathId);
         json.addProperty("xp_channel",channel==null?"":channel.id());
         json.add("paths",strings(activePaths));

@@ -31,6 +31,12 @@ class ChallengeMenuProjectionTest {
         assertEquals("active",rows.get(1).getAsJsonObject().get("status").getAsString());
         assertTrue(ChallengeMenuProjection.project(path,Track.empty(),List.of(lane)).isEmpty());
     }
+    @Test void authoredLaneOrderIsIndependentOfMechanicalSkillOrder(){
+        var raw=JsonParser.parseString("{\"lane_order\":[\"Martial Arts\",\"Earthly Arts\"]}").getAsJsonObject();
+        assertEquals(List.of("Martial Arts","Earthly Arts"),PresentationSpec.parse(raw).laneOrder());
+        assertTrue(PresentationSpec.empty().laneOrder().isEmpty());
+        assertThrows(IllegalArgumentException.class,()->PresentationSpec.parse(JsonParser.parseString("{\"lane_order\":[\"A\",\"A\"]}").getAsJsonObject()));
+    }
     @Test void optionalPresentationPhaseAndSideAreValidated(){
         assertEquals("unlimited",PresentationSpec.parse(JsonParser.parseString("{\"phase\":\"unlimited\"}").getAsJsonObject()).phase());
         assertEquals("",PresentationSpec.empty().phase());
