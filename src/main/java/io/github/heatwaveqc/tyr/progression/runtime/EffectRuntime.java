@@ -236,14 +236,21 @@ public final class EffectRuntime {
 
     public static void breakSpeed(PlayerEvent.BreakSpeed event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        double scale = 1;
+        double scale = 1,flat=0;
         for (Active a : active(player)) {
             Definition.Effect fx = a.effect();
-            if (fx.type().equals("break_speed") && Selectors.block(fx.selector(),event.getState()) &&
-                io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.mining(player,event.getState(),fx))
-                scale += fx.amountPerRank() * a.rank();
+            if (!fx.type().equals("break_speed")&&!fx.type().equals("break_speed_flat"))continue;
+            if(!Selectors.block(fx.selector(),event.getState())||
+                !io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.mining(player,event.getState(),fx))continue;
+            if(fx.type().equals("break_speed"))scale += fx.amountPerRank() * a.rank();
+            else if(!player.isCreative()&&!player.isSpectator()&&!NewbieMode.isNewbie(player))flat+=fx.amountPerRank()*a.rank();
         }
-        if (scale != 1) event.setNewSpeed((float) Math.min(100000,Math.max(0,event.getNewSpeed() * scale)));
+        // Preserve existing multiplicative speed behavior; apply flat only to an already positive speed.
+        if (scale != 1||flat>0) {
+            double speed=Math.min(100000,Math.max(0,event.getNewSpeed()*scale));
+            if(flat>0&&speed>0)speed=io.github.heatwaveqc.tyr.progression.foundation.NativeSpecialtyMath.speed(speed,1,flat);
+            event.setNewSpeed((float)speed);
+        }
     }
 
     public static void harvest(PlayerEvent.HarvestCheck event) {
