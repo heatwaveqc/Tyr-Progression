@@ -24,7 +24,7 @@ public final class FluidHarvestEffects {
             &&p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);
     }
     private static boolean breathing(ServerPlayer p){
-        if(!usable(p))return false;
+        if(!usable(p)||p.getEyeInFluidType().isAir())return false;
         for(var a:EffectRuntime.active(p)){
             var fx=a.effect();
             if(fx.type().equals("fluid_breathing")&&p.isEyeInFluid(TagKey.create(Registries.FLUID,
@@ -77,6 +77,10 @@ public final class FluidHarvestEffects {
                 remaining.add(drop);
             }
         }
-        return remaining;
+        // The event exposes a mutable list. Preserve its identity so downstream
+        // code observes only the actual overflow, not a second copy of the loot.
+        drops.clear();
+        drops.addAll(remaining);
+        return drops;
     }
 }
