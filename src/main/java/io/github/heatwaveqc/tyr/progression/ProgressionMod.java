@@ -75,6 +75,9 @@ public final class ProgressionMod {
         // Exactly one registration site in the one-JAR target architecture.
         io.github.heatwaveqc.tmm.transformations.TransformationsMod.register(modBus, container);
         ProgressionEvents.register();
+        io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceShieldRuntime.register();
+        modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) ->
+            io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceShieldRuntime.invalidate());
         io.github.heatwaveqc.tyr.progression.runtime.ChallengeHudRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.BountifulDecreeSeals.register();
         io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime.register();
