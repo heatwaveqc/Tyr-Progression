@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.PassivePowerLease;
 import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import io.github.heatwaveqc.tyr.progression.network.VisionNetwork;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,7 +48,8 @@ public final class VisionRuntime {
     }
     public static void reconcile(ServerPlayer p,boolean force){
         Grant next=grant(p),prior=LAST.put(p.getUUID(),next);
-        if(force||!next.equals(prior)||p.tickCount%20==0&&(next.night||next.lava>0||next.astralStage!=0||next.otherworld>0))
+        boolean other=next.lava>0||next.astralStage!=0||next.otherworld>0;
+        if(force||!next.equals(prior)||(next.night||other)&&p.tickCount%PassivePowerLease.refreshTicks(next.night,other)==0)
             VisionNetwork.send(p,next.night,next.lava,next.astralStage,next.otherworld);
     }
     public static void forget(ServerPlayer p){LAST.remove(p.getUUID());}
