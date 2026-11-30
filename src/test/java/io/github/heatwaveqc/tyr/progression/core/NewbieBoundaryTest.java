@@ -6,26 +6,33 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NewbieBoundaryTest {
-    @Test void stageAndDestinationAreIndependentOfOrigin(){
-        var denied=NewbieBoundary.DEFAULT_DENIED_DIMENSIONS;
-        assertFalse(NewbieBoundary.mayTravel(true,"minecraft:overworld","minecraft:the_nether",denied));
-        assertFalse(NewbieBoundary.mayTravel(true,"minecraft:overworld","minecraft:the_end",denied));
-        assertFalse(NewbieBoundary.mayTravel(true,"example:world","minecraft:the_end",denied));
-        assertTrue(NewbieBoundary.mayTravel(false,"minecraft:overworld","minecraft:the_end",denied));
-        assertTrue(NewbieBoundary.mayTravel(true,"minecraft:overworld","example:world",denied));
-        assertTrue(NewbieBoundary.mayTravel(true,"minecraft:the_nether","minecraft:overworld",denied));
-        assertTrue(NewbieBoundary.mayTravel(true,"minecraft:the_nether","minecraft:the_nether",denied));
-        assertFalse(NewbieBoundary.mayEnter(true,"minecraft:the_nether",denied));
+    @Test void approvedWhitelistAndScopedCompanionException(){
+        var allowed=NewbieBoundary.DEFAULT_ALLOWED_DIMENSIONS;
+        assertEquals(List.of("minecraft:overworld","the_bumblezone:the_bumblezone",
+            "twilightforest:twilight_forest","unicornacademy:unicorn_island"),allowed);
+        for(String destination:allowed)
+            assertTrue(NewbieBoundary.mayTravel(true,"minecraft:overworld",destination,allowed));
+        for(String destination:List.of("minecraft:the_nether","minecraft:the_end","aether:the_aether",
+                "eternal_starlight:starlight","theaurorian:the_aurorian","neovitae:dungeon",
+                "pastel:deeper_down","example:future_dimension")){
+            assertFalse(NewbieBoundary.mayTravel(true,"minecraft:overworld",destination,allowed));
+            assertTrue(NewbieBoundary.mayTravel(false,"minecraft:overworld",destination,allowed));
+        }
+        assertFalse(NewbieBoundary.mayTravel(true,"the_bumblezone:the_bumblezone","minecraft:the_end",allowed));
+        assertTrue(NewbieBoundary.mayTravel(true,"minecraft:the_nether","minecraft:overworld",allowed));
+        assertTrue(NewbieBoundary.mayTravel(true,"minecraft:the_nether","minecraft:the_nether",allowed));
+        assertFalse(NewbieBoundary.mayEnter(true,"minecraft:the_nether",allowed));
     }
-    @Test void optionalDimensionsAreDeclarativeAndOverworldIsSafe(){
-        assertFalse(NewbieBoundary.mayEnter(true,"example:world",List.of("example:world")));
-        assertTrue(NewbieBoundary.mayEnter(false,"example:world",List.of("example:world")));
-        assertTrue(NewbieBoundary.mayEnter(true,"minecraft:the_end",List.of()));
-        assertTrue(NewbieBoundary.mayEnter(true,"minecraft:overworld",List.of("minecraft:overworld")));
-        assertTrue(NewbieBoundary.validDeniedDimension("example:world"));
-        assertFalse(NewbieBoundary.validDeniedDimension("minecraft:overworld"));
-        assertFalse(NewbieBoundary.validDeniedDimension("bad id"));
-        assertFalse(NewbieBoundary.validDeniedDimension(null));
+    @Test void optionalDimensionsAreExplicitAndOverworldIsSafe(){
+        assertTrue(NewbieBoundary.mayEnter(true,"example:world",List.of("example:world")));
+        assertFalse(NewbieBoundary.mayEnter(true,"example:world",List.of()));
+        assertFalse(NewbieBoundary.mayEnter(true,"minecraft:the_end",List.of()));
+        assertTrue(NewbieBoundary.mayEnter(false,"example:world",List.of()));
+        assertTrue(NewbieBoundary.mayEnter(true,"minecraft:overworld",List.of()));
+        assertTrue(NewbieBoundary.validAllowedDimension("example:world"));
+        assertTrue(NewbieBoundary.validAllowedDimension("minecraft:overworld"));
+        assertFalse(NewbieBoundary.validAllowedDimension("bad id"));
+        assertFalse(NewbieBoundary.validAllowedDimension(null));
     }
     @Test void onlyGraduatedRealEligiblePlayersMayInitiate(){
         assertTrue(NewbieBoundary.mayInitiate(false,false,false,true,false));
