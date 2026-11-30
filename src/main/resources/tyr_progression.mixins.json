@@ -16,6 +16,8 @@
     "OwnedPiglinBruteMixin",
     "OwnedAmmoMixin",
     "OwnedNativeMiningMixin",
+    "NativeHarvestRoutingMixin",
+    "FinalBlockDropRoutingMixin",
     "VirtualToolLootMixin",
     "ClientHarvestPredictionMixin",
     "HeightFallTrialMixin",
