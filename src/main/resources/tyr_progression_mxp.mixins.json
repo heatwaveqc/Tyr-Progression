@@ -137,7 +137,10 @@
     "ArsBreakMiningMixin",
     "ArsFellMiningMixin",
     "ArsFellRemovalMixin",
-    "SpectralHammerMiningMixin"
+    "SpectralHammerMiningMixin",
+    "UnicornRiderCastMixin",
+    "JawrAbilityObservationMixin",
+    "JawrSymbologyObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0
