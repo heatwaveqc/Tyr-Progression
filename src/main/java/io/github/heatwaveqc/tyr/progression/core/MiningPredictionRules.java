@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 /** Bounded read-only client prediction projection; never accepted from clients. */
 public final class MiningPredictionRules {
     private MiningPredictionRules(){}
+    private static final class SetHolder {static final java.util.Set<String> FLAT_TOOLS=java.util.Set.of("","dragon_claw");}
     public static final int MAX_ENCODED=32768, MAX_RULES=128;
     public record Rule(String kind,String selector,String tool,double amount,boolean emptyHand,boolean unarmored){
         public Rule {
@@ -16,6 +17,7 @@ public final class MiningPredictionRules {
                 throw new IllegalArgumentException("Invalid mining value");
             switch(kind){
                 case "speed" -> {if(!tool.isEmpty())throw new IllegalArgumentException("Unexpected tool");}
+                case "flat" -> {if(!SetHolder.FLAT_TOOLS.contains(tool)||amount<0)throw new IllegalArgumentException("Invalid flat mining rule");}
                 case "native" -> {if(!tool.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||tool.length()>256||amount!=0)
                     throw new IllegalArgumentException("Invalid native harvest tool");}
                 case "tier" -> {if(!tool.isEmpty()||amount<0||amount>1000000||amount!=Math.floor(amount))
