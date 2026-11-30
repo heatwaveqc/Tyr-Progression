@@ -57,6 +57,7 @@ public final class EffectRuntime {
                 for (int n = 0; n < skill.effects().size(); n++) {
                     Definition.Effect configured=skill.effects().get(n);
                     int rank=io.github.heatwaveqc.tyr.progression.core.ProgressionMath.effectRank(path,track,skill,configured);
+                    rank=PathRegistry.effectiveRank(player,path.id(),skill.id(),rank);
                     if(rank<1)continue;
                     Definition.Effect effect = configured.atRank(rank);
                     if(PathRegistry.activation(path.id(),skill.id())!=null&&
