@@ -41,6 +41,10 @@ public final class AbilityNetwork {
                 long old = LAST.getOrDefault(player.getUUID(),Long.MIN_VALUE);
                 if (old != Long.MIN_VALUE && now >= old && now - old < 2) return;
                 LAST.put(player.getUUID(),now);
+                if(action.equals("surface_leap")){
+                    io.github.heatwaveqc.tyr.progression.runtime.SurfaceLeap.request(player);
+                    return;
+                }
                 boolean ok = switch (action) {
                     case "blink" -> ClassAbilities.blink(player);
                     case "charm","tame" -> TargetedAbilities.request(player,action);
@@ -63,5 +67,5 @@ public final class AbilityNetwork {
             });
         });
     }
-    public static void forget(ServerPlayer p) { LAST.remove(p.getUUID()); TargetedAbilities.forget(p); }
+    public static void forget(ServerPlayer p) { LAST.remove(p.getUUID()); TargetedAbilities.forget(p); io.github.heatwaveqc.tyr.progression.runtime.SurfaceLeap.forget(p); }
 }
