@@ -46,6 +46,15 @@ public final class CreatureAffinity {
         // Retain legacy explicit servant protection until every provider has a verified owner adapter.
         String id=BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
         if(id.endsWith("_servant")||id.endsWith("_minion")||id.startsWith("summoned_"))return true;
+        // Goety's shared IOwned contract is already consumed by Progression.
+        // Preserve native command/defense even if an optional provider's owner is offline.
+        if(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals("goety")){
+            try{
+                Class<?> api=Class.forName("com.Polarice3.Goety.api.entities.IOwned");
+                if(api.isInstance(mob)&&(api.getMethod("getOwnerId").invoke(mob)!=null||
+                    api.getMethod("getTrueOwner").invoke(mob)!=null))return true;
+            }catch(ReflectiveOperationException | RuntimeException | LinkageError failure){return true;}
+        }
         return HunterNativePreyOwnership.excluded(mob);
     }
     public static boolean playerAffinity(Mob mob,ServerPlayer p){
