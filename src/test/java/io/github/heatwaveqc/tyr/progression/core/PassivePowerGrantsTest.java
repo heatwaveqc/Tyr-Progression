@@ -64,6 +64,18 @@ class PassivePowerGrantsTest {
         assertTrue(immutable.active(FLY));
     }
 
+    @Test void nightVisionHasLongerLeaseWithoutSlowingOtherPowers() {
+        assertEquals(90,PassivePowerLease.refreshTicks(true,false));
+        assertEquals(20,PassivePowerLease.refreshTicks(true,true));
+        assertEquals(20,PassivePowerLease.refreshTicks(false,false));
+        assertEquals(20,PassivePowerLease.refreshTicks(false,true));
+        assertTrue(PassivePowerLease.valid(100,400,true));
+        assertFalse(PassivePowerLease.valid(100,401,true));
+        assertFalse(PassivePowerLease.valid(100,99,true));
+        assertFalse(PassivePowerLease.valid(-1,1,true));
+        assertFalse(PassivePowerLease.valid(100,141,false));
+    }
+
     @Test void expiryAndClockResetFailClosed() {
         assertFalse(PassivePowerLease.valid(-1,1));
         assertTrue(PassivePowerLease.valid(100,100));
