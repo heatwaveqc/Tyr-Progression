@@ -71,10 +71,19 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     private record GateKey(String path,String skill,int index) {}
     private static volatile Map<GateKey,ActivationSpec> activations=Map.of();
     private static volatile Map<GateKey,Condition<ServerPlayer>> purchaseGates=Map.of();
+    private static volatile Map<GateKey,java.util.List<Condition<ServerPlayer>>> liveRankGates=Map.of();
+    public static int effectiveRank(ServerPlayer p,String path,String skill,int owned){
+        var schedule=liveRankGates.get(new GateKey(path,skill,-1));
+        return schedule==null?owned:io.github.heatwaveqc.tyr.progression.foundation.LiveRankGate.prefix(schedule,p,owned);
+    }
     private static volatile Map<GateKey,PresentationSpec> presentations=Map.of();
     public static boolean purchaseEligible(ServerPlayer p,String path,String skill){
         var gate=purchaseGates.get(new GateKey(path,skill,-1));
-        return skillEligible(p,path,skill)&&gate!=null&&gate.test(p);
+        if(!skillEligible(p,path,skill)||gate==null||!gate.test(p))return false;
+        var schedule=liveRankGates.get(new GateKey(path,skill,-1));
+        if(schedule==null)return true;
+        int owned=io.github.heatwaveqc.tyr.progression.core.ProgressionApi.track(p,path).skillRank(skill);
+        return io.github.heatwaveqc.tyr.progression.foundation.LiveRankGate.canPurchase(schedule,p,owned);
     }
     public static PresentationSpec presentation(String path,String skill){
         return presentations.getOrDefault(new GateKey(path,skill,-1),PresentationSpec.empty());
@@ -163,6 +172,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         Map<GateKey,Condition<ServerPlayer>> nextGates=new HashMap<>();
         Map<GateKey,ActivationSpec> nextActivations=new HashMap<>();
         Map<GateKey,Condition<ServerPlayer>> nextPurchase=new HashMap<>();
+        Map<GateKey,java.util.List<Condition<ServerPlayer>>> nextLiveRanks=new HashMap<>();
         Map<GateKey,PresentationSpec> nextPresentation=new HashMap<>();
         Map<String,JsonObject> experience=new HashMap<>();
         String prefix="tyr_progression/experience_systems/";
@@ -252,6 +262,11 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                     String skillId=skill.get("id").getAsString();
                     nextPresentation.put(new GateKey(path.id(),skillId,-1),PresentationSpec.parse(skill));
                     nextPurchase.put(new GateKey(path.id(),skillId,-1),Eligibility.parse(skill.get("purchase_when")));
+                    if(skill.has("live_rank_when")){
+                        var schedule=new java.util.ArrayList<Condition<ServerPlayer>>();
+                        for(var node:skill.getAsJsonArray("live_rank_when"))schedule.add(Eligibility.parse(node));
+                        nextLiveRanks.put(new GateKey(path.id(),skillId,-1),java.util.List.copyOf(schedule));
+                    }
                     var activation=ActivationSpec.read(skill);
                     if(activation!=null)nextActivations.put(new GateKey(path.id(),skillId,-1),activation);
                     localGates.put(new GateKey(path.id(),skillId,-1),Eligibility.parse(skill.get("eligibility")));
@@ -304,6 +319,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         gates=Map.copyOf(nextGates);
         activations=Map.copyOf(nextActivations);
         purchaseGates=Map.copyOf(nextPurchase);
+        liveRankGates=Map.copyOf(nextLiveRanks);
         presentations=Map.copyOf(nextPresentation);
         potionTriggers = Map.copyOf(triggers);
         hunterXpPolicies = Map.copyOf(xpPolicies);
