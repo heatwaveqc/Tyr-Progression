@@ -6,7 +6,12 @@ import java.util.Map;
 
 /** Immutable observed identity, never inferred from the resource payer. */
 public record MagicActionIdentity(String provider,List<MagicAffinityCatalog.Action> actions, Evidence evidence) {
-    public enum Evidence { PAID_CAST, PAID_EFFECT_RETURN, RITUAL_SETTLED }
+    public enum Evidence {
+        PAID_CAST, PAID_EFFECT_RETURN, RITUAL_SETTLED,
+        NATIVE_EFFECT_RETURN, NATIVE_EFFECT_ACCEPTED;
+        /** Independent of resource expenditure and XP eligibility. */
+        public boolean direct(){return this==NATIVE_EFFECT_RETURN||this==NATIVE_EFFECT_ACCEPTED;}
+    }
     public MagicActionIdentity {
         if(provider==null||!provider.matches("[a-z0-9_.-]+")||evidence==null)
             throw new IllegalArgumentException("Invalid magic origin");

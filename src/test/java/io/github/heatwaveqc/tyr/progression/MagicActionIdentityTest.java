@@ -20,6 +20,18 @@ class MagicActionIdentityTest {
         assertThrows(UnsupportedOperationException.class,()->identity.actions().clear());
         assertThrows(IllegalArgumentException.class,()->MagicActionIdentity.of("bad:provider",Evidence.PAID_CAST));
     }
+    @Test void directEvidenceIsNotSettlementEvidence(){
+        assertTrue(Evidence.NATIVE_EFFECT_RETURN.direct());
+        assertTrue(Evidence.NATIVE_EFFECT_ACCEPTED.direct());
+        assertFalse(Evidence.PAID_CAST.direct());
+        assertFalse(Evidence.PAID_EFFECT_RETURN.direct());
+        assertFalse(Evidence.RITUAL_SETTLED.direct());
+        var bite=new Action("ability","witchery:bite");
+        var identity=new MagicActionIdentity("witchery",java.util.List.of(bite),Evidence.NATIVE_EFFECT_ACCEPTED);
+        assertEquals(Set.of("tyr_progression:magic/lunar","tyr_progression:magic/witchy"),identity.affinities(Map.of(
+            bite,Set.of("tyr_progression:magic/lunar"),
+            new Action("provider","witchery:magic"),Set.of("tyr_progression:magic/witchy"))));
+    }
     @Test void evidenceKindsRemainDistinct(){
         var paid=MagicActionIdentity.of("hexcasting",Evidence.PAID_CAST);
         assertNotEquals(paid.evidence(),Evidence.PAID_EFFECT_RETURN);

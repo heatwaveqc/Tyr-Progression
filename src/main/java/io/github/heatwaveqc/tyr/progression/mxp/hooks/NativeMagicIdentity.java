@@ -65,11 +65,14 @@ public final class NativeMagicIdentity {
         }catch(RuntimeException|LinkageError unavailable){return null;}
     }
     public static MagicActionIdentity primal(Object spellPackage){
+        return primal(spellPackage,Evidence.PAID_EFFECT_RETURN);
+    }
+    public static MagicActionIdentity primal(Object spellPackage,Evidence evidence){
         try{
             var actions=new ArrayList<Action>();
             Object component=MxpReflect.call(MxpReflect.call(spellPackage,"payload"),"getComponent");
             add(actions,"payload_source",MxpReflect.call(MxpReflect.call(component,"getSource"),"getId"));
-            return identity("primalmagick",Evidence.PAID_EFFECT_RETURN,actions);
+            return actions.isEmpty()?null:identity("primalmagick",evidence,actions);
         }catch(RuntimeException|LinkageError unavailable){return null;}
     }
     // Native ritual receipts are already allowlisted, actor-bound and terminal.

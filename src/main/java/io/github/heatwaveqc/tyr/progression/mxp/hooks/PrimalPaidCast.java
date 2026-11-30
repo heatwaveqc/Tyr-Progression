@@ -35,10 +35,17 @@ public final class PrimalPaidCast {
     /** The exact package actually invoked by native wand.use, not the payment source list. */
     public static void castPackage(Object spellPackage,net.minecraft.world.entity.LivingEntity player,ItemStack wand,Runnable original){
         Scope s=ACTIVE.get();
-        if(s==null||s.player!=player||s.wand!=wand||!s.accepted){original.run();return;}
-        var identity=NativeMagicIdentity.primal(spellPackage);
-        original.run();
-        s.identity=identity;
+        boolean paidScope=s!=null&&s.player==player&&s.wand==wand&&s.accepted;
+        // This callsite is inside native wand.use, not the mana debit. Free casts
+        // and casts while MXP is disabled still reach the same native effect.
+        var actor=player instanceof ServerPlayer p&&MxpPlayerPolicy.eligible(p)?p:null;
+        var identity=actor==null?null:NativeMagicIdentity.primal(spellPackage,
+            io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence.NATIVE_EFFECT_RETURN);
+        original.run(); // exceptions never publish an observation
+        if(paidScope)s.identity=identity==null?null:new io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity(
+            identity.provider(),identity.actions(),
+            io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence.PAID_EFFECT_RETURN);
+        MagicAffinityReceipts.observe(actor,identity);
     }
     public static boolean consume(Player player,ItemStack wand,Object sources,java.util.function.BooleanSupplier original){
         Scope s=ACTIVE.get();
