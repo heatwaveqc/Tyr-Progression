@@ -17,7 +17,16 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 /** Fluid-specific respiration and post-cancellation routing of a real native harvest. */
 public final class FluidHarvestEffects {
     private FluidHarvestEffects(){}
-    private static final ThreadLocal<HarvestDropReceipt<ServerPlayer,ServerLevel,BlockPos>> HARVEST=new ThreadLocal<>();
+    private static final class Frame {
+        final HarvestDropReceipt<ServerPlayer,ServerLevel,BlockPos> receipt;
+        final boolean routing;
+        boolean confirmed;
+        Frame(ServerPlayer p,ServerLevel level,BlockPos pos,boolean routing){
+            receipt=new HarvestDropReceipt<>(p,level,pos.immutable());
+            this.routing=routing;
+        }
+    }
+    private static final ThreadLocal<Frame> HARVEST=new ThreadLocal<>();
     private static boolean usable(ServerPlayer p){
         var server=p.getServer();
         return server!=null&&server.isSameThread()&&server.getPlayerList().getPlayer(p.getUUID())==p
@@ -49,21 +58,31 @@ public final class FluidHarvestEffects {
     public static void harvest(ServerPlayer p,ServerLevel level,BlockPos pos,BlockState state,Runnable original){
         var parent=HARVEST.get();
         // A nested harvest must not borrow a parent's receipt.
+        Frame frame=usable(p)&&p.serverLevel()==level&&!SpellMiningScope.captures(level,pos)
+            ?new Frame(p,level,pos,routes(p,state)):null;
         HARVEST.remove();
         try{
-            if(p.serverLevel()==level&&!SpellMiningScope.captures(level,pos)&&routes(p,state))
-                HARVEST.set(new HarvestDropReceipt<>(p,level,pos.immutable()));
+            if(frame!=null)HARVEST.set(frame);
             original.run();
         }finally{
             if(parent==null)HARVEST.remove();else HARVEST.set(parent);
         }
+        if(frame!=null&&frame.confirmed&&usable(p)&&p.serverLevel()==level){
+            var block=Selectors.blockBreak(state);
+            io.github.heatwaveqc.tyr.progression.core.ProgressionApi.record(p,
+                new io.github.heatwaveqc.tyr.progression.core.Signal("native_harvest_success",block.target(),block.tags()));
+        }
     }
     /** Called after the final BlockDropsEvent cancellation check, before spawn/XP. */
     public static List<ItemEntity> route(BlockDropsEvent event,List<ItemEntity> drops){
-        var receipt=HARVEST.get();
-        if(receipt==null||event.isCanceled()||!(event.getBreaker() instanceof ServerPlayer p)
-            ||p.serverLevel()!=event.getLevel()||!routes(p,event.getState())
-            ||!receipt.claim(p,event.getLevel(),event.getPos()))return drops;
+        var frame=HARVEST.get();
+        if(frame==null||event.isCanceled()||!(event.getBreaker() instanceof ServerPlayer p)
+            ||p.serverLevel()!=event.getLevel()||!usable(p)
+            ||drops.stream().noneMatch(drop->!drop.getItem().isEmpty())
+            ||!frame.receipt.claim(p,event.getLevel(),event.getPos()))return drops;
+        frame.confirmed=true;
+        // An unlock caused by this harvest cannot route its own qualifying drops.
+        if(!frame.routing||!routes(p,event.getState()))return drops;
         var remaining=new java.util.ArrayList<ItemEntity>(drops.size());
         var seen=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<ItemEntity,Boolean>());
         for(var drop:drops){
