@@ -34,7 +34,7 @@ public final class FormEffectSpec {
                     throw new IllegalArgumentException("Native bite/breath requires delivery any");
             }
         }
-        if(mining!=null&&(!fx.type().equals("break_speed")||!Set.of("dragon_claw","jawr_wolf_claw").contains(mining)))
-            throw new IllegalArgumentException("Native mining is legal speed only");
+        if(mining!=null&&(!Set.of("break_speed","virtual_fortune").contains(fx.type())||!Set.of("dragon_claw","jawr_wolf_claw").contains(mining)))
+            throw new IllegalArgumentException("Native mining requires a legal speed or Fortune context");
     }
 }
