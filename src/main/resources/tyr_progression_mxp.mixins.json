@@ -149,7 +149,10 @@
     "JawrForbiddenSoulObservationMixin",
     "JawrForbiddenSummonObservationMixin",
     "JawrForbiddenNecroSpawnObservationMixin",
-    "JawrForbiddenCorpseObservationMixin"
+    "JawrForbiddenCorpseObservationMixin",
+    "MahouScrollObservationMixin",
+    "MahouBoundaryManualObservationMixin",
+    "MahouBoundaryScrollObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0
