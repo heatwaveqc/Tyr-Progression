@@ -6,10 +6,11 @@ import java.util.List;
 /** Pure stage policy. A graduation decision belongs to NewbieMode, not callers. */
 public final class NewbieBoundary {
     private NewbieBoundary(){}
-    // #236 three-realm whitelist; #742 and #455 add the required Unicorn Academy exception.
+    // Owner 2026-11-30: unify Newbie and Weeping Angels destination policies (#236/#387/#742).
     public static final List<String> DEFAULT_ALLOWED_DIMENSIONS=List.of(
-        "minecraft:overworld","the_bumblezone:the_bumblezone",
-        "twilightforest:twilight_forest","unicornacademy:unicorn_island");
+        "minecraft:overworld","aether:the_aether","the_bumblezone:the_bumblezone",
+        "twilightforest:twilight_forest","theaurorian:the_aurorian",
+        "eternal_starlight:starlight","unicornacademy:unicorn_island");
     public static boolean validAllowedDimension(Object value){
         return value instanceof String id && id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
     }

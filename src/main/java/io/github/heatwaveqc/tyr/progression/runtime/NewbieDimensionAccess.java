@@ -23,7 +23,7 @@ public final class NewbieDimensionAccess {
     static {
         var builder=new ModConfigSpec.Builder();
         ALLOWED=builder.comment("Exact dimension IDs allowed to Newbie players. Overworld is always available.",
-            "Defaults follow #236 and #742. Every unlisted dimension requires graduation.",
+            "Defaults follow the unified Newbie/Weeping Angels whitelist (#236/#387/#742). Every unlisted dimension requires graduation.",
             "Same-dimension travel, returning to an allowed dimension and all graduate travel remain allowed.")
             .defineListAllowEmpty("allowed_dimensions",NewbieBoundary.DEFAULT_ALLOWED_DIMENSIONS,
                 ()->"minecraft:overworld",NewbieBoundary::validAllowedDimension);

@@ -7,12 +7,15 @@ Generated world serverconfig/tyr_progression-newbie-server.toml:
 ```toml
 allowed_dimensions = [
     "minecraft:overworld",
+    "aether:the_aether",
     "the_bumblezone:the_bumblezone",
     "twilightforest:twilight_forest",
+    "theaurorian:the_aurorian",
+    "eternal_starlight:starlight",
     "unicornacademy:unicorn_island"
 ]
 ```
-Exact IDs only. Deny all unlisted destinations, including future mods, unless explicitly added. Overworld remains the mandatory safe return destination. Original approved whitelist: #236 (Overworld, Bumblezone, Twilight Forest), reaffirmed #455 comment 7267308609. #742 and #455 comment 7171395926 separately require the Unicorn Island exception. IDs from #389 dimension inventory and #742. Weeping Angels destinations (#387) are a different policy, not additional Newbie permissions. No privileged/game-mode implicit bypass; operator stage command remains available. Same-dimension movement and departure to an allowed dimension stay legal, even for a character already in a blocked dimension. No forced relocation of saved players on login, no rollback or cure of existing specialist/form data.
+Exact IDs only. Deny all unlisted destinations, including future mods, unless explicitly added. Overworld remains the mandatory safe return destination. Owner decision 2026-11-30 supersedes the earlier #236 three-realm policy and unifies Newbie access and Weeping Angels destination eligibility (#387): all seven IDs above. #389/#527 registry evidence and #742 verify the IDs. The native Angel config is a negative list; #392 owner must remove Unicorn Island from banned_dimensions and confirmed exclusions, add it to the audit allowlist, and update 19-realm census assertions to 7 permitted / 12 excluded; compare the exact runtime census again for every candidate. Preserve native teleport, no custom patch. The integration writer must verify both policies match before promotion; future policy edits must update both representations together. Native school/physiology/MXP restrictions remain; no additional dimension-specific resource gates authorized. No privileged/game-mode implicit bypass; operator stage command remains available. Same-dimension movement and departure to an allowed dimension stay legal, even for a character already in a blocked dimension. No forced relocation of saved players on login, no rollback or cure of existing specialist/form data.
 
 NeoForge cancellable EntityTravelToDimensionEvent covers changeDimension; both vanilla ServerPlayer teleportTo overloads guarded before movement as defense for direct command/mod paths. PlayerRespawnPositionEvent substitutes vanilla Overworld spawn for blocked destinations; preserves existing spawn-copy policy. NeoForge respawn event occurs after native respawn-anchor selection, so it does not promise an unused charge for a legacy forbidden anchor. Modded code directly bypassing all native entrypoints is not proven covered; identify such providers in gameplay tests rather than invent broad unsafe relocation.
 
