@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffects;
@@ -64,7 +63,6 @@ public final class SurfaceLeap {
         var movement=p.getDeltaMovement();
         p.setDeltaMovement(movement.x,v,movement.z);
         p.hurtMarked=true;
-        p.connection.send(new ClientboundSetEntityMotionPacket(p));
         return true;
     }
     public static void forget(ServerPlayer p){LAST.remove(p.getUUID());}
