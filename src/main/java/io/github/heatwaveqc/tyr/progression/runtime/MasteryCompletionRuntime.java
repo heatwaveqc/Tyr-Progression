@@ -11,6 +11,21 @@ public final class MasteryCompletionRuntime {
     public static void tick(ServerPlayer p){
         if(p.tickCount%20!=0||!p.isAlive()||p.isCreative()||p.isSpectator()
             ||NewbieMode.isNewbie(p)||p instanceof net.neoforged.neoforge.common.util.FakePlayer)return;
+        for(var entry:PathRegistry.criterionGrants().entrySet()){
+            String path=entry.getKey();
+            if(!ProgressionApi.track(p,path).joined()||!PathRegistry.eligible(p,path))continue;
+            for(var grant:entry.getValue()){
+                var holder=p.getServer().getAdvancements().get(grant.advancement());
+                if(holder==null)continue;
+                var criterion=holder.value().criteria().get(grant.criterion());
+                // Only an explicitly authored impossible criterion can be granted.
+                // Never fabricate native kills, gear acquisition or other triggers.
+                if(criterion==null||criterion.trigger()!=net.minecraft.advancements.CriteriaTriggers.IMPOSSIBLE)continue;
+                var progress=p.getAdvancements().getOrStartProgress(holder).getCriterion(grant.criterion());
+                if(progress!=null&&!progress.isDone()&&grant.condition().test(p))
+                    p.getAdvancements().award(holder,grant.criterion());
+            }
+        }
         for(var entry:PathRegistry.masteryCompletions().entrySet()){
             String path=entry.getKey();var spec=entry.getValue();
             var track=ProgressionApi.track(p,path);
