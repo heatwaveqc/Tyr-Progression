@@ -39,16 +39,15 @@ public final class ClientPowerSnapshot {
     }
 
     public static boolean active(LivingEntity player, String id) {return valid(player)&&active.contains(id);}
-    public static int mutation(LivingEntity player,String id){return valid(player,PassivePowerLease.NIGHT_VISION_ID.equals(id))?mutations.getOrDefault(id,-1):-1;}
+    public static int mutation(LivingEntity player,String id){return valid(player)?mutations.getOrDefault(id,-1):-1;}
     public static java.util.List<io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule> mining(LivingEntity player){return valid(player)?mining:java.util.List.of();}
-    private static boolean valid(LivingEntity player){return valid(player,false);}
-    private static boolean valid(LivingEntity player,boolean nightVision){
+    private static boolean valid(LivingEntity player){
         return player != null && player.level().isClientSide()
                 && owner.get() == player
                 && player.level().dimension().location().toString().equals(dimension)
                 && player.isAlive() && !player.isSpectator()
                 && (!(player instanceof net.minecraft.world.entity.player.Player actor) || !actor.isCreative())
-                && PassivePowerLease.valid(receivedAt, player.tickCount,nightVision);
+                && PassivePowerLease.valid(receivedAt, player.tickCount);
     }
 
     public static void clear() {

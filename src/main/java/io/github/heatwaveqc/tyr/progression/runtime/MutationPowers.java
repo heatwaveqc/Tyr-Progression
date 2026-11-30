@@ -1,7 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy;
-import io.github.heatwaveqc.tyr.progression.core.PassivePowerLease;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -29,14 +28,15 @@ public final class MutationPowers {
         String id=location.toString();
         if(!MutationPowerPolicy.validId(id)||effect.value().isInstantenous())return -1;
         if(entity instanceof ServerPlayer p)return HunterMutations.active(p).getOrDefault(id,-1);
+        // Night Vision has one persistent visual projection, regardless of its grant source.
+        if(effect.equals(MobEffects.NIGHT_VISION))return ClientNightVision.amplifier(entity);
         return ClientPowerSnapshot.mutation(entity,id);
     }
     /** A detached query descriptor for native predicates only. Never stored, ticked or sent as potion state. */
     public static MobEffectInstance query(LivingEntity entity,Holder<MobEffect> effect,MobEffectInstance actual){
         int amp=amplifier(entity,effect);
         if(amp<0||actual!=null&&actual.getAmplifier()>=amp)return actual;
-        int duration=effect.equals(MobEffects.NIGHT_VISION)?PassivePowerLease.NIGHT_VISION_MAX_AGE_TICKS:240;
-        return new MobEffectInstance(effect,duration,amp,true,false,false);
+        return new MobEffectInstance(effect,effect.equals(MobEffects.NIGHT_VISION)?300:240,amp,true,false,false);
     }
     public static void preTick(PlayerTickEvent.Pre event){
         if(event.getEntity() instanceof ServerPlayer p){

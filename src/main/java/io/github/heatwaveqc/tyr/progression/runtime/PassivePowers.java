@@ -1,7 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.PassivePowerGrants;
-import io.github.heatwaveqc.tyr.progression.core.PassivePowerLease;
 import io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy;
 import io.github.heatwaveqc.tyr.progression.network.PassivePowerNetwork;
 import java.util.HashMap;
@@ -53,19 +52,16 @@ public final class PassivePowers {
         return powers;
     }
 
-    /** Send on change, dimension change, first sight or the applicable live-lease heartbeat. */
+    /** Send on change, dimension change, first sight or 20-tick live lease. */
     public static void reconcile(ServerPlayer player, boolean force) {
         if (player == null || player.getServer() == null) return;
         String dimension = player.level().dimension().location().toString();
         String encoded = calculate(player).encodeActive();
-        var activeMutations=HunterMutations.active(player);
-        String mutations=MutationPowerPolicy.encode(activeMutations);
+        String mutations=MutationPowerPolicy.encode(HunterMutations.active(player));
         String mining=MiningPrediction.encode(player);
         var value = new Sent(dimension, encoded,mutations,mining);
         var old = LAST_SENT.put(player.getUUID(), value);
-        boolean night=activeMutations.containsKey(PassivePowerLease.NIGHT_VISION_ID);
-        boolean other=!encoded.isEmpty()||!mining.isEmpty()||activeMutations.size()>(night?1:0);
-        if (force || !value.equals(old) || player.tickCount % PassivePowerLease.refreshTicks(night,other) == 0)
+        if (force || !value.equals(old) || player.tickCount % 20 == 0)
             PassivePowerNetwork.send(player, dimension, encoded,mutations,mining);
     }
 
