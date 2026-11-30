@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.MutationPowerPolicy;
+import io.github.heatwaveqc.tyr.progression.core.PassivePowerLease;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -34,7 +35,8 @@ public final class MutationPowers {
     public static MobEffectInstance query(LivingEntity entity,Holder<MobEffect> effect,MobEffectInstance actual){
         int amp=amplifier(entity,effect);
         if(amp<0||actual!=null&&actual.getAmplifier()>=amp)return actual;
-        return new MobEffectInstance(effect,240,amp,true,false,false);
+        int duration=effect.equals(MobEffects.NIGHT_VISION)?PassivePowerLease.NIGHT_VISION_MAX_AGE_TICKS:240;
+        return new MobEffectInstance(effect,duration,amp,true,false,false);
     }
     public static void preTick(PlayerTickEvent.Pre event){
         if(event.getEntity() instanceof ServerPlayer p){
