@@ -32,7 +32,7 @@ public final class VisionRuntime {
             if(type.equals(NIGHT))night=true;
             else lava=Math.max(lava,Math.max(1,(int)Math.ceil(MechanicalSpec.scaled(a.effect().amountPerRank(),a.rank(),128))));
         }
-        int mutation=HunterMutations.active(player).getOrDefault(NightVisionProjection.MUTATION_ID,-1);
+        int mutation=PermanentBuffs.active(player).getOrDefault(NightVisionProjection.MUTATION_ID,-1);
         return new Grant(NightVisionProjection.combine(night,mutation),lava,astralStage,otherworld);
     }
     public static int otherworldTier(ServerPlayer p){return grant(p).otherworld();}
@@ -50,8 +50,7 @@ public final class VisionRuntime {
     public static void reconcile(ServerPlayer p,boolean force){
         Grant next=grant(p),prior=LAST.put(p.getUUID(),next);
         // Heartbeat repairs missed initial/lifecycle synchronization; it is not a Night Vision expiry.
-        boolean other=next.lava>0||next.astralStage!=0||next.otherworld>0;
-        int heartbeat=other||next.nightAmplifier<0?20:90;
+        int heartbeat=90;
         if(force||!next.equals(prior)||p.tickCount%heartbeat==0)
             VisionNetwork.send(p,next.nightAmplifier,next.lava,next.astralStage,next.otherworld);
     }

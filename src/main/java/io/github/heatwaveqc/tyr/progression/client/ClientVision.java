@@ -14,12 +14,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import java.lang.ref.WeakReference;
 
-/** Persistent Night Vision; other visual powers retain their existing 40-tick lease. */
+/** Persistent server-projected visual powers, scoped to player identity and dimension. */
 @EventBusSubscriber(modid=ProgressionMod.MOD_ID,value=Dist.CLIENT)
 public final class ClientVision {
     private ClientVision(){}
     private static WeakReference<LocalPlayer> owner=new WeakReference<>(null);
-    private static int lava,otherworld,receivedTick,astralStage;
+    private static int lava,otherworld,astralStage;
+    private static String dimension="";
     public static void accept(String dimension,int nightAmplifier,int range,int astral,int otherworldTier){
         LocalPlayer player=Minecraft.getInstance().player;
         if(player==null||!player.level().dimension().location().toString().equals(dimension))return;
@@ -27,25 +28,25 @@ public final class ClientVision {
         owner=new WeakReference<>(player);lava=Math.max(0,Math.min(128,range));
         astralStage=Math.max(-1,Math.min(4,astral));
         otherworld=Math.max(0,Math.min(2,otherworldTier));
-        receivedTick=player==null?0:player.tickCount;
+        ClientVision.dimension=dimension;
     }
-    private static boolean lease(LivingEntity entity){
+    private static boolean entitled(LivingEntity entity){
         var player=Minecraft.getInstance().player;
         return player!=null&&entity==player&&owner.get()==player&&player.isAlive()&&!player.isSpectator()
-            &&player.tickCount>=receivedTick&&player.tickCount-receivedTick<=40;
+            &&!player.isCreative()&&player.level().dimension().location().toString().equals(dimension);
     }
     private static boolean valid(LivingEntity entity){
-        return lease(entity)&&!entity.hasEffect(MobEffects.BLINDNESS)&&!entity.hasEffect(MobEffects.DARKNESS);
+        return entitled(entity)&&!entity.hasEffect(MobEffects.BLINDNESS)&&!entity.hasEffect(MobEffects.DARKNESS);
     }
-    public static int otherworldTier(LivingEntity entity){return lease(entity)?otherworld:0;}
+    public static int otherworldTier(LivingEntity entity){return entitled(entity)?otherworld:0;}
     public static boolean night(LivingEntity entity){return ClientNightVision.amplifier(entity)>=0;}
     private static void clear(){
-        ClientNightVision.clear();owner=new WeakReference<>(null);lava=otherworld=astralStage=0;receivedTick=-1;
+        ClientNightVision.clear();owner=new WeakReference<>(null);lava=otherworld=astralStage=0;dimension="";
     }
     @SubscribeEvent public static void login(ClientPlayerNetworkEvent.LoggingIn event){clear();}
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){clear();}
     @SubscribeEvent public static void clonePlayer(ClientPlayerNetworkEvent.Clone event){clear();}
-    /** A lease-bound server-projected stage, never inferred from local Astral UI. */
+    /** Server-projected stage, never inferred from local Astral UI. */
     public static int astralStage(){
         LocalPlayer player=Minecraft.getInstance().player;
         return player!=null&&valid(player)?astralStage:0;
