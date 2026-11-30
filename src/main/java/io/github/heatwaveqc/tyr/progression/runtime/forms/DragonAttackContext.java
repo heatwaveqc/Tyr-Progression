@@ -39,6 +39,7 @@ public final class DragonAttackContext {
             "SWORD".equals(slot(data))&&!p.getMainHandItem().isEmpty()&&
             MxpReflect.field(data,"storedMainHandTool") instanceof ItemStack;
     }
+    public static boolean legalClawMining(ServerPlayer p,BlockState block){return legalClawMining((Player)p,block);}
     public static boolean legalClawMining(Player p,BlockState block){
         Object data=claws(p);
         Object switched=MxpReflect.field(data,"switchedTool");
