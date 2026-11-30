@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.client;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
+import io.github.heatwaveqc.tyr.progression.core.PassivePowerLease;
 import io.github.heatwaveqc.tyr.progression.foundation.client.LavaFogHook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -12,7 +13,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import java.lang.ref.WeakReference;
 
-/** Lease tied to the local player instance; stale state expires after 40 client ticks. */
+/** Lease tied to the local player instance; night vision has a longer freshness window than other visual powers. */
 @EventBusSubscriber(modid=ProgressionMod.MOD_ID,value=Dist.CLIENT)
 public final class ClientVision {
     private ClientVision(){}
@@ -26,23 +27,23 @@ public final class ClientVision {
         otherworld=Math.max(0,Math.min(2,otherworldTier));
         receivedTick=player==null?0:player.tickCount;
     }
-    private static boolean lease(LivingEntity entity){
+    private static boolean lease(LivingEntity entity,boolean nightVision){
         var player=Minecraft.getInstance().player;
         return player!=null&&entity==player&&owner.get()==player&&player.isAlive()&&!player.isSpectator()
-            &&player.tickCount>=receivedTick&&player.tickCount-receivedTick<=40;
+            &&PassivePowerLease.valid(receivedTick,player.tickCount,nightVision);
     }
-    private static boolean valid(LivingEntity entity){
-        return lease(entity)&&!entity.hasEffect(MobEffects.BLINDNESS)&&!entity.hasEffect(MobEffects.DARKNESS);
+    private static boolean valid(LivingEntity entity,boolean nightVision){
+        return lease(entity,nightVision)&&!entity.hasEffect(MobEffects.BLINDNESS)&&!entity.hasEffect(MobEffects.DARKNESS);
     }
-    public static int otherworldTier(LivingEntity entity){return lease(entity)?otherworld:0;}
-    public static boolean night(LivingEntity entity){return night&&valid(entity);}
+    public static int otherworldTier(LivingEntity entity){return lease(entity,false)?otherworld:0;}
+    public static boolean night(LivingEntity entity){return night&&valid(entity,true);}
     /** A lease-bound server-projected stage, never inferred from local Astral UI. */
     public static int astralStage(){
         LocalPlayer player=Minecraft.getInstance().player;
-        return player!=null&&valid(player)?astralStage:0;
+        return player!=null&&valid(player,false)?astralStage:0;
     }
     @SubscribeEvent public static void lavaFog(ViewportEvent.RenderFog event){
-        if(event.getCamera().getEntity() instanceof LivingEntity entity&&lava>0&&valid(entity))
+        if(event.getCamera().getEntity() instanceof LivingEntity entity&&lava>0&&valid(entity,false))
             LavaFogHook.apply(event,true,lava);
     }
 }
