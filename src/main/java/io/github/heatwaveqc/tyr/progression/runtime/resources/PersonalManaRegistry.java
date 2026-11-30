@@ -16,9 +16,9 @@ public final class PersonalManaRegistry {
     private static final Map<String,Adapter> ADAPTERS=new TreeMap<>();
     private static final Map<String,String> DECLARED=new TreeMap<>();
     private static final ThreadLocal<ServerPlayer> DEBITING=new ThreadLocal<>();
-    public record Snapshot(String identity,double maximum,double current,double reference,double quantum) {
+    public record Snapshot(String identity,String priorityProvider,double maximum,double current,double reference,double quantum) {
         public boolean valid(){
-            return identity!=null&&!identity.isBlank()&&Double.isFinite(maximum)&&maximum>0
+            return identity!=null&&!identity.isBlank()&&priorityProvider!=null&&!priorityProvider.isBlank()&&Double.isFinite(maximum)&&maximum>0
                 &&Double.isFinite(current)&&current>=0&&Double.isFinite(reference)&&reference>0
                 &&Double.isFinite(quantum)&&quantum>=0;
         }
@@ -85,7 +85,7 @@ public final class PersonalManaRegistry {
             var snapshot=read(adapter,player);
             if(snapshot.isEmpty())return Optional.empty();
             var s=snapshot.get();
-            var pool=new ResourceShieldPolicy.Pool(id,s.identity(),adapter.bindings(),true,s.maximum(),s.reference());
+            var pool=new ResourceShieldPolicy.Pool(id,s.identity(),adapter.bindings(),true,s.maximum(),s.reference(),s.priorityProvider());
             if(!pool.valid())return Optional.empty();
             pools.add(pool);selected.put(id,new Selected(adapter,s,pool));
         }
@@ -100,7 +100,7 @@ public final class PersonalManaRegistry {
     public static Optional<Snapshot> current(ServerPlayer player,Selected selected){
         if(!MxpPlayerPolicy.eligible(player))return Optional.empty();
         var expected=selected.snapshot();
-        return read(selected.adapter(),player).filter(s->s.identity().equals(expected.identity())
+        return read(selected.adapter(),player).filter(s->s.identity().equals(expected.identity())&&s.priorityProvider().equals(expected.priorityProvider())
             &&Double.compare(s.reference(),expected.reference())==0);
     }
     public static boolean debiting(ServerPlayer player){return DEBITING.get()==player;}
