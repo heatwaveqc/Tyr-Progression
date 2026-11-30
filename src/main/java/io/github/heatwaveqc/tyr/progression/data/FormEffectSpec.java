@@ -6,7 +6,7 @@ import java.util.Set;
 /** Explicit source/form constraints are opt-in data; unknown context is never a bonus. */
 public final class FormEffectSpec {
     private FormEffectSpec(){}
-    private static final Set<String> OFFENSE=Set.of("melee_bonus","damage_bonus","status_on_hit","heal_on_hit",
+    private static final Set<String> OFFENSE=Set.of("melee_bonus","damage_bonus","scoped_armor_pierce","status_on_hit","heal_on_hit",
         "heal_on_kill","critical_hit","hit_streak","damage_at_low_health","backstab");
     private static final Set<String> MELEE=Set.of("dragon_form_melee","dragon_claw_weapon_melee","jawr_wolf_melee");
     private static final Set<String> BITES=Set.of("jawr_bite","jawr_wolf_bite","jawr_vampire_bite");
@@ -34,7 +34,9 @@ public final class FormEffectSpec {
                     throw new IllegalArgumentException("Native bite/breath requires delivery any");
             }
         }
-        if(mining!=null&&(!fx.type().equals("break_speed")||!Set.of("dragon_claw","jawr_wolf_claw").contains(mining)))
+        if(mining!=null&&(!Set.of("break_speed","break_speed_flat").contains(fx.type())||!Set.of("dragon_claw","jawr_wolf_claw").contains(mining)))
             throw new IllegalArgumentException("Native mining is legal speed only");
+        if(fx.type().equals("break_speed_flat")&&mining!=null&&!mining.equals("dragon_claw"))
+            throw new IllegalArgumentException("Flat native mining currently requires the Dragon claw context");
     }
 }
