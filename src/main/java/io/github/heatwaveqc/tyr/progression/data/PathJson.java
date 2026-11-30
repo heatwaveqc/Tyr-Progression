@@ -173,6 +173,15 @@ public final class PathJson {
             if(j.has("rank_invested_requirements")&&(investedRequirements.size()!=max
                 || j.has("auto_achievements") || j.has("refundable")&&!flag(j,"refundable")))
                 throw new IllegalArgumentException("Invested gates require a refundable purchased rank schedule");
+            if(j.has("live_rank_when")){
+                var schedule=j.get("live_rank_when");
+                if(!schedule.isJsonArray()||schedule.getAsJsonArray().size()!=max||j.has("auto_achievements")||j.has("auto_ranks")||j.has("activation"))
+                    throw new IllegalArgumentException("live_rank_when requires a passive purchased skill and one condition per rank");
+                for(var condition:schedule.getAsJsonArray()){
+                    if(!condition.isJsonObject())throw new IllegalArgumentException("live_rank_when requires condition objects");
+                    Eligibility.parse(condition);
+                }
+            }
             List<Definition.Effect> effects = new ArrayList<>();
             for (JsonElement effect : entries(j,"effects")) {
                 JsonObject f = effect.getAsJsonObject();
@@ -277,6 +286,8 @@ public final class PathJson {
                             ||milestones.stream().noneMatch(m->m.id().equals(trial)&&m.strictOrder()))
                         throw new IllegalArgumentException("Trial effect must belong to a single-rank achievement skill with matching strict milestone: "+sid);
                 }
+                if(j.has("live_rank_when")&&(!type.equals("attribute")||params.containsKey("trial_milestone")))
+                    throw new IllegalArgumentException("live_rank_when currently supports passive attribute effects only");
                 var parsedEffect=new Definition.Effect(type,attribute,operation,target,weapon,damageTag,
                     amount,tier,flag(f,"empty_hand"),flag(f,"unarmored"),params,rankValues);
                 if(rankValues.isEmpty())MechanicalSpec.validate(parsedEffect);
@@ -312,6 +323,7 @@ public final class PathJson {
                     || !anySkills.isEmpty() || !strings(j,"requires_milestones").isEmpty()
                     || !choiceGroup.isEmpty())))
                 throw new IllegalArgumentException("Automatic baseline cannot have paid prerequisites or choices");
+            if(j.has("live_rank_when")&&effects.isEmpty())throw new IllegalArgumentException("live_rank_when requires an attribute effect");
             skills.add(new Definition.Skill(sid,max,required,base,step,strings(j,"requires_skills"),
                 anySkills, strings(j,"requires_milestones"),choiceGroup,auto,effects,prices,rankRequirements,investedRequirements));
         }
