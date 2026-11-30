@@ -36,7 +36,7 @@ public final class MutationPowers {
     public static MobEffectInstance query(LivingEntity entity,Holder<MobEffect> effect,MobEffectInstance actual){
         int amp=amplifier(entity,effect);
         if(amp<0||actual!=null&&actual.getAmplifier()>=amp)return actual;
-        return new MobEffectInstance(effect,effect.equals(MobEffects.NIGHT_VISION)?300:240,amp,true,false,false);
+        return new MobEffectInstance(effect,240,amp,true,false,false);
     }
     public static void preTick(PlayerTickEvent.Pre event){
         if(event.getEntity() instanceof ServerPlayer p){
