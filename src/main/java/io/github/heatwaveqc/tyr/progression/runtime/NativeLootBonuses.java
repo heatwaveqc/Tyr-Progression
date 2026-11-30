@@ -63,11 +63,18 @@ public final class NativeLootBonuses {
             tool=ItemStack.EMPTY;
         }
         // A fist cannot become a higher-tier harvester through Fortune alone.
-        if(tool.isEmpty()&&!HarvestAbilities.canHarvestBarehand(player,block))return 0;
+        boolean ordinaryHarvest=!tool.isEmpty()||HarvestAbilities.canHarvestBarehand(player,block);
         double total=0;int cap=8;
         for(var a:EffectRuntime.active(player)){
             var fx=a.effect();
-            if(fx.type().equals("virtual_fortune")&&(!fx.emptyHand()||tool.isEmpty())&&
+            if(!fx.type().equals("virtual_fortune"))continue;
+            boolean nativeMining=fx.params().containsKey("native_mining");
+            if(nativeMining){
+                // The actual native player break and the provider claw state must both agree.
+                if(!NativeHarvest.realLootScope(player,context)||NativeHarvest.virtualContext(player,context.getParamOrNull(LootContextParams.TOOL))||
+                    !io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.mining(player,block,fx))continue;
+            }else if(!ordinaryHarvest)continue;
+            if((!fx.emptyHand()||tool.isEmpty())&&
                 (!fx.params().containsKey("mode_key")||fx.params().get("mode_value").equals(
                     ProgressionApi.mode(player,fx.params().get("mode_key"),"")))&&
                 Selectors.block(fx.selector(),block)&&Selectors.item(fx.weapon(),tool)){
@@ -83,12 +90,14 @@ public final class NativeLootBonuses {
         if(source==null||source.getEntity()!=player||victim instanceof net.minecraft.world.entity.player.Player)return 0;
         boolean direct=source.getDirectEntity()==player;
         var tool=direct?player.getMainHandItem():source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow?arrow.getWeaponItem():null;
-        if(tool==null)return 0;
         double total=0;int cap=8;
         for(var a:EffectRuntime.active(player)){
             var fx=a.effect();
-            if(fx.type().equals("virtual_looting")&&(!fx.emptyHand()||direct&&tool.isEmpty())&&
-                Selectors.entity(fx.selector(),victim)&&Selectors.item(fx.weapon(),tool)&&EffectRuntime.sourceMatches(fx.damageTag(),source))
+            if(!fx.type().equals("virtual_looting"))continue;
+            boolean universal=io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(fx.params(),"all_living",false);
+            if(tool==null&&!universal)continue;
+            if((!fx.emptyHand()||direct&&tool!=null&&tool.isEmpty())&&
+                Selectors.entity(fx.selector(),victim)&&(universal||Selectors.item(fx.weapon(),tool))&&EffectRuntime.sourceMatches(fx.damageTag(),source))
                 {total+=fx.amountPerRank()*a.rank();cap=Math.max(cap,io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.integer(fx.params(),"max_total",8,1,32));}
         }
         return io.github.heatwaveqc.tyr.progression.foundation.UtilityMath.virtualLevel(total,cap);
