@@ -15,6 +15,13 @@ class MahouDirectPolicyTest {
         assertFalse(MahouDirectPolicy.scroll(null,true));
         assertFalse(MahouDirectPolicy.scroll("other:scroll_ascension",true));
     }
+    @Test void channelRequiresFreshArmedLiveOwnedEffect(){
+        assertTrue(MahouDirectPolicy.channel(true,false,true,true));
+        assertFalse(MahouDirectPolicy.channel(false,false,true,true));
+        assertFalse(MahouDirectPolicy.channel(true,true,true,true));
+        assertFalse(MahouDirectPolicy.channel(true,false,false,true));
+        assertFalse(MahouDirectPolicy.channel(true,false,true,false));
+    }
     @Test void boundaryOnlyKnownOffToOn(){
         for(String id:new String[]{"alarm_barrier","displacement_barrier","drain_life_barrier","gravity_barrier","tangible_barrier"}){
             String key="mahoutsukai:mahoujin_"+id;
