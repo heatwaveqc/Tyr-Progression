@@ -124,7 +124,11 @@ public final class PersonalManaRegistry {
         if(result.nativeDebit()<=0)return Optional.empty();
         // Shield credit must not be withheld just because the ledger has a
         // configured earning gate. Payment and XP have distinct result fields.
-        var award=MxpService.resource(player,XP_SOURCE,tx,result.nativeDebit(),s.reference(),result.nativeDebit());
+        MxpService.AwardStatus award=null;
+        try{award=MxpService.resource(player,XP_SOURCE,tx,result.nativeDebit(),s.reference(),result.nativeDebit());}
+        catch(RuntimeException failure){
+            io.github.heatwaveqc.tyr.progression.ProgressionMod.LOGGER.error("Verified shield debit MXP settlement failed",failure);
+        }
         return Optional.of(new Paid(result,award));
     }
 }
