@@ -13,11 +13,14 @@ public final class ResourceShieldPolicy {
     private static final BigDecimal THOUSAND=BigDecimal.valueOf(1000);
     private static final MathContext MC=MathContext.DECIMAL128;
     public record Pool(String provider, String identity, Set<String> capacityBindings,
-                       boolean personal, double maximum, double reference) {
+                       boolean personal, double maximum, double reference, String priorityProvider) {
+        public Pool(String provider,String identity,Set<String> capacityBindings,boolean personal,double maximum,double reference){
+            this(provider,identity,capacityBindings,personal,maximum,reference,provider);
+        }
         public Pool { capacityBindings=Set.copyOf(capacityBindings); }
         public boolean valid() {
             return personal && provider!=null && !provider.isBlank() && identity!=null && !identity.isBlank()
-                && positive(maximum) && positive(reference) && Double.isFinite(normalized(maximum,reference));
+                && priorityProvider!=null&&!priorityProvider.isBlank() && positive(maximum) && positive(reference) && Double.isFinite(normalized(maximum,reference));
         }
     }
     /** Compare exact decimal ratios rather than introducing artificial float ties.
@@ -41,8 +44,10 @@ public final class ResourceShieldPolicy {
             .compareTo(decimal(b.maximum()).multiply(decimal(a.reference())));
     }
     private static int comparePriority(Pool a,Pool b,List<String> priority) {
-        int ai=priority.indexOf(a.provider()),bi=priority.indexOf(b.provider());
+        int ai=priority.indexOf(a.priorityProvider()),bi=priority.indexOf(b.priorityProvider());
         int c=Integer.compare(ai<0?Integer.MAX_VALUE:ai,bi<0?Integer.MAX_VALUE:bi);
+        if(c!=0)return c;
+        c=a.priorityProvider().compareTo(b.priorityProvider());
         if(c!=0)return c;
         c=a.provider().compareTo(b.provider());
         return c!=0?c:a.identity().compareTo(b.identity());
@@ -89,6 +94,19 @@ public final class ResourceShieldPolicy {
         // No fractional carry when limited by balance or remaining capacity.
         if(wanted.compareTo(budget)<0)remainder=0;
         return new Request(whole.doubleValue(),remainder);
+    }
+    /** Round toward the previous balance, never overdraw the permitted debit
+     * because a native float/double setter rounds to a lower balance. */
+    public static double boundedDebit(double before,double request,boolean floatStorage){
+        if(!positive(before)||!positive(request)||request>before)return 0;
+        double target=before-request;
+        if(floatStorage){
+            float f=(float)target;
+            if(before-f>request)f=Math.nextUp(f);
+            target=f;
+        }else if(before-target>request)target=Math.nextUp(target);
+        double actual=before-target;
+        return positive(actual)&&actual<=request?actual:0;
     }
     public record Settlement(double nativeDebit,double shieldCredit,double baseMxp){}
     /** A verified, non-refunded receipt from the SAME selected physical pool.
