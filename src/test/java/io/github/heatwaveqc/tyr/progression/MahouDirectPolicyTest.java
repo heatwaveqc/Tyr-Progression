@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MahouDirectPolicyTest {
     @Test void scrollAllowlistAndNativeResult(){
-        for(String id:new String[]{"mystic_eyes","black_flame","prediction","death_collection","fay_sight","reversion_eyes","insight","butterfly_effect","selective_displacement","borrowed_authority","protective_displacement","damage_exchange","immunity_exchange","ascension","projectile_displacement"}){
+        for(String id:new String[]{"mystic_eyes","black_flame","prediction","death_collection","fay_sight","reversion_eyes","insight","butterfly_effect","selective_displacement","borrowed_authority","protective_displacement","damage_exchange","immunity_exchange","ascension","projectile_displacement","projection","strengthening","reality_marble","familiars_garden","possess_entity","recall_familiar","swap_familiar","damage_replication","retribution"}){
             assertTrue(MahouDirectPolicy.scroll("mahoutsukai:scroll_"+id,true));
             assertFalse(MahouDirectPolicy.scroll("mahoutsukai:scroll_"+id,false));
         }
-        for(String id:new String[]{"gandr","fallen_down","projection","summon_familiar","boundary_drain_life","cup_of_heaven","mystic_staff"})
+        for(String id:new String[]{"gandr","fallen_down","summon_familiar","boundary_drain_life","cup_of_heaven","mystic_staff"})
             assertFalse(MahouDirectPolicy.scroll("mahoutsukai:scroll_"+id,true));
         assertFalse(MahouDirectPolicy.scroll(null,true));
         assertFalse(MahouDirectPolicy.scroll("other:scroll_ascension",true));

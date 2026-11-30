@@ -152,7 +152,19 @@
     "JawrForbiddenCorpseObservationMixin",
     "MahouScrollObservationMixin",
     "MahouBoundaryManualObservationMixin",
-    "MahouBoundaryScrollObservationMixin"
+    "MahouBoundaryScrollObservationMixin",
+    "MahouGandrObservationMixin",
+    "MahouSummonFamiliarScopeMixin",
+    "MahouSummonFamiliarSpawnMixin",
+    "MahouRhoAiasScopeMixin",
+    "MahouRhoAiasSpawnMixin",
+    "MahouMentalDisplacementScopeMixin",
+    "MahouMentalDisplacementSpawnMixin",
+    "MahouGeasScopeMixin",
+    "MahouGeasAddMixin",
+    "MahouConjurationObservationMixin",
+    "MahouWeaponBowObservationMixin",
+    "MahouStaffExplosionObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -20,7 +20,7 @@ public final class MahouDirectActions {
         return ModList.get().getModContainerById("mahoutsukai")
             .map(m->m.getModInfo().getVersion().toString().equals("1.21.1-v1.36.31")).orElse(false);
     }
-    private static boolean eligible(Player player){
+    public static boolean eligible(Player player){
         return player instanceof ServerPlayer p&&MxpPlayerPolicy.eligible(p)&&pinned();
     }
     private static void emit(ServerPlayer p,String id,Evidence evidence){
@@ -38,6 +38,19 @@ public final class MahouDirectActions {
         if(!(player instanceof ServerPlayer p)||!MahouDirectPolicy.scroll(id,nativeResult))return;
         try{if(eligible(p))emit(p,id,Evidence.NATIVE_EFFECT_RETURN);}
         catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
+    }
+    /** Dedicated native seams, after the specific effect has completed. */
+    public static void completed(Player player,String id,Evidence evidence){
+        try{if(eligible(player)&&id.startsWith("mahoutsukai:"))emit((ServerPlayer)player,id,evidence);}
+        catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
+    }
+    public static boolean liveOwned(net.minecraft.world.entity.Entity entity,Player player){
+        try{
+            return eligible(player)&&entity.isAlive()&&entity.level()==player.level()
+                &&entity.level() instanceof net.minecraft.server.level.ServerLevel level
+                &&level.getEntity(entity.getId())==entity
+                &&player.getUUID().equals(MxpReflect.call(entity,"getCasterUUID"));
+        }catch(RuntimeException|LinkageError unavailable){return false;}
     }
     public record BoundaryStart(BlockEntity tile,String id,Boolean on){}
     private static Boolean switchOn(Object tile){
