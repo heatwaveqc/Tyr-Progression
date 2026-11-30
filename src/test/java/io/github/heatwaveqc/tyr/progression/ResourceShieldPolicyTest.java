@@ -60,6 +60,29 @@ class ResourceShieldPolicyTest {
         assertEquals(0,ResourceShieldPolicy.request(100,100,.05,100,100,1,0).nativeAmount());
         assertEquals(2,ResourceShieldPolicy.request(0,200,.05,2,100,1,0).nativeAmount());
     }
+    @Test void sharedArsPhysicalPoolDoesNotInheritIronsTiePriority() {
+        var ironAlias=new Pool("iron","shared",Set.of("iron"),true,600,100,"ars");
+        var ars=new Pool("ars","shared",Set.of("ars"),true,600,100,"ars");
+        assertEquals("mahou",winner(List.of(ironAlias,ars,pool("mahou",600,100)),
+            Set.of("iron","ars","mahou")));
+        var arsAlias=new Pool("ars","shared",Set.of("ars"),true,600,100,"iron");
+        var iron=new Pool("iron","shared",Set.of("iron"),true,600,100,"iron");
+        var chosen=ResourceShieldPolicy.select(List.of(arsAlias,iron,pool("mahou",600,100)),
+            Set.of("iron","ars","mahou"),PRIORITY).orElseThrow();
+        assertEquals("iron",chosen.priorityProvider());
+        assertEquals("shared",chosen.identity());
+    }
+    @Test void nativeRoundingNeverSpendsMoreThanRequest() {
+        for(double before:new double[]{1,50,1000,1e6})for(double requested:new double[]{.001,.1,.5,1}){
+            double amount=ResourceShieldPolicy.boundedDebit(before,requested,true);
+            assertTrue(amount>=0&&amount<=requested);
+            double after=(float)(before-amount);
+            assertEquals(amount,before-after,1e-9);
+            double exact=ResourceShieldPolicy.boundedDebit(before,requested,false);
+            assertTrue(exact>=0&&exact<=requested);
+        }
+        assertEquals(0,ResourceShieldPolicy.boundedDebit(1,2,true));
+    }
     @Test void capRanksSpilloverAndDelay() {
         var iron=pool("iron",600,100);
         assertEquals(75,ResourceShieldPolicy.capacity(iron,.125),1e-8);
