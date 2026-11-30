@@ -18,7 +18,7 @@ public final class SurfaceLeapInput {
     private SurfaceLeapInput(){}
     private static LocalPlayer previous;
     private static boolean held;
-    @SubscribeEvent public static void tick(ClientTickEvent.Post event){
+    @SubscribeEvent public static void tick(ClientTickEvent.Pre event){
         var mc=Minecraft.getInstance();
         var p=mc.player;
         boolean down=mc.options.keyJump.isDown();
