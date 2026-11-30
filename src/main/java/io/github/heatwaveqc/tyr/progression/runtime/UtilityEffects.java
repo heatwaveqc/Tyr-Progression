@@ -95,6 +95,7 @@ public final class UtilityEffects {
                     !Selectors.item(fx.weapon(),event.getTool())||!Selectors.item(fx.params().get("produce"),stack))continue;
                 rate+=fx.amountPerRank()*a.rank();cap=Math.max(cap,MechanicalSpec.number(fx.params(),"max_bonus",5,0,10));
             }
+            if(rate<=0||cap<=0)continue;
             int extra=LootBonusMath.harvestExtra(stack.getCount(),Math.min(rate,cap),p.getRandom().nextDouble());
             int size=Math.max(1,stack.getMaxStackSize());
             while(extra>0){int count=Math.min(size,extra);extra-=count;
