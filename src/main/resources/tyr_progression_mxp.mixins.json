@@ -140,7 +140,16 @@
     "SpectralHammerMiningMixin",
     "UnicornRiderCastMixin",
     "JawrAbilityObservationMixin",
-    "JawrSymbologyObservationMixin"
+    "JawrSymbologyObservationMixin",
+    "JawrHowlObservationMixin",
+    "JawrPackSummonObservationMixin",
+    "JawrTransfixObservationMixin",
+    "JawrDeathTeleportObservationMixin",
+    "JawrForbiddenLifeDrainObservationMixin",
+    "JawrForbiddenSoulObservationMixin",
+    "JawrForbiddenSummonObservationMixin",
+    "JawrForbiddenNecroSpawnObservationMixin",
+    "JawrForbiddenCorpseObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0

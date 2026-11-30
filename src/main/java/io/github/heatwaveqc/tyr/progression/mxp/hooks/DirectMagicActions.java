@@ -58,10 +58,44 @@ public final class DirectMagicActions {
                 emit(p,"witchery","ability",key,Evidence.NATIVE_EFFECT_ACCEPTED);
         }catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
     }
+    /** Exact native action seam already establishes ownership and completion. */
+    public static void jawrEffect(Player player,String action,Evidence evidence){
+        if(!(player instanceof ServerPlayer p))return;
+        try{
+            if(!pinned("witchery","0.5.39+mc1.21.1"))return;
+            emit(p,"witchery","ability","witchery:"+action,evidence);
+        }catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
+    }
+    public static boolean forbiddenPinned(){
+        try{return pinned("witchery","0.5.39+mc1.21.1")&&pinned("witchery_forbidden_magic","0.5.37+mc1.21.1");}
+        catch(RuntimeException|LinkageError unavailable){return false;}
+    }
+    public static void forbiddenEffect(Player player,String action,Evidence evidence){
+        if(!(player instanceof ServerPlayer p)||!forbiddenPinned())return;
+        try{emit(p,"witchery_forbidden_magic","ability","witchery_forbidden_magic:"+action,evidence);}
+        catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
+    }
+    public static boolean soulActive(Player p){
+        if(!forbiddenPinned())return false;
+        try{
+            Object data=MxpReflect.staticCall("dev.sterner.witchery_forbidden_magic.feature.possession.SoulFormPlayerAttachment","getData",p);
+            return Boolean.TRUE.equals(MxpReflect.call(data,"isSoulFormActive"));
+        }catch(RuntimeException|LinkageError unavailable){return false;}
+    }
+    public static void transfix(Player player,Object target,int duration){
+        if(!(target instanceof Entity e)||e.level()!=player.level()||duration<=0)return;
+        try{
+            if(Boolean.TRUE.equals(MxpReflect.call(target,"witchery$isTransfixed")))
+                jawrEffect(player,"transfix",Evidence.NATIVE_EFFECT_ACCEPTED);
+        }catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
+    }
     public static void symbology(ServerPlayer player,Object spell){
         try{
-            if(pinned("witchery","0.5.39+mc1.21.1"))
-                emit(player,"witchery","spell",id(spell,"getId","witchery"),Evidence.NATIVE_EFFECT_RETURN);
+            if(!pinned("witchery","0.5.39+mc1.21.1"))return;
+            String key=id(spell,"getId","witchery");
+            if(key!=null)emit(player,"witchery","spell",key,Evidence.NATIVE_EFFECT_RETURN);
+            else if(forbiddenPinned())
+                emit(player,"witchery_forbidden_magic","spell",id(spell,"getId","witchery_forbidden_magic"),Evidence.NATIVE_EFFECT_RETURN);
         }catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
     }
 }

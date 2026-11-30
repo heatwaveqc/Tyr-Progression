@@ -12,6 +12,10 @@
     {
       "kind": "provider",
       "id": "hexerei:magic"
+    },
+    {
+      "kind": "provider",
+      "id": "witchery_forbidden_magic:magic"
     }
   ]
 }
