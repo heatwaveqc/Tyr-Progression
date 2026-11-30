@@ -22,8 +22,7 @@ public final class Enrollment {
     private static final Map<UUID,Map<String,Contemplation>> sunsetTicks = new HashMap<>();
 
     public static boolean enrollManual(ServerPlayer player, String path) {
-        if (!"manual".equals(PathRegistry.enrollment(path))
-                || player.isCreative() || player.isSpectator()) return false;
+        if (!NewbieMode.mayInitiate(player) || !"manual".equals(PathRegistry.enrollment(path))) return false;
         return ProgressionApi.join(player,path);
     }
 
@@ -33,7 +32,7 @@ public final class Enrollment {
      * Only the configured paths are eligible; custom/splash/lingering effects do not count.
      */
     public static void potionFinished(ServerPlayer player, ItemStack consumed) {
-        if (player.isCreative() || player.isSpectator() || consumed.isEmpty()) return;
+        if (!NewbieMode.mayInitiate(player) || consumed.isEmpty()) return;
         var contents = consumed.get(DataComponents.POTION_CONTENTS);
         if (contents == null || !contents.customEffects().isEmpty()) return;
         String itemId = BuiltInRegistries.ITEM.getKey(consumed.getItem()).toString();
@@ -70,7 +69,7 @@ public final class Enrollment {
 
     /** Invoke only on completed real food consumption, before subsequent food event rewards. */
     public static void foodFinished(ServerPlayer player,ItemStack consumed){
-        if(player.isCreative()||player.isSpectator()||consumed.isEmpty()||consumed.getFoodProperties(player)==null)return;
+        if(!NewbieMode.mayInitiate(player)||consumed.isEmpty()||consumed.getFoodProperties(player)==null)return;
         for(var entry:PathRegistry.foodRites().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()){
             String path=entry.getKey();var rite=entry.getValue();
             if(ProgressionApi.track(player,path).joined()||!Selectors.item(rite.spec().target(),consumed)||!rite.conditions().test(player))continue;
@@ -81,7 +80,8 @@ public final class Enrollment {
         }
     }
     public static void tick(ServerPlayer player) {
-        if (player.tickCount % 20 == 0 && !player.isCreative() && !player.isSpectator())
+        if (!NewbieMode.mayInitiate(player)) { clear(player); return; }
+        if (player.tickCount % 20 == 0)
             for (String candidate:PathRegistry.all().keySet())
                 if (!BaselinePaths.isBaseline(candidate)
                     && "automatic".equals(PathRegistry.enrollment(candidate))
@@ -97,8 +97,7 @@ public final class Enrollment {
             long time=Math.floorMod(player.level().getDayTime(),24000L);
             var pos=player.blockPosition();
             int window=ritual.window(time,player.getLookAngle().x);
-            boolean valid=!player.isCreative()&&!player.isSpectator()
-                &&player.level().dimension().location().toString().equals(ritual.dimension())
+            boolean valid=player.level().dimension().location().toString().equals(ritual.dimension())
                 &&window!=0
                 &&(!ritual.dry()||!player.level().isRainingAt(pos))
                 &&(!ritual.clearSky()||player.level().canSeeSky(pos.above()))
