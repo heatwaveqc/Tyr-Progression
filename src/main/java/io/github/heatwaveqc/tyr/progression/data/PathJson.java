@@ -282,7 +282,7 @@ public final class PathJson {
                 if(rankValues.isEmpty())MechanicalSpec.validate(parsedEffect);
                 else{
                     // Only handlers whose numeric contribution is explicitly rank-scaled opt into this schema.
-                    if(!Set.of("attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
+                    if(!Set.of("attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed","break_speed_flat","scoped_armor_pierce",
                         "magnet","heal_on_kill","heal_on_hit","critical_hit","status_on_hit","status_on_hurt",
                         "damage_at_low_health","food_efficiency","vanilla_xp_bonus","crop_bonus","ordinary_drop_bonus",
                         "virtual_fortune","virtual_looting","magic_cost_discount","hunger_efficiency",
