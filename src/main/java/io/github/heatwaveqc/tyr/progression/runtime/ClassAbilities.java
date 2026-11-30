@@ -49,9 +49,7 @@ public final class ClassAbilities {
     private static final String TREASURE_MODE = "tyr_progression:treasure_mode";
     private static final String GLIDE_MODE = "tyr_progression:momentum_glide";
     private static final String ORDEAL_MODE = "tyr_progression:blind_ordeal";
-    private static final Map<UUID,Retaliation> RETALIATION = new HashMap<>();
     private static final Map<UUID,Float> LAST_EXHAUSTION = new HashMap<>();
-    private record Retaliation(UUID attacker, long until) {}
 
     private static EffectRuntime.Active effect(ServerPlayer p, String type) {
         for (var a : EffectRuntime.active(p))
@@ -141,12 +139,6 @@ public final class ClassAbilities {
     }
 
     public static void tick(ServerPlayer p) {
-        // The mob UUID retaliation ledger is transient; expire entries to avoid
-        // retaining every hunted mob for the lifetime of a dedicated server.
-        if (p.tickCount % 200 == 0) {
-            long now = p.serverLevel().getGameTime();
-            RETALIATION.entrySet().removeIf(entry -> entry.getValue().until() < now);
-        }
         if (unlocked(p,"reserved_fist") && !p.getInventory().getItem(0).isEmpty()) {
             int free = emptyInventorySlot(p);
             if (free >= 0) {
@@ -439,15 +431,9 @@ public final class ClassAbilities {
             // otherwise non-burning players contacting lava, not blanket immunity.
             event.setAmount(event.getAmount() * 0.5f);
         }
-        if (event.getSource().getEntity() instanceof ServerPlayer player
-                && event.getEntity() instanceof Mob mob) {
-            RETALIATION.put(mob.getUUID(),new Retaliation(player.getUUID(),
-                player.serverLevel().getGameTime()+600));
-        }
     }
     public static boolean isRecentRetaliation(Mob mob,ServerPlayer p){
-        var last=RETALIATION.get(mob.getUUID());
-        return last!=null&&last.attacker().equals(p.getUUID())&&p.serverLevel().getGameTime()<=last.until();
+        return CreatureAffinity.provoked(mob,p);
     }
     public static void targetChange(ServerPlayer p, LivingChangeTargetEvent event) {
         if (!(event.getEntity() instanceof Mob mob)) return;
@@ -458,9 +444,7 @@ public final class ClassAbilities {
             event.setNewAboutToBeSetTarget(null);
             return;
         }
-        var last = RETALIATION.get(mob.getUUID());
-        if (last != null && last.attacker().equals(p.getUUID())
-                && p.serverLevel().getGameTime() <= last.until()) return;
+        if (isRecentRetaliation(mob,p)) return;
         double detection=1,reference=0,nativeDetection=1;
         boolean nativeRange=false;
         for(var active:EffectRuntime.active(p)){
@@ -485,12 +469,6 @@ public final class ClassAbilities {
         if(Double.isFinite(limit)&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)&&mob.getTarget()!=p&&mob.distanceToSqr(p)>limit*limit){
             event.setNewAboutToBeSetTarget(null);return;
         }
-        for (var a : EffectRuntime.active(p))
-            if (a.effect().type().equals("faction_neutrality")
-                    && Selectors.entity(a.effect().selector(),mob)) {
-                event.setNewAboutToBeSetTarget(null);
-                return;
-            }
     }
     public static boolean entityInteract(ServerPlayer p,PlayerInteractEvent.EntityInteract event) {
         if (event.getHand() != InteractionHand.MAIN_HAND || !p.getMainHandItem().isEmpty())
@@ -512,6 +490,5 @@ public final class ClassAbilities {
             ProgressionApi.setMode(p,ORDEAL_MODE,"off");
             p.removeEffect(MobEffects.BLINDNESS);
         }
-        RETALIATION.entrySet().removeIf(x -> x.getValue().attacker().equals(p.getUUID()));
     }
 }
