@@ -33,6 +33,8 @@ public final class ResourceShieldRuntime {
     public static final String TYPE="rechargeable_resource_shield";
     private static final AtomicLong GENERATION=new AtomicLong();
     private static final Map<ServerPlayer,Cache> CACHE=new WeakHashMap<>();
+    private static Map<String,Definition.Path> indexedDefinitions=Map.of();
+    private static List<Definition.Path> shieldPaths=List.of();
     private static final TagKey<net.minecraft.world.damagesource.DamageType> BYPASS=
         TagKey.create(Registries.DAMAGE_TYPE,ResourceLocation.fromNamespaceAndPath("tyr_progression","resource_shield_bypass"));
     private record Owned(Definition.Path path,String effectId,double fraction,double rate,int delay,List<String> priority){}
@@ -68,7 +70,7 @@ public final class ResourceShieldRuntime {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ResourceShieldRuntime::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ResourceShieldRuntime::damage);
         NeoForge.EVENT_BUS.addListener(ResourceShieldRuntime::logout);
-        NeoForge.EVENT_BUS.addListener(ResourceShieldRuntime::clone);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone event)->onClone(event));
         NeoForge.EVENT_BUS.addListener(ResourceShieldRuntime::stopped);
     }
     public static void invalidate(){GENERATION.incrementAndGet();}
@@ -81,12 +83,24 @@ public final class ResourceShieldRuntime {
     }
     private static State state(ServerPlayer p,String path){return State.decode(ProgressionApi.mode(p,key(path),""));}
     private static void save(ServerPlayer p,String path,State s){ProgressionApi.setMode(p,key(path),s.encode());}
-    public static void resetPath(ServerPlayer p,String path){save(p,path,State.empty());CACHE.remove(p);}
+    public static void resetPath(ServerPlayer p,String path){
+        if(!ProgressionApi.mode(p,key(path),"").isEmpty())save(p,path,State.empty());
+        CACHE.remove(p);
+    }
+    private static List<Definition.Path> configuredShieldPaths(){
+        var current=PathRegistry.all();
+        if(indexedDefinitions!=current){
+            indexedDefinitions=current;
+            shieldPaths=current.values().stream().filter(path->path.skills().stream()
+                .flatMap(s->s.effects().stream()).anyMatch(f->TYPE.equals(f.type()))).toList();
+        }
+        return shieldPaths;
+    }
     /** Inspect owned definitions even while a toggle is off, so a purchase or
      * reload selects the pool without requiring a subsequent activation. */
     private static Optional<Owned> owned(ServerPlayer p){
         Owned best=null;
-        for(var path:PathRegistry.all().values()){
+        for(var path:configuredShieldPaths()){
             var track=ProgressionApi.track(p,path.id());
             if(!track.joined())continue;
             for(var skill:path.skills())for(int n=0;n<skill.effects().size();n++){
@@ -200,7 +214,7 @@ public final class ResourceShieldRuntime {
         return new View(current.get().priorityProvider(),ResourceShieldPolicy.clamp(state(p,owner.path().id()).charge(),cap),
             cap,enabled(p,owner),true);
     }
-    private static void clone(PlayerEvent.Clone e){
+    private static void onClone(PlayerEvent.Clone e){
         if(e.isWasDeath()&&e.getEntity() instanceof ServerPlayer p){
             for(var path:PathRegistry.all().values())
                 if(path.skills().stream().flatMap(s->s.effects().stream()).anyMatch(f->TYPE.equals(f.type())))resetPath(p,path.id());
@@ -209,5 +223,7 @@ public final class ResourceShieldRuntime {
     private static void logout(PlayerEvent.PlayerLoggedOutEvent e){
         if(e.getEntity() instanceof ServerPlayer p)CACHE.remove(p);
     }
-    private static void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent e){CACHE.clear();}
+    private static void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent e){
+        CACHE.clear();indexedDefinitions=Map.of();shieldPaths=List.of();
+    }
 }
