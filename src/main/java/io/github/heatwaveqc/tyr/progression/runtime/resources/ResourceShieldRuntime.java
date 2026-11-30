@@ -58,12 +58,13 @@ public final class ResourceShieldRuntime {
     public record View(String provider,double charge,double maximum,boolean enabled,boolean available){}
     public static void register(){
         // These declare native capacity bindings, not a fixed eligible roster.
-        // Optional adapters register the actual authoritative read/debit later.
+        // Exact-pinned adapters provide the actual authoritative read/debit.
         PersonalManaRegistry.declare("irons_spellbooks:mana",Set.of("attribute:irons_spellbooks:max_mana"));
         PersonalManaRegistry.declare("ars_nouveau:mana",Set.of("attribute:ars_nouveau:ars_nouveau.perk.max_mana"));
         PersonalManaRegistry.declare("psi:personal",Set.of("attribute:psi:total_psi"));
         PersonalManaRegistry.declare("mahoutsukai:personal_mana",Set.of("resource:mahoutsukai:personal_mana"));
         PersonalManaRegistry.declare("rootsclassic:terra",Set.of("resource:rootsclassic:terra"));
+        NativePersonalManaAdapters.register();
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ResourceShieldRuntime::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ResourceShieldRuntime::damage);
         NeoForge.EVENT_BUS.addListener(ResourceShieldRuntime::logout);
@@ -196,7 +197,7 @@ public final class ResourceShieldRuntime {
         var current=PersonalManaRegistry.current(p,selected.get());
         if(current.isEmpty())return new View("",0,0,enabled(p,owner),false);
         double cap=capacity(owner,selected.get(),current.get());
-        return new View(selected.get().adapter().id(),ResourceShieldPolicy.clamp(state(p,owner.path().id()).charge(),cap),
+        return new View(current.get().priorityProvider(),ResourceShieldPolicy.clamp(state(p,owner.path().id()).charge(),cap),
             cap,enabled(p,owner),true);
     }
     private static void clone(PlayerEvent.Clone e){
