@@ -25,6 +25,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.DamageMultiplierPolicy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -136,6 +137,27 @@ public final class EffectRuntime {
         });
     }
 
+    private static boolean matchesDamageMultiplier(Definition.Effect fx,DamageSource source) {
+        return fx.type().equals("damage_multiplier") && sourceMatches(fx.damageTag(),source)
+            && (fx.selector().isEmpty() || fx.selector().equals("*")
+                || source.getEntity() instanceof LivingEntity attacker && Selectors.entity(fx.selector(),attacker));
+    }
+
+    /** HIGHEST priority: reject genuine immunity before ordinary hurt observers.
+     * Do not cancel arbitrary zero-valued events or alter physical landing.
+     */
+    public static void cancelImmuneDamage(LivingIncomingDamageEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer defender)) return;
+        for (Active a : active(defender)) {
+            Definition.Effect fx = a.effect();
+            if (matchesDamageMultiplier(fx,event.getSource())
+                && DamageMultiplierPolicy.immune(DamageMultiplierPolicy.factor(fx.amountPerRank(),a.rank()))) {
+                event.setCanceled(true);
+                return;
+            }
+        }
+    }
+
     public static void incoming(LivingIncomingDamageEvent event) {
         if (event.getSource().getEntity() instanceof ServerPlayer attacker
             && event.getSource().getDirectEntity() == attacker) {
@@ -195,10 +217,15 @@ public final class EffectRuntime {
             double multiplier = 1;
             for (Active a : active(defender)) {
                 Definition.Effect fx = a.effect();
-                if (fx.type().equals("damage_multiplier") && sourceMatches(fx.damageTag(),event.getSource()) &&
-                    (fx.selector().isEmpty()||fx.selector().equals("*")||event.getSource().getEntity() instanceof LivingEntity attacker&&Selectors.entity(fx.selector(),attacker))) {
-                    multiplier *= Math.max(0,1.0 - fx.amountPerRank() * a.rank());
+                if (matchesDamageMultiplier(fx,event.getSource())) {
+                    multiplier *= DamageMultiplierPolicy.factor(fx.amountPerRank(),a.rank());
                 }
+            }
+            // Recheck at the original handler in case a condition changed
+            // during event dispatch; preserve the existing partial math.
+            if (DamageMultiplierPolicy.immune(multiplier)) {
+                event.setCanceled(true);
+                return;
             }
             if (multiplier != 1) event.setAmount((float) Math.max(0,event.getAmount() * multiplier));
         }
