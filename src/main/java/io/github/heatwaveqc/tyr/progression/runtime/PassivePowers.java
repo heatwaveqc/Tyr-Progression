@@ -52,12 +52,12 @@ public final class PassivePowers {
         return powers;
     }
 
-    /** Send on change, dimension change, first sight or 20-tick live lease. */
+    /** Send on change, dimension change, first sight or recovery heartbeat; only mining prediction expires. */
     public static void reconcile(ServerPlayer player, boolean force) {
         if (player == null || player.getServer() == null) return;
         String dimension = player.level().dimension().location().toString();
         String encoded = calculate(player).encodeActive();
-        String mutations=MutationPowerPolicy.encode(HunterMutations.active(player));
+        String mutations=MutationPowerPolicy.encode(PermanentBuffs.active(player));
         String mining=MiningPrediction.encode(player);
         var value = new Sent(dimension, encoded,mutations,mining);
         var old = LAST_SENT.put(player.getUUID(), value);

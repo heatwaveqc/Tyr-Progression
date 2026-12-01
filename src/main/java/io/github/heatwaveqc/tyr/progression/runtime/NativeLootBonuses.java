@@ -10,8 +10,8 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
- * Provides virtual vanilla loot-enchantment levels at the actual formula site.
- * Does not alter held ItemStacks, generate entities, or run on player/entity ticks.
+ * Computes virtual vanilla loot-enchantment levels for native loot contexts
+ * and the legacy formula fallback. Never alters held ItemStacks or rolls loot.
  */
 public final class NativeLootBonuses {
     private NativeLootBonuses() {}
@@ -29,10 +29,12 @@ public final class NativeLootBonuses {
                 || (!tool.isEmpty()&&!NativeHarvest.virtualContext(player,tool))
                 || !player.getMainHandItem().isEmpty())
             return 0;
-        if (!ClassAbilities.unlocked(player, "treasure_hand")
-                || !HarvestAbilities.canHarvestBarehand(player, block))
-            return 0;
+        if (!HarvestAbilities.canHarvestBarehand(player, block)) return 0;
+        return legacyBarehandFortune(player);
+    }
 
+    private static int legacyBarehandFortune(ServerPlayer player) {
+        if (!ClassAbilities.unlocked(player, "treasure_hand")) return 0;
         return LootBonusMath.monkFortune(1, 0,
                 "fortune".equals(ProgressionApi.mode(player,
                         "tyr_progression:treasure_mode", "fortune")), true);
@@ -48,7 +50,14 @@ public final class NativeLootBonuses {
         if (source == null || source.getEntity() != player) return 0;
         return HunterExperience.favoredLootingBonus(player, victim);
     }
-    /** Only the original loot formula is extended; no synthetic reroll. */
+    /** Called only by the exact native barehand loot scope, before any loot
+     * predicates run. Selectors see the real empty fist, not its carrier. */
+    static int barehandFortune(ServerPlayer player,BlockState block){
+        if(!ToolForms.usable(player)||!HarvestAbilities.canHarvestBarehand(player,block))return 0;
+        return legacyBarehandFortune(player)+configuredFortuneForTool(player,block,ItemStack.EMPTY);
+    }
+
+    /** Legacy formula fallback for contexts not materialized by NativeHarvest. */
     public static int configuredFortune(ServerPlayer player,LootContext context){
         if(player.isCreative()||player.isSpectator()||NewbieMode.isNewbie(player)||
             context.getParamOrNull(LootContextParams.THIS_ENTITY)!=player)return 0;
@@ -64,6 +73,9 @@ public final class NativeLootBonuses {
         }
         // A fist cannot become a higher-tier harvester through Fortune alone.
         if(tool.isEmpty()&&!HarvestAbilities.canHarvestBarehand(player,block))return 0;
+        return configuredFortuneForTool(player,block,tool);
+    }
+    private static int configuredFortuneForTool(ServerPlayer player,BlockState block,ItemStack tool){
         double total=0;int cap=8;
         for(var a:EffectRuntime.active(player)){
             var fx=a.effect();

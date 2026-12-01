@@ -65,6 +65,11 @@ public final class VirtualElytra {
 
     /** Vanilla item/other providers may still grant Elytra; this is additive. */
     public static boolean canGlide(LivingEntity wearer) {
+        // Native continuation does not independently exclude water. Both
+        // item extension hooks must withhold OUR additive permission while
+        // immersed, on both logical sides; do not revoke owned sources.
+        if (!VirtualElytraPolicy.canOperate(wearer.isInWater(),wearer.isInLava()))
+            return false;
         if (wearer instanceof ServerPlayer server)
             return PassivePowers.active(server, POWER);
         if (wearer.level().isClientSide())

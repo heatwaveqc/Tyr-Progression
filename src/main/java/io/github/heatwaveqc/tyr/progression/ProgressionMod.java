@@ -42,6 +42,10 @@ public final class ProgressionMod {
         VirtualElytra.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.WallClimbing.register();
         HunterItems.ITEMS.register(modBus);
+        io.github.heatwaveqc.tyr.progression.runtime.clothing.ClothingComponents.COMPONENTS.register(modBus);
+        io.github.heatwaveqc.tyr.progression.runtime.clothing.ClothingItems.MATERIALS.register(modBus);
+        io.github.heatwaveqc.tyr.progression.runtime.clothing.ClothingItems.ITEMS.register(modBus);
+        io.github.heatwaveqc.tyr.progression.runtime.clothing.ClothingRecipeSerializers.SERIALIZERS.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineItems.ITEMS.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineRecipes.SERIALIZERS.register(modBus);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.PathResourceNetwork::register);
@@ -75,6 +79,7 @@ public final class ProgressionMod {
         // Exactly one registration site in the one-JAR target architecture.
         io.github.heatwaveqc.tmm.transformations.TransformationsMod.register(modBus, container);
         ProgressionEvents.register();
+        io.github.heatwaveqc.tyr.progression.runtime.LethalRescue.register();
         io.github.heatwaveqc.tyr.progression.runtime.ChallengeHudRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.BountifulDecreeSeals.register();
         io.github.heatwaveqc.tyr.progression.runtime.taming.TamingRuntime.register();
@@ -83,6 +88,7 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.TooltipMilestonesRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.blood.HexereiEvilCraftBloodBridge.register();
         NewbieMode.register();
+        io.github.heatwaveqc.tyr.progression.runtime.NewbieDimensionAccess.register(container);
         io.github.heatwaveqc.tyr.progression.runtime.RegularHomePower.register();
         NeoForge.EVENT_BUS.addListener(io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineNative::stopped);
         io.github.heatwaveqc.tyr.progression.runtime.external.ExternalRewardService.register();

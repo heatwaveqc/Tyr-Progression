@@ -26,6 +26,7 @@ public final class NativeHarvest {
         final BlockPos pos;
         ItemStack virtual=ItemStack.EMPTY;
         boolean silk;
+        boolean fortuneMaterialized;
         Scope(ServerPlayer player,ServerLevel level,BlockPos pos){this.player=player;this.level=level;this.pos=pos;}
     }
     private record Trial(String path,String tool){}
@@ -132,7 +133,7 @@ public final class NativeHarvest {
         // Snapshot the real actor and pre-break harvest permission; a new tier
         // unlocked by this break must not retroactively qualify the same block.
         boolean submergedHarvest=parent==null&&p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)
-            &&java.util.stream.StreamSupport.stream(p.getArmorSlots().spliterator(),false).allMatch(ItemStack::isEmpty)
+            &&ClothingApi.isUnarmored(p)
             &&HarvestAbilities.canHarvestBarehand(p,state);
         var submergedSignal=submergedHarvest?Selectors.blockBreak(state):null;
         SCOPE.set(new Scope(p,level,pos.immutable()));
@@ -165,6 +166,16 @@ public final class NativeHarvest {
     static boolean silkContext(ServerPlayer player,ItemStack tool){
         return virtualContext(player,tool)&&SCOPE.get().silk;
     }
+    /** The native loot TOOL already contains the intrinsic Fortune level.
+     * Suppress the old formula-only addition for this exact stack and break. */
+    public static boolean fortuneMaterialized(ServerPlayer player,
+            net.minecraft.world.level.storage.loot.LootContext context){
+        var scope=SCOPE.get();
+        var origin=context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+        return origin!=null&&exactScope(scope,player,context.getLevel(),BlockPos.containing(origin))
+            &&scope.fortuneMaterialized&&virtualContext(player,
+                context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL));
+    }
     /** Preserve the normal empty-hand event tool, including training and claim listeners. */
     static boolean silkDrops(ServerPlayer p,net.neoforged.neoforge.event.level.BlockDropsEvent event){
         var scope=SCOPE.get();
@@ -183,7 +194,7 @@ public final class NativeHarvest {
             net.minecraft.world.entity.Entity entity,ItemStack real){
         var scope=SCOPE.get();
         if(!(entity instanceof ServerPlayer player)||!exactScope(scope,player,level,pos)
-                ||!real.isEmpty()||level.getBlockEntity(pos)!=null)return real;
+                ||!real.isEmpty()||!ToolForms.usable(player)||level.getBlockEntity(pos)!=null)return real;
         boolean silk=silkSelected(player,state)&&HarvestAbilities.canHarvestBarehand(player,state);
         // Keep old paths' legacy Silk reroll behavior unchanged unless they explicitly adopt the new mode.
         if(!silk&&ClassAbilities.unlocked(player,"treasure_hand")
@@ -196,12 +207,23 @@ public final class NativeHarvest {
             var tool=material.isEmpty()?new ItemStack(net.minecraft.world.item.Items.WOODEN_PICKAXE):material;
             var enchants=level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
             tool.enchant(enchants.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH),1);
-            scope.virtual=tool;scope.silk=true;
+            scope.virtual=tool;scope.silk=true;scope.fortuneMaterialized=false;
             return tool;
         }
         var tool=shears.isEmpty()?material:shears;
+        // Only the actual barehand break may materialize a virtual enchantment.
+        // Shear/Silk modes keep their existing mutually exclusive loot behavior.
+        int fortune=shears.isEmpty()?NativeLootBonuses.barehandFortune(player,state):0;
+        if(fortune>0){
+            // For a naturally hand-harvestable block without an earned
+            // representative, a stick carries enchantments without granting a
+            // pickaxe/axe/shovel/hoe/shears item identity or TOOL component.
+            if(tool.isEmpty())tool=new ItemStack(net.minecraft.world.item.Items.STICK);
+            var enchants=level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            tool.enchant(enchants.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE),fortune);
+        }
         if(tool.isEmpty())return real;
-        scope.virtual=tool;scope.silk=false;
+        scope.virtual=tool;scope.silk=false;scope.fortuneMaterialized=fortune>0;
         return tool;
     }
 }

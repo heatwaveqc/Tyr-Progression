@@ -113,12 +113,23 @@ public final class SkillActivation {
             ProgressionApi.setMode(p,groupKey(path,spec.exclusiveGroup()),"off");
         else ProgressionApi.setMode(p,key(path,skill),before.stop().encode());
     }
-    public static void reconcile(ServerPlayer p){
+    private static void reconcile(ServerPlayer p,boolean respawning){
+        long at=now(p);
         for(var tree:PathRegistry.all().values())for(var skill:tree.skills()){
-            if(PathRegistry.activation(tree.id(),skill.id())==null)continue;
+            var spec=PathRegistry.activation(tree.id(),skill.id());
+            if(spec==null)continue;
             var state=get(p,tree.id(),skill.id());
-            if(state.until()!=0&&(!state.active(now(p))||!owned(p,tree.id(),skill.id())))stop(p,tree.id(),skill.id());
+            if(state.until()==0)continue;
+            // Feign Death owns a live pose/session, not a persistent preference.
+            boolean sessionBound=skill.effects().stream().anyMatch(e->e.type().equals("feign_death"));
+            // Persistent selections remain stored while eligibility is temporarily
+            // false. active() still checks owned() on every actual effect query.
+            if(spec.shouldStop(state,at,owned(p,tree.id(),skill.id()),respawning,sessionBound))
+                stop(p,tree.id(),skill.id());
         }
     }
+    public static void reconcile(ServerPlayer p){reconcile(p,false);}
+    public static void onRespawn(ServerPlayer p){reconcile(p,true);}
+    /** Explicit destructive/admin cleanup remains distinct from lifecycle dormancy. */
     public static void stopAll(ServerPlayer p){for(var path:PathRegistry.all().keySet())stopPath(p,path);}
 }

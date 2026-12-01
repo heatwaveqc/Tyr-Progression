@@ -15,7 +15,7 @@ public final class HarvestGeneration {
         public Result {trials=Map.copyOf(trials);}
     }
     private static final Set<String> FIELDS=Set.of("id","item_selector","block_selector",
-        "count","after","prefer_tools","exclude_tools","training_blocks","lane","unarmored","hud_group");
+        "count","after","prefer_tools","exclude_tools","training_blocks","companion_tools","harvest_selector","lane","unarmored","hud_group");
     private static String id(String value,boolean tag){
         if(!value.matches((tag?"#?":"")+"[a-z0-9_.-]+:[a-z0-9_./-]+"))
             throw new IllegalArgumentException("Invalid harvest generation ID/selector "+value);
@@ -47,6 +47,38 @@ public final class HarvestGeneration {
         if(!row.get(key).isJsonPrimitive()||!row.get(key).getAsJsonPrimitive().isBoolean())
             throw new IllegalArgumentException("Expected boolean "+key);
         return row.get(key).getAsBoolean();
+    }
+    /** Additional exact native tool representatives share the same earned receipt.
+     * The training graph continues to use its original representative and scope.
+     */
+    private static Map<String,List<String>> companions(JsonObject row,Set<String> candidates){
+        if(!row.has("companion_tools"))return Map.of();
+        var raw=row.getAsJsonObject("companion_tools");
+        if(raw.size()>256)throw new IllegalArgumentException("Too many companion material groups");
+        var result=new TreeMap<String,List<String>>();
+        for(var entry:raw.entrySet()){
+            var key=id(entry.getKey(),false);
+            if(!candidates.contains(key))throw new IllegalArgumentException("Unknown companion representative "+key);
+            var list=new TreeSet<String>();
+            var values=entry.getValue().getAsJsonArray();
+            if(values.isEmpty()||values.size()>8)throw new IllegalArgumentException("Companion tool count");
+            for(var e:values){
+                if(!e.isJsonPrimitive()||!e.getAsJsonPrimitive().isString())
+                    throw new IllegalArgumentException("Expected exact companion tool ID");
+                String tool=id(e.getAsString(),false);
+                if(candidates.contains(tool)||!list.add(tool))
+                    throw new IllegalArgumentException("Duplicate or graph representative companion "+tool);
+            }
+            result.put(key,List.copyOf(list));
+        }
+        return Map.copyOf(result);
+    }
+    private static JsonObject harvestEffect(String tool,String selector,boolean unarmored){
+        var effect=new JsonObject();
+        effect.addProperty("type","native_harvest");effect.addProperty("target",selector);
+        effect.addProperty("empty_hand",true);effect.addProperty("unarmored",unarmored);
+        var params=new JsonObject();params.addProperty("tool",tool);effect.add("params",params);
+        return effect;
     }
     /** Stable identity per path, family and exact tool ID, not graph order or fingerprint. */
     public static String receipt(String path,String family,String tool){
@@ -81,6 +113,8 @@ public final class HarvestGeneration {
             String hudGroup=row.has("hud_group")?value(row,"hud_group"):"";
             var fingerprints=new TreeMap<>(survey.apply(items,blocks));
             excluded.forEach(fingerprints::remove);
+            var companionTools=companions(row,fingerprints.keySet());
+            String harvestSelector=row.has("harvest_selector")?id(value(row,"harvest_selector"),true):blocks;
             // The same exact signal cannot serve unrelated families in one path.
             for(String tool:fingerprints.keySet())if(!candidateIds.add(tool))
                 throw new IllegalArgumentException("Representative used by multiple harvest generators "+tool);
@@ -138,16 +172,22 @@ public final class HarvestGeneration {
                 milestone.add("completion_aliases",strings(aliases));
                 var criteria=new JsonArray();criteria.add(criterion);milestone.add("criteria",criteria);
                 milestones.add(milestone);
-                var effect=new JsonObject();
-                effect.addProperty("type","native_harvest");effect.addProperty("target",blocks);
-                effect.addProperty("empty_hand",true);effect.addProperty("unarmored",unarmored);
-                var params=new JsonObject();params.addProperty("tool",tool);effect.add("params",params);
+                var effects=new JsonArray();
+                effects.add(harvestEffect(tool,blocks,unarmored));
+                // A collapsed equal-capability group shares its explicit companion
+                // representatives. The ordinary native predicate is still decisive
+                // for each individual block, never a numerical tier override.
+                var extra=new TreeSet<String>();
+                for(String equivalent:group.equivalents())
+                    extra.addAll(companionTools.getOrDefault(equivalent,List.of()));
+                if(extra.size()>32)throw new IllegalArgumentException("Too many companions for one material receipt");
+                for(String companion:extra)effects.add(harvestEffect(companion,harvestSelector,unarmored));
                 var skill=new JsonObject();
                 skill.addProperty("id",receipt+"/skill");skill.addProperty("title",title("Harvest: ",tool));
                 skill.addProperty("description","Complete the material harvesting challenge. Grants native drop eligibility, not mining speed.");
                 skill.addProperty("lane",lane);skill.addProperty("max_rank",1);skill.addProperty("base_cost",0);
                 skill.add("auto_achievements",strings(List.of(receipt)));
-                var effects=new JsonArray();effects.add(effect);skill.add("effects",effects);
+                skill.add("effects",effects);
                 skills.add(skill);
                 if(trials.putIfAbsent(tool,Set.copyOf(selected))!=null)
                     throw new IllegalArgumentException("Duplicate generated tool "+tool);

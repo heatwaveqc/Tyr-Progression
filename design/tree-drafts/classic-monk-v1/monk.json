@@ -249,7 +249,7 @@
       },
       "observed_trial": {
         "kind": "fire_walk",
-        "dimension": "minecraft:overworld",
+        "dimension": "*",
         "distance": 10
       }
     },

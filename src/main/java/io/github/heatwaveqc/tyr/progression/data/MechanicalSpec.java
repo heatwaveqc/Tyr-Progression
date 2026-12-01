@@ -7,9 +7,9 @@ import java.util.Set;
 /** Strict, pure schema for shared mechanical effects. No registry or client classes here. */
 public final class MechanicalSpec {
     private MechanicalSpec(){}
-    public static final Set<String> TYPES=Set.of("tame","charm","magnet","status_pulse","status_on_hit","status_on_hurt","heal_on_kill",
+    public static final Set<String> TYPES=Set.of("permanent_buff","tame","charm","magnet","status_pulse","status_on_hit","status_on_hurt","heal_on_kill",
         "heal_on_hit","critical_hit","damage_at_low_health","enhanced_night_vision","otherworld_sight","otherworld_harvest","personal_elixir","lava_vision","food_efficiency","vanilla_xp_bonus","status_immunity",
-        "crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","delayed_regeneration","hunger_efficiency","jump_bonus","fall_reduction","experience_gain_bonus","xp_growth_reduction","glide_control_bonus","backstab","counter_attack","breeding_cooldown","baby_growth","bonemeal_growth","projectile_deflection","hit_streak","health_threshold_status","melee_reflection","quarry_mark","area_pull","landing_shockwave","detection_range","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","direct_dodge","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
+        "crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","delayed_regeneration","lethal_rescue","hunger_efficiency","jump_bonus","fall_reduction","experience_gain_bonus","xp_growth_reduction","glide_control_bonus","backstab","counter_attack","breeding_cooldown","baby_growth","bonemeal_growth","projectile_deflection","hit_streak","health_threshold_status","melee_reflection","quarry_mark","area_pull","landing_shockwave","detection_range","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","direct_dodge","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
     public static boolean known(String type){return TYPES.contains(type);}
     public static double number(Map<String,String> p,String key,double fallback,double min,double max){
         double n=Double.parseDouble(p.getOrDefault(key,Double.toString(fallback)));
@@ -42,6 +42,7 @@ public final class MechanicalSpec {
         if(!fx.weapon().isEmpty()&&!Set.of("status_on_hit","heal_on_hit","heal_on_kill","critical_hit","damage_at_low_health","ordinary_drop_bonus","crop_bonus","virtual_fortune","virtual_looting","backstab","hit_streak","held_harvest_tier","vein_mining","radial_mining","ammo_conservation").contains(type))
             throw new IllegalArgumentException("Weapon selector not supported for "+type);
         switch(type){
+            case "permanent_buff" -> PermanentBuffSpec.validate(fx);
             case "charm" -> io.github.heatwaveqc.tyr.progression.runtime.charm.CharmPolicy.validate(fx);
             case "tame" -> io.github.heatwaveqc.tyr.progression.runtime.taming.TamePolicy.validate(fx);
             case "lich_soul_recovery","lich_soul_capacity","lich_servant_damage" -> bounded(a,0,1);
@@ -72,6 +73,7 @@ public final class MechanicalSpec {
                 if(fx.weapon().isEmpty()&&!fx.emptyHand()||fx.weapon().equals("*"))
                     throw new IllegalArgumentException("Radial mining needs a scoped tool or empty hand");
                 integer(p,"max_radius",3,1,3);number(p,"hardness_multiplier",3,1,3);
+                bool(p,"grounded_wall_anchor",false);
                 integer(p,"cooldown_ticks",20,5,200);bool(p,"sneak_only",true);
             }
             case "ore_sense" -> {bounded(a,0,12);scoped(fx);integer(p,"interval_ticks",60,40,200);integer(p,"max_targets",8,1,16);}
@@ -135,7 +137,7 @@ public final class MechanicalSpec {
             case "area_pull","landing_shockwave" -> {bounded(a,0,2);scoped(fx);number(p,"radius",4,0.5,16);integer(p,"max_targets",8,1,16);integer(p,"interval_ticks",20,10,200);number(p,"min_fall_distance",3,1,64);proc(p);}
             case "detection_range" -> {bounded(a,0,0.95);scoped(fx);number(p,"reference_range",16,1,64);bool(p,"native_range",false);bool(p,"sneak_only",false);}
             case "attack_idle_resistance" -> {bounded(a,0,4);integer(p,"idle_ticks",40,1,1200);integer(p,"amplifier",0,0,3);}
-            case "danger_sense" -> {bounded(a,1,64);scoped(fx);integer(p,"alert_cooldown_ticks",100,20,1200);}
+            case "danger_sense" -> {bounded(a,1,64);if(fx.selector().isEmpty())throw new IllegalArgumentException("Danger Sense requires an explicit target or wildcard");integer(p,"alert_cooldown_ticks",100,20,1200);}
             case "direct_dodge" -> {bounded(a,0,0.75);}
             case "virtual_protection" -> {bounded(a,0,20);}
             case "soul_step" -> {bounded(a,0,3);}
@@ -171,6 +173,7 @@ public final class MechanicalSpec {
                 bounded(a,0,20);integer(p,"interval_ticks",20,20,200);
                 integer(p,"after_damage_ticks",80,0,72000);
             }
+            case "lethal_rescue" -> {bounded(a,.000001,1);integer(p,"cooldown_ticks",1200,20,72000);}
             case "hunger_efficiency" -> bounded(a,0,0.95);
             case "jump_bonus" -> bounded(a,0,2);
             case "fall_reduction" -> bounded(a,0,64);

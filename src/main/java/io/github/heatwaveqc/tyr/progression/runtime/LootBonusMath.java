@@ -14,6 +14,13 @@ public final class LootBonusMath {
                 ? 1 + Math.min(3, Math.max(0, tyzFortuneBonus)) : 0;
     }
 
+    /** Do not add intrinsic Fortune twice, or to another enchantment's formula.
+     * The supplier is lazy: materialized native loot needs no second evaluation. */
+    public static int fortuneFormulaLevel(int actual,boolean fortuneFormula,boolean materialized,
+                                           java.util.function.IntSupplier legacyBonus){
+        return fortuneFormula&&!materialized?actual+legacyBonus.getAsInt():actual;
+    }
+
     /** Favored prey counts as Looting I, including kills made with a bow. */
     public static int favoredLooting(boolean joinedHunter, boolean validKill,
                                     boolean matchesSpecialty) {
