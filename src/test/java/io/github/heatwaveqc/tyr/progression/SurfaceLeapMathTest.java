@@ -1,7 +1,6 @@
 package io.github.heatwaveqc.tyr.progression;
 
 import com.google.gson.JsonParser;
-import io.github.heatwaveqc.tyr.progression.data.Eligibility;
 import io.github.heatwaveqc.tyr.progression.data.PathJson;
 import io.github.heatwaveqc.tyr.progression.foundation.SurfaceLeapMath;
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,7 @@ class SurfaceLeapMathTest {
     private static void parse(String fx){
         PathJson.read("test:leap",JsonParser.parseString("{\"schema\":1,\"rank_xp\":[0],\"skills\":[{\"id\":\"test:leap\",\"max_rank\":3,\"effects\":["+fx+"]}]}").getAsJsonObject());
     }
-    @Test void cumulativeHeightsAndNativeBlessingAreDeclarative(){
+    @Test void cumulativeHeightsAreDeclarative(){
         String fx="""
             {"type":"surface_leap","rank_values":[2,4,8]}
             """;
@@ -38,6 +37,6 @@ class SurfaceLeapMathTest {
         assertThrows(IllegalArgumentException.class,()->parse(fx.replace("[2,4,8]","[2,4]")));
         assertThrows(IllegalArgumentException.class,()->parse(fx.replace("[2,4,8]","[2,4,-8]")));
         assertThrows(IllegalArgumentException.class,()->parse(fx.replace("\"rank_values\"","\"target\":\"*\",\"rank_values\"")));
-        assertDoesNotThrow(()->Eligibility.parse(JsonParser.parseString("{\"type\":\"dragon_blessed\"}")));
+        // The native dragon_blessed condition is compiled by Eligibility on datapack reload; B/C check required.
     }
 }

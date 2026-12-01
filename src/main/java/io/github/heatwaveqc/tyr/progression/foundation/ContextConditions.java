@@ -60,8 +60,7 @@ public final class ContextConditions {
     }
     /** The native supporting block, not merely any block nearby or beneath a flying player. */
     public static Condition<ServerPlayer> standingOn(String target){
-        if(!target.matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+"))
-            throw new IllegalArgumentException("Standing condition needs explicit block ID/tag");
+        ConditionSpec.standingTarget(target);
         boolean tag=target.startsWith("#");
         var id=ResourceLocation.parse(tag?target.substring(1):target);
         return p->{
@@ -92,8 +91,7 @@ public final class ContextConditions {
         };
     }
     public static Condition<ServerPlayer> state(String name,boolean expected){
-        if(!Set.of("sneaking","sprinting","underwater","in_lava","submerged_lava","swimming","on_ground","sky_visible","empty_hand","empty_hands","curios_empty","unarmored").contains(name))
-            throw new IllegalArgumentException("Unknown movement/environment state");
+        ConditionSpec.movementState(name);
         return p->truth(expected==switch(name){
             case "sneaking"->p.isCrouching();
             case "sprinting"->p.isSprinting();

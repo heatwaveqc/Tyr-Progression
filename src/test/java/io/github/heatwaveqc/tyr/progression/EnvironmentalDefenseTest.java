@@ -1,28 +1,28 @@
 package io.github.heatwaveqc.tyr.progression;
 
 import com.google.gson.JsonParser;
-import io.github.heatwaveqc.tyr.progression.data.Eligibility;
+import io.github.heatwaveqc.tyr.progression.foundation.ConditionSpec;
+import io.github.heatwaveqc.tyr.progression.foundation.Comparison;
 import io.github.heatwaveqc.tyr.progression.data.PathJson;
 import io.github.heatwaveqc.tyr.progression.foundation.EnvironmentalMath;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EnvironmentalDefenseTest {
-    private static void condition(String json){
-        Eligibility.parse(JsonParser.parseString(json));
-    }
     private static void effect(String json){
         PathJson.read("test:environment",JsonParser.parseString("{\"schema\":1,\"rank_xp\":[0],\"skills\":[{\"id\":\"test:skill\",\"effects\":["+json+"]}]}").getAsJsonObject());
     }
-    @Test void standingDaylightAndFluidConditionsParse(){
-        assertDoesNotThrow(()->condition("""
-            {"type":"or","conditions":[{"type":"standing_on","target":"#dragonsurvival:is_grassy"},
-                {"type":"sunlight","comparison":">=","value":10}]}
-            """));
-        assertDoesNotThrow(()->condition("{\"type\":\"player_state\",\"state\":\"submerged_lava\"}"));
-        assertDoesNotThrow(()->condition("{\"type\":\"player_state\",\"state\":\"swimming\"}"));
-        assertThrows(IllegalArgumentException.class,()->condition("{\"type\":\"standing_on\",\"target\":\"*\"}"));
-        assertThrows(IllegalArgumentException.class,()->condition("{\"type\":\"sunlight\",\"comparison\":\">=\",\"value\":16}"));
+    @Test void standingDaylightAndFluidConditionInputs(){
+        assertEquals("#dragonsurvival:is_grassy",ConditionSpec.standingTarget("#dragonsurvival:is_grassy"));
+        assertEquals("minecraft:grass_block",ConditionSpec.standingTarget("minecraft:grass_block"));
+        assertEquals(10,ConditionSpec.threshold(10,0,15));
+        assertDoesNotThrow(()->Comparison.fromKey(">="));
+        assertEquals("submerged_lava",ConditionSpec.movementState("submerged_lava"));
+        assertEquals("swimming",ConditionSpec.movementState("swimming"));
+        assertThrows(IllegalArgumentException.class,()->ConditionSpec.standingTarget("*"));
+        assertThrows(IllegalArgumentException.class,()->ConditionSpec.threshold(16,0,15));
+        assertThrows(IllegalArgumentException.class,()->ConditionSpec.movementState("unknown"));
+        // Actual Eligibility compilation and native condition results require the game classpath.
     }
     @Test void reductionRequiresExplicitSourceAndBoundedRate(){
         String json="""

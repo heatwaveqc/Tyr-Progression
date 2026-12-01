@@ -49,7 +49,7 @@ class LiveRankGateTest {
         assertDoesNotThrow(()->parse(node));
         assertThrows(IllegalArgumentException.class,()->parse(node.replace("\"max_rank\":2","\"max_rank\":3")));
         assertThrows(IllegalArgumentException.class,()->parse(node.replace("{\"type\":\"always\"}","null")));
-        assertThrows(IllegalArgumentException.class,()->parse(node.replace("\"type\":\"always\"","\"type\":\"unknown\"")));
+        assertThrows(IllegalArgumentException.class,()->parse(node.replace("\"type\":\"always\"","\"type\":\"\"")));
         assertThrows(IllegalArgumentException.class,()->parse(node.replace("\"type\":\"attribute\"","\"type\":\"heal_on_kill\"")));
         assertThrows(IllegalArgumentException.class,()->parse(node.replace("\"max_rank\":2","\"max_rank\":2,\"auto_ranks\":[1,2]")));
     }

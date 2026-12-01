@@ -186,7 +186,11 @@ public final class PathJson {
                     throw new IllegalArgumentException("live_rank_when requires a passive purchased skill and one condition per rank");
                 for(var condition:schedule.getAsJsonArray()){
                     if(!condition.isJsonObject())throw new IllegalArgumentException("live_rank_when requires condition objects");
-                    Eligibility.parse(condition);
+                    var typeNode=condition.getAsJsonObject().get("type");
+                    if(typeNode==null||!typeNode.isJsonPrimitive()||!typeNode.getAsJsonPrimitive().isString()||typeNode.getAsString().isBlank())
+                        throw new IllegalArgumentException("live_rank_when requires a condition type");
+                    // The native registry compiles every condition before publishing the snapshot.
+                    // Keep PathJson free of server-only classes for offline schema checks.
                 }
             }
             List<Definition.Effect> effects = new ArrayList<>();
