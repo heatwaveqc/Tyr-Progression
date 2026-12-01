@@ -20,7 +20,10 @@ public final class ActiveEffects {
         return resolve(player,snapshot,snapshot.effectIndex().route(route));
     }
     public static List<EffectRuntime.Active> type(ServerPlayer player,String type){
-        var snapshot=PathRegistry.snapshot();return resolve(player,snapshot,snapshot.effectIndex().type(type));
+        return type(player,PathRegistry.snapshot(),type);
+    }
+    static List<EffectRuntime.Active> type(ServerPlayer player,PathRegistry.Snapshot snapshot,String type){
+        return resolve(player,snapshot,snapshot.effectIndex().type(type));
     }
     public static boolean has(ServerPlayer player,String type){return !type(player,type).isEmpty();}
     static List<EffectRuntime.Active> all(ServerPlayer player,Map<String,Definition.Path> paths){

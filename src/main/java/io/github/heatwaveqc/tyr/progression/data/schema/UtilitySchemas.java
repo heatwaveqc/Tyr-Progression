@@ -12,6 +12,12 @@ final class UtilitySchemas {
     private UtilitySchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
         catalog.add(false,false,fx->{
+            double amount=fx.amountPerRank();
+            bounded(amount,1,64);
+            if(amount!=Math.rint(amount)||!fx.params().getOrDefault("slot","").matches("[a-z0-9_]{1,64}"))
+                throw new IllegalArgumentException("Curios capacity requires an integer increment and exact slot ID");
+        },"curio_slot_capacity");
+        catalog.add(false,false,fx->{
             PermanentBuffSpec.validate(fx);
         },"permanent_buff");
         catalog.add(false,false,fx->{

@@ -33,7 +33,13 @@ public final class AttributeRuntime {
     public static void reconcile(ServerPlayer player) {
         Map<ResourceLocation,String> desired = new HashMap<>();
         Map<ResourceLocation,AttributeModifier> desiredHealth = new HashMap<>();
-        EffectHandlers.dispatchLocated(player,EffectHandlers.ATTRIBUTE_PROJECTION,(handler,active)->{
+        // Capture both live selections before replaying the first-book milestone, as the former
+        // combined active list did; native Curios capacity is settled before attributes.
+        var snapshot=io.github.heatwaveqc.tyr.progression.data.PathRegistry.snapshot();
+        var attributes=ActiveEffects.route(player,snapshot,EffectHandlers.ATTRIBUTE_PROJECTION);
+        var curios=ActiveEffects.type(player,snapshot,io.github.heatwaveqc.tyr.progression.runtime.curios.CurioSlotRuntime.EFFECT);
+        io.github.heatwaveqc.tyr.progression.runtime.curios.CurioSlotRuntime.reconcile(player,curios);
+        snapshot.capabilities().dispatchLocated(EffectHandlers.ATTRIBUTE_PROJECTION,attributes,(handler,active)->{
             var contribution=handler.attributeContribution(active.id(),active.rank());
             if(contribution==null)return;
             Holder<Attribute> attr = attribute(contribution.attribute());

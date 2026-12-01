@@ -16,7 +16,7 @@ class SpecializedSchemaMigrationTest {
     @Test void existingInventoryAndRankOptInsArePreserved(){
         var reg=new CapabilityRegistry<String>(id->false,e->{});
         SpecializedSchemas.registerAll(reg::registerBuiltinSchema);
-        var baseline=Set.of("permanent_buff","tame","charm","enhanced_night_vision","otherworld_sight","otherworld_harvest","personal_elixir","lava_vision","food_efficiency","vanilla_xp_bonus","status_immunity","crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","lethal_rescue","experience_gain_bonus","xp_growth_reduction","breeding_cooldown","baby_growth","bonemeal_growth","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
+        var baseline=Set.of("curio_slot_capacity","permanent_buff","tame","charm","enhanced_night_vision","otherworld_sight","otherworld_harvest","personal_elixir","lava_vision","food_efficiency","vanilla_xp_bonus","status_immunity","crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","lethal_rescue","experience_gain_bonus","xp_growth_reduction","breeding_cooldown","baby_growth","bonemeal_growth","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
         assertTrue(MechanicalSpec.TYPES.containsAll(baseline));
         assertEquals(SpecializedSchemas.types(),MechanicalSpec.TYPES);
         var candidate=reg.beginCompilation();
@@ -46,6 +46,14 @@ class SpecializedSchemaMigrationTest {
         assertDoesNotThrow(()->parse("{\"type\":\"ammo_conservation\",\"weapon\":\"minecraft:crossbow\",\"target\":\"minecraft:arrow\",\"rank_values\":[0.1,0.3]}"));
         assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"hunter_specialty\",\"target\":\"minecraft:zombie\"}"));
         assertDoesNotThrow(()->parse("{\"type\":\"hunter_specialty\",\"target\":\"#fixture:undead\"}"));
+    }
+    @Test void integratedCurioCapacityUsesSchemaOnlyRegistration(){
+        String valid="{\"type\":\"curio_slot_capacity\",\"per_rank\":1,\"params\":{\"slot\":\"spellbook\"}}";
+        assertDoesNotThrow(()->parse(valid));
+        assertThrows(IllegalArgumentException.class,()->parse(valid.replace("\"per_rank\":1","\"per_rank\":1.5")));
+        assertThrows(IllegalArgumentException.class,()->parse(valid.replace("spellbook","bad:slot")));
+        assertThrows(IllegalArgumentException.class,()->parse(valid.replace("\"per_rank\":1","\"per_rank\":65")));
+        assertThrows(IllegalArgumentException.class,()->parse(valid.replace("\"per_rank\":1","\"rank_values\":[1,2]")));
     }
     @Test void schemaRegistrationExtendsParserWithoutEditingItsAllowlist(){
         var registry=new CapabilityRegistry<String>(id->false,e->{});
