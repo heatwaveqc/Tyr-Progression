@@ -104,6 +104,36 @@ class HarvestGenerationTest {
         row.add("baseline_families",JsonParser.parseString("[\"test:missing\"]"));
         assertThrows(IllegalArgumentException.class,()->HarvestGeneration.expand(PATH,raw,(i,b)->survey()));
     }
+    @Test void specialMaterialReservationsAndSpeedExposeOnlySpeedDuringTrial(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var row=raw.getAsJsonArray("harvest_generation").get(0).getAsJsonObject();
+        row.remove("training_blocks");row.addProperty("unarmored",true);
+        row.add("training_blocks",JsonParser.parseString("{\"test:dark\":[\"test:dark_block\"],\"test:red\":[\"test:red_block\"]}"));
+        row.add("exclusive_blocks",JsonParser.parseString("{\"#test:dark\":[\"test:dark\",\"test:red\"],\"#test:red\":[\"test:red\"]}"));
+        row.add("speed_exceptions",JsonParser.parseString("{\"test:dark\":{\"floor\":1200000,\"target\":\"#test:dark\",\"title\":\"Dark Palm\"},\"test:red\":{\"floor\":1200000,\"target\":\"#test:red\",\"title\":\"Red Palm\"}}"));
+        var all=Map.of("test:wood",Set.of("test:stone"),"test:dark",Set.of("test:stone","test:dark_block"),"test:red",Set.of("test:stone","test:dark_block","test:red_block"),"test:other",Set.of("test:stone","test:dark_block","test:red_block","test:other_block"));
+        var result=HarvestGeneration.expand(PATH,raw,(i,b)->switch(b){
+            case "#test:dark" -> Map.of("test:dark",Set.of("test:dark_block"),"test:other",Set.of("test:dark_block"));
+            case "#test:red" -> Map.of("test:red",Set.of("test:red_block"),"test:other",Set.of("test:red_block"));
+            default -> all;
+        });
+        assertEquals(Set.of("test:dark_block"),result.trials().get("test:dark"));
+        assertEquals(Set.of("test:red_block"),result.trials().get("test:red"));
+        assertEquals(Set.of("test:other_block"),result.trials().get("test:other"));
+        var path=TestPaths.read(PATH,result.path());
+        var darkReceipt=HarvestGeneration.receipt(PATH,FAMILY,"test:dark");
+        var dark=path.skills().stream().filter(s->s.id().equals(darkReceipt+"/skill")).findFirst().orElseThrow();
+        var woodReceipt=HarvestGeneration.receipt(PATH,FAMILY,"test:wood");
+        var track=io.github.heatwaveqc.tyr.progression.state.Track.empty().joinedAtRankOne(0).complete("test:wood_speed").complete(woodReceipt);
+        assertEquals(0,io.github.heatwaveqc.tyr.progression.core.ProgressionMath.effectRank(path,track,dark,dark.effects().get(0)));
+        assertEquals(1,io.github.heatwaveqc.tyr.progression.core.ProgressionMath.effectRank(path,track,dark,dark.effects().get(1)));
+        assertEquals(0,io.github.heatwaveqc.tyr.progression.core.ProgressionMath.effectRank(path,track,dark,dark.effects().get(2)));
+        var other=path.skills().stream().filter(s->s.id().equals(HarvestGeneration.receipt(PATH,FAMILY,"test:other")+"/skill")).findFirst().orElseThrow();
+        assertEquals("#test:dark,#test:red",other.effects().getFirst().params().get("exclude_selectors"));
+        var rules=List.of(new io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule("native_speed","test:dark_block","test:dark",1200000,true,true),
+            new io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.Rule("native","#test:pickaxe","test:other",0,true,true,"#test:dark,#test:red"));
+        assertEquals(Set.copyOf(rules),Set.copyOf(io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.decode(io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.encode(rules))));
+    }
     @Test void stableIdentityDoesNotDependOnRegistryOrdering(){
         var a=HarvestGeneration.receipt(PATH,FAMILY,"test:wood");
         assertEquals(a,HarvestGeneration.receipt(PATH,FAMILY,"test:wood"));

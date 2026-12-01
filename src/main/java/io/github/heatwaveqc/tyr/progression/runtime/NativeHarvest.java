@@ -40,6 +40,9 @@ public final class NativeHarvest {
         var tool=representative(id);
         return !tool.isEmpty()&&tool.isCorrectToolForDrops(state);
     }
+    static boolean correct(String id,BlockState state,String exclusions){
+        return !io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.excluded(exclusions,s->Selectors.block(s,state))&&correct(id,state);
+    }
     /** Read-only discovery API for a path-author-selected native item ID/tag and
      * block family. Call after server registry tags have been bound, not every tick.
      * Default-state fingerprints intentionally exclude item-specific behavior. */
@@ -82,7 +85,7 @@ public final class NativeHarvest {
         for(var active:EffectRuntime.active(p)){
             var effect=active.effect();
             if(effect.type().equals("native_harvest")&&Selectors.block(effect.selector(),state)
-                &&correct(effect.params().get("tool"),state))return true;
+                &&correct(effect.params().get("tool"),state,effect.params().getOrDefault("exclude_selectors","")))return true;
         }
         return !ToolForms.shearTool(p,state).isEmpty();
     }
@@ -108,6 +111,9 @@ public final class NativeHarvest {
                         // prerequisites, not unrelated forms/paths. This avoids a
                         // dead end when another incomparable branch covers a block.
                         if(delta==null?alreadyHarvestable:!delta.contains(block))continue;
+                        if(delta!=null&&path.skills().stream().flatMap(skill->skill.effects().stream()).anyMatch(fx->
+                            fx.type().equals("native_harvest")&&criterion.selector().equals(fx.params().get("tool"))&&fx.unarmored())
+                            &&java.util.stream.StreamSupport.stream(p.getArmorSlots().spliterator(),false).anyMatch(stack->!stack.isEmpty()))continue;
                         var trial=new Trial(path.id(),criterion.selector());
                         if(!trials.contains(trial))trials.add(trial);
                     }
@@ -174,9 +180,9 @@ public final class NativeHarvest {
         // Use only an earned representative whose native rule actually permits this block.
         // Deterministic choice independent of registry iteration; never invoke its item actions.
         return EffectRuntime.active(p).stream().filter(a->a.effect().type().equals("native_harvest")
-            &&Selectors.block(a.effect().selector(),state))
-            .map(a->a.effect().params().get("tool")).distinct().sorted()
-            .filter(id->correct(id,state)).findFirst().map(NativeHarvest::representative).orElse(ItemStack.EMPTY);
+            &&Selectors.block(a.effect().selector(),state)
+            &&correct(a.effect().params().get("tool"),state,a.effect().params().getOrDefault("exclude_selectors","")))
+            .map(a->a.effect().params().get("tool")).distinct().sorted().findFirst().map(NativeHarvest::representative).orElse(ItemStack.EMPTY);
     }
     /** Substitute only within the original native loot computation for the exact break. */
     public static ItemStack lootTool(BlockState state,ServerLevel level,BlockPos pos,

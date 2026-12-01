@@ -15,7 +15,7 @@ public final class HarvestGeneration {
         public Result {trials=Map.copyOf(trials);}
     }
     private static final Set<String> FIELDS=Set.of("id","item_selector","block_selector",
-        "count","after","prefer_tools","exclude_tools","training_blocks","lane","unarmored","hud_group","baseline_families","phase");
+        "count","after","prefer_tools","exclude_tools","training_blocks","lane","unarmored","hud_group","baseline_families","phase","exclusive_blocks","speed_exceptions");
     private record Baseline(String blockSelector,Set<String> blocks,Set<String> tools,Set<String> receipts) {}
     private static String id(String value,boolean tag){
         if(!value.matches((tag?"#?":"")+"[a-z0-9_.-]+:[a-z0-9_./-]+"))
@@ -94,6 +94,28 @@ public final class HarvestGeneration {
             if(!Set.of("","classic","unlimited").contains(phase))throw new IllegalArgumentException("Invalid harvest phase");
             var fingerprints=new TreeMap<>(survey.apply(items,blocks));
             excluded.forEach(fingerprints::remove);
+            // Opt-in native compatibility restrictions, applied to the graph and to the earned effect.
+            var reservations=row.has("exclusive_blocks")?row.getAsJsonObject("exclusive_blocks"):new JsonObject();
+            if(reservations.size()>8)throw new IllegalArgumentException("Too many exclusive block selectors");
+            var exclusions=new TreeMap<String,Set<String>>();
+            for(var entry:reservations.entrySet()){
+                String selector=id(entry.getKey(),true);
+                var permitted=new TreeSet<String>();
+                for(var tool:entry.getValue().getAsJsonArray())permitted.add(id(tool.getAsString(),false));
+                if(permitted.isEmpty()||!fingerprints.keySet().containsAll(permitted))
+                    throw new IllegalArgumentException("Exclusive blocks need present native representatives");
+                var reserved=new TreeSet<String>();
+                survey.apply(items,selector).values().forEach(reserved::addAll);
+                if(!Collections.disjoint(covered,reserved))
+                    throw new IllegalArgumentException("Exclusive blocks already covered by baseline");
+                fingerprints.replaceAll((tool,states)->{
+                    if(permitted.contains(tool))return states;
+                    exclusions.computeIfAbsent(tool,k->new TreeSet<>()).add(selector);
+                    var remaining=new TreeSet<>(states);remaining.removeAll(reserved);return Set.copyOf(remaining);
+                });
+            }
+            var speedExceptions=row.has("speed_exceptions")?row.getAsJsonObject("speed_exceptions"):new JsonObject();
+            var usedSpeed=new HashSet<String>();
             // Earlier fully required families already provide their union; remove only those tools and blocks.
             priorTools.forEach(fingerprints::remove);
             var fullBlocks=new TreeSet<>(covered);
@@ -135,6 +157,17 @@ public final class HarvestGeneration {
                 }
                 if(selected.isEmpty())throw new IllegalArgumentException("Incompatible training block overrides "+tool);
                 String receipt=receipt(pathId,family,tool);
+                JsonObject speed=speedExceptions.has(tool)?speedExceptions.getAsJsonObject(tool):null;
+                String speedTitle=null;
+                if(speed!=null){
+                    if(!Set.of("floor","target","title").equals(speed.keySet())||!overrides.has(tool)||selected.size()!=1||!unarmored)
+                        throw new IllegalArgumentException("Special speed requires one explicit unarmored training block");
+                    double floor=speed.get("floor").getAsDouble();
+                    if(!Double.isFinite(floor)||floor<1||floor>2000000)throw new IllegalArgumentException("Invalid native speed floor");
+                    id(value(speed,"target"),true);speedTitle=value(speed,"title");
+                    if(speedTitle.isBlank()||speedTitle.length()>100)throw new IllegalArgumentException("Invalid speed trial title");
+                    usedSpeed.add(tool);
+                }
                 var aliases=group.equivalents().stream().filter(t->!t.equals(tool))
                     .map(t->receipt(pathId,family,t)).sorted().toList();
                 var criterion=new JsonObject();
@@ -145,7 +178,7 @@ public final class HarvestGeneration {
                 milestone.addProperty("id",receipt);
                 milestone.addProperty("strict_order",true);
                 milestone.addProperty("notify_progress",true);
-                milestone.addProperty("title",title("Harvesting: ",tool));
+                milestone.addProperty("title",speedTitle==null?title("Harvesting: ",tool):"Trial: "+speedTitle);
                 milestone.add("after",strings(parentIds));
                 if(!hudGroup.isEmpty()){
                     var hud=new JsonObject();hud.addProperty("group",hudGroup);
@@ -163,13 +196,21 @@ public final class HarvestGeneration {
                 var effect=new JsonObject();
                 effect.addProperty("type","native_harvest");effect.addProperty("target",blocks);
                 effect.addProperty("empty_hand",true);effect.addProperty("unarmored",unarmored);
-                var params=new JsonObject();params.addProperty("tool",tool);effect.add("params",params);
+                var params=new JsonObject();params.addProperty("tool",tool);
+                var denied=exclusions.getOrDefault(tool,Set.of());
+                if(!denied.isEmpty())params.addProperty("exclude_selectors",String.join(",",denied));
+                effect.add("params",params);
                 var skill=new JsonObject();
-                skill.addProperty("id",receipt+"/skill");skill.addProperty("title",title("Harvest: ",tool));
-                skill.addProperty("description","Complete the material harvesting challenge. Grants native drop eligibility, not mining speed.");
+                skill.addProperty("id",receipt+"/skill");skill.addProperty("title",speedTitle==null?title("Harvest: ",tool):speedTitle);
+                skill.addProperty("description",speed==null?"Complete the material harvesting challenge. Grants native drop eligibility, not mining speed.":"Grants native drop eligibility and compatible material-only mining speed after the sacrifice.");
                 skill.addProperty("lane",lane);if(!phase.isEmpty())skill.addProperty("phase",phase);skill.addProperty("max_rank",1);skill.addProperty("base_cost",0);
                 skill.add("auto_achievements",strings(List.of(receipt)));
-                var effects=new JsonArray();effects.add(effect);skill.add("effects",effects);
+                var effects=new JsonArray();effects.add(effect);
+                if(speed!=null){
+                    effects.add(speedEffect(tool,selected.iterator().next(),speed.get("floor").getAsDouble(),receipt));
+                    effects.add(speedEffect(tool,value(speed,"target"),speed.get("floor").getAsDouble(),null));
+                }
+                skill.add("effects",effects);
                 skills.add(skill);
                 if(trials.putIfAbsent(tool,Set.copyOf(selected))!=null)
                     throw new IllegalArgumentException("Duplicate generated tool "+tool);
@@ -177,6 +218,7 @@ public final class HarvestGeneration {
             }
             if(!usedOverrides.equals(overrides.keySet()))
                 throw new IllegalArgumentException("Training override did not match an active material group");
+            if(!usedSpeed.equals(speedExceptions.keySet()))throw new IllegalArgumentException("Speed exception did not match a unique representative");
             baselines.put(family,new Baseline(blocks,Set.copyOf(fullBlocks),Set.copyOf(fullTools),Set.copyOf(familyReceipts)));
         }
         // Prevent a manual milestone using the same tool signal from inheriting the generated scope.
@@ -191,6 +233,14 @@ public final class HarvestGeneration {
         }
         copy.add("milestones",milestones);copy.add("skills",skills);
         return new Result(copy,trials);
+    }
+    private static JsonObject speedEffect(String tool,String target,double floor,String trial){
+        var effect=new JsonObject();
+        effect.addProperty("type","native_speed_floor");effect.addProperty("target",target);
+        effect.addProperty("empty_hand",true);effect.addProperty("unarmored",true);
+        var params=new JsonObject();params.addProperty("tool",tool);params.addProperty("floor",floor);
+        if(trial!=null)params.addProperty("trial_milestone",trial);
+        effect.add("params",params);return effect;
     }
     private static String readableId(String id){
         String[] parts=id.split(":",2);String name=parts[parts.length-1].replace('_',' ').replace('/',' ');

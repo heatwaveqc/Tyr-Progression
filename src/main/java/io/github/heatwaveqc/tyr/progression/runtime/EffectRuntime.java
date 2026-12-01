@@ -244,6 +244,7 @@ public final class EffectRuntime {
                 scale += fx.amountPerRank() * a.rank();
         }
         if (scale != 1) event.setNewSpeed((float) Math.min(100000,Math.max(0,event.getNewSpeed() * scale)));
+        MiningPrediction.serverFloor(player,event);
     }
 
     public static void harvest(PlayerEvent.HarvestCheck event) {
