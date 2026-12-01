@@ -181,7 +181,12 @@
     "MahouRipperObservationMixin",
     "MahouEmrysObservationMixin",
     "MahouSpatialStaffObservationMixin",
-    "PrimalScrollObservationMixin"
+    "PrimalScrollObservationMixin",
+    "NeoSigilObservationMixin",
+    "NeoBloodLightObservationMixin",
+    "NeoNecromancySigilObservationMixin",
+    "NeoMasterRitualObservationMixin",
+    "NeoImperfectRitualObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0
