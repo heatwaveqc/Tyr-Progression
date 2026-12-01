@@ -43,14 +43,17 @@ public final class MechanicalEffects {
     private static boolean roll(ServerPlayer p,EffectRuntime.Active a,double chance){
         return ProcRuntime.roll(p,a.id(),io.github.heatwaveqc.tyr.progression.foundation.ProcPolicy.cooldown(a.effect().params()),chance);
     }
-    public static boolean areaAllowed(ServerPlayer owner,LivingEntity target){
+    static boolean areaAllowed(ServerPlayer owner,LivingEntity target){
         for(var guard:AREA_GUARDS)try{if(!guard.test(owner,target))return false;}
         catch(RuntimeException|LinkageError denied){return false;}
         return true;
     }
     /** Neutralize a hostile vanilla arrow; no ammo, ownership transfer, or retaliatory damage. */
     public static void deflect(ServerPlayer p,net.neoforged.neoforge.event.entity.ProjectileImpactEvent event){
-        if(event.isCanceled()||!usable(p))return;
+        if(event.isCanceled()||!usable(p)||!(event.getProjectile() instanceof AbstractArrow arrow)
+            ||arrow instanceof net.minecraft.world.entity.projectile.ThrownTrident
+            ||!(arrow.getOwner() instanceof Monster hostile)||p.isAlliedTo(hostile)||!areaAllowed(p,hostile))return;
+        if(arrow.getDeltaMovement().lengthSqr()<0.001)return;
         EffectHandlers.dispatchLocated(p,EffectHandlers.DEFENSIVE_PROJECTILE,(h,a)->{
             if(!event.isCanceled())h.defensiveProjectile(p,event,a.id(),a.rank());
         });
@@ -85,6 +88,9 @@ public final class MechanicalEffects {
         if(multiplier!=1)event.setAmount((float)Math.min(1000000,event.getAmount()*Math.min(10,multiplier)));
     }
     private static boolean reflect(ServerPlayer p,LivingIncomingDamageEvent event){
+        var src=event.getSource();
+        if(!(src.getEntity() instanceof Monster mob)||src.getDirectEntity()!=mob||!mob.isAlive()||p.isAlliedTo(mob)||!areaAllowed(p,mob)
+            ||src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))return false;
         EffectHandlers.dispatchLocated(p,EffectHandlers.DEFENSIVE_DAMAGE,(h,a)->{
             if(!event.isCanceled())h.defensiveDamage(p,event,a.id(),a.rank());
         });

@@ -24,5 +24,4 @@ public record ProcPolicy(double chance,Cooldown cooldown){
     public static boolean coolingDown(long now,long until,int delay){
         return now<until&&until-now<=delay;
     }
-    public static boolean succeeds(double chance,double sample){return chance>0&&sample<Math.min(1,chance);}
 }
