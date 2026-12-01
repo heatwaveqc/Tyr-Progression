@@ -1,44 +1,20 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
-import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.minecraft.world.entity.monster.Monster;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownTrident;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /** Reusable, server-owned handlers: class powers are enabled only by active JSON effect ranks. */
 public final class ClassAbilities {
     private ClassAbilities() {}
-    private static final Map<UUID,Retaliation> RETALIATION = new HashMap<>();
-    private record Retaliation(UUID attacker, long until) {}
-
-    private static EffectRuntime.Active effect(ServerPlayer p, String type) {
-        for (var a : EffectRuntime.active(p))
-            if (a.effect().type().equals(type)) return a;
-        return null;
-    }
-    public static boolean unlocked(ServerPlayer p, String type) { return effect(p,type) != null; }
+    public static boolean unlocked(ServerPlayer p,String type){return EffectRuntime.hasActive(p,type);}
 
     // Compatibility facade for existing callers; registered mode definitions own policy.
     public static boolean toggle(ServerPlayer p,String what){return ModeRuntime.toggle(p,what);}
@@ -51,12 +27,7 @@ public final class ClassAbilities {
     public static void pickup(ServerPlayer p,ItemEntityPickupEvent.Pre event){EffectHandlers.reservedPickup(p,event);}
 
     public static void tick(ServerPlayer p) {
-        // The mob UUID retaliation ledger is transient; expire entries to avoid
-        // retaining every hunted mob for the lifetime of a dedicated server.
-        if (p.tickCount % 200 == 0) {
-            long now = p.serverLevel().getGameTime();
-            RETALIATION.entrySet().removeIf(entry -> entry.getValue().until() < now);
-        }
+        AffinityRuntime.tick(p);
         EffectHandlers.reservedFistTick(p);
         EffectHandlers.armorLockTick(p);
 
@@ -81,140 +52,14 @@ public final class ClassAbilities {
         MovementRuntime.fall(p,event);
     }
 
-    /** Server-authoritative aimed movement; does not load chunks or teleport through solid blocks. */
-    public static boolean blink(ServerPlayer p) {
-        var active = effect(p,"blink");
-        if (active == null || p.isSpectator() || p.isPassenger()) return false;
-        double max = Math.min(32,Math.max(2,number(active,"range",16)));
-        long delay = Math.max(1,Math.min(1200,(long) number(active,"cooldown_ticks",40)));
-        long now = p.serverLevel().getGameTime();
-        long until = 0;
-        try { until = Long.parseLong(ProgressionApi.mode(p,"tyr_progression:blink_until","0")); }
-        catch (NumberFormatException ignored) {}
-        if (now < until && until-now <= delay) return false;
-
-        Vec3 eye = p.getEyePosition();
-        Vec3 forward = p.getLookAngle().normalize();
-        HitResult hit = p.pick(max,0,false);
-        double visible = Math.min(max,eye.distanceTo(hit.getLocation())-0.35);
-        Vec3 chosen = null;
-        // Farthest safe step along visible ray. Keeps both head and feet collision-free.
-        for (double d = 1.5; d <= visible; d += 0.25) {
-            Vec3 feet = eye.add(forward.scale(d)).subtract(0,p.getEyeHeight(),0);
-            BlockPos floor = BlockPos.containing(feet.x,feet.y-0.15,feet.z);
-            BlockPos destination = BlockPos.containing(feet);
-            if (!p.serverLevel().hasChunkAt(destination)
-                    || !p.serverLevel().getWorldBorder().isWithinBounds(destination)) break;
-            if (p.serverLevel().getBlockState(floor).getCollisionShape(p.serverLevel(),floor).isEmpty())
-                continue;
-            if (!p.serverLevel().getFluidState(destination).isEmpty()) continue;
-            if (!p.serverLevel().noCollision(p,p.getBoundingBox().move(feet.subtract(p.position()))))
-                continue;
-            chosen = feet;
-        }
-        if (chosen == null || chosen.distanceTo(p.position()) < 1.0) return false;
-        p.teleportTo(p.serverLevel(),chosen.x,chosen.y,chosen.z,
-            java.util.Set.of(),p.getYRot(),p.getXRot());
-        ProgressionApi.setMode(p,"tyr_progression:blink_until",Long.toString(now+delay));
-        return true;
-    }
-    private static double number(EffectRuntime.Active active,String key,double fallback) {
-        try { return Double.parseDouble(active.effect().params().getOrDefault(key,Double.toString(fallback))); }
-        catch (NumberFormatException ignored) { return fallback; }
-    }
-
-    /** Physical reaction: only arrow (not trident), frontal approach, truly empty hands. */
-    public static void arrowImpact(ServerPlayer defender, ProjectileImpactEvent event) {
-        if (!unlocked(defender,"catch_arrows") || !(event.getProjectile() instanceof AbstractArrow arrow)
-                || arrow instanceof ThrownTrident || arrow.getOwner() == defender
-                || !defender.getMainHandItem().isEmpty() || !defender.getOffhandItem().isEmpty()
-                || event.isCanceled()) return;
-        Vec3 incoming = arrow.getDeltaMovement();
-        if (incoming.lengthSqr() < 0.001
-                || defender.getLookAngle().dot(incoming.normalize().scale(-1)) < 0.5) return;
-        // Store only pickup-allowed physical ammo; never materialize creative/infinity arrows.
-        ItemStack recovered = arrow.pickup == AbstractArrow.Pickup.ALLOWED ?
-            arrow.getPickupItemStackOrigin().copy() : ItemStack.EMPTY;
-        event.setCanceled(true);
-        arrow.discard();
-        if (!recovered.isEmpty()) {
-            if (!defender.getInventory().add(recovered) && !recovered.isEmpty())
-                defender.drop(recovered,false);
-        }
-    }
-
-    /** Per-mob retaliation. Neutral creatures still fight back after a qualifying strike. */
-    public static void incoming(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer defender
-                && event.getSource().is(DamageTypes.LAVA)
-                && !defender.isOnFire() && unlocked(defender,"lava_protection")) {
-            // Distinct from the generic fire resistance: one-off protection on
-            // otherwise non-burning players contacting lava, not blanket immunity.
-            event.setAmount(event.getAmount() * 0.5f);
-        }
-        if (event.getSource().getEntity() instanceof ServerPlayer player
-                && event.getEntity() instanceof Mob mob) {
-            RETALIATION.put(mob.getUUID(),new Retaliation(player.getUUID(),
-                player.serverLevel().getGameTime()+600));
-        }
-    }
-    public static boolean isRecentRetaliation(Mob mob,ServerPlayer p){
-        var last=RETALIATION.get(mob.getUUID());
-        return last!=null&&last.attacker().equals(p.getUUID())&&p.serverLevel().getGameTime()<=last.until();
-    }
-    public static void targetChange(ServerPlayer p, LivingChangeTargetEvent event) {
-        if (!(event.getEntity() instanceof Mob mob)) return;
-        if (mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
-                || mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss) return;
-        var last = RETALIATION.get(mob.getUUID());
-        if (last != null && last.attacker().equals(p.getUUID())
-                && p.serverLevel().getGameTime() <= last.until()) return;
-        double detection=1,reference=0,nativeDetection=1;
-        boolean nativeRange=false;
-        for(var active:EffectRuntime.active(p)){
-            var fx=active.effect();
-            if(fx.type().equals("detection_range")&&mob instanceof net.minecraft.world.entity.monster.Monster&&Selectors.entity(fx.selector(),mob)){
-                var params=fx.params();
-                if(io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(params,"sneak_only",false)&&!p.isCrouching())continue;
-                double remaining=1-io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.scaled(fx.amountPerRank(),active.rank(),0.95);
-                if(io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(params,"native_range",false)){
-                    nativeDetection*=remaining;nativeRange=true;
-                }else{
-                    detection*=remaining;
-                    reference=Math.max(reference,io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.number(params,"reference_range",16,1,64));
-                }
-            }
-        }
-        double limit=reference>0?Math.max(2,reference*Math.max(.05,detection)):Double.POSITIVE_INFINITY;
-        if(nativeRange&&mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE)!=null){
-            double follow=mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
-            if(Double.isFinite(follow)&&follow>0)limit=Math.min(limit,Math.max(2,follow*Math.max(.05,nativeDetection)));
-        }
-        if(Double.isFinite(limit)&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)&&mob.getTarget()!=p&&mob.distanceToSqr(p)>limit*limit){
-            event.setNewAboutToBeSetTarget(null);return;
-        }
-        for (var a : EffectRuntime.active(p))
-            if (a.effect().type().equals("faction_neutrality")
-                    && Selectors.entity(a.effect().selector(),mob)) {
-                event.setNewAboutToBeSetTarget(null);
-                return;
-            }
-    }
-    public static boolean entityInteract(ServerPlayer p,PlayerInteractEvent.EntityInteract event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND || !p.getMainHandItem().isEmpty())
-            return false;
-        if (event.getTarget() instanceof Creeper creeper && unlocked(p,"creeper_peace")
-                && CreatureFriendship.kiss(p,creeper)) {
-            // Record the trial only after the authoritative friendship was applied.
-            ProgressionApi.recordExternal(p,"tyr_progression:creeper_kissed");
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            return true;
-        }
-        return false;
-    }
+    public static boolean blink(ServerPlayer p){return ActiveActions.invoke(p,"blink");}
+    public static void arrowImpact(ServerPlayer p,ProjectileImpactEvent event){CombatRuntime.arrowImpact(p,event);}
+    public static void incoming(LivingIncomingDamageEvent event){CombatRuntime.incoming(event);}
+    public static boolean isRecentRetaliation(Mob mob,ServerPlayer p){return AffinityRuntime.recent(mob,p);}
+    public static void targetChange(ServerPlayer p,LivingChangeTargetEvent event){AffinityRuntime.targetChange(p,event);}
+    public static boolean entityInteract(ServerPlayer p,PlayerInteractEvent.EntityInteract event){return CombatRuntime.interact(p,event);}
     public static void forget(ServerPlayer p) {
         ModeRuntime.forget(p);
-        RETALIATION.entrySet().removeIf(x -> x.getValue().attacker().equals(p.getUUID()));
+        AffinityRuntime.forget(p);
     }
 }

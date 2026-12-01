@@ -6,7 +6,7 @@ import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.runtime.Enrollment;
-import io.github.heatwaveqc.tyr.progression.runtime.ClassAbilities;
+import io.github.heatwaveqc.tyr.progression.runtime.ActiveActions;
 import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.HunterExperience;
 import io.github.heatwaveqc.tyr.progression.runtime.HunterMutations;
@@ -22,12 +22,16 @@ public final class ProgressionCommands {
     private ProgressionCommands() {}
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> powerCommands(){
-        var root=Commands.literal("power").then(Commands.literal("blink").executes(ctx->{
-            ServerPlayer player=ctx.getSource().getPlayerOrException();
-            boolean ok=ClassAbilities.blink(player);
-            player.displayClientMessage(Component.literal(ok?"Blink":"Blink blocked, unavailable or cooling down"),true);
-            return ok?1:0;
-        }));
+        var root=Commands.literal("power");
+        for(String key:ActiveActions.keys()){
+            var spec=ActiveActions.spec(key);
+            root.then(Commands.literal(key).executes(ctx->{
+                ServerPlayer player=ctx.getSource().getPlayerOrException();
+                boolean ok=ActiveActions.invoke(player,key);
+                player.displayClientMessage(Component.literal(ok?spec.success():spec.unavailable()),true);
+                return ok?1:0;
+            }));
+        }
         for(String key:ModeRuntime.keys()){
             var spec=ModeRuntime.spec(key);
             root.then(Commands.literal(key).executes(ctx->{

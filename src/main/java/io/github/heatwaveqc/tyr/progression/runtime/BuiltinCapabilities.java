@@ -9,6 +9,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.MovementCapabil
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WitheringStareCapability;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.InventoryCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.BlindnessOrdealCapability;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactionCapabilities;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -45,5 +46,17 @@ final class BuiltinCapabilities {
             EffectHandlers.TREASURE,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("blindness_ordeal",new BlindnessOrdealCapability(),
             EffectHandlers.ORDEAL,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("blink",new ReactionCapabilities.Blink(),
+            ActiveActions.route("blink"),CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("catch_arrows",new ReactionCapabilities.CatchArrows(),
+            EffectHandlers.ARROW_REACTION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("lava_protection",new ReactionCapabilities.LavaProtection(),
+            EffectHandlers.EARLY_DAMAGE,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("creeper_peace",new ReactionCapabilities.CreeperPeace(),
+            EffectHandlers.EARLY_INTERACTION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("detection_range",new ReactionCapabilities.Detection(),
+            EffectHandlers.DETECTION,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("faction_neutrality",new ReactionCapabilities.Neutrality(),
+            EffectHandlers.NEUTRALITY,CapabilityRegistry.Multiplicity.EACH);
     }
 }

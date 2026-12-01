@@ -30,10 +30,7 @@ public final class EffectHandlers {
     private static final Set<String> BUILTIN = Set.of(
         "attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
         "harvest_tier","gear_durability","animal_friendship",
-        "blink","catch_arrows",
-        "faction_neutrality","creeper_peace",
-        "glass_touch",
-        "lava_protection","xp_growth_reduction",
+        "glass_touch","xp_growth_reduction",
         "evasion","fast_hands","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
         new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
@@ -47,10 +44,19 @@ public final class EffectHandlers {
     static final String ARMOR_LOCK="armor_lock_phase";
     static final String ORDEAL="ordeal_phase";
     static final String TREASURE="treasure_query";
+    static final String ARROW_REACTION="arrow_reaction";
+    static final String EARLY_DAMAGE="early_damage";
+    static final String EARLY_INTERACTION="early_interaction";
+    static final String DETECTION="detection_contributions";
+    static final String NEUTRALITY="neutrality_query";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
+        default boolean invoke(ServerPlayer player,Definition.Effect effect,int rank){return false;}
+        default void contributeDetection(ServerPlayer player,LivingChangeTargetEvent event,
+            io.github.heatwaveqc.tyr.progression.foundation.DetectionPolicy.Contributions c,int rank){}
+        default boolean neutralizes(ServerPlayer player,LivingChangeTargetEvent event){return false;}
         default void pickup(ServerPlayer player,net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event) {}
         default boolean matchesBlock(net.minecraft.world.level.block.state.BlockState state){return false;}
         /** Contribute to the shared exhaustion settlement; never write player state here. */
