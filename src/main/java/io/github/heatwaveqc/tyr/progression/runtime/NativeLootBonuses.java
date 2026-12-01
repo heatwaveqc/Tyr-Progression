@@ -34,10 +34,9 @@ public final class NativeLootBonuses {
     }
 
     private static int legacyBarehandFortune(ServerPlayer player) {
-        if (!ClassAbilities.unlocked(player, "treasure_hand")) return 0;
+        if (!TreasureRuntime.unlocked(player)) return 0;
         return LootBonusMath.monkFortune(1, 0,
-                "fortune".equals(ProgressionApi.mode(player,
-                        "tyr_progression:treasure_mode", "fortune")), true);
+                "fortune".equals(ModeRuntime.value(player,"treasure")), true);
     }
 
     public static int hunterLooting(ServerPlayer player, LootContext context) {

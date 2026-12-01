@@ -30,10 +30,10 @@ public final class EffectHandlers {
     private static final Set<String> BUILTIN = Set.of(
         "attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
         "harvest_tier","gear_durability","animal_friendship",
-        "blink","catch_arrows","armor_lock","reserved_fist",
-        "faction_neutrality","creeper_peace","treasure_hand",
+        "blink","catch_arrows",
+        "faction_neutrality","creeper_peace",
         "glass_touch",
-        "blindness_ordeal","lava_protection","xp_growth_reduction",
+        "lava_protection","xp_growth_reduction",
         "evasion","fast_hands","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
         new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
@@ -43,10 +43,16 @@ public final class EffectHandlers {
     static final String EXHAUSTION="exhaustion_contributions";
     static final String MOVEMENT="movement_contributions";
     static final String GAZE="gaze_tick";
+    static final String RESERVED_FIST="reserved_fist_phase";
+    static final String ARMOR_LOCK="armor_lock_phase";
+    static final String ORDEAL="ordeal_phase";
+    static final String TREASURE="treasure_query";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
+        default void pickup(ServerPlayer player,net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event) {}
+        default boolean matchesBlock(net.minecraft.world.level.block.state.BlockState state){return false;}
         /** Contribute to the shared exhaustion settlement; never write player state here. */
         default void contributeExhaustion(io.github.heatwaveqc.tyr.progression.foundation.HungerExhaustion.Contributions contributions,int rank) {}
         /** Shared movement inputs, with the native event write owned by the host service. */
@@ -126,6 +132,12 @@ public final class EffectHandlers {
 
     static void gazeTick(ServerPlayer player) {
         dispatch(player,GAZE,(h,e,r)->h.tick(player,e,r));
+    }
+
+    static void reservedFistTick(ServerPlayer p){dispatch(p,RESERVED_FIST,(h,e,r)->h.tick(p,e,r));}
+    static void armorLockTick(ServerPlayer p){dispatch(p,ARMOR_LOCK,(h,e,r)->h.tick(p,e,r));}
+    static void reservedPickup(ServerPlayer p,net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event){
+        dispatch(p,RESERVED_FIST,(h,e,r)->h.pickup(p,event));
     }
 
     public static void tick(ServerPlayer player) {

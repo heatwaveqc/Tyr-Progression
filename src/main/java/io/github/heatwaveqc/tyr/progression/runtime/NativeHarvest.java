@@ -197,8 +197,8 @@ public final class NativeHarvest {
                 ||!real.isEmpty()||!ToolForms.usable(player)||level.getBlockEntity(pos)!=null)return real;
         boolean silk=silkSelected(player,state)&&HarvestAbilities.canHarvestBarehand(player,state);
         // Keep old paths' legacy Silk reroll behavior unchanged unless they explicitly adopt the new mode.
-        if(!silk&&ClassAbilities.unlocked(player,"treasure_hand")
-            &&"silk".equals(ProgressionApi.mode(player,"tyr_progression:treasure_mode","fortune")))return real;
+        if(!silk&&TreasureRuntime.unlocked(player)
+            &&"silk".equals(ModeRuntime.value(player,"treasure")))return real;
         var shears=ToolForms.shearTool(player,state);
         var material=materialTool(player,state);
         if(silk){

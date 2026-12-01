@@ -7,6 +7,8 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WaterWalkingCap
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.HungerCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.MovementCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WitheringStareCapability;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.InventoryCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.BlindnessOrdealCapability;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -35,5 +37,13 @@ final class BuiltinCapabilities {
             EffectHandlers.MOVEMENT,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("withering_stare",new WitheringStareCapability(),
             EffectHandlers.GAZE,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("reserved_fist",new InventoryCapabilities.ReservedFist(),
+            EffectHandlers.RESERVED_FIST,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("armor_lock",new InventoryCapabilities.ArmorLock(),
+            EffectHandlers.ARMOR_LOCK,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("treasure_hand",new InventoryCapabilities.TreasureHand(),
+            EffectHandlers.TREASURE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("blindness_ordeal",new BlindnessOrdealCapability(),
+            EffectHandlers.ORDEAL,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
     }
 }

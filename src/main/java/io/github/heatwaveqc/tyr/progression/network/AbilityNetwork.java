@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.network;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.runtime.ClassAbilities;
+import io.github.heatwaveqc.tyr.progression.runtime.ModeRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.TargetedAbilities;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -44,13 +45,9 @@ public final class AbilityNetwork {
                 boolean ok = switch (action) {
                     case "blink" -> ClassAbilities.blink(player);
                     case "charm","tame" -> TargetedAbilities.request(player,action);
-                    case "armor" -> ClassAbilities.toggle(player,"armor");
-                    case "treasure" -> ClassAbilities.toggle(player,"treasure");
-                    case "glide" -> ClassAbilities.toggle(player,"glide");
-                    case "ordeal" -> ClassAbilities.toggle(player,"ordeal");
                     case "feign_death" -> io.github.heatwaveqc.tyr.progression.runtime.FeignDeath.hotkey(player);
                     case "enhanced_night_vision","lava_vision" -> io.github.heatwaveqc.tyr.progression.runtime.VisionRuntime.toggle(player,action);
-                    default -> false;
+                    default -> ModeRuntime.toggle(player,action);
                 };
                 if(ok&&action.equals("feign_death")){
                     player.displayClientMessage(Component.literal(io.github.heatwaveqc.tyr.progression.runtime.FeignDeath.active(player)?"Feign Death: on":"Feign Death: off"),true);
@@ -59,7 +56,7 @@ public final class AbilityNetwork {
                 if (ok && !action.equals("blink") && !action.equals("charm") && !action.equals("tame"))
                     player.displayClientMessage(Component.literal(action + ": " +
                         (action.equals("enhanced_night_vision")||action.equals("lava_vision")?
-                        io.github.heatwaveqc.tyr.progression.runtime.VisionRuntime.mode(player,action):ClassAbilities.mode(player,action))),true);
+                        io.github.heatwaveqc.tyr.progression.runtime.VisionRuntime.mode(player,action):ModeRuntime.value(player,action))),true);
             });
         });
     }

@@ -2,25 +2,18 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.minecraft.world.entity.monster.Monster;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
@@ -28,21 +21,15 @@ import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
-import net.neoforged.neoforge.common.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /** Reusable, server-owned handlers: class powers are enabled only by active JSON effect ranks. */
 public final class ClassAbilities {
     private ClassAbilities() {}
-    private static final String ARMOR_MODE = "tyr_progression:armor_lock";
-    private static final String TREASURE_MODE = "tyr_progression:treasure_mode";
-    private static final String GLIDE_MODE = "tyr_progression:momentum_glide";
-    private static final String ORDEAL_MODE = BlindnessOrdealState.MODE;
     private static final Map<UUID,Retaliation> RETALIATION = new HashMap<>();
     private record Retaliation(UUID attacker, long until) {}
 
@@ -53,85 +40,15 @@ public final class ClassAbilities {
     }
     public static boolean unlocked(ServerPlayer p, String type) { return effect(p,type) != null; }
 
-    public static boolean toggle(ServerPlayer p, String what) {
-        if ("armor".equals(what) && unlocked(p,"armor_lock")) {
-            String next = ProgressionApi.mode(p,ARMOR_MODE,"on").equals("on") ? "off" : "on";
-            return ProgressionApi.setMode(p,ARMOR_MODE,next);
-        }
-        if ("treasure".equals(what) && unlocked(p,"treasure_hand")) {
-            String next = ProgressionApi.mode(p,TREASURE_MODE,"fortune").equals("fortune") ? "silk" : "fortune";
-            return ProgressionApi.setMode(p,TREASURE_MODE,next);
-        }
-        if ("glide".equals(what) && unlocked(p,"momentum_glide")) {
-            String next = ProgressionApi.mode(p,GLIDE_MODE,"off").equals("on") ? "off" : "on";
-            boolean changed = ProgressionApi.setMode(p,GLIDE_MODE,next);
-            if (changed) VirtualElytra.reconcile(p,true);
-            return changed;
-        }
-        if ("ordeal".equals(what) && unlocked(p,"blindness_ordeal")
-                && !ProgressionApi.mode(p,ORDEAL_MODE,"off").equals("done")) {
-            String next = ProgressionApi.mode(p,ORDEAL_MODE,"off").equals("active") ? "off" : "active";
-            if (next.equals("off")) p.removeEffect(MobEffects.BLINDNESS);
-            return ProgressionApi.setMode(p,ORDEAL_MODE,next);
-        }
-        return false;
-    }
-    public static java.util.Set<String> adminModeKeys(){return java.util.Set.of("armor","treasure","glide","ordeal");}
-    public static String adminDefault(String type){
-        return switch(type){case "armor"->"on";case "treasure"->"fortune";case "glide","ordeal"->"off";
-            default->throw new IllegalArgumentException("Unknown class mode");};
-    }
-    public static java.util.Set<String> adminValues(String type){
-        return switch(type){case "armor","glide"->java.util.Set.of("off","on");case "treasure"->java.util.Set.of("fortune","silk");
-            case "ordeal"->java.util.Set.of("off","active","done");default->throw new IllegalArgumentException("Unknown class mode");};
-    }
-    public static boolean adminUnlocked(ServerPlayer p,String type){
-        return unlocked(p,switch(type){case "armor"->"armor_lock";case "treasure"->"treasure_hand";
-            case "glide"->"momentum_glide";case "ordeal"->"blindness_ordeal";default->throw new IllegalArgumentException("Unknown class mode");});
-    }
-    /** Operator can repair an invalid stored switch, not create a completed ordeal or grant the skill. */
-    public static void adminSetMode(ServerPlayer p,String type,String expected,String desired){
-        if(p.getServer()==null||!p.getServer().isSameThread())throw new IllegalStateException("Server thread required");
-        if(!mode(p,type).equals(expected))throw new IllegalStateException("Class mode changed");
-        if(!adminValues(type).contains(desired)||"done".equals(desired))throw new IllegalArgumentException("Unsupported mode");
-        if("ordeal".equals(type)&&"done".equals(expected))throw new IllegalArgumentException("Completed ordeal is durable");
-        if(!desired.equals(adminDefault(type))&&!adminUnlocked(p,type))throw new IllegalArgumentException("Ability not unlocked");
-        String key=switch(type){case "armor"->ARMOR_MODE;case "treasure"->TREASURE_MODE;case "glide"->GLIDE_MODE;case "ordeal"->ORDEAL_MODE;
-            default->throw new IllegalArgumentException("Unknown class mode");};
-        if(!ProgressionApi.setMode(p,key,desired))throw new IllegalStateException("Mode write rejected");
-        if("ordeal".equals(type)&&"active".equals(expected)&&"off".equals(desired))p.removeEffect(MobEffects.BLINDNESS);
-    }
-    public static String mode(ServerPlayer p,String type) {
-        return switch(type) {
-            case "armor" -> ProgressionApi.mode(p,ARMOR_MODE,"on");
-            case "glide" -> ProgressionApi.mode(p,GLIDE_MODE,"off");
-            case "ordeal" -> ProgressionApi.mode(p,ORDEAL_MODE,"off");
-            default -> ProgressionApi.mode(p,TREASURE_MODE,"fortune");
-        };
-    }
-
-    /** No item deletion, including full inventories or creative/admin inserted equipment. */
-    private static int emptyInventorySlot(ServerPlayer p) {
-        for (int i = 1; i < 36; i++)
-            if (p.getInventory().getItem(i).isEmpty()) return i;
-        return -1;
-    }
-    /** Ground pickups must never use reserved index 0 as the only available slot. */
-    public static void pickup(ServerPlayer p, ItemEntityPickupEvent.Pre event) {
-        if (!unlocked(p,"reserved_fist")) return;
-        ItemStack item = event.getItemEntity().getItem();
-        if (item.isEmpty()) return;
-        int capacity = 0;
-        for (int i = 1; i < 36; i++) {
-            ItemStack slot = p.getInventory().getItem(i);
-            if (slot.isEmpty()) capacity += item.getMaxStackSize();
-            else if (ItemStack.isSameItemSameComponents(slot,item))
-                capacity += Math.max(0,slot.getMaxStackSize()-slot.getCount());
-            if (capacity >= item.getCount()) return;
-        }
-        // Leave the original item entity untouched on the ground.
-        event.setCanPickup(TriState.FALSE);
-    }
+    // Compatibility facade for existing callers; registered mode definitions own policy.
+    public static boolean toggle(ServerPlayer p,String what){return ModeRuntime.toggle(p,what);}
+    public static java.util.Set<String> adminModeKeys(){return ModeRuntime.keys();}
+    public static String adminDefault(String type){return ModeRuntime.spec(type).defaultValue();}
+    public static java.util.Set<String> adminValues(String type){return ModeRuntime.spec(type).values();}
+    public static boolean adminUnlocked(ServerPlayer p,String type){return ModeRuntime.unlocked(p,type);}
+    public static void adminSetMode(ServerPlayer p,String type,String expected,String desired){ModeRuntime.adminSet(p,type,expected,desired);}
+    public static String mode(ServerPlayer p,String type){return ModeRuntime.value(p,ModeRuntime.keys().contains(type)?type:"treasure");}
+    public static void pickup(ServerPlayer p,ItemEntityPickupEvent.Pre event){EffectHandlers.reservedPickup(p,event);}
 
     public static void tick(ServerPlayer p) {
         // The mob UUID retaliation ledger is transient; expire entries to avoid
@@ -140,47 +57,15 @@ public final class ClassAbilities {
             long now = p.serverLevel().getGameTime();
             RETALIATION.entrySet().removeIf(entry -> entry.getValue().until() < now);
         }
-        if (unlocked(p,"reserved_fist") && !p.getInventory().getItem(0).isEmpty()) {
-            int free = emptyInventorySlot(p);
-            if (free >= 0) {
-                ItemStack old = p.getInventory().getItem(0);
-                p.getInventory().setItem(0,ItemStack.EMPTY);
-                p.getInventory().setItem(free,old);
-                p.getInventory().setChanged();
-            } else if (p.tickCount % 100 == 0) {
-                p.displayClientMessage(Component.literal("Reserved fist: clear an inventory slot to move the item safely"),true);
-            }
-        }
-        if (unlocked(p,"armor_lock") && ProgressionApi.mode(p,ARMOR_MODE,"on").equals("on")) {
-            for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,
-                    EquipmentSlot.LEGS,EquipmentSlot.FEET)) {
-                ItemStack worn = p.getItemBySlot(slot);
-                if (worn.isEmpty() || ClothingApi.isNonProtective(worn)) continue;
-                boolean bound = EnchantmentHelper.has(worn,EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
-                if (bound) {
-                    // Must remain equipped. Ordinary wear triggers Unbreaking/break handlers,
-                    // and any Life Mending repair still runs under its own mechanics.
-                    if (worn.isDamageableItem() && p.tickCount % 20 == 0)
-                        worn.hurtAndBreak(1,p,slot);
-                    continue;
-                }
-                int free = emptyInventorySlot(p);
-                if (free >= 0) {
-                    p.setItemSlot(slot,ItemStack.EMPTY);
-                    p.getInventory().setItem(free,worn);
-                    p.getInventory().setChanged();
-                } else if (p.tickCount % 100 == 0) {
-                    p.displayClientMessage(Component.literal("Armor Lock: inventory full; armor cannot be moved safely"),true);
-                }
-            }
-        }
+        EffectHandlers.reservedFistTick(p);
+        EffectHandlers.armorLockTick(p);
 
         VirtualElytra.reconcile(p);
         HungerRuntime.tick(p);
         EffectHandlers.gazeTick(p);
         EffectHandlers.waterSurfaceTick(p);
         MovementRuntime.glide(p);
-        ordeal(p);
+        OrdealRuntime.tick(p);
         EffectHandlers.beforePurificationTick(p);
         EffectHandlers.purificationTick(p);
     }
@@ -190,45 +75,7 @@ public final class ClassAbilities {
         MovementRuntime.jump(p);
     }
 
-    private static boolean ordealComplete(ServerPlayer p,EffectRuntime.Active active) {
-        var params=active.effect().params();
-        String path=params.getOrDefault("completion_path","");
-        String milestone=params.getOrDefault("completion_milestone","");
-        return !path.isEmpty()&&!milestone.isEmpty()&&ProgressionApi.track(p,path).completed(milestone);
-    }
-    private static void ordeal(ServerPlayer p) {
-        if (!ProgressionApi.mode(p,ORDEAL_MODE,"off").equals("active")) return;
-        var active=effect(p,"blindness_ordeal");
-        if(active==null){
-            ProgressionApi.setMode(p,ORDEAL_MODE,"off");
-            return; // Do not remove external blindness; the temporary ordeal refresh expires.
-        }
-        if (ordealComplete(p,active)) {
-            ProgressionApi.setMode(p,ORDEAL_MODE,"done");
-            p.removeEffect(MobEffects.BLINDNESS);
-            return;
-        }
-        if (p.tickCount % 20 == 0)
-            p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,45,0,true,false));
-    }
-    /** Only a player-attributed hostile kill under actual blindness completes the ordeal. */
-    public static void creditedKill(ServerPlayer p, LivingDeathEvent event) {
-        if (!ProgressionApi.mode(p,ORDEAL_MODE,"off").equals("active")
-                || !p.hasEffect(MobEffects.BLINDNESS)
-                || !(event.getEntity() instanceof Monster)
-                || event.getSource().getDirectEntity() != p
-                || !event.getSource().is(DamageTypes.PLAYER_ATTACK)
-                || !p.getMainHandItem().isEmpty()) return;
-        var active=effect(p,"blindness_ordeal");
-        if(active==null)return;
-        String eventId=active.effect().params().getOrDefault("kill_event","");
-        if(eventId.isEmpty())return;
-        ProgressionApi.recordExternal(p,eventId);
-        if (ordealComplete(p,active)) {
-            ProgressionApi.setMode(p,ORDEAL_MODE,"done");
-            p.removeEffect(MobEffects.BLINDNESS);
-        }
-    }
+    public static void creditedKill(ServerPlayer p,LivingDeathEvent event){OrdealRuntime.kill(p,event);}
 
     public static void fall(ServerPlayer p,LivingFallEvent event) {
         MovementRuntime.fall(p,event);
@@ -367,10 +214,7 @@ public final class ClassAbilities {
         return false;
     }
     public static void forget(ServerPlayer p) {
-        if (ProgressionApi.mode(p,ORDEAL_MODE,"off").equals("active")) {
-            ProgressionApi.setMode(p,ORDEAL_MODE,"off");
-            p.removeEffect(MobEffects.BLINDNESS);
-        }
+        ModeRuntime.forget(p);
         RETALIATION.entrySet().removeIf(x -> x.getValue().attacker().equals(p.getUUID()));
     }
 }
