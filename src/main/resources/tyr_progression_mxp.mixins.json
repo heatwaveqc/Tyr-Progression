@@ -213,7 +213,25 @@
     "BotaniaManaBlasterObservationMixin",
     "BotaniaEnderHandObservationMixin",
     "BotaniaLokiObservationMixin",
-    "BotaniaAstrolabeObservationMixin"
+    "BotaniaAstrolabeObservationMixin",
+    "BotaniaVibrantPlainsObservationMixin",
+    "BotaniaStormySeaObservationMixin",
+    "BotaniaPrismaticLakeObservationMixin",
+    "BotaniaThunderingPeaksObservationMixin",
+    "BotaniaLaputaObservationMixin",
+    "BotaniaHornObservationMixin",
+    "BotaniaTerraShattererObservationMixin",
+    "BotaniaTerraMiningCompletionMixin",
+    "ExtraBotanyManualSpawnObservationMixin",
+    "ExtraBotanyDiscordObservationMixin",
+    "ExtraBotanyRelicDispatchObservationMixin",
+    "ExtraBotanyRelicProjectileObservationMixin",
+    "ExtraBotanyExcaliburObservationMixin",
+    "ExtraBotanyFailnaughtObservationMixin",
+    "ExtraBotanyShadowKatanaObservationMixin",
+    "ExtraBotanyFlamescionSlashObservationMixin",
+    "ExtraBotanySilverBulletObservationMixin",
+    "ExtraBotanySubspaceSpearObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0

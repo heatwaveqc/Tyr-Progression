@@ -11,6 +11,12 @@ class BotaniaDirectPolicyTest {
         }
         for(String id:new String[]{"botania:mana_tablet","botania:mana_ring","botania:manasteel_pick","botania:mana_spreader","extrabotany:missile_rod"})
             assertFalse(BotaniaDirectPolicy.accepted(id,true));
+        for(String id:new String[]{"botania:vibrant_plains_rod","botania:stormy_sea_rod","botania:prismatic_lake_rod","botania:thundering_peaks_rod","botania:laputa_shard","botania:horn_grass","botania:horn_leaves","botania:horn_snow","botania:terra_pick","extrabotany:bottled_pixie","extrabotany:bottled_star","extrabotany:photon_shotgun","extrabotany:uuz_fan","extrabotany:judah_oath","extrabotany:holy_water_grenade","extrabotany:zadkiel","extrabotany:rod_of_discord","extrabotany:first_fractal","extrabotany:influx_waver","extrabotany:star_wrath","extrabotany:true_shadow_katana","extrabotany:true_terrablade","extrabotany:excalibur","extrabotany:failnaught","extrabotany:shadow_katana","extrabotany:flamescion_weapon","extrabotany:silver_bullet","extrabotany:spear_of_subspace"}){
+            assertTrue(BotaniaDirectPolicy.accepted(id,true));
+            assertFalse(BotaniaDirectPolicy.accepted(id,false));
+        }
+        assertFalse(BotaniaDirectPolicy.accepted("extrabotany:mana_driver_ring",true));
+        assertFalse(BotaniaDirectPolicy.accepted("extrabotany:void_archives",true));
         assertFalse(BotaniaDirectPolicy.accepted(null,true));
         assertTrue(BotaniaDirectPolicy.changedMotion(1,0,0,false));
         assertFalse(BotaniaDirectPolicy.changedMotion(1,0,0,true));

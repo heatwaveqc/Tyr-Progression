@@ -23,7 +23,7 @@ public abstract class BotaniaManaBlasterObservationMixin {
     private boolean tyr$fire(Level level,Entity burst,Operation<Boolean> original,Level castLevel,Player actor,InteractionHand hand){
         String id=BotaniaDirectActions.id(actor,level,actor.getItemInHand(hand));
         boolean accepted=original.call(level,burst);
-        if(accepted&&level==castLevel&&burst.level()==level&&"botania:mana_gun".equals(id))
+        if(accepted&&level==castLevel&&burst.level()==level&&("botania:mana_gun".equals(id)||"extrabotany:silver_bullet".equals(id)))
             BotaniaDirectActions.completed(actor,level,id,Evidence.NATIVE_EFFECT_ACCEPTED);
         return accepted;
     }

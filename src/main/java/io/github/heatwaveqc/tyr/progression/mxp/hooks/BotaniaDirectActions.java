@@ -26,13 +26,17 @@ public final class BotaniaDirectActions {
         try{
             if(!eligible(actor,level)||stack==null||stack.isEmpty())return null;
             String id=BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-            return BotaniaDirectPolicy.accepted(id,true)?id:null;
+            return BotaniaDirectPolicy.accepted(id,true)&&providerPinned(id)?id:null;
         }catch(RuntimeException|LinkageError unavailable){return null;}
+    }
+    private static boolean providerPinned(String id){
+        return !id.startsWith("extrabotany:")||ModList.get().getModContainerById("extrabotany")
+            .map(m->m.getModInfo().getVersion().toString().equals("1.0.4")).orElse(false);
     }
     public static void completed(Player actor,Level level,String id,Evidence evidence){
         try{
-            if(eligible(actor,level)&&BotaniaDirectPolicy.accepted(id,true))
-                MagicAffinityReceipts.observe((ServerPlayer)actor,new MagicActionIdentity("botania",
+            if(eligible(actor,level)&&BotaniaDirectPolicy.accepted(id,true)&&providerPinned(id))
+                MagicAffinityReceipts.observe((ServerPlayer)actor,new MagicActionIdentity(id.substring(0,id.indexOf(':')),
                     List.of(new Action("ability",id)),evidence));
         }catch(RuntimeException|LinkageError unavailable){/* fail closed */}
     }

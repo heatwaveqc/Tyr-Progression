@@ -23,7 +23,7 @@ public abstract class BotaniaLandsRodObservationMixin {
         var player=context.getPlayer();var level=context.getLevel();
         String id=BotaniaDirectActions.id(player,level,context.getItemInHand());
         var result=original.call(context,substitute);
-        if(result.consumesAction()&&("botania:dirt_rod".equals(id)||"botania:cobble_rod".equals(id)))
+        if(result.consumesAction()&&("botania:dirt_rod".equals(id)||"botania:cobble_rod".equals(id)||"botania:vibrant_plains_rod".equals(id)))
             BotaniaDirectActions.completed(player,level,id,Evidence.NATIVE_EFFECT_RETURN);
         return result;
     }
