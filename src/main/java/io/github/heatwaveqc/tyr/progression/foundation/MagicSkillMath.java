@@ -6,6 +6,17 @@ import java.math.RoundingMode;
 /** Shared dimensionless contributions. Native adapters own units, admission and lifecycle. */
 public final class MagicSkillMath {
     private MagicSkillMath(){}
+    /** Opt-in engineering headroom for verified personal capacity adapters:
+     * +1000% specialist plus two +100% compatible tracks. Not a skill grant,
+     * not a recovery/discount/potency ceiling, and not a native provider override. */
+    public static final double LARGE_PERSONAL_CAPACITY_LIMIT=12;
+
+    /** Preserve the native integer baseline and headroom for provider additions.
+     * Never wrap, shrink an already-large native baseline, or convert a drain. */
+    public static int boundedPositiveInt(int original,double adjusted,int ceiling){
+        if(original<=0||ceiling<=0||!Double.isFinite(adjusted)||adjusted<=original)return original;
+        return (int)Math.min(Math.max(original,ceiling),Math.floor(adjusted+1e-9));
+    }
     public static double cap(double contribution,double limit){
         if(!Double.isFinite(contribution)||!Double.isFinite(limit)||limit<0)return 0;
         return Math.max(0,Math.min(contribution,limit));

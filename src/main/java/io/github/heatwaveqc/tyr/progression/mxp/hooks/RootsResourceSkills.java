@@ -28,8 +28,8 @@ public final class RootsResourceSkills {
         Object m=MxpReflect.call(attachment,"getMaxMana"),v=MxpReflect.call(attachment,"getMana");
         if(!(m instanceof Float max)||!(v instanceof Float current)){nativeSet.accept(target);return;}
         float previous=OWNED.getOrDefault(attachment,0f);
-        double cap=MagicSkillRuntime.contribution(p,"magic_resource_capacity",SOURCE,RootsResourceMath.LIMIT);
-        double recovery=MagicSkillRuntime.contribution(p,"magic_resource_recovery",SOURCE,RootsResourceMath.LIMIT);
+        double cap=MagicSkillRuntime.contribution(p,"magic_resource_capacity",SOURCE,RootsResourceMath.CAPACITY_LIMIT);
+        double recovery=MagicSkillRuntime.contribution(p,"magic_resource_recovery",SOURCE,RootsResourceMath.RECOVERY_LIMIT);
         var plan=RootsResourceMath.regen(max,current,target,previous,cap,recovery);
         if(plan==null){OWNED.remove(attachment);nativeSet.accept(target);return;}
         if(plan.maximum()!=max){

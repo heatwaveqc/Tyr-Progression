@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
 import io.github.heatwaveqc.tyr.progression.runtime.MagicSkillRuntime;
+import io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -9,21 +10,21 @@ import net.minecraft.world.entity.player.Player;
 public final class MahouResourceSkills {
     public static final String SOURCE="mahoutsukai:personal_mana";
     private MahouResourceSkills(){}
-    // Two existing +100% tracks may contribute additively. This is a safety ceiling
-    // for this adapter, not a new global skill-balance policy.
-    private static final double LIMIT=2;
+    // Capacity and recovery are independent. Keep the existing recovery ceiling
+    // and native integer headroom; the larger capacity ceiling alone grants nothing.
+    private static final double CAPACITY_LIMIT=MagicSkillMath.LARGE_PERSONAL_CAPACITY_LIMIT;
+    private static final double RECOVERY_LIMIT=2;
     public static int capacity(Player player,int earned){
         if(!(player instanceof ServerPlayer p)||earned<=0)return earned;
-        return integer(earned,MagicSkillRuntime.capacity(p,SOURCE,earned,LIMIT));
+        return integer(earned,MagicSkillRuntime.capacity(p,SOURCE,earned,CAPACITY_LIMIT));
     }
     public static int recovery(Player player,int nativeRecovery){
         if(!(player instanceof ServerPlayer p)||nativeRecovery<=0)return nativeRecovery;
-        return integer(nativeRecovery,MagicSkillRuntime.recovery(p,SOURCE,nativeRecovery,LIMIT));
+        return integer(nativeRecovery,MagicSkillRuntime.recovery(p,SOURCE,nativeRecovery,RECOVERY_LIMIT));
     }
     private static int integer(int original,double adjusted){
-        if(!Double.isFinite(adjusted)||adjusted<=original)return original;
         // Preserve integral resource units and reserve headroom for native additions.
-        return (int)Math.min(Math.max(original,Integer.MAX_VALUE/4),Math.floor(adjusted+1e-9));
+        return MagicSkillMath.boundedPositiveInt(original,adjusted,Integer.MAX_VALUE/4);
     }
     public static int ownerCapacity(Object tile,int earned){
         Object caster=MxpReflect.call(tile,"getCaster");
