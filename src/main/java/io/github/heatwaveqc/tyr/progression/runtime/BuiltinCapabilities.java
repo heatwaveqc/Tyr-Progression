@@ -61,8 +61,8 @@ final class BuiltinCapabilities {
             EffectHandlers.TREASURE,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("blindness_ordeal",new BlindnessOrdealCapability(),
             EffectHandlers.ORDEAL,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
-        registry.registerBuiltin("blink",new ReactionCapabilities.Blink(),
-            ActiveActions.route("blink"),CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        ActiveActions.registerBuiltin(registry,"blink",
+            new ActiveActions.Spec("Blink","Blink blocked, unavailable or cooling down"),new ReactionCapabilities.Blink());
         registry.registerBuiltin("catch_arrows",new ReactionCapabilities.CatchArrows(),
             EffectHandlers.ARROW_REACTION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
         registry.registerBuiltin("lava_protection",new ReactionCapabilities.LavaProtection(),
