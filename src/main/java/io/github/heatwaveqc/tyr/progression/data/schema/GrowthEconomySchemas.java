@@ -75,5 +75,15 @@ final class GrowthEconomySchemas {
                 !fx.weapon().isEmpty()||!fx.damageTag().isEmpty())
                 throw new IllegalArgumentException("Personal spell potency needs exact provider mod ID");
         },"magic_personal_spell_potency");
+        catalog.add(false,false,fx->{
+            var p=fx.params();
+            bounded(fx.amountPerRank(),0,1);number(p,"recharge_fraction",.05,.000001,1);
+            integer(p,"after_damage_ticks",100,0,72000);
+            String priority=p.getOrDefault("payer_priority","irons_spellbooks:mana,mahoutsukai:personal_mana,psi:personal");
+            var ids=java.util.List.of(priority.split(",",-1));
+            if(ids.size()>32||new java.util.HashSet<>(ids).size()!=ids.size()
+                ||ids.stream().anyMatch(id->!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")))
+                throw new IllegalArgumentException("Invalid shield payer priority");
+        },"rechargeable_resource_shield");
     }
 }
