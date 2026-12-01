@@ -47,7 +47,14 @@ final class HarvestSchemas {
             bounded(a,0,12);scoped(fx);integer(p,"interval_ticks",60,40,200);integer(p,"max_targets",8,1,16);
         },"ore_sense");
         catalog.add(false,false,fx->{
+            var p=fx.params();bounded(fx.amountPerRank(),0,1);number(p,"floor",0,1,2000000);
+            if(!fx.emptyHand()||!fx.unarmored()||!fx.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")
+                ||!p.getOrDefault("tool","").matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
+                throw new IllegalArgumentException("Native speed floor requires unarmored fist, scoped block and tool");
+        },"native_speed_floor");
+        catalog.add(false,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
+            io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules.validateExclusions(p.getOrDefault("exclude_selectors",""));
             bounded(a,0,1);
             if(!fx.emptyHand()||fx.selector().isEmpty()
             ||!p.getOrDefault("tool","").matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))

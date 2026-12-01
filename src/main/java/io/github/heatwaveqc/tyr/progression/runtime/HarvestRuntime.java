@@ -25,6 +25,7 @@ public final class HarvestRuntime {
             if(flat>0&&speed>0)speed=io.github.heatwaveqc.tyr.progression.foundation.NativeSpecialtyMath.speed(speed,1,flat);
             event.setNewSpeed((float)speed);
         }
+        MiningPrediction.serverFloor(p,event);
     }
     public static void harvest(PlayerEvent.HarvestCheck event){
         if(!(event.getEntity() instanceof ServerPlayer p))return;

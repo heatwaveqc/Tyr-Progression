@@ -31,7 +31,10 @@ public final class MiningPrediction {
                             rules.add(new Rule("flat",fx.selector(),mode,fx.amountPerRank()*a.rank(),fx.emptyHand(),fx.unarmored()));
                     }
                     case "native_harvest" -> {
-                        if(ToolForms.usable(player))rules.add(new Rule("native",fx.selector(),fx.params().get("tool"),0,true,fx.unarmored()));
+                        if(ToolForms.usable(player))rules.add(new Rule("native",fx.selector(),fx.params().get("tool"),0,true,fx.unarmored(),fx.params().getOrDefault("exclude_selectors","")));
+                    }
+                    case "native_speed_floor" -> {
+                        if(ToolForms.usable(player))rules.add(speedRule(fx));
                     }
                     case "harvest_tier" -> rules.add(new Rule("tier",fx.selector(),"",Math.min(fx.tier(),a.rank()),fx.emptyHand(),fx.unarmored()));
                 }
@@ -41,6 +44,29 @@ public final class MiningPrediction {
             // Fail closed only for the prediction; the authoritative effects still work.
             return "";
         }
+    }
+    private static Rule speedRule(io.github.heatwaveqc.tyr.progression.model.Definition.Effect fx){
+        return new Rule("native_speed",fx.selector(),fx.params().get("tool"),
+            Double.parseDouble(fx.params().get("floor")),true,true);
+    }
+    /** Same native-tool check and bounded floor on both logical sides; no permission or item action. */
+    private static void applyFloor(PlayerEvent.BreakSpeed event,List<Rule> rules){
+        Player player=event.getEntity();
+        if(event.isCanceled()||!player.getAbilities().mayBuild||player.isCreative()||player.isSpectator()||event.getNewSpeed()<=0)return;
+        for(var rule:rules){
+            if(!rule.kind().equals("native_speed")||!rule.eligible(player.getMainHandItem().isEmpty(),unarmored(player))
+                ||!Selectors.block(rule.selector(),event.getState()))continue;
+            var tool=NativeHarvest.representative(rule.tool());
+            if(!tool.isEmpty()&&tool.isCorrectToolForDrops(event.getState())
+                &&tool.getDestroySpeed(event.getState())>=rule.amount())
+                event.setNewSpeed((float)Math.max(event.getNewSpeed(),rule.amount()));
+        }
+    }
+    static void serverFloor(ServerPlayer player,PlayerEvent.BreakSpeed event){
+        if(!ToolForms.usable(player))return;
+        var rules=ActiveEffects.type(player,"native_speed_floor").stream()
+            .map(a->speedRule(a.effect())).toList();
+        applyFloor(event,rules);
     }
     private static boolean unarmored(Player player){
         for(ItemStack stack:player.getArmorSlots())if(!stack.isEmpty())return false;
@@ -64,13 +90,14 @@ public final class MiningPrediction {
             if(flat>0&&speed>0)speed=io.github.heatwaveqc.tyr.progression.foundation.NativeSpecialtyMath.speed(speed,1,flat);
             event.setNewSpeed((float)speed);
         }
+        applyFloor(event,rules);
     }
     public static boolean correctTool(Player player,BlockState state){
         if(!player.level().isClientSide())return false;
         boolean empty=player.getMainHandItem().isEmpty(),bare=unarmored(player);
         for(var rule:ClientPowerSnapshot.mining(player)){
             if(!rule.eligible(empty,bare)||!Selectors.block(rule.selector(),state))continue;
-            if(rule.kind().equals("native")&&player.getAbilities().mayBuild&&NativeHarvest.correct(rule.tool(),state))return true;
+            if(rule.kind().equals("native")&&player.getAbilities().mayBuild&&NativeHarvest.correct(rule.tool(),state,rule.exclusions()))return true;
             if(rule.kind().equals("tier")&&rule.amount()>=EffectRuntime.requiredTier(state))return true;
         }
         return false;
