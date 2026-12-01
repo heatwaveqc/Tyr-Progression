@@ -22,8 +22,7 @@ public final class RootsResourceNetwork {
         @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     public static boolean valid(float current,float maximum){
-        return Float.isFinite(current)&&Float.isFinite(maximum)&&current>=0&&current<=maximum&&
-            maximum>=RootsResourceMath.NATIVE_MAX&&maximum<=RootsResourceMath.NATIVE_MAX*(1+RootsResourceMath.LIMIT);
+        return RootsResourceMath.validSnapshot(current,maximum);
     }
     public static void register(RegisterPayloadHandlersEvent event){
         event.registrar("1").playToClient(State.TYPE,State.CODEC,(payload,context)->

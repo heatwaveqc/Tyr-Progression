@@ -68,5 +68,12 @@ final class GrowthEconomySchemas {
                 throw new IllegalArgumentException("Magic modifier requires an exact provider/action ID");
         },"magic_resource_capacity","magic_resource_recovery","magic_potency",
             "magic_cast_time_reduction","magic_cooldown_reduction");
+        catalog.add(false,false,fx->io.github.heatwaveqc.tyr.progression.data.MagicAffinityEffect.read(fx),"magic_affinity_potency");
+        catalog.add(false,false,fx->{
+            bounded(fx.amountPerRank(),0,1);
+            if(!fx.selector().matches("[a-z0-9_.-]+")||!fx.attribute().isEmpty()||
+                !fx.weapon().isEmpty()||!fx.damageTag().isEmpty())
+                throw new IllegalArgumentException("Personal spell potency needs exact provider mod ID");
+        },"magic_personal_spell_potency");
     }
 }
