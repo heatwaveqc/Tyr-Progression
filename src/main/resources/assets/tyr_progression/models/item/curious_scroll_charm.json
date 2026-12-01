@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "tyr_progression:item/curious_scroll_base",
   "textures": {
-    "layer0": "minecraft:item/paper"
+    "layer1": "tyr_progression:item/curious_scroll/charm"
   }
 }
