@@ -10,14 +10,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
-import io.github.heatwaveqc.tyr.progression.core.DamageMultiplierPolicy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -91,99 +88,9 @@ public final class EffectRuntime {
     public static void login(PlayerEvent.PlayerLoggedInEvent event){AttributeRuntime.login(event);}
     public static void logout(ServerPlayer player){AttributeRuntime.logout(player);}
 
-    private static boolean matchesDamageMultiplier(Definition.Effect fx,DamageSource source) {
-        return fx.type().equals("damage_multiplier") && sourceMatches(fx.damageTag(),source)
-            && (fx.selector().isEmpty() || fx.selector().equals("*")
-                || source.getEntity() instanceof LivingEntity attacker && Selectors.entity(fx.selector(),attacker));
-    }
+    public static void cancelImmuneDamage(LivingIncomingDamageEvent event){CoreDamageRuntime.cancelImmuneDamage(event);}
+    public static void incoming(LivingIncomingDamageEvent event){CoreDamageRuntime.incoming(event);}
 
-    /** HIGHEST priority: reject genuine immunity before ordinary hurt observers.
-     * Do not cancel arbitrary zero-valued events or alter physical landing.
-     */
-    public static void cancelImmuneDamage(LivingIncomingDamageEvent event) {
-        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer defender)) return;
-        for (Active a : active(defender)) {
-            Definition.Effect fx = a.effect();
-            if (matchesDamageMultiplier(fx,event.getSource())
-                && DamageMultiplierPolicy.immune(DamageMultiplierPolicy.factor(fx.amountPerRank(),a.rank()))) {
-                event.setCanceled(true);
-                return;
-            }
-        }
-    }
-
-    public static void incoming(LivingIncomingDamageEvent event) {
-        if (event.getSource().getEntity() instanceof ServerPlayer attacker
-            && event.getSource().getDirectEntity() == attacker) {
-            double bonus = 0;
-            for (Active a : active(attacker)) {
-                Definition.Effect fx = a.effect();
-                if (fx.type().equals("melee_bonus")
-                    && io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.attack(attacker,event.getEntity(),event.getSource(),fx)
-                    && sourceMatches(fx.damageTag(),event.getSource())
-                    && Selectors.entity(fx.selector(),event.getEntity())
-                    && Selectors.item(fx.weapon(),attacker.getMainHandItem())) {
-                    bonus += fx.amountPerRank() * a.rank();
-                }
-            }
-            if (bonus > 0) event.setAmount((float) Math.min(1_000_000,event.getAmount() + bonus));
-        }
-        // Damage from a fired bow/crossbow uses the weapon captured by the arrow,
-        // not whatever the player happens to hold when it lands.
-        if (event.getSource().getEntity() instanceof ServerPlayer owner) {
-            boolean melee = event.getSource().getDirectEntity() == owner;
-            boolean arrow = event.getSource().getDirectEntity() instanceof AbstractArrow;
-            ItemStack weapon = melee ? owner.getMainHandItem() :
-                (arrow ? ((AbstractArrow) event.getSource().getDirectEntity()).getWeaponItem() : ItemStack.EMPTY);
-            for (Active a : active(owner)) {
-                Definition.Effect fx = a.effect();
-                if (!fx.type().equals("damage_bonus")) continue;
-                String delivery = fx.params().getOrDefault("delivery","melee");
-                if (!io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.attack(owner,event.getEntity(),event.getSource(),fx) ||
-                    !sourceMatches(fx.damageTag(),event.getSource())) continue;
-                if (!io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.special(fx)&&
-                    !(melee && (delivery.equals("melee") || delivery.equals("any")) ||
-                      arrow && (delivery.equals("arrow") || delivery.equals("any")))) continue;
-                if (Selectors.entity(fx.selector(),event.getEntity()) && Selectors.item(fx.weapon(),weapon)) {
-                    double add = fx.amountPerRank() * a.rank();
-                    if (add > 0) event.setAmount((float) Math.min(1000000,event.getAmount() + add));
-                }
-            }
-        }
-        if (event.getEntity() instanceof ServerPlayer defender) {
-            // Avoid an incoming hit from a configured quarry group before armor reduction.
-            // Source owner attribution handles arrows; environmental damage has no quarry.
-            if (!event.isCanceled()) {
-                double evasionChance = 0;
-                boolean direct = DirectDodge.eligible(defender,event.getSource());
-                for (Active a : active(defender)) {
-                    Definition.Effect fx = a.effect();
-                    if (("evasion".equals(fx.type()) && event.getSource().getEntity() instanceof LivingEntity attacker
-                            && Selectors.entity(fx.selector(),attacker))
-                        || ("direct_dodge".equals(fx.type()) && direct))
-                        evasionChance = Math.min(0.75, evasionChance + fx.amountPerRank() * a.rank());
-                }
-                if (evasionChance > 0 && defender.getRandom().nextDouble() < evasionChance) {
-                    event.setCanceled(true);
-                    return;
-                }
-            }
-            double multiplier = 1;
-            for (Active a : active(defender)) {
-                Definition.Effect fx = a.effect();
-                if (matchesDamageMultiplier(fx,event.getSource())) {
-                    multiplier *= DamageMultiplierPolicy.factor(fx.amountPerRank(),a.rank());
-                }
-            }
-            // Recheck at the original handler in case a condition changed
-            // during event dispatch; preserve the existing partial math.
-            if (DamageMultiplierPolicy.immune(multiplier)) {
-                event.setCanceled(true);
-                return;
-            }
-            if (multiplier != 1) event.setAmount((float) Math.max(0,event.getAmount() * multiplier));
-        }
-    }
     /**
      * Increase progress through a vanilla bow draw or crossbow charge by configurable
      * fractional extra ticks. This is authoritative on the server: no item swapping,

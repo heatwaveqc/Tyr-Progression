@@ -201,10 +201,6 @@ public final class PathJson {
                 int tier = number(f,"tier",0);
                 if (!Double.isFinite(amount) || Math.abs(amount) > 10000 || tier < 0 || tier > 5)
                     throw new IllegalArgumentException("Unsafe effect value");
-                if (type.equals("damage_multiplier") && (amount < 0 || amount > 1))
-                    throw new IllegalArgumentException("Damage reduction must be in [0,1]");
-                if (type.equals("evasion") && (!target.startsWith("#") || amount < 0 || amount > 0.75))
-                    throw new IllegalArgumentException("Evasion requires a quarry entity tag and a chance in [0,0.75]");
                 if (type.equals("hunter_specialty") && (!target.startsWith("#") || !weapon.isEmpty()))
                     throw new IllegalArgumentException("Hunter specialty requires a creature category tag");
                 if (type.equals("fast_hands") && (weapon.isEmpty() || amount < 0 || amount > 2))
@@ -218,9 +214,6 @@ public final class PathJson {
                         params.put(entry.getKey(),value);
                     });
                 }
-                if (type.equals("damage_bonus") &&
-                    !Set.of("melee","arrow","any").contains(params.getOrDefault("delivery","melee")))
-                    throw new IllegalArgumentException("Damage delivery must be melee, arrow or any");
                 List<Double> rankValues=new ArrayList<>();
                 for(var value:entries(f,"rank_values")){
                     double n=value.getAsDouble();
@@ -267,16 +260,13 @@ public final class PathJson {
                 if(rankValues.isEmpty())handlers.validate(parsedEffect);
                 else{
                     // Only handlers whose numeric contribution is explicitly rank-scaled opt into this schema.
-                    if(!handlers.supportsRankValues(type)&&!Set.of("melee_bonus","damage_bonus","damage_multiplier",
-                        
-                        "food_efficiency","vanilla_xp_bonus","crop_bonus","ordinary_drop_bonus",
+                    if(!handlers.supportsRankValues(type)&&!Set.of("food_efficiency","vanilla_xp_bonus","crop_bonus","ordinary_drop_bonus",
                         "virtual_fortune","virtual_looting","magic_cost_discount",
                         "lava_vision","experience_gain_bonus","breeding_cooldown","baby_growth","bonemeal_growth","stunning_strike","status_duration_reduction","virtual_unbreaking","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity").contains(type))
                         throw new IllegalArgumentException("rank_values not supported for "+type);
                     for(int rank=1;rank<=max;rank++){
                         var effective=parsedEffect.atRank(rank);
-                        if(Math.abs(effective.amountPerRank())>10000||
-                            type.equals("damage_multiplier")&&(effective.amountPerRank()<0||effective.amountPerRank()>1))
+                        if(Math.abs(effective.amountPerRank())>10000)
                             throw new IllegalArgumentException("Unsafe rank value for "+type);
                         handlers.validate(effective);
                     }

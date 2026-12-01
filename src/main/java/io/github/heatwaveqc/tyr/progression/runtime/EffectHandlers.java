@@ -28,9 +28,8 @@ import java.util.Set;
 public final class EffectHandlers {
     private EffectHandlers() {}
     private static final Set<String> BUILTIN = Set.of(
-        "melee_bonus","damage_bonus","damage_multiplier","animal_friendship",
-        "glass_touch","xp_growth_reduction",
-        "evasion","fast_hands","hunter_specialty","bedrock_rest");
+        "animal_friendship","glass_touch","xp_growth_reduction",
+        "fast_hands","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
         new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
     static final String BEFORE_PURIFICATION="before_purification";
@@ -62,10 +61,19 @@ public final class EffectHandlers {
     static final String GEAR_DURABILITY="gear_durability_tick";
     static final String MINING_SPEED="mining_speed_contributions";
     static final String HARVEST_PERMISSION="harvest_permission";
+    static final String CORE_MELEE="core_melee_bonus";
+    static final String CORE_SOURCE_DAMAGE="core_source_damage";
+    static final String CORE_DODGE="core_dodge";
+    static final String CORE_RESISTANCE="core_resistance";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
+        default double meleeBonus(ServerPlayer p,LivingIncomingDamageEvent event,Definition.Effect effect,int rank){return 0;}
+        default double sourceDamageBonus(ServerPlayer p,LivingIncomingDamageEvent event,Definition.Effect effect,
+            ItemStack capturedWeapon,boolean melee,boolean arrow,int rank){return 0;}
+        default double dodgeChance(ServerPlayer p,LivingIncomingDamageEvent event,boolean direct,int rank){return 0;}
+        default double resistanceFactor(LivingIncomingDamageEvent event,int rank){return 1;}
         default io.github.heatwaveqc.tyr.progression.foundation.AttributeProjectionPolicy.Contribution attributeContribution(String occurrence,int rank){return null;}
         default double miningBonus(ServerPlayer p,PlayerEvent.BreakSpeed event,Definition.Effect effect,int rank){return 0;}
         default boolean grantsHarvest(ServerPlayer p,net.minecraft.world.level.block.state.BlockState state,int required,int rank){return false;}

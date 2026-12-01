@@ -75,7 +75,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::jump);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::advancement);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,HeightFallTrial::protectLanding);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,EffectRuntime::cancelImmuneDamage);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,CoreDamageRuntime::cancelImmuneDamage);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::incoming);
         NeoForge.EVENT_BUS.addListener(PostDamageRuntime::postDamage);
         NeoForge.EVENT_BUS.addListener(ObservedTrials::hit);
@@ -256,7 +256,7 @@ public final class ProgressionEvents {
         CombatRuntime.incoming(event);
         if(!event.isCanceled())GildedMechanics.fireDamage(event);
         if (event.isCanceled()) return;
-        EffectRuntime.incoming(event);
+        CoreDamageRuntime.incoming(event);
         if (!event.isCanceled()) EffectHandlers.incoming(event);
         if (!event.isCanceled()) MechanicalCombatRuntime.incoming(event);
         if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.incoming(event);

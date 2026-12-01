@@ -15,6 +15,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.OffensiveCapabi
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactiveCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.AreaCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.EquipmentCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.CoreDamageCapabilities;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -107,5 +108,15 @@ final class BuiltinCapabilities {
             EffectHandlers.MINING_SPEED,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("harvest_tier",new EquipmentCapabilities.HarvestTier(),
             EffectHandlers.HARVEST_PERMISSION,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("melee_bonus",new CoreDamageCapabilities.Melee(),
+            EffectHandlers.CORE_MELEE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("damage_bonus",new CoreDamageCapabilities.SourceDamage(),
+            EffectHandlers.CORE_SOURCE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("damage_multiplier",new CoreDamageCapabilities.Resistance(),
+            EffectHandlers.CORE_RESISTANCE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("evasion",new CoreDamageCapabilities.Evasion(),
+            EffectHandlers.CORE_DODGE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("direct_dodge",new CoreDamageCapabilities.Direct(),
+            EffectHandlers.CORE_DODGE,CapabilityRegistry.Multiplicity.EACH);
     }
 }
