@@ -177,7 +177,10 @@
     "MahouStaffModesObservationMixin",
     "MahouStaffBeamObservationMixin",
     "MahouProximityKeysObservationMixin",
-    "MahouRuleBreakerObservationMixin"
+    "MahouRuleBreakerObservationMixin",
+    "MahouRipperObservationMixin",
+    "MahouEmrysObservationMixin",
+    "MahouSpatialStaffObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0

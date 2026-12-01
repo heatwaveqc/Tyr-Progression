@@ -28,13 +28,13 @@ public abstract class MahouRuleBreakerObservationMixin {
         at=@At(value="INVOKE",target="Lstepsword/mahoutsukai/util/EffectUtil;buff(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/core/Holder;ZI)V"),require=0,remap=false)
     private void tyr$self(LivingEntity target,Holder<MobEffect> effect,boolean ambient,int duration,Operation<Void> original){
         original.call(target,effect,ambient,duration);
-        if(target instanceof Player p&&p.hasEffect(effect))MahouDirectActions.completed(p,"mahoutsukai:scroll_probability_alter",Evidence.NATIVE_EFFECT_ACCEPTED);
+        if(target instanceof Player p&&p.hasEffect(effect))MahouDirectActions.completed(p,"mahoutsukai:rule_breaker",Evidence.NATIVE_EFFECT_ACCEPTED);
     }
     @WrapOperation(method="ruleBreakerLivingHurt(Lnet/neoforged/neoforge/event/entity/living/LivingIncomingDamageEvent;)V",
         at=@At(value="INVOKE",target="Lstepsword/mahoutsukai/util/EffectUtil;buff(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/core/Holder;ZI)V"),require=0,remap=false)
     private static void tyr$other(LivingEntity target,Holder<MobEffect> effect,boolean ambient,int duration,Operation<Void> original,LivingIncomingDamageEvent event){
         original.call(target,effect,ambient,duration);
         if(event.getSource().getEntity() instanceof Player p&&target==event.getEntity()&&p.level()==target.level()&&target.hasEffect(effect))
-            MahouDirectActions.completed(p,"mahoutsukai:scroll_probability_alter",Evidence.NATIVE_EFFECT_ACCEPTED);
+            MahouDirectActions.completed(p,"mahoutsukai:rule_breaker",Evidence.NATIVE_EFFECT_ACCEPTED);
     }
 }
