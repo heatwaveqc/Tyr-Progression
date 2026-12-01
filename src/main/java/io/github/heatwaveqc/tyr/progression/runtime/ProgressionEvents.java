@@ -94,7 +94,6 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::logout);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::respawn);
         NeoForge.EVENT_BUS.addListener(HungerRuntime::serverStopped);
-        NeoForge.EVENT_BUS.addListener(AffinityRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(ProcRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(SourceCooldownRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(HitStreakRuntime::serverStopped);
@@ -309,7 +308,6 @@ public final class ProgressionEvents {
             ObservedTrials.forget(player);
             BedrockRest.forget(player);
             ModeRuntime.forget(player);
-            AffinityRuntime.forget(player);
             HungerRuntime.forget(player);
             PassivePowers.forget(player);
             ProcRuntime.forget(player);
@@ -369,7 +367,6 @@ public final class ProgressionEvents {
             ObservedTrials.forget(player);
             BedrockRest.forget(player);
             ModeRuntime.forget(player);
-            AffinityRuntime.forget(player);
             HungerRuntime.forget(player);
             ProcRuntime.forget(player);
             HitStreakRuntime.forget(player);

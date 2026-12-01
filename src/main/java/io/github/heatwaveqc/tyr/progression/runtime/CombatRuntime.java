@@ -15,7 +15,6 @@ final class CombatRuntime {
     static void incoming(LivingIncomingDamageEvent e){
         if(e.getEntity() instanceof ServerPlayer p)
             EffectHandlers.dispatch(p,EffectHandlers.EARLY_DAMAGE,(h,f,r)->{if(!e.isCanceled())h.incoming(p,e,f,r);});
-        AffinityRuntime.incoming(e);
     }
     static boolean interact(ServerPlayer p,PlayerInteractEvent.EntityInteract e){
         EffectHandlers.dispatch(p,EffectHandlers.EARLY_INTERACTION,(h,f,r)->{if(!e.isCanceled())h.entityInteract(p,e,f,r);});

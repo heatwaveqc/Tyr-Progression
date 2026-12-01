@@ -10,7 +10,6 @@ final class CapabilityTickPipeline {
     private CapabilityTickPipeline(){}
     static void tick(ServerPlayer p){
         // Maintenance, then inventory restrictions (reserved slot before armor).
-        AffinityRuntime.tick(p);
         EffectHandlers.tickRoute(p,EffectHandlers.RESERVED_FIST);
         EffectHandlers.tickRoute(p,EffectHandlers.ARMOR_LOCK);
         // Entitlement projection and shared/native settlements.

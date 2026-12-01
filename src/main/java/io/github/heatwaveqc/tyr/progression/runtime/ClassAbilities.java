@@ -48,6 +48,5 @@ public final class ClassAbilities {
     public static boolean entityInteract(ServerPlayer p,PlayerInteractEvent.EntityInteract event){return CombatRuntime.interact(p,event);}
     public static void forget(ServerPlayer p) {
         ModeRuntime.forget(p);
-        AffinityRuntime.forget(p);
     }
 }
