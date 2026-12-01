@@ -8,6 +8,10 @@ public final class PhysicalMasteryMath {
         // CombatRules damage layer clamps the combined total.
         return (float)Math.min(Float.MAX_VALUE,nativePoints+earned);
     }
+    /** Bounded raw virtual EPF; vanilla/unknown providers retain existing cap. */
+    public static double earnedProtection(double earned,boolean pinnedApothic){
+        return Double.isFinite(earned)?Math.max(0,Math.min(pinnedApothic?48:20,earned)):0;
+    }
     public static double damageAfterProtection(double damage,double points){
         return damage*(1-Math.max(0,Math.min(20,points))/25);
     }
