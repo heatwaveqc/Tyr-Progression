@@ -15,8 +15,11 @@ public final class ConfigurationRuntime {
     private static final ConfigurationPublication<Generation> ACTIVE=new ConfigurationPublication<>(empty());
     public static PathRegistry.Snapshot snapshot(){return ACTIVE.current().snapshot();}
     static ExperienceEconomyConfig.Catalog economy(){return ACTIVE.current().economy();}
-    static void publish(PathRegistry.Snapshot next){
-        ACTIVE.publish(new Generation(Objects.requireNonNull(next),next.economy().catalog()));
+    static PathRegistry.Snapshot reload(java.util.function.Supplier<PathRegistry.Snapshot> prepare){
+        return ACTIVE.replace(()->{
+            var next=Objects.requireNonNull(prepare.get());
+            return new Generation(next,next.economy().catalog());
+        }).snapshot();
     }
     static void clear(){ACTIVE.publish(empty());}
     /** Preserve pure ChannelEngine fixture/standalone configuration; never partially replace a live server generation. */

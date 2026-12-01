@@ -201,8 +201,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     }
 
     private static void install(Map<ResourceLocation,JsonElement> data, ResourceManager manager){
-        var next=prepare(data,manager);
-        ConfigurationRuntime.publish(next);
+        var next=ConfigurationRuntime.reload(()->prepare(data,manager));
         ProgressionMod.LOGGER.info("Loaded {} progression path definitions",next.paths().size());
     }
 
