@@ -32,7 +32,8 @@
     "MutationRegenerationMixin",
     "CompanionMobGoalsAccess",
     "CompanionPatrolAccess",
-    "ElixirFoodDataMixin"
+    "ElixirFoodDataMixin",
+    "OwnedCurioExclusionMixin"
   ],
   "client": ["ThreatOutlineMixin","ThreatColorMixin"],
   "injectors": {
