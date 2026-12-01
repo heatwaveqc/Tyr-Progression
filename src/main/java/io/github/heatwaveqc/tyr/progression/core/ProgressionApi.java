@@ -40,11 +40,11 @@ public final class ProgressionApi {
         JOIN_VETOES.add(java.util.Objects.requireNonNull(policy));
     }
 
-    public static Track track(ServerPlayer player, String pathId) {
-        var path=PathRegistry.get(pathId);
-        var channel=PathRegistry.channel(pathId);
-        return path==null || channel==null ? Track.empty() :
-            ChannelEngine.view(player.getData(ProgressionAttachments.LEDGER.get()),path,PathRegistry.config());
+    public static Track track(ServerPlayer player,String pathId){return track(player,pathId,PathRegistry.snapshot());}
+    public static Track track(ServerPlayer player,String pathId,PathRegistry.Snapshot snapshot){
+        var path=snapshot.paths().get(pathId);var config=snapshot.economy().channels();
+        return path==null||!config.paths().containsKey(pathId)?Track.empty():
+            ChannelEngine.view(player.getData(ProgressionAttachments.LEDGER.get()),path,config,snapshot.economy().catalog());
     }
 
     /** Any joined path, including future Gilded or data-defined paths. */

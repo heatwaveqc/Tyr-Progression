@@ -20,6 +20,9 @@ import java.util.List;
 public final class ChannelEngine {
     private ChannelEngine() {}
     public static Track view(Ledger ledger,Definition.Path path,ChannelConfig config) {
+        return view(ledger,path,config,ExperienceEconomyRuntime.current());
+    }
+    public static Track view(Ledger ledger,Definition.Path path,ChannelConfig config,ExperienceEconomyConfig.Catalog catalog) {
         Track raw=ledger.get(path.id());if(!raw.joined())return raw;
         raw=ProgressionMath.projectCompletionAliases(path,raw);
         var def=config.paths().get(path.id());if(def==null)return Track.empty();
@@ -27,7 +30,6 @@ public final class ChannelEngine {
         var projection=config.masteryStages().get(path.id());
         int masteryStage=projection==null?(w==null?0:w.rank()):projection.stage(ledger.economy(),path.id());
         var ranks=new java.util.HashMap<>(raw.skills());
-        var catalog=ExperienceEconomyRuntime.current();
         // Effective paid rank is the sum of separately purchased contributions.
         // The contribution ledger, not a second Track.rank counter, owns it.
         for(var skill:path.skills()){

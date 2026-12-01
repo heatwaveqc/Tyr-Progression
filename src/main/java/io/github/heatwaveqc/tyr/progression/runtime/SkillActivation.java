@@ -22,7 +22,9 @@ public final class SkillActivation {
         return UUID.nameUUIDFromBytes(skill.getBytes(StandardCharsets.UTF_8)).toString();
     }
     private static ActivationSpec.State get(ServerPlayer p,String path,String skill){
-        var spec=PathRegistry.activation(path,skill);
+        return get(p,path,skill,PathRegistry.activation(path,skill));
+    }
+    private static ActivationSpec.State get(ServerPlayer p,String path,String skill,ActivationSpec spec){
         if(spec!=null&&!spec.exclusiveGroup().isEmpty()){
             var selected=ProgressionApi.mode(p,groupKey(path,spec.exclusiveGroup()),"off");
             return selected.equals(member(skill))?new ActivationSpec.State(Long.MAX_VALUE,0):ActivationSpec.State.empty();
@@ -33,8 +35,12 @@ public final class SkillActivation {
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
             &&PathRegistry.skillEligible(p,path,skill)&&ProgressionApi.track(p,path).skillRank(skill)>0;
     }
-    public static boolean active(ServerPlayer p,String path,String skill){
-        return PathRegistry.activation(path,skill)!=null&&owned(p,path,skill)&&get(p,path,skill).active(now(p));
+    public static boolean active(ServerPlayer p,String path,String skill){return active(p,path,skill,PathRegistry.snapshot());}
+    static boolean active(ServerPlayer p,String path,String skill,PathRegistry.Snapshot snapshot){
+        var spec=snapshot.access().activation(path,skill);
+        return spec!=null&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
+            &&snapshot.access().skillEligible(p,path,skill)&&ProgressionApi.track(p,path,snapshot).skillRank(skill)>0
+            &&get(p,path,skill,spec).active(now(p));
     }
     public static boolean canRequest(ServerPlayer p,String path,String skill){
         var spec=PathRegistry.activation(path,skill);
