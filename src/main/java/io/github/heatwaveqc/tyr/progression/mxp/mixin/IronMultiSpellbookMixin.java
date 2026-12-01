@@ -21,6 +21,7 @@ public abstract class IronMultiSpellbookMixin {
     private void tmm$secondaryBooks(Player player, CallbackInfo ci) {
         // Preserve the native unindexed primary identifier. Native CastSource checks the prefix.
         for (int index = 1; index <= 2; index++) {
+            if (!CurioAccess.hasActiveSlot(player, "spellbook", index)) continue;
             ItemStack stack = CurioAccess.equipped(player, "spellbook", index);
             if (!stack.isEmpty()) tmm$initItem(stack, "spellbook_" + index);
         }

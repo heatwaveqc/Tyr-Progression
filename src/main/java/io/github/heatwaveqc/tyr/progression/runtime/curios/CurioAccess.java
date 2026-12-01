@@ -4,6 +4,7 @@ import com.google.common.collect.Multimap;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
@@ -72,6 +73,25 @@ public final class CurioAccess {
                 && (boolean) api.active.invoke(inventory, slot, index);
         } catch (ReflectiveOperationException | RuntimeException e) { report(e); return false; }
     }
+    /** Native tooltip lookup is primary-only. For the selected secondary
+     * book, return the exact equipped stack and never a copy or another book. */
+    public static ItemStack selectedSpellbookForTooltip(Player player) {
+        int index = 0;
+        try {
+            Class<?> data = Class.forName("io.redspace.ironsspellbooks.player.ClientMagicData");
+            Object manager = data.getMethod("getSpellSelectionManager").invoke(null);
+            if (manager != null) {
+                Object option = manager.getClass().getMethod("getSelection").invoke(manager);
+                if (option != null) {
+                    String id = (String) option.getClass().getField("slot").get(option);
+                    index = switch (id) { case "spellbook" -> 0; case "spellbook_1" -> 1; case "spellbook_2" -> 2; default -> -1; };
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) { report(e); return ItemStack.EMPTY; }
+        return index >= 0 && hasActiveSlot(player,"spellbook",index)
+            ? equipped(player,"spellbook",index) : ItemStack.EMPTY;
+    }
+
     private static boolean same(AttributeModifier a, AttributeModifier b) {
         return a.id().equals(b.id()) && a.amount() == b.amount() && a.operation() == b.operation();
     }

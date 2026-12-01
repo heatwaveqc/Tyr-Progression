@@ -64,6 +64,43 @@ class HarvestGenerationTest {
         var next=io.github.heatwaveqc.tyr.progression.data.ChallengeHudSpec.select(path,track,lanes);
         assertFalse(next.getFirst().objective().text().contains("test wood:"));
     }
+    @Test void sameReceiptGrantsNativeCompanionToolsWithoutChangingTrainingGraph(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var row=raw.getAsJsonArray("harvest_generation").get(0).getAsJsonObject();
+        row.addProperty("harvest_selector","#test:mineable");
+        row.add("companion_tools",JsonParser.parseString("{\"test:wood\":[\"test:wood_axe\",\"test:wood_shovel\",\"test:wood_hoe\"]}"));
+        var baseline=expand(JSON,survey());
+        var actual=HarvestGeneration.expand(PATH,raw,(i,b)->survey());
+        assertEquals(baseline.trials(),actual.trials());
+        assertEquals(baseline.path().get("milestones"),actual.path().get("milestones"));
+        var path=TestPaths.read(PATH,actual.path());
+        var wood=path.skill(HarvestGeneration.receipt(PATH,FAMILY,"test:wood")+"/skill");
+        assertEquals(4,wood.effects().size());
+        assertEquals(Set.of("test:wood","test:wood_axe","test:wood_shovel","test:wood_hoe"),
+            wood.effects().stream().map(e->e.params().get("tool")).collect(java.util.stream.Collectors.toSet()));
+        assertTrue(wood.effects().stream().allMatch(e->e.emptyHand()&&e.type().equals("native_harvest")));
+        assertEquals("#minecraft:mineable/pickaxe",wood.effects().getFirst().selector());
+        assertTrue(wood.effects().subList(1,4).stream().allMatch(e->e.selector().equals("#test:mineable")));
+        row.add("companion_tools",JsonParser.parseString("{\"test:missing\":[\"test:wood_axe\"]}"));
+        assertThrows(IllegalArgumentException.class,()->HarvestGeneration.expand(PATH,raw,(i,b)->survey()));
+        row.add("companion_tools",JsonParser.parseString("{\"test:wood\":[\"test:iron\"]}"));
+        assertThrows(IllegalArgumentException.class,()->HarvestGeneration.expand(PATH,raw,(i,b)->survey()));
+    }
+    @Test void unrestrictedTrainingUsesCompleteNewCapabilityDelta(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        raw.getAsJsonArray("harvest_generation").get(0).getAsJsonObject().remove("training_blocks");
+        var fixture=new HashMap<>(survey());
+        fixture.replaceAll((tool,blocks)->{
+            var result=new HashSet<>(blocks);
+            result.add("test:cobblestone");
+            if(result.contains("test:iron_ore"))result.add("test:deepslate_iron_ore");
+            return Set.copyOf(result);
+        });
+        var actual=HarvestGeneration.expand(PATH,raw,(i,b)->fixture);
+        assertEquals(Set.of("test:stone","test:cobblestone"),actual.trials().get("test:wood"));
+        assertEquals(Set.of("test:iron_ore","test:deepslate_iron_ore"),actual.trials().get("test:iron"));
+        assertEquals(Set.of("test:obsidian"),actual.trials().get("test:final"));
+    }
     @Test void stableIdentityDoesNotDependOnRegistryOrdering(){
         var a=HarvestGeneration.receipt(PATH,FAMILY,"test:wood");
         assertEquals(a,HarvestGeneration.receipt(PATH,FAMILY,"test:wood"));

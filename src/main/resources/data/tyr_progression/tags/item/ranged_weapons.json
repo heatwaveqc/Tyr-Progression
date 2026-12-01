@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "minecraft:bow",
-    "minecraft:crossbow"
+    "#tyr_progression:bows",
+    "#tyr_progression:crossbows"
   ]
 }

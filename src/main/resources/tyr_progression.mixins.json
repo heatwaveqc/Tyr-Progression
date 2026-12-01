@@ -4,6 +4,7 @@
   "package": "io.github.heatwaveqc.tyr.progression.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "NewbieDirectTravelMixin",
     "InventoryReservationMixin",
     "MonkFortuneMixin",
     "HunterLootingMixin",
@@ -30,6 +31,7 @@
     "FeignFoodRegenMixin",
     "ProjectileOwnerAccess",
     "MutationRegenerationMixin",
+    "CreeperFuseAccess",
     "CompanionMobGoalsAccess",
     "CompanionPatrolAccess",
     "ElixirFoodDataMixin"

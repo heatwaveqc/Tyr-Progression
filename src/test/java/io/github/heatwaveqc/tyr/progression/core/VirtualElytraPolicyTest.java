@@ -33,6 +33,28 @@ class VirtualElytraPolicyTest {
         }
     }
 
+    @Test void waterAndLavaSuspendOnlyVirtualOperation() {
+        assertTrue(VirtualElytraPolicy.canOperate(false,false));
+        assertFalse(VirtualElytraPolicy.canOperate(true,false));
+        assertFalse(VirtualElytraPolicy.canOperate(false,true));
+        assertFalse(VirtualElytraPolicy.canOperate(true,true));
+    }
+
+    @Test void repeatedImmersionNeverConsumesNewbieOrMonkEntitlement() {
+        for (boolean newbie : new boolean[] {true,false}) {
+            Set<String> owned = sources(true,false,false,newbie,true,true);
+            assertFalse(owned.isEmpty());
+            for (int i=0;i<3;i++) {
+                assertTrue(VirtualElytraPolicy.canOperate(false,false));
+                assertFalse(VirtualElytraPolicy.canOperate(true,false));
+                assertEquals(owned,sources(true,false,false,newbie,true,true));
+                assertFalse(VirtualElytraPolicy.canOperate(false,true));
+                assertEquals(owned,sources(true,false,false,newbie,true,true));
+                assertTrue(VirtualElytraPolicy.canOperate(false,false));
+            }
+        }
+    }
+
     @Test void baselineNewbieOverridesSpecialistWhenOldSaveContainsBoth() {
         assertEquals(Set.of(VirtualElytraPolicy.NEWBIE),
                      sources(true,false,false,true,true,true));

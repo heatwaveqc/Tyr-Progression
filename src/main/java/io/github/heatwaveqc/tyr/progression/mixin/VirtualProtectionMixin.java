@@ -25,6 +25,12 @@ public abstract class VirtualProtectionMixin {
         for(var a:EffectRuntime.active(p))
             if(a.effect().type().equals("virtual_protection"))
                 earned+=Math.max(0,a.effect().amountPerRank()*a.rank());
-        if(earned>0)cir.setReturnValue(PhysicalMasteryMath.protection(cir.getReturnValue(),Math.min(20,earned)));
+        if(earned>0)cir.setReturnValue(PhysicalMasteryMath.protection(cir.getReturnValue(),PhysicalMasteryMath.earnedProtection(earned,apothicProtectionSupported())));
+    }
+    /** Pinned 2.11.0 native LivingEntityMixin passes raw EPF to ALCombatRules:
+     * shred, then pierce, then reduction. Do not apply a second reduction. */
+    private static boolean apothicProtectionSupported(){
+        return net.neoforged.fml.ModList.get().getModContainerById("apothic_attributes")
+            .filter(c->c.getModInfo().getVersion().toString().equals("2.11.0")).isPresent();
     }
 }

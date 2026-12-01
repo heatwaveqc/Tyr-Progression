@@ -127,5 +127,8 @@
   ],
   "injectors": {
     "defaultRequire": 0
-  }
+  },
+  "client": [
+    "IronSpellbookTooltipMixin"
+  ]
 }
