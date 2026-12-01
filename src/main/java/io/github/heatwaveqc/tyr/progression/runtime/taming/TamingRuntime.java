@@ -167,12 +167,14 @@ public final class TamingRuntime {
             &&state(mob).isPresent()){install(mob);stop(mob);}
     }
     private static void tick(EntityTickEvent.Pre event){
-        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel)
-            ||!hasCompanionReceipt(mob))return;
-        var s=state(mob).orElse(null);
-        if(s==null)return; // Invalid copied receipt never grants a new owner.
+        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel))return;
+        var s=hasCompanionReceipt(mob)?state(mob).orElse(null):null;
+        if(mob.tickCount%20==0&&(hasCompanionReceipt(mob)||NativeCompanionOwnership.candidate(mob)||
+            hasBonusModifier(mob))){
+            refreshBonuses(mob,bonusOwner(mob,s),s==null);
+        }
+        if(s==null)return; // Native pets keep their native AI; invalid receipts never grant ownership.
         if(mob instanceof Raider raider)raider.setCanJoinRaid(false);
-        if(mob.tickCount%20==0)refreshBonuses(mob,s);
         // Native goals still handle melee/crossbow attacks, but may only target
         // the recent actual hostile actor selected for the owner.
         LivingEntity wanted=threat(mob,s);
@@ -182,11 +184,69 @@ public final class TamingRuntime {
         }
         if(wanted==null&&mob.isAggressive())mob.setAggressive(false);
     }
-    private static double bonus(ServerPlayer p,Mob mob,String type,double cap){
-        if(p==null||!MxpPlayerPolicy.eligible(p)||NewbieMode.isNewbie(p))return 0;
+    private static final TagKey<EntityType<?>> BOSSES=TagKey.create(Registries.ENTITY_TYPE,
+        ResourceLocation.fromNamespaceAndPath("tyr_progression","bosses"));
+    private static final TagKey<EntityType<?>> MINIBOSSES=TagKey.create(Registries.ENTITY_TYPE,
+        ResourceLocation.fromNamespaceAndPath("tyr_progression","minibosses"));
+    private static ServerPlayer bonusOwner(Mob mob,TamePolicy.State s){
+        if(!mob.isAlive()||mob.getType().is(EXCLUDED)||mob.getType().is(BOSSES)||mob.getType().is(MINIBOSSES))return null;
+        if(hasCompanionReceipt(mob)){
+            if(s==null)return null;
+            UUID nativeId=NativeCompanionOwnership.ownerId(mob);
+            return nativeId!=null&&!nativeId.equals(s.owner())?null:owner(mob,s);
+        }
+        return NativeCompanionOwnership.owner(mob);
+    }
+    private static boolean hasBonusModifier(Mob mob){
+        for(var attr:List.of(Attributes.MAX_HEALTH,Attributes.ARMOR,Attributes.MOVEMENT_SPEED)){
+            var instance=mob.getAttribute(attr);
+            if(instance==null)continue;
+            for(String key:List.of("health","armor","speed"))
+                if(instance.getModifier(ResourceLocation.fromNamespaceAndPath("tyr_progression","companion/"+key))!=null)return true;
+        }
+        return false;
+    }
+    private static boolean matchingBonus(EffectRuntime.Active a,Mob mob,String type,boolean nativeOwned){
+        var fx=a.effect();
+        return fx.type().equals(type)&&Selectors.entity(fx.selector(),mob)&&
+            io.github.heatwaveqc.tyr.progression.foundation.CompanionBonusPolicy.scope(
+                fx.params().getOrDefault("ownership","progression"),nativeOwned);
+    }
+    private static boolean eligibleBonusOwner(ServerPlayer p){
+        return p!=null&&MxpPlayerPolicy.eligible(p)&&!NewbieMode.isNewbie(p);
+    }
+    private static double bonus(ServerPlayer p,Mob mob,String type,double cap,boolean nativeOwned){
+        if(!eligibleBonusOwner(p))return 0;
         return Math.min(cap,io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects.type(p,type).stream()
-            .filter(a->Selectors.entity(a.effect().selector(),mob))
+            .filter(a->matchingBonus(a,mob,type,nativeOwned))
             .mapToDouble(a->a.effect().amountPerRank()*a.rank()).sum());
+    }
+    private static boolean sameCompanionOwner(Mob mob,ServerPlayer p){
+        if(p.getUUID().equals(NativeCompanionOwnership.ownerId(mob)))return true;
+        return hasCompanionReceipt(mob)&&state(mob).map(s->s.belongsTo(p.getUUID())).orElse(false);
+    }
+    private static void damageBonus(LivingIncomingDamageEvent event,Mob mob,ServerPlayer p,boolean nativeOwned){
+        if(!eligibleBonusOwner(p)||event.isCanceled()||event.getAmount()<=0)return;
+        var source=event.getSource();var target=event.getEntity();
+        boolean melee=source.getDirectEntity()==mob&&
+            (source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)||
+             source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO));
+        boolean projectile=source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile shot&&shot.getOwner()==mob;
+        if(nativeOwned&&(!melee&&!projectile||target instanceof net.minecraft.world.entity.player.Player||
+            target==mob||p.isAlliedTo(target)||target instanceof Mob other&&sameCompanionOwner(other,p)))return;
+        double hitRate=0,baseRate=0;
+        for(var a:io.github.heatwaveqc.tyr.progression.runtime.ActiveEffects.type(p,"companion_damage")){
+            if(!matchingBonus(a,mob,"companion_damage",nativeOwned))continue;
+            double rate=a.effect().amountPerRank()*a.rank();
+            if("native_base".equals(a.effect().params().get("basis"))){
+                if(melee||projectile)baseRate+=rate;
+            }else hitRate+=rate;
+        }
+        if(hitRate<=0&&baseRate<=0)return;
+        var attack=mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        double base=melee&&attack!=null?attack.getBaseValue():projectile?event.getAmount():0;
+        event.setAmount((float)io.github.heatwaveqc.tyr.progression.foundation.CompanionBonusPolicy.damage(
+            event.getAmount(),base,hitRate,baseRate));
     }
     private static void modifier(Mob mob,net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,String key,double value,AttributeModifier.Operation op){
         var instance=mob.getAttribute(attr);if(instance==null)return;
@@ -196,13 +256,12 @@ public final class TamingRuntime {
         if(old!=null)instance.removeModifier(id);
         if(value>0)instance.addTransientModifier(new AttributeModifier(id,value,op));
     }
-    private static void refreshBonuses(Mob mob,TamePolicy.State s){
-        var p=owner(mob,s);
-        modifier(mob,Attributes.MAX_HEALTH,"health",bonus(p,mob,"companion_health",2),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        modifier(mob,Attributes.ARMOR,"armor",bonus(p,mob,"companion_armor",20),AttributeModifier.Operation.ADD_VALUE);
-        modifier(mob,Attributes.MOVEMENT_SPEED,"speed",bonus(p,mob,"companion_speed",1),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    private static void refreshBonuses(Mob mob,ServerPlayer p,boolean nativeOwned){
+        modifier(mob,Attributes.MAX_HEALTH,"health",bonus(p,mob,"companion_health",2,nativeOwned),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        modifier(mob,Attributes.ARMOR,"armor",bonus(p,mob,"companion_armor",20,nativeOwned),AttributeModifier.Operation.ADD_VALUE);
+        modifier(mob,Attributes.MOVEMENT_SPEED,"speed",bonus(p,mob,"companion_speed",1,nativeOwned),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if(mob.getHealth()>mob.getMaxHealth())mob.setHealth(mob.getMaxHealth());
-        double heal=bonus(p,mob,"companion_regeneration",20);
+        double heal=bonus(p,mob,"companion_regeneration",20,nativeOwned);
         if(heal>0&&mob.isAlive()&&mob.getHealth()<mob.getMaxHealth())mob.heal((float)heal);
     }
     private static void companionKill(LivingDeathEvent event){
@@ -232,8 +291,9 @@ public final class TamingRuntime {
             var s=state(mob).orElse(null);
             if(s!=null){
                 if(!allowed(mob,s,event.getEntity())){event.setCanceled(true);return;}
-                double damage=bonus(owner(mob,s),mob,"companion_damage",2);
-                if(damage>0)event.setAmount((float)Math.min(1000000,event.getAmount()*(1+damage)));
+                damageBonus(event,mob,bonusOwner(mob,s),false);
+            }else if(!hasCompanionReceipt(mob)&&NativeCompanionOwnership.candidate(mob)){
+                damageBonus(event,mob,bonusOwner(mob,null),true);
             }
         }
         if(event.getEntity() instanceof Mob mob){

@@ -50,7 +50,10 @@ final class GrowthEconomySchemas {
         },"experience_gain_bonus");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
-            bounded(a,0,4); scoped(fx);
+            bounded(a,0,4);
+            if(bool(fx.params(),"all_animals",false)){
+                if(!fx.selector().equals("*"))throw new IllegalArgumentException("All animals requires wildcard");
+            }else scoped(fx);
         },"breeding_cooldown","baby_growth");
         catalog.add(true,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
