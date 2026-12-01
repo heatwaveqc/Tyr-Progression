@@ -241,7 +241,10 @@
     "ExtraBotanyHerrscherObservationMixin",
     "ExtraBotanyJingweiObservationMixin",
     "ExtraBotanyMountObservationMixin",
-    "BotaniaTruncatorObservationMixin"
+    "BotaniaTruncatorObservationMixin",
+    "FeySummoningObservationMixin",
+    "FeyDustObservationMixin",
+    "HexereiWhistleObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0
