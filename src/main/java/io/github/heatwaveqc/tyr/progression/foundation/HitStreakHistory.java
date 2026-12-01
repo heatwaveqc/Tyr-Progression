@@ -1,6 +1,5 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
-import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -19,7 +18,7 @@ public final class HitStreakHistory {
         map.entrySet().removeIf(x->x.getValue().until()<now);
         if(map.size()>=64&&!map.containsKey(occurrence))return;
         int prior=count(player,occurrence,target,dimension,now,policy.sameTarget());
-        int count=MechanicalSpec.nextStreak(prior,policy.maxStacks(),prior>0);
+        int count=EffectMath.nextStreak(prior,policy.maxStacks(),prior>0);
         map.put(occurrence,new Streak(target,dimension,now+policy.expiry(),count));
     }
     public void forget(UUID player){players.remove(player);}

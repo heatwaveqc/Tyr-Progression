@@ -6,7 +6,7 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 public record WitheringStarePolicy(double range,String selector) {
     public static WitheringStarePolicy decode(Definition.Effect effect){
         return new WitheringStarePolicy(Math.max(2,Math.min(24,
-            MovementPolicy.legacyNumber(effect,"range",20))),effect.selector());
+            ParameterValues.legacyNumber(effect,"range",20))),effect.selector());
     }
     public boolean due(int tick){return tick%20==0;}
     public double initialDistanceSquared(){return range*range;}

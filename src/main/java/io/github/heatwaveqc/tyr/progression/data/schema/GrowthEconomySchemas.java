@@ -3,7 +3,7 @@ package io.github.heatwaveqc.tyr.progression.data.schema;
 import io.github.heatwaveqc.tyr.progression.data.ElixirSpec;
 import io.github.heatwaveqc.tyr.progression.data.PermanentBuffSpec;
 import java.util.Set;
-import static io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.*;
+import static io.github.heatwaveqc.tyr.progression.foundation.ParameterValues.*;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.bounded;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.scoped;
 

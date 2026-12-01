@@ -44,4 +44,13 @@ class LifecycleStateBoundaryTest {
         history.forget(a);assertTrue(history.keys(a).isEmpty());assertEquals(120L,history.last(b,"native/0"));
         history.clear();assertTrue(history.keys(b).isEmpty());
     }
+    @Test void strictAndTolerantParametersKeepDifferentContracts(){
+        assertEquals(3,ParameterValues.integer(Map.of(),"ticks",3,1,5));
+        assertThrows(IllegalArgumentException.class,()->ParameterValues.number(Map.of("x","NaN"),"x",1,0,2));
+        assertThrows(IllegalArgumentException.class,()->ParameterValues.bool(Map.of("x","TRUE"),"x",false));
+        var bad=new Definition.Effect("test:fx","","add_value","","","",0,0,false,false,Map.of("x","bad"));
+        assertEquals(7,ParameterValues.legacyNumber(bad,"x",7));
+        assertEquals(3,EffectMath.nextStreak(2,4,true));
+        assertEquals(10,EffectMath.heal(.5,2,20,10));
+    }
 }

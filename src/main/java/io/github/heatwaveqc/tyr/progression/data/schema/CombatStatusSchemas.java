@@ -4,7 +4,7 @@ import io.github.heatwaveqc.tyr.progression.data.ElixirSpec;
 import io.github.heatwaveqc.tyr.progression.data.PermanentBuffSpec;
 import java.util.Set;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext;
-import static io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.*;
+import static io.github.heatwaveqc.tyr.progression.foundation.ParameterValues.*;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.bounded;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.scoped;
 
