@@ -1,33 +1,34 @@
 package io.github.heatwaveqc.tyr.progression;
 
 import io.github.heatwaveqc.tyr.progression.foundation.FriendshipMemory;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
-import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FriendshipMemoryTest {
-    @Test void individualFriendsArePersistentIndependentAndIdempotent(){
-        var data=new CompoundTag();
+    @Test void individualFriendsAreIndependentAndIdempotent(){
+        Set<String> data=new HashSet<>();
         UUID a=UUID.randomUUID(),b=UUID.randomUUID(),stranger=UUID.randomUUID();
-        assertFalse(FriendshipMemory.contains(data,a));
-        FriendshipMemory.remember(data,a);
-        FriendshipMemory.remember(data,a);
-        FriendshipMemory.remember(data,b);
-        var loaded=data.copy();
-        assertTrue(FriendshipMemory.contains(loaded,a));
-        assertTrue(FriendshipMemory.contains(loaded,b));
-        assertFalse(FriendshipMemory.contains(loaded,stranger));
-        assertFalse(FriendshipMemory.contains(loaded,null));
-        assertFalse(FriendshipMemory.contains(new CompoundTag(),a));
+        assertFalse(FriendshipMemory.contains(a,data::contains));
+        FriendshipMemory.remember(a,data::add);
+        FriendshipMemory.remember(a,data::add);
+        FriendshipMemory.remember(b,data::add);
+        assertEquals(2,data.size());
+        var loaded=Set.copyOf(data);
+        assertTrue(FriendshipMemory.contains(a,loaded::contains));
+        assertTrue(FriendshipMemory.contains(b,loaded::contains));
+        assertFalse(FriendshipMemory.contains(stranger,loaded::contains));
+        assertFalse(FriendshipMemory.contains(null,loaded::contains));
+        assertFalse(FriendshipMemory.contains(a,Set.of()::contains));
     }
-    @Test void missingOrMalformedMemoryFailsClosedAndCanBeRepaired(){
-        var data=new CompoundTag();
+    @Test void rejectsMissingIdentityAndUsesCanonicalKeys(){
+        Set<String> data=new HashSet<>();
         UUID a=UUID.randomUUID();
-        data.putString("tyr_progression:personal_friends","invalid");
-        assertFalse(FriendshipMemory.contains(data,a));
-        FriendshipMemory.remember(data,a);
-        assertTrue(FriendshipMemory.contains(data,a));
-        assertThrows(IllegalArgumentException.class,()->FriendshipMemory.remember(data,null));
+        assertThrows(IllegalArgumentException.class,()->FriendshipMemory.remember(null,data::add));
+        assertTrue(data.isEmpty());
+        FriendshipMemory.remember(a,data::add);
+        assertEquals(Set.of(a.toString()),data);
     }
 }

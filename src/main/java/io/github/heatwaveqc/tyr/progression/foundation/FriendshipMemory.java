@@ -1,19 +1,17 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
 import java.util.UUID;
-import net.minecraft.nbt.CompoundTag;
+import java.util.function.Predicate;
+import java.util.function.Consumer;
 
-/** Entity-local, permanent, independent player relationships. No owner or Path lookup. */
+/** UUID-addressed relationship memory, independent of the entity's storage adapter. */
 public final class FriendshipMemory {
     private FriendshipMemory(){}
-    private static final String FRIENDS="tyr_progression:personal_friends";
-    public static boolean contains(CompoundTag data,UUID player){
-        return player!=null&&data.getCompound(FRIENDS).getBoolean(player.toString());
+    public static boolean contains(UUID player,Predicate<String> read){
+        return player!=null&&read.test(player.toString());
     }
-    public static void remember(CompoundTag data,UUID player){
+    public static void remember(UUID player,Consumer<String> write){
         if(player==null)throw new IllegalArgumentException("Missing friend UUID");
-        var friends=data.getCompound(FRIENDS);
-        friends.putBoolean(player.toString(),true);
-        data.put(FRIENDS,friends);
+        write.accept(player.toString());
     }
 }
