@@ -179,6 +179,7 @@ public final class ProgressionEvents {
     }
     private static void entityInteract(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.isCanceled()) return;
+        if (Enrollment.entityOffering(player,event)) return;
         if (ToolForms.entityInteract(player,event)) return;
         if (!CombatRuntime.interact(player,event)
                 && !InteractionRuntime.animalFriendship(player,event))

@@ -77,12 +77,12 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     }
     /** Path-owned declarations used by enrollment, progression receipts and presentation. */
     public record Content(Map<String,HunterMutationPolicy> mutations,Map<String,TimedEnrollment> timed,
-        Map<String,FoodRite> foodRites,Map<String,MasteryCompletion> masteryCompletions,
+        Map<String,FoodRite> foodRites,Map<String,EntityOfferingSpec> entityOfferings,Map<String,MasteryCompletion> masteryCompletions,
         Map<String,List<AdvancementCriterionGrant>> criterionGrants,Map<GateKey,PresentationSpec> presentations,
         Map<String,Map<String,Set<String>>> generatedTrials,Map<String,List<ChallengeHudSpec.Lane>> challengeHuds,
         Map<String,List<HeightFallTrialSpec>> heightFallTrials,Map<String,List<ObservedTrialSpec>> observedTrials){
         public Content{
-            mutations=Map.copyOf(mutations);timed=Map.copyOf(timed);foodRites=Map.copyOf(foodRites);
+            mutations=Map.copyOf(mutations);timed=Map.copyOf(timed);foodRites=Map.copyOf(foodRites);entityOfferings=Map.copyOf(entityOfferings);
             masteryCompletions=Map.copyOf(masteryCompletions);criterionGrants=freezeLists(criterionGrants);
             presentations=Map.copyOf(presentations);
             var generated=new HashMap<String,Map<String,Set<String>>>();
@@ -94,7 +94,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             generatedTrials=Map.copyOf(generated);
             challengeHuds=freezeLists(challengeHuds);heightFallTrials=freezeLists(heightFallTrials);observedTrials=freezeLists(observedTrials);
         }
-        static Content empty(){return new Content(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of());}
+        static Content empty(){return new Content(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Map.of());}
     }
     private static <K,V> Map<K,List<V>> freezeLists(Map<K,List<V>> input){
         var copy=new HashMap<K,List<V>>();input.forEach((key,value)->copy.put(key,List.copyOf(value)));return Map.copyOf(copy);
@@ -171,6 +171,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     public static boolean skillEligible(ServerPlayer p,String path,String skill){return snapshot().access().skillEligible(p,path,skill);}
     public static boolean effectEligible(ServerPlayer p,String path,String skill,int index){return snapshot().access().effectEligible(p,path,skill,index);}
     public static Map<String,MasteryCompletion> masteryCompletions(){return snapshot().content().masteryCompletions();}
+    public static Map<String,EntityOfferingSpec> entityOfferings(){return snapshot().content().entityOfferings();}
     public static Map<String,FoodRite> foodRites(){return snapshot().content().foodRites();}
     public static Map<String,TimedEnrollment> timedEnrollments(){return snapshot().content().timed();}
     public PathRegistry(){super(new Gson(),"tyr_progression/paths");}
@@ -232,6 +233,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         Map<String,TrainingXpSpec> newTraining=new HashMap<>();
         Map<String,TimedEnrollment> timed=new HashMap<>();
         Map<String,FoodRite> rites=new HashMap<>();
+        Map<String,EntityOfferingSpec> offerings=new HashMap<>();
         Map<String,MasteryCompletion> completions=new HashMap<>();
         Map<GateKey,Condition<ServerPlayer>> nextGates=new HashMap<>();
         Map<GateKey,ActivationSpec> nextActivations=new HashMap<>();
@@ -307,6 +309,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 nextPresentation.put(new GateKey(path.id(),"",-1),PresentationSpec.parse(raw));
                 var rite=FoodRiteSpec.parse(raw);
                 if(rite!=null)rites.put(path.id(),new FoodRite(rite,Eligibility.parse(rite.when())));
+                var offering=EntityOfferingSpec.parse(raw);
+                if(offering!=null)offerings.put(path.id(),offering);
                 if(raw.has("mastery_completion")){
                     var completion=raw.getAsJsonObject("mastery_completion");
                     if(!completion.keySet().equals(java.util.Set.of("milestone","event","when")))
@@ -383,7 +387,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         var access=new Access(nextCompatibility,NativePhysiologyGateway.withApprovedPairData(nativePairs),
             modes,triggers,nextGates,nextActivations,nextPurchase,nextRankPurchase,nextLiveRanks);
         var economyConfig=new Economy(config,economy,newTraining,xpPolicies,newEconomyGates,newSourceGates);
-        var content=new Content(mutations,timed,rites,completions,nextCriterionGrants,nextPresentation,
+        var content=new Content(mutations,timed,rites,offerings,completions,nextCriterionGrants,nextPresentation,
             nextGenerated,nextHuds,nextFalls,nextObserved);
         return new Snapshot(next,compilation.finish(),null,access,economyConfig,content,new Catalogs(externalOffers,resourceCatalog));
     }
