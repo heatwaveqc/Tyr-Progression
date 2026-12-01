@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.runtime.curios;
 
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.foundation.CuriousScrollPolicy;
+import io.github.heatwaveqc.tyr.progression.foundation.CuriousScrollCatalogue;
 import io.github.heatwaveqc.tyr.progression.foundation.CuriousScrollPurchase;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,14 +52,16 @@ public final class PurchasedCurioCapacity {
         }
     }
 
-    /** Server-thread-only; the caller supplies the current server-side approved policy. */
-    public static CuriousScrollPurchase.Result grant(ServerPlayer player,
-                                                      Map<String, CuriousScrollPolicy.Rule> policy,
-                                                      String canonicalSlot) {
-        var offer = CuriousScrollPolicy.offer(policy, canonicalSlot);
-        if (offer.isEmpty()) return CuriousScrollPurchase.Result.INELIGIBLE;
+    /** Server-thread-only; eligibility and caps come from the server. */
+    public static CuriousScrollPurchase.Result grant(ServerPlayer player, String canonicalSlot) {
         var server = player.getServer();
         if (server == null || !server.isSameThread()) return CuriousScrollPurchase.Result.UNAVAILABLE;
+        if (player.getData(CuriousScrollRegistration.INCIDENT_FENCE))
+            return CuriousScrollPurchase.Result.ROLLBACK_FAILED;
+        var policy = CuriousScrollCatalogue.rules(CuriousScrollCatalogue.entries(),
+            CuriousPlayerLayout.effectiveShopSlots(player));
+        var offer = CuriousScrollPolicy.offer(policy, canonicalSlot);
+        if (offer.isEmpty()) return CuriousScrollPurchase.Result.INELIGIBLE;
         Api api = Binding.API;
         if (api == null) return CuriousScrollPurchase.Result.UNAVAILABLE;
         try {
@@ -66,14 +69,21 @@ public final class PurchasedCurioCapacity {
             if (inv == null) return CuriousScrollPurchase.Result.UNAVAILABLE;
             Object slot = ((Optional<?>) api.stacks.invoke(inv, canonicalSlot)).orElse(null);
             if (slot == null) return CuriousScrollPurchase.Result.UNAVAILABLE;
+            // Fence an uncertain mutation across normal saves and death.
+            // Native Minecraft saves are not an atomic crash journal.
+            player.setData(CuriousScrollRegistration.INCIDENT_FENCE, true);
             var result = CuriousScrollPurchase.grant(offer.get(), new NativeSlot(api, slot));
-            if (result == CuriousScrollPurchase.Result.ROLLBACK_FAILED)
-                ProgressionMod.LOGGER.error("Unconfirmed Curious Scroll rollback for player {} slot {}; inspect native modifier state before another redemption",
+            if (result == CuriousScrollPurchase.Result.ROLLBACK_FAILED) {
+                ProgressionMod.LOGGER.error("Unconfirmed Curious Scroll rollback for player {} slot {}; inspect native modifier state before clearing incident fence",
                     player.getUUID(), canonicalSlot);
+            } else {
+                player.setData(CuriousScrollRegistration.INCIDENT_FENCE, false);
+            }
             return result;
         } catch (ReflectiveOperationException | RuntimeException e) {
             ProgressionMod.LOGGER.warn("Could not access Curios for Curious Scroll redemption", e);
-            return CuriousScrollPurchase.Result.UNAVAILABLE;
+            return player.getData(CuriousScrollRegistration.INCIDENT_FENCE)
+                ? CuriousScrollPurchase.Result.ROLLBACK_FAILED : CuriousScrollPurchase.Result.UNAVAILABLE;
         }
     }
 

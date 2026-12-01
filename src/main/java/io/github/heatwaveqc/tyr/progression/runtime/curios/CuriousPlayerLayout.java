@@ -150,6 +150,27 @@ public final class CuriousPlayerLayout {
         }
     }
 
+    /** Verify current server player definition map; never approve hidden slots,
+     * unprojected nonzero baselines, or unresolved aliases. */
+    public static Set<String> effectiveShopSlots(ServerPlayer player) {
+        if (!enabled()) return Set.of();
+        Api api = Binding.API;
+        if (api == null) return Set.of();
+        try {
+            Map<?, ?> actual = (Map<?, ?>) api.entitySlots.invoke(null, player);
+            Map<String, CuriousSlotLayout.NativeSlot> views = new LinkedHashMap<>();
+            for (var e : actual.entrySet()) {
+                if (!(e.getKey() instanceof String id) || !id.equals(api.identifier.invoke(e.getValue())))
+                    return Set.of();
+                views.put(id, api.view(e.getValue()));
+            }
+            return CuriousSlotAliases.candidates(api.census, views);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            ProgressionMod.LOGGER.warn("Could not verify current Curious Scroll layout", e);
+            return Set.of();
+        }
+    }
+
     /** Older saves are unsupported by design. Leave the original NBT untouched:
      * CurioInventory.init sends removed aliases' functional AND cosmetic stacks
      * through loseInvalidStack, then handleInvalidStacks gives them to the player.
