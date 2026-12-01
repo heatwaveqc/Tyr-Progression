@@ -167,7 +167,17 @@
     "MahouStaffExplosionObservationMixin",
     "MahouFallenDownArmMixin",
     "MahouFallenDownPulseMixin",
-    "MahouTreasuryGauntletObservationMixin"
+    "MahouTreasuryGauntletObservationMixin",
+    "MahouGrailObservationMixin",
+    "MahouDeliveryScrollObservationMixin",
+    "MahouGiveOrDropObservationMixin",
+    "MahouEnclosureScrollArmMixin",
+    "MahouEnclosureCircleArmMixin",
+    "MahouEnclosureEffectMixin",
+    "MahouStaffModesObservationMixin",
+    "MahouStaffBeamObservationMixin",
+    "MahouProximityKeysObservationMixin",
+    "MahouRuleBreakerObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0
