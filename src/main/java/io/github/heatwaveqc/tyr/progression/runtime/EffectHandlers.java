@@ -16,11 +16,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
-import java.util.Map;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
+import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import java.util.Set;
 
 /**
@@ -38,7 +35,8 @@ public final class EffectHandlers {
         "glass_touch","hunger_discipline","monk_leap","withering_stare",
         "water_walk","momentum_glide","blindness_ordeal","lava_protection","xp_growth_reduction",
         "evasion","fast_hands","hunter_specialty","bedrock_rest");
-    private static final Registry REGISTRY = new Registry();
+    private static final CapabilityRegistry<Handler> REGISTRY =
+        new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
@@ -73,83 +71,16 @@ public final class EffectHandlers {
     }
 
     /**
-     * A capability owns its configuration and handler. Decoding and binding must be
-     * pure: no player/world access, mutable player state, or registration side effects.
-     * A bound handler receives the current effective rank from the normal runtime.
+     * Game adapter for a typed capability. Decode/bind run during data reload,
+     * not on player events. Handlers may capture immutable configuration only.
      */
-    public interface Capability<C> {
-        C decode(Definition.Effect effect);
-        Handler bind(C configuration);
-        default boolean supportsRankValues() { return false; }
-    }
-
-    /**
-     * One extension registry for both the existing raw Handler API and typed
-     * capabilities. Instances permit isolated schema/dispatch tests. Legacy
-     * built-ins remain reserved until their execution is migrated deliberately.
-     */
-    public static final class Registry {
-        private record Entry(Function<Definition.Effect, Handler> bind, boolean rankValues) {}
-        private final Map<String, Entry> entries = new ConcurrentHashMap<>();
-
-        public void register(String id, Handler handler) {
-            Objects.requireNonNull(handler, "handler");
-            insert(id, new Entry(effect -> handler, false));
-        }
-
-        public <C> void registerCapability(String id, Capability<C> capability) {
-            Objects.requireNonNull(capability, "capability");
-            insert(id, new Entry(effect -> {
-                C config = Objects.requireNonNull(capability.decode(effect), "capability configuration");
-                return Objects.requireNonNull(capability.bind(config), "bound capability handler");
-            }, capability.supportsRankValues()));
-        }
-
-        private void insert(String id, Entry entry) {
-            if (id == null || !id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
-                throw new IllegalArgumentException("Custom effect requires namespaced type");
-            if (legacyKnown(id) || entries.putIfAbsent(id, entry) != null)
-                throw new IllegalArgumentException("Duplicate effect type " + id);
-        }
-
-        public boolean known(String id) {
-            return legacyKnown(id) || entries.containsKey(id);
-        }
-
-        public boolean supportsRankValues(String id) {
-            Entry entry = entries.get(id);
-            return entry != null && entry.rankValues();
-        }
-
-        /** Common schema checks are preserved, followed by capability-owned validation. */
-        public void validate(Definition.Effect effect) {
-            if (!known(effect.type()))
-                throw new IllegalArgumentException("Unregistered effect handler: " + effect.type());
-            MechanicalSpec.validate(effect);
-            Entry entry = entries.get(effect.type());
-            if (entry != null) entry.bind().apply(effect);
-        }
-
-        /**
-         * Inputs come from the server-owned active-effect resolver. Retain its
-         * existing iteration order; do not change damage/cancellation semantics.
-         * No per-player state is retained in this registry.
-         */
-        void dispatch(List<EffectRuntime.Active> activeEffects, Invoker call) {
-            for (EffectRuntime.Active active : activeEffects) {
-                if (active.rank() < 1) continue;
-                Entry entry = entries.get(active.effect().type());
-                if (entry != null)
-                    call.call(entry.bind().apply(active.effect()), active.effect(), active.rank());
-            }
-        }
-    }
+    public interface Capability<C> extends CapabilityRegistry.Capability<C,Handler> {}
 
     private static boolean legacyKnown(String id) {
         return BUILTIN.contains(id) || MechanicalSpec.known(id);
     }
 
-    public static Registry registry() { return REGISTRY; }
+    public static CapabilityRegistry<Handler> registry() { return REGISTRY; }
 
     public static void register(String id, Handler handler) { REGISTRY.register(id, handler); }
 
@@ -159,12 +90,10 @@ public final class EffectHandlers {
 
     public static boolean known(String id) { return REGISTRY.known(id); }
 
-    private static void dispatch(ServerPlayer player, Invoker call) {
-        REGISTRY.dispatch(EffectRuntime.active(player), call);
-    }
-
-    @FunctionalInterface interface Invoker {
-        void call(Handler handler, Definition.Effect effect, int rank);
+    private static void dispatch(ServerPlayer player, CapabilityRegistry.Invoker<Handler> call) {
+        var snapshot=PathRegistry.snapshot();
+        if(snapshot.capabilities().isEmpty())return;
+        snapshot.capabilities().dispatch(EffectRuntime.active(player,snapshot.paths()),call);
     }
 
     public static void tick(ServerPlayer player) {

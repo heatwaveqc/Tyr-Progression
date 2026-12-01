@@ -8,6 +8,8 @@ import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyGa
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
+import io.github.heatwaveqc.tyr.progression.runtime.EffectHandlers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -21,7 +23,17 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** data/<namespace>/tyr_progression/paths/<name>.json -> <namespace>:<name>. */
 public final class PathRegistry extends SimpleJsonResourceReloadListener {
-    private static volatile Map<String,Definition.Path> active = Map.of();
+    /** Paths and their compiled handlers are published as a single immutable pair. */
+    public record Snapshot(Map<String,Definition.Path> paths,
+                           CapabilityRegistry.Compiled<EffectHandlers.Handler> capabilities) {
+        public Snapshot {
+            paths=Map.copyOf(paths);
+            java.util.Objects.requireNonNull(capabilities);
+        }
+        static Snapshot empty(){return new Snapshot(Map.of(),CapabilityRegistry.Compiled.empty());}
+    }
+    private static volatile Snapshot current = Snapshot.empty();
+    public static Snapshot snapshot(){return current;}
     private static volatile NativePhysiologyPolicy.Rules nativeCompatibilityRules =
         NativePhysiologyGateway.withApprovedPairData(Map.of());
 
@@ -32,7 +44,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     private static volatile PathCompatibility.Rules compatibility =
             new PathCompatibility.Rules(Map.of(),Map.of());
     public static boolean canCoexist(String first,String second) {
-        return compatibility.canCoexist(active,first,second);
+        return compatibility.canCoexist(current.paths(),first,second);
     }
     private static volatile Map<String,String> enrollmentModes = Map.of();
     private static volatile Map<String,PotionEnrollmentTrigger> potionTriggers = Map.of();
@@ -114,8 +126,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     public static Map<String,TimedEnrollment> timedEnrollments(){return timedEnrollments;}
 
     public PathRegistry() { super(new Gson(), "tyr_progression/paths"); }
-    public static Definition.Path get(String id) { return active.get(id); }
-    public static Map<String,Definition.Path> all() { return active; }
+    public static Definition.Path get(String id) { return current.paths().get(id); }
+    public static Map<String,Definition.Path> all() { return current.paths(); }
 
     private record Pending(Map<ResourceLocation,JsonElement> data,ResourceManager manager){}
     private static volatile Pending pending;
@@ -151,9 +163,13 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         var ready=pending;pending=null;
         if(ready!=null)install(ready.data(),ready.manager());
     }
-    public static void serverStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event){pending=null;}
+    public static void serverStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event){
+        pending=null;
+        current=Snapshot.empty();
+    }
 
     private static void install(Map<ResourceLocation,JsonElement> data, ResourceManager manager) {
+        var compilation=EffectHandlers.registry().beginCompilation();
         Map<String,Map<String,java.util.Set<String>>> nextGenerated=new HashMap<>();
         Map<String,java.util.List<ChallengeHudSpec.Lane>> nextHuds=new HashMap<>();
         Map<String,java.util.List<HeightFallTrialSpec>> nextFalls=new HashMap<>();
@@ -225,7 +241,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 var generated=HarvestGeneration.expand(key.toString(),element.getAsJsonObject(),
                     io.github.heatwaveqc.tyr.progression.runtime.NativeHarvest::fingerprints);
                 var raw=generated.path();
-                Definition.Path path = PathJson.read(key.toString(), ChannelConfig.treeInput(MagicCatalog.expand(raw,magicStats),systems));
+                Definition.Path path = PathJson.read(key.toString(), ChannelConfig.treeInput(MagicCatalog.expand(raw,magicStats),systems),compilation);
                 nextGenerated.put(path.id(),generated.trials());
                 var hud=ChallengeHudSpec.parse(raw,path);
                 if(!hud.isEmpty())nextHuds.put(path.id(),hud);
@@ -307,6 +323,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         var nextCompatibility=PathCompatibility.parse(rawPaths,next);
         for(var policy:xpPolicies.values())if(!policy.specialtyPath().isEmpty()&&!next.containsKey(policy.specialtyPath()))
             throw new IllegalArgumentException("Unknown specialty path "+policy.specialtyPath());
+        var nextSnapshot=new Snapshot(next,compilation.finish());
         channelConfig=config;
         training=Map.copyOf(newTraining);
         compatibility=nextCompatibility;
@@ -332,9 +349,9 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         challengeHuds=Map.copyOf(nextHuds);
         heightFallTrials=Map.copyOf(nextFalls);
         observedTrials=Map.copyOf(nextObserved);
-        active = Map.copyOf(next);
         io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceCatalog.install(resourceCatalog);
         io.github.heatwaveqc.tyr.progression.runtime.GildedMechanics.clearFoodCache();
-        ProgressionMod.LOGGER.info("Loaded {} progression path definitions",active.size());
+        current=nextSnapshot;
+        ProgressionMod.LOGGER.info("Loaded {} progression path definitions",nextSnapshot.paths().size());
     }
 }

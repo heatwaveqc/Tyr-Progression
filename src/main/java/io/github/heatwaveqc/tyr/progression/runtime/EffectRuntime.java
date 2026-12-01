@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
@@ -45,13 +46,16 @@ import java.util.UUID;
 /** Reusable built-in effect handlers. No Monk/Hunter ID is hard-coded here. */
 public final class EffectRuntime {
     private EffectRuntime() {}
-    public record Active(String id, Definition.Effect effect, int rank) {}
+    public record Active(String id, Definition.Effect effect, int rank) implements CapabilityRegistry.RankedEffect {}
     private static final Map<UUID,Map<ResourceLocation,String>> previousAttributes = new HashMap<>();
 
     public static List<Active> active(ServerPlayer player) {
-        Ledger ledger = player.getData(ProgressionAttachments.LEDGER.get());
+        return active(player,PathRegistry.all());
+    }
+
+    static List<Active> active(ServerPlayer player,Map<String,Definition.Path> paths) {
         List<Active> out = new ArrayList<>();
-        for (Definition.Path path : PathRegistry.all().values()) {
+        for (Definition.Path path : paths.values()) {
             Track track = ProgressionApi.track(player,path.id());
             if (!track.joined() || !PathRegistry.eligible(player,path.id())) continue;
             for (Definition.Skill skill : path.skills()) {

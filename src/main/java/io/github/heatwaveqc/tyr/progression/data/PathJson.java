@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectHandlers;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
 import java.util.Set;
 
 /** Strict data-only parser. Unknown effect types fail closed rather than silently executing. */
@@ -59,11 +60,11 @@ public final class PathJson {
     }
 
     public static Definition.Path read(String pathId, JsonObject source) {
-        return read(pathId, source, EffectHandlers.registry());
+        return read(pathId, source, EffectHandlers.registry().beginCompilation());
     }
 
-    /** Same parser with an isolated registry for extension contract tests. */
-    public static Definition.Path read(String pathId, JsonObject source, EffectHandlers.Registry handlers) {
+    /** Same parser for a reload-local candidate or isolated extension fixture. */
+    public static Definition.Path read(String pathId, JsonObject source, CapabilityRegistry.Compilation<?> handlers) {
         id(pathId);
         if (number(source,"schema",0) != 1) throw new IllegalArgumentException("schema must be 1");
         if (!Set.of("admin","manual","sunset","potion","automatic","food").contains(str(source,"enrollment","admin")))
