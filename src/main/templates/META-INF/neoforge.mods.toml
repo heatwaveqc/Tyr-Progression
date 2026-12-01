@@ -61,3 +61,7 @@ config="tmm_transformations.mixins.json"
 # Optional client-only More Darkness 2.0.1 personal vision adapter.
 [[mixins]]
 config="tyr_progression_astral_darkness.mixins.json"
+
+# Optional pack-opt-in Curios layout and pinned alias adapters.
+[[mixins]]
+config="tyr_progression_curious_layout.mixins.json"
