@@ -221,6 +221,10 @@ public final class TamingRuntime {
             .filter(a->matchingBonus(a,mob,type,nativeOwned))
             .mapToDouble(a->a.effect().amountPerRank()*a.rank()).sum());
     }
+    private static boolean sameCompanionOwner(Mob mob,ServerPlayer p){
+        if(p.getUUID().equals(NativeCompanionOwnership.ownerId(mob)))return true;
+        return hasCompanionReceipt(mob)&&state(mob).map(s->s.belongsTo(p.getUUID())).orElse(false);
+    }
     private static void damageBonus(LivingIncomingDamageEvent event,Mob mob,ServerPlayer p,boolean nativeOwned){
         if(!eligibleBonusOwner(p)||event.isCanceled()||event.getAmount()<=0)return;
         var source=event.getSource();var target=event.getEntity();
@@ -229,7 +233,7 @@ public final class TamingRuntime {
              source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO));
         boolean projectile=source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile shot&&shot.getOwner()==mob;
         if(nativeOwned&&(!melee&&!projectile||target instanceof net.minecraft.world.entity.player.Player||
-            target==mob||p.isAlliedTo(target)||target instanceof Mob other&&p.getUUID().equals(NativeCompanionOwnership.ownerId(other))))return;
+            target==mob||p.isAlliedTo(target)||target instanceof Mob other&&sameCompanionOwner(other,p)))return;
         double hitRate=0,baseRate=0;
         for(var a:EffectRuntime.active(p)){
             if(!matchingBonus(a,mob,"companion_damage",nativeOwned))continue;
