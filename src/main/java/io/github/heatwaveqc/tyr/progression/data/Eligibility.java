@@ -116,6 +116,7 @@ public final class Eligibility {
                 node.get("provider").getAsString(),Comparison.fromKey(node.get("comparison").getAsString()),node.get("value").getAsInt());
             case "vampire_blood_fraction" -> io.github.heatwaveqc.tyr.progression.runtime.forms.NativeFormConditions.blood(
                 Comparison.fromKey(node.get("comparison").getAsString()),node.get("value").getAsDouble());
+            case "dragon_blessed" -> io.github.heatwaveqc.tyr.progression.runtime.forms.NativeFormConditions::blessed;
             case "dragon_growth" -> io.github.heatwaveqc.tyr.progression.runtime.forms.NativeFormConditions.growth(
                 Comparison.fromKey(node.get("comparison").getAsString()),node.get("value").getAsDouble());
             case "dragon_species" -> {

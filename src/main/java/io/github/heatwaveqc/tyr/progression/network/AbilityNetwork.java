@@ -59,5 +59,5 @@ public final class AbilityNetwork {
             });
         });
     }
-    public static void forget(ServerPlayer p) { LAST.remove(p.getUUID()); TargetedAbilities.forget(p); }
+    public static void forget(ServerPlayer p) { LAST.remove(p.getUUID()); TargetedAbilities.forget(p); io.github.heatwaveqc.tyr.progression.runtime.SurfaceLeap.forget(p); }
 }

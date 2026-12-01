@@ -63,6 +63,8 @@ final class BuiltinCapabilities {
             EffectHandlers.ORDEAL,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
         ActiveActions.registerBuiltin(registry,"blink",
             new ActiveActions.Spec("Blink","Blink blocked, unavailable or cooling down"),new ReactionCapabilities.Blink());
+        ActiveActions.registerBuiltin(registry,"surface_leap",
+            new ActiveActions.Spec("Surface Leap","Surface leap blocked, unavailable or cooling down"),new io.github.heatwaveqc.tyr.progression.runtime.capabilities.SurfaceLeapCapability());
         registry.registerBuiltin("catch_arrows",new ReactionCapabilities.CatchArrows(),
             EffectHandlers.ARROW_REACTION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
         registry.registerBuiltin("lava_protection",new ReactionCapabilities.LavaProtection(),

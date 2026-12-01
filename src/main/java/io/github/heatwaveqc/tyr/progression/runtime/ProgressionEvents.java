@@ -29,6 +29,7 @@ public final class ProgressionEvents {
     private ProgressionEvents() {}
     public static void register() {
         TreeChopXpBridge.register();
+        SurfaceLeap.register();
         AttackIdleDefense.register();
         DangerSenseRuntime.register();
         StunningStrike.register();
