@@ -84,6 +84,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::preTick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::login);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,EffectRuntime::login);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::logout);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::respawn);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::dimension);
