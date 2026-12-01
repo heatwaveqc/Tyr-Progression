@@ -64,6 +64,46 @@ class HarvestGenerationTest {
         var next=io.github.heatwaveqc.tyr.progression.data.ChallengeHudSpec.select(path,track,lanes);
         assertFalse(next.getFirst().objective().text().contains("test wood:"));
     }
+    @Test void advancedFamilySubtractsRequiredBaselineAndRetainsIndependentBranches(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var defs=raw.getAsJsonArray("harvest_generation");
+        defs.add(JsonParser.parseString("""
+          {"id":"test:advanced","item_selector":"#test:all","block_selector":"#minecraft:mineable/pickaxe",
+           "baseline_families":["test:mining"],"after":["test:wood_speed"],"phase":"unlimited","prefer_tools":["test:netherite"]}
+          """));
+        var advanced=new HashMap<>(survey());
+        advanced.put("test:equal",survey().get("test:final"));
+        advanced.put("test:netherite",Set.of("test:stone","test:obsidian","test:malachite"));
+        advanced.put("test:dark",Set.of("test:stone","test:obsidian","test:malachite","test:dark_block"));
+        advanced.put("test:dark_alias",advanced.get("test:dark"));
+        advanced.put("test:red",Set.of("test:stone","test:obsidian","test:malachite","test:dark_block","test:red_block"));
+        advanced.put("test:other",Set.of("test:stone","test:other_block"));
+        var result=HarvestGeneration.expand(PATH,raw,(i,b)->i.equals("#test:all")?advanced:survey());
+        assertEquals(Set.of("test:wood","test:iron","test:crystal","test:final","test:netherite","test:dark","test:red","test:other"),result.trials().keySet());
+        assertEquals(Set.of("test:malachite"),result.trials().get("test:netherite"));
+        assertEquals(Set.of("test:dark_block"),result.trials().get("test:dark"));
+        assertEquals(Set.of("test:red_block"),result.trials().get("test:red"));
+        var path=TestPaths.read(PATH,result.path());
+        var netherite=HarvestGeneration.receipt(PATH,"test:advanced","test:netherite");
+        var dark=HarvestGeneration.receipt(PATH,"test:advanced","test:dark");
+        var red=path.milestones().stream().filter(m->m.id().equals(HarvestGeneration.receipt(PATH,"test:advanced","test:red"))).findFirst().orElseThrow();
+        assertTrue(red.after().contains(dark));assertFalse(red.after().contains(netherite));
+        assertTrue(red.after().contains(HarvestGeneration.receipt(PATH,FAMILY,"test:final")));
+        assertEquals(4,result.path().getAsJsonArray("skills").asList().stream().filter(e->e.getAsJsonObject().has("phase")&&e.getAsJsonObject().get("phase").getAsString().equals("unlimited")).count());
+    }
+    @Test void baselineMustPrecedeAndMatchBlockSelectorAndMayHaveNoNewCapabilities(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var row=JsonParser.parseString("""
+          {"id":"test:advanced","item_selector":"#test:all","block_selector":"#minecraft:mineable/pickaxe","baseline_families":["test:mining"]}
+          """).getAsJsonObject();
+        raw.getAsJsonArray("harvest_generation").add(row);
+        assertEquals(4,HarvestGeneration.expand(PATH,raw,(i,b)->survey()).trials().size());
+        row.addProperty("block_selector","#test:other_blocks");
+        assertThrows(IllegalArgumentException.class,()->HarvestGeneration.expand(PATH,raw,(i,b)->survey()));
+        row.addProperty("block_selector","#minecraft:mineable/pickaxe");
+        row.add("baseline_families",JsonParser.parseString("[\"test:missing\"]"));
+        assertThrows(IllegalArgumentException.class,()->HarvestGeneration.expand(PATH,raw,(i,b)->survey()));
+    }
     @Test void stableIdentityDoesNotDependOnRegistryOrdering(){
         var a=HarvestGeneration.receipt(PATH,FAMILY,"test:wood");
         assertEquals(a,HarvestGeneration.receipt(PATH,FAMILY,"test:wood"));

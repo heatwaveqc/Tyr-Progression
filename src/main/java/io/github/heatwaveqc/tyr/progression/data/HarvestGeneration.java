@@ -15,7 +15,8 @@ public final class HarvestGeneration {
         public Result {trials=Map.copyOf(trials);}
     }
     private static final Set<String> FIELDS=Set.of("id","item_selector","block_selector",
-        "count","after","prefer_tools","exclude_tools","training_blocks","lane","unarmored","hud_group");
+        "count","after","prefer_tools","exclude_tools","training_blocks","lane","unarmored","hud_group","baseline_families","phase");
+    private record Baseline(String blockSelector,Set<String> blocks,Set<String> tools,Set<String> receipts) {}
     private static String id(String value,boolean tag){
         if(!value.matches((tag?"#?":"")+"[a-z0-9_.-]+:[a-z0-9_./-]+"))
             throw new IllegalArgumentException("Invalid harvest generation ID/selector "+value);
@@ -64,6 +65,7 @@ public final class HarvestGeneration {
         var trials=new LinkedHashMap<String,Set<String>>();
         var families=new HashSet<String>();
         var candidateIds=new HashSet<String>();
+        var baselines=new HashMap<String,Baseline>();
         for(var element:definitions){
             var row=element.getAsJsonObject();
             if(!FIELDS.containsAll(row.keySet()))throw new IllegalArgumentException("Unknown harvest generation field");
@@ -72,20 +74,40 @@ public final class HarvestGeneration {
             String items=id(value(row,"item_selector"),true),blocks=id(value(row,"block_selector"),true);
             int count=row.has("count")?row.get("count").getAsBigDecimal().intValueExact():5;
             if(count<1||count>1000)throw new IllegalArgumentException("Harvest trial count");
-            var after=ids(row,"after");
+            var after=new TreeSet<>(ids(row,"after"));
+            var baselineFamilies=ids(row,"baseline_families");
+            var covered=new TreeSet<String>();
+            var priorTools=new TreeSet<String>();
+            for(String lower:baselineFamilies){
+                var prior=baselines.get(lower);
+                if(prior==null||!prior.blockSelector().equals(blocks))
+                    throw new IllegalArgumentException("Baseline must be an earlier harvest family with the same block selector: "+lower);
+                covered.addAll(prior.blocks());priorTools.addAll(prior.tools());after.addAll(prior.receipts());
+            }
             var preferred=ids(row,"prefer_tools");
             var excluded=ids(row,"exclude_tools");
             var overrides=row.has("training_blocks")?row.getAsJsonObject("training_blocks"):new JsonObject();
             boolean unarmored=bool(row,"unarmored",false);
             String lane=row.has("lane")?value(row,"lane"):"Harvesting";
             String hudGroup=row.has("hud_group")?value(row,"hud_group"):"";
+            String phase=row.has("phase")?value(row,"phase"):"";
+            if(!Set.of("","classic","unlimited").contains(phase))throw new IllegalArgumentException("Invalid harvest phase");
             var fingerprints=new TreeMap<>(survey.apply(items,blocks));
             excluded.forEach(fingerprints::remove);
+            // Earlier fully required families already provide their union; remove only those tools and blocks.
+            priorTools.forEach(fingerprints::remove);
+            var fullBlocks=new TreeSet<>(covered);
+            fingerprints.values().forEach(fullBlocks::addAll);
+            var fullTools=new TreeSet<>(priorTools);fullTools.addAll(fingerprints.keySet());
+            if(!baselineFamilies.isEmpty())fingerprints.replaceAll((tool,states)->{
+                var novel=new TreeSet<>(states);novel.removeAll(covered);return Set.copyOf(novel);
+            });
             // The same exact signal cannot serve unrelated families in one path.
             for(String tool:fingerprints.keySet())if(!candidateIds.add(tool))
                 throw new IllegalArgumentException("Representative used by multiple harvest generators "+tool);
             var groups=HarvestCapabilityGraph.plan(fingerprints,preferred);
-            if(groups.isEmpty())throw new IllegalArgumentException("No harvest capabilities for "+family);
+            if(groups.isEmpty()&&baselineFamilies.isEmpty())throw new IllegalArgumentException("No harvest capabilities for "+family);
+            var familyReceipts=new TreeSet<String>(after);
             var byId=new HashMap<String,HarvestCapabilityGraph.Group>();
             groups.forEach(g->byId.put(g.representative(),g));
             var resolved=new HashMap<String,List<String>>();
@@ -145,16 +167,17 @@ public final class HarvestGeneration {
                 var skill=new JsonObject();
                 skill.addProperty("id",receipt+"/skill");skill.addProperty("title",title("Harvest: ",tool));
                 skill.addProperty("description","Complete the material harvesting challenge. Grants native drop eligibility, not mining speed.");
-                skill.addProperty("lane",lane);skill.addProperty("max_rank",1);skill.addProperty("base_cost",0);
+                skill.addProperty("lane",lane);if(!phase.isEmpty())skill.addProperty("phase",phase);skill.addProperty("max_rank",1);skill.addProperty("base_cost",0);
                 skill.add("auto_achievements",strings(List.of(receipt)));
                 var effects=new JsonArray();effects.add(effect);skill.add("effects",effects);
                 skills.add(skill);
                 if(trials.putIfAbsent(tool,Set.copyOf(selected))!=null)
                     throw new IllegalArgumentException("Duplicate generated tool "+tool);
-                resolved.put(tool,List.of(receipt));
+                resolved.put(tool,List.of(receipt));familyReceipts.add(receipt);
             }
             if(!usedOverrides.equals(overrides.keySet()))
                 throw new IllegalArgumentException("Training override did not match an active material group");
+            baselines.put(family,new Baseline(blocks,Set.copyOf(fullBlocks),Set.copyOf(fullTools),Set.copyOf(familyReceipts)));
         }
         // Prevent a manual milestone using the same tool signal from inheriting the generated scope.
         var seen=new HashSet<String>();
