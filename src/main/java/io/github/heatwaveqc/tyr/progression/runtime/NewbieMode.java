@@ -52,6 +52,13 @@ public final class NewbieMode {
         return NEWBIE.equals(ProgressionApi.mode(player, KEY, NEWBIE));
     }
 
+    /** Ordinary initiation must not begin or accumulate before personal graduation. */
+    public static boolean mayInitiate(ServerPlayer player) {
+        return player!=null && io.github.heatwaveqc.tyr.progression.core.NewbieBoundary.mayInitiate(
+            isNewbie(player),player.isCreative(),player.isSpectator(),player.isAlive(),
+            player instanceof net.neoforged.neoforge.common.util.FakePlayer);
+    }
+
     /** Repair baseline bookkeeping without economic penalties on login/clone. */
     public static void reconcileBaselines(ServerPlayer player) {
         boolean newbie=NEWBIE.equals(ProgressionApi.mode(player,KEY,NEWBIE));
@@ -86,6 +93,8 @@ public final class NewbieMode {
         // real Path change with full invested/unallocated XP forfeiture.
         if (NEWBIE.equals(mode) && !isNewbie(player))
             ProgressionApi.forfeitAllPathsForNewbie(player);
+        // No unfinished initiation may cross a trusted stage transition, even in the same tick.
+        Enrollment.clear(player);
         ProgressionApi.setMode(player, KEY, mode);
         reconcileBaselines(player);
         syncTag(player);
