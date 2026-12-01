@@ -11,6 +11,7 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class UtilitySchemas {
     private UtilitySchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,1),"surface_hover","cosmetic_horns","cosmetic_torso","hover_speed");
         catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,8),"charm_range_bonus");
         catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,40),"charm_cooldown_reduction");
         catalog.add(false,false,fx->{bounded(fx.amountPerRank(),0,1);scoped(fx);},"companion_damage","companion_health","companion_speed");
