@@ -35,6 +35,7 @@ public final class ActiveEffects {
     private record PlayerState(ServerPlayer player,PathRegistry.Snapshot snapshot) implements EffectResolution.Live{
         public Track track(String path){return ProgressionApi.track(player,path,snapshot);}
         public boolean pathEligible(String path){return snapshot.access().eligible(player,path);}
+        public int effectiveRank(String path,String skill,int owned){return snapshot.access().effectiveRank(player,path,skill,owned);}
         public boolean hasActivation(String path,String skill){return snapshot.access().activation(path,skill)!=null;}
         public boolean activationActive(String path,String skill){return SkillActivation.active(player,path,skill,snapshot);}
         public boolean effectEligible(String path,String skill,int index){return snapshot.access().effectEligible(player,path,skill,index);}

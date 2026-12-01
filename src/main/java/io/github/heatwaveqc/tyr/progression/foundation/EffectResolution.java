@@ -14,6 +14,7 @@ public final class EffectResolution {
     public interface Live {
         Track track(String path);
         boolean pathEligible(String path);
+        default int effectiveRank(String path,String skill,int owned){return owned;}
         boolean hasActivation(String path,String skill);
         boolean activationActive(String path,String skill);
         boolean effectEligible(String path,String skill,int index);
@@ -33,7 +34,7 @@ public final class EffectResolution {
             if(!track.joined()||!live.pathEligible(path.id()))continue;
             for(var candidate:group.effects()){
                 var skill=candidate.skill();
-                int rank=ProgressionMath.effectRank(path,track,skill,candidate.effect());
+                int rank=live.effectiveRank(path.id(),skill.id(),ProgressionMath.effectRank(path,track,skill,candidate.effect()));
                 if(rank<1)continue;
                 var effect=candidate.effect().atRank(rank);
                 if(live.hasActivation(path.id(),skill.id())&&
