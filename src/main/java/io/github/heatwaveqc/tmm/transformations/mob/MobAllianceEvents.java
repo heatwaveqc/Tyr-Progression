@@ -5,6 +5,7 @@ import io.github.heatwaveqc.tmm.transformations.adapters.JAWRVampireProbe;
 import io.github.heatwaveqc.tmm.transformations.adapters.GoetyLichProbe;
 import io.github.heatwaveqc.tmm.transformations.adapters.ForbiddenMagicLichProbe;
 import io.github.heatwaveqc.tmm.transformations.core.Observation;
+import io.github.heatwaveqc.tyr.progression.runtime.CreatureFriendship;
 import java.lang.reflect.Method;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -104,6 +105,8 @@ public final class MobAllianceEvents {
 
     private static boolean shouldDropTarget(Mob mob, LivingEntity target) {
         if (mob.level().isClientSide()) return false;
+        // Explicit permanent friendship takes precedence over temporary faction retaliation.
+        if (CreatureFriendship.protects(mob,target)) return true;
 
         boolean protectedPlayer = undead(mob) && target instanceof ServerPlayer player
                 && vampireOrLich(player);
@@ -121,7 +124,7 @@ public final class MobAllianceEvents {
     private static void onTarget(LivingChangeTargetEvent event) {
         if (!(event.getEntity() instanceof Mob mob)) return;
         LivingEntity proposed = event.getNewAboutToBeSetTarget();
-        if (proposed != null && shouldDropTarget(mob, proposed)) {
+        if (!event.isCanceled() && proposed != null && shouldDropTarget(mob, proposed)) {
             event.setNewAboutToBeSetTarget(null);
         }
     }
@@ -129,6 +132,7 @@ public final class MobAllianceEvents {
     /** Clear old targets selected before a player became a vampire or lich. */
     private static void onMobTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.tickCount % 10 != 0) return;
+        CreatureFriendship.reconcile(mob);
         LivingEntity target = mob.getTarget();
         if (target != null && shouldDropTarget(mob, target)) mob.setTarget(null);
     }
