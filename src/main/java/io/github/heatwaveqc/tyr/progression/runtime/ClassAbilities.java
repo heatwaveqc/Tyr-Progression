@@ -6,7 +6,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -23,7 +22,6 @@ import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.HitResult;
@@ -36,7 +34,6 @@ import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.common.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,9 +45,8 @@ public final class ClassAbilities {
     private static final String ARMOR_MODE = "tyr_progression:armor_lock";
     private static final String TREASURE_MODE = "tyr_progression:treasure_mode";
     private static final String GLIDE_MODE = "tyr_progression:momentum_glide";
-    private static final String ORDEAL_MODE = "tyr_progression:blind_ordeal";
+    private static final String ORDEAL_MODE = BlindnessOrdealState.MODE;
     private static final Map<UUID,Retaliation> RETALIATION = new HashMap<>();
-    private static final Map<UUID,Float> LAST_EXHAUSTION = new HashMap<>();
     private record Retaliation(UUID attacker, long until) {}
 
     private static EffectRuntime.Active effect(ServerPlayer p, String type) {
@@ -183,41 +179,13 @@ public final class ClassAbilities {
         }
 
         VirtualElytra.reconcile(p);
-        exhaustion(p);
+        HungerRuntime.tick(p);
         stare(p);
-        waterWalk(p);
+        EffectHandlers.waterSurfaceTick(p);
         glide(p);
         ordeal(p);
         EffectHandlers.beforePurificationTick(p);
-        var purify=effect(p,"purification");
-        if(purify!=null&&p.tickCount%Integer.parseInt(purify.effect().params().getOrDefault("interval_ticks","10"))==0){
-            var excluded=java.util.Set.copyOf(java.util.Arrays.asList(
-                purify.effect().params().getOrDefault("exclude_effects","").split(",")));
-            for(MobEffectInstance instance:new ArrayList<>(p.getActiveEffects())){
-                if(instance.getEffect().value().getCategory()!=MobEffectCategory.HARMFUL)continue;
-                if(instance.getEffect().equals(MobEffects.BLINDNESS)&&mode(p,"ordeal").equals("active")
-                        &&unlocked(p,"blindness_ordeal"))continue;
-                String id=instance.getEffect().unwrapKey().map(k->k.location().toString()).orElse("");
-                if(!id.isEmpty()&&!excluded.contains(id))p.removeEffect(instance.getEffect());
-            }
-        }
-    }
-
-    /** Halve new exhaustion increments; never give food levels or override ordinary eating. */
-    private static void exhaustion(ServerPlayer p) {
-        float now = p.getFoodData().getExhaustionLevel();
-        Float old = LAST_EXHAUSTION.put(p.getUUID(),now);
-        if(old==null||p.isCreative()||p.isSpectator())return;
-        boolean nativeHunger=unlocked(p,"hunger_discipline");
-        double rate=0;
-        for(var a:EffectRuntime.active(p))if(a.effect().type().equals("hunger_efficiency"))
-            rate+=a.effect().amountPerRank()*a.rank();
-        double scale=(nativeHunger?0.5:1)*Math.max(.05,1-rate);
-        if (now > old && scale<1) {
-            float reduced = old + (now - old) * (float)scale;
-            p.getFoodData().setExhaustion(reduced);
-            LAST_EXHAUSTION.put(p.getUUID(),reduced);
-        }
+        EffectHandlers.purificationTick(p);
     }
 
     /** Conservative gaze implementation: line of sight, range, no invulnerable bosses. */
@@ -262,18 +230,6 @@ public final class ClassAbilities {
         Vec3 speed = p.getDeltaMovement();
         p.setDeltaMovement(speed.x,speed.y*factor,speed.z);
         p.hurtMarked = true;
-    }
-
-    /** Small native surface buoyancy: crouching always allows intentional diving. */
-    private static void waterWalk(ServerPlayer p) {
-        if (!unlocked(p,"water_walk") || p.isCrouching() || p.isPassenger()
-                || p.isUnderWater() || p.isFallFlying()) return;
-        BlockPos below = p.blockPosition().below();
-        if (p.serverLevel().getFluidState(below).is(FluidTags.WATER)) {
-            Vec3 speed = p.getDeltaMovement();
-            if (speed.y < 0.08) p.setDeltaMovement(speed.x,0.08,speed.z);
-            p.fallDistance = 0;
-        }
     }
 
     /**
@@ -496,7 +452,6 @@ public final class ClassAbilities {
         return false;
     }
     public static void forget(ServerPlayer p) {
-        LAST_EXHAUSTION.remove(p.getUUID());
         if (ProgressionApi.mode(p,ORDEAL_MODE,"off").equals("active")) {
             ProgressionApi.setMode(p,ORDEAL_MODE,"off");
             p.removeEffect(MobEffects.BLINDNESS);

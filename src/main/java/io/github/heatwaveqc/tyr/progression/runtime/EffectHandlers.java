@@ -31,17 +31,22 @@ public final class EffectHandlers {
         "attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
         "harvest_tier","gear_durability","animal_friendship",
         "blink","catch_arrows","armor_lock","reserved_fist",
-        "purification","faction_neutrality","creeper_peace","treasure_hand",
-        "glass_touch","hunger_discipline","monk_leap","withering_stare",
-        "water_walk","momentum_glide","blindness_ordeal","lava_protection","xp_growth_reduction",
+        "faction_neutrality","creeper_peace","treasure_hand",
+        "glass_touch","monk_leap","withering_stare",
+        "momentum_glide","blindness_ordeal","lava_protection","xp_growth_reduction",
         "evasion","fast_hands","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
         new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
     static final String BEFORE_PURIFICATION="before_purification";
+    static final String PURIFICATION="purification_tick";
+    static final String WATER_SURFACE="water_surface_tick";
+    static final String EXHAUSTION="exhaustion_contributions";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
+        /** Contribute to the shared exhaustion settlement; never write player state here. */
+        default void contributeExhaustion(io.github.heatwaveqc.tyr.progression.foundation.HungerExhaustion.Contributions contributions,int rank) {}
         default void incoming(ServerPlayer owner, LivingIncomingDamageEvent event,
                               Definition.Effect effect, int rank) {}
         default void harvest(ServerPlayer player, PlayerEvent.HarvestCheck event,
@@ -96,7 +101,7 @@ public final class EffectHandlers {
         dispatch(player,CapabilityRegistry.DEFAULT_ROUTE,call);
     }
 
-    private static void dispatch(ServerPlayer player,String route,CapabilityRegistry.Invoker<Handler> call) {
+    static void dispatch(ServerPlayer player,String route,CapabilityRegistry.Invoker<Handler> call) {
         var snapshot=PathRegistry.snapshot();
         if(!snapshot.capabilities().hasRoute(route))return;
         snapshot.capabilities().dispatch(route,EffectRuntime.active(player,snapshot.paths()),call);
@@ -105,6 +110,14 @@ public final class EffectHandlers {
     /** Transitional event phase at the exact legacy point before purification. */
     static void beforePurificationTick(ServerPlayer player) {
         dispatch(player,BEFORE_PURIFICATION,(h,e,r)->h.tick(player,e,r));
+    }
+
+    static void purificationTick(ServerPlayer player) {
+        dispatch(player,PURIFICATION,(h,e,r)->h.tick(player,e,r));
+    }
+
+    static void waterSurfaceTick(ServerPlayer player) {
+        dispatch(player,WATER_SURFACE,(h,e,r)->h.tick(player,e,r));
     }
 
     public static void tick(ServerPlayer player) {

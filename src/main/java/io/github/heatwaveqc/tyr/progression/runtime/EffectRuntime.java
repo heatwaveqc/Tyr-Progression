@@ -76,6 +76,12 @@ public final class EffectRuntime {
         }
         return out;
     }
+    /** Generic ownership/eligibility query, not a capability-specific dispatcher. */
+    public static boolean hasActive(ServerPlayer player,String type) {
+        for(var active:active(player))if(active.effect().type().equals(type))return true;
+        return false;
+    }
+
     private static boolean eligible(ServerPlayer p, Definition.Effect effect, Track track) {
         String milestone = effect.params().get("requires_milestone");
         if (milestone != null && !track.completed(milestone)) return false;
