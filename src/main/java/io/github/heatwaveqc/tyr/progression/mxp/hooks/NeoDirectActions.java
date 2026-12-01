@@ -54,13 +54,20 @@ public final class NeoDirectActions {
         boolean scoped=NeoSigilPolicy.scoped(id,context);
         return EFFECT.around(player,()->{
             boolean result=original.getAsBoolean();
-            if(NeoSigilPolicy.directReturn(id,context,result))
+            if(NeoSigilPolicy.directReturn(id,context,result)&&eligible(player,level))
                 emit(player,"ability",id,Evidence.NATIVE_EFFECT_RETURN);
             return result;
-        },()->{if(scoped&&eligible(player,level))emit(player,"ability",id,Evidence.NATIVE_EFFECT_ACCEPTED);});
+        },()->{if(scoped&&player!=null&&NeoSigilPolicy.completionWorld(id,player.level()==level)&&eligible(player,player.level()))emit(player,"ability",id,Evidence.NATIVE_EFFECT_ACCEPTED);});
     }
     public static void accepted(Player player,Level level,boolean accepted){
         if(accepted&&player!=null&&player.level()==level)EFFECT.accept(player,true);
+    }
+    public static void equipment(Player player,Level level,ItemStack actual,String id,Evidence evidence){
+        try{
+            if(eligible(player,level)&&actual!=null&&!actual.isEmpty()
+                &&net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(actual.getItem()).toString().equals(id))
+                emit(player,"ability",id,evidence);
+        }catch(RuntimeException|LinkageError unavailable){/* observation fails closed */}
     }
     public record Toggle(String id,Boolean before){}
     public static Toggle beforeToggle(Object item,ItemStack stack,Level level,Player actor){

@@ -186,7 +186,11 @@
     "NeoBloodLightObservationMixin",
     "NeoNecromancySigilObservationMixin",
     "NeoMasterRitualObservationMixin",
-    "NeoImperfectRitualObservationMixin"
+    "NeoImperfectRitualObservationMixin",
+    "NeoFluidSigilObservationMixin",
+    "NeoTelepositionObservationMixin",
+    "NeoLavaCrystalObservationMixin",
+    "NeoLexBeamObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0
