@@ -67,6 +67,8 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(BedrockRest::wake);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::pickup);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::blockDrops);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,FluidHarvestEffects::breathe);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,FluidHarvestEffects::drown);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::projectileImpact);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, GrowthEffects::breed);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, GrowthEffects::bonemeal);

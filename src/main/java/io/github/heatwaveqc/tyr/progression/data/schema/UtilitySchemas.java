@@ -12,6 +12,12 @@ final class UtilitySchemas {
     private UtilitySchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
         catalog.add(false,false,fx->{
+            bounded(fx.amountPerRank(),0,0);
+            if(!fx.attribute().isEmpty()||!fx.weapon().isEmpty()||!fx.damageTag().isEmpty()||fx.params().containsKey("trial_milestone")||
+                !fx.selector().matches("#[a-z0-9_.-]+:[a-z0-9_./-]+"))
+                throw new IllegalArgumentException("Fluid breathing requires a fluid tag");
+        },"fluid_breathing");
+        catalog.add(false,false,fx->{
             double amount=fx.amountPerRank();
             bounded(amount,1,64);
             if(amount!=Math.rint(amount)||!fx.params().getOrDefault("slot","").matches("[a-z0-9_]{1,64}"))

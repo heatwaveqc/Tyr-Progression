@@ -12,6 +12,12 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class HarvestSchemas {
     private HarvestSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(false,false,fx->{
+            bounded(fx.amountPerRank(),0,0);
+            if(!fx.attribute().isEmpty()||!fx.weapon().isEmpty()||!fx.damageTag().isEmpty()||fx.params().containsKey("trial_milestone")||
+                !fx.selector().matches("\\*|#?[a-z0-9_.-]+:[a-z0-9_./-]+"))
+                throw new IllegalArgumentException("Harvest routing requires a block ID/tag or explicit wildcard");
+        },"harvest_to_inventory");
         catalog.add(true,true,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,16);scoped(fx);if(fx.weapon().isEmpty()&&!fx.emptyHand()||fx.weapon().equals("*"))throw new IllegalArgumentException("Vein mining needs a scoped tool or empty hand");
