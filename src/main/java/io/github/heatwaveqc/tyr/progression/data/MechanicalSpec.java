@@ -131,7 +131,12 @@ public final class MechanicalSpec {
                 if(!fx.selector().matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||fx.selector().equals("tyr_progression:mxp"))
                     throw new IllegalArgumentException("Native XP bonus requires explicit non-MXP system");
             }
-            case "breeding_cooldown","baby_growth" -> {bounded(a,0,4); scoped(fx);}
+            case "breeding_cooldown","baby_growth" -> {
+                bounded(a,0,4);
+                if(bool(p,"all_animals",false)){
+                    if(!fx.selector().equals("*"))throw new IllegalArgumentException("All-animals breeding requires explicit wildcard");
+                }else scoped(fx);
+            }
             case "bonemeal_growth" -> {bounded(a,0,1); scoped(fx); integer(p,"extra_stages",1,1,3);}
             case "projectile_deflection" -> {bounded(a,0,1);proc(p);number(p,"min_front_cosine",0.5,0,1);}
             case "hit_streak" -> {bounded(a,0,2);scoped(fx);integer(p,"max_stacks",5,1,20);integer(p,"expiry_ticks",100,1,1200);bool(p,"same_target",true);delivery(p);}
