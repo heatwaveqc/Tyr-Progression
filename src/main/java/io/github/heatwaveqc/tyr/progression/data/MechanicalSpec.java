@@ -137,7 +137,7 @@ public final class MechanicalSpec {
             case "area_pull","landing_shockwave" -> {bounded(a,0,2);scoped(fx);number(p,"radius",4,0.5,16);integer(p,"max_targets",8,1,16);integer(p,"interval_ticks",20,10,200);number(p,"min_fall_distance",3,1,64);proc(p);}
             case "detection_range" -> {bounded(a,0,0.95);scoped(fx);number(p,"reference_range",16,1,64);bool(p,"native_range",false);bool(p,"sneak_only",false);}
             case "attack_idle_resistance" -> {bounded(a,0,4);integer(p,"idle_ticks",40,1,1200);integer(p,"amplifier",0,0,3);}
-            case "danger_sense" -> {bounded(a,1,64);scoped(fx);integer(p,"alert_cooldown_ticks",100,20,1200);}
+            case "danger_sense" -> {bounded(a,1,64);if(fx.selector().isEmpty())throw new IllegalArgumentException("Danger Sense requires an explicit target or wildcard");integer(p,"alert_cooldown_ticks",100,20,1200);}
             case "direct_dodge" -> {bounded(a,0,0.75);}
             case "virtual_protection" -> {bounded(a,0,20);}
             case "soul_step" -> {bounded(a,0,3);}
