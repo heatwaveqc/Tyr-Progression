@@ -290,6 +290,7 @@ public final class ProgressionApi {
         Ledger ledger = player.getData(ProgressionAttachments.LEDGER.get());
         Ledger next = ledger;
         MilestoneFeedback.Notice progressNotice = null;
+        String noticePath="";
         for(var system:PathRegistry.economies().values()){
             if(system.magic()||!PathRegistry.economyEligible(player,system.id()))continue;
             if(!PathRegistry.config().usesNative(system.id(),id->{
@@ -384,15 +385,28 @@ public final class ProgressionApi {
             } while(changed);
             if (!state.equals(initial)) {
                 var candidate=MilestoneFeedback.changed(path,initial,state);
-                if(candidate!=null && (progressNotice==null || candidate.complete() && !progressNotice.complete()))
-                    progressNotice=candidate;
+                if(candidate!=null && (progressNotice==null || candidate.complete() && !progressNotice.complete())){
+                    progressNotice=candidate;noticePath=path.id();
+                }
                 next=ChannelEngine.ownership(next,path,state,PathRegistry.config());
             }
         }
-        if (next != ledger) player.setData(ProgressionAttachments.LEDGER.get(),next);
+        if (next != ledger) {
+            player.setData(ProgressionAttachments.LEDGER.get(),next);
+            io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.committed(player,ledger,next);
+        }
         // Notifications follow committed server-side state; they never issue XP.
-        if(progressNotice!=null)
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(progressNotice.message()),true);
+        if(progressNotice!=null){
+            var message=net.minecraft.network.chat.Component.literal(progressNotice.message());
+            if(!progressNotice.complete())for(var lane:PathRegistry.challengeHuds().getOrDefault(noticePath,List.of())){
+                for(var objective:lane.objectives())if(objective.milestone().equals(progressNotice.milestoneId())&&progressNotice.criterionIndex()<objective.criteria().size()){
+                    var t=objective.criteria().get(progressNotice.criterionIndex());
+                    var action=t.key().isEmpty()?net.minecraft.network.chat.Component.literal(t.text()):net.minecraft.network.chat.Component.translatableWithFallback(t.key(),t.text());
+                    message=net.minecraft.network.chat.Component.literal(progressNotice.title()+" — ").append(action).append(" ("+progressNotice.current()+"/"+progressNotice.total()+")");
+                }
+            }
+            player.displayClientMessage(message,true);
+        }
     }
 
     /**
@@ -474,6 +488,7 @@ public final class ProgressionApi {
     private static boolean publishAward(ServerPlayer player,Ledger prior,Ledger next){
         if(next==prior)return false;
         player.setData(ProgressionAttachments.LEDGER.get(),next);
+        io.github.heatwaveqc.tyr.progression.runtime.MxpGainFeedback.committed(player,prior,next);
         return true;
     }
 
