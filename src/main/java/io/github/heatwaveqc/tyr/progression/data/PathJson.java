@@ -59,6 +59,11 @@ public final class PathJson {
     }
 
     public static Definition.Path read(String pathId, JsonObject source) {
+        return read(pathId, source, EffectHandlers.registry());
+    }
+
+    /** Same parser with an isolated registry for extension contract tests. */
+    public static Definition.Path read(String pathId, JsonObject source, EffectHandlers.Registry handlers) {
         id(pathId);
         if (number(source,"schema",0) != 1) throw new IllegalArgumentException("schema must be 1");
         if (!Set.of("admin","manual","sunset","potion","automatic","food").contains(str(source,"enrollment","admin")))
@@ -178,7 +183,7 @@ public final class PathJson {
             for (JsonElement effect : entries(j,"effects")) {
                 JsonObject f = effect.getAsJsonObject();
                 String type = str(f,"type","");
-                if (!EffectHandlers.known(type))
+                if (!handlers.known(type))
                     throw new IllegalArgumentException("Unregistered effect handler: " + type);
                 String attribute = str(f,"attribute","");
                 String target = str(f,"target","");
@@ -280,10 +285,10 @@ public final class PathJson {
                 }
                 var parsedEffect=new Definition.Effect(type,attribute,operation,target,weapon,damageTag,
                     amount,tier,flag(f,"empty_hand"),flag(f,"unarmored"),params,rankValues);
-                if(rankValues.isEmpty())MechanicalSpec.validate(parsedEffect);
+                if(rankValues.isEmpty())handlers.validate(parsedEffect);
                 else{
                     // Only handlers whose numeric contribution is explicitly rank-scaled opt into this schema.
-                    if(!Set.of("attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
+                    if(!handlers.supportsRankValues(type)&&!Set.of("attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
                         "magnet","heal_on_kill","heal_on_hit","critical_hit","status_on_hit","status_on_hurt",
                         "damage_at_low_health","food_efficiency","vanilla_xp_bonus","crop_bonus","ordinary_drop_bonus",
                         "virtual_fortune","virtual_looting","magic_cost_discount","hunger_efficiency",
@@ -294,7 +299,7 @@ public final class PathJson {
                         if(Math.abs(effective.amountPerRank())>10000||
                             type.equals("damage_multiplier")&&(effective.amountPerRank()<0||effective.amountPerRank()>1))
                             throw new IllegalArgumentException("Unsafe rank value for "+type);
-                        MechanicalSpec.validate(effective);
+                        handlers.validate(effective);
                     }
                 }
                 effects.add(parsedEffect);
