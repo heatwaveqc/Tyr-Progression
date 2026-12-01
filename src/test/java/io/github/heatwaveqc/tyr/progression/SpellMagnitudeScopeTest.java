@@ -53,4 +53,25 @@ class SpellMagnitudeScopeTest {
         assertEquals(11f,2*SpellMagnitudeScope.scale(1,4)+3);
         assertEquals(5f,2*SpellMagnitudeScope.scale(1,1)+3);
     }
+
+    @Test void nativeJetAndSpikeBaseBeforeFlatModifiers(){
+        for(int general=0;general<=10;general++){
+            for(int specialty=0;specialty<=10;specialty++){
+                float factor=1+general*.2f+specialty*.1f;
+                // Both grounded spike variants and delayed jets carry one
+                // scaled base; flat native modifiers remain independent.
+                assertEquals(6*factor+2,SpellMagnitudeScope.scale(6,factor)+2,1e-5f);
+                // Falling spike keeps native distance calculation and capped
+                // reference. Only the marked carrier's magnitude changes.
+                for(int blocks=0;blocks<=40;blocks++){
+                    float nativeFall=Math.min(20,Math.max(0,blocks-1)*3);
+                    assertEquals(nativeFall*factor,SpellMagnitudeScope.scale(nativeFall,factor),1e-5f);
+                    assertEquals(nativeFall,SpellMagnitudeScope.scale(nativeFall,1),0f);
+                }
+            }
+        }
+        // Separate block-state bonus remains unscaled on the collision path.
+        assertEquals(2*4*2+3,2*SpellMagnitudeScope.scale(2,4)+3,0f);
+        assertEquals(2*2+3,2*SpellMagnitudeScope.scale(2,1)+3,0f);
+    }
 }
