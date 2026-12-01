@@ -20,16 +20,17 @@ public final class ObservedTrials {
     private static final class Session{
         final ObservedTrialSpec spec;
         final Object catalog;
+        final String dimension;
         long tick=Long.MIN_VALUE;
         Vec3 previous;
         int duration;
         double distance;
         final Map<UUID,ArrowSample> arrows=new HashMap<>();
-        Session(ObservedTrialSpec spec,Object catalog){this.spec=spec;this.catalog=catalog;}
+        Session(ObservedTrialSpec spec,Object catalog,String dimension){this.spec=spec;this.catalog=catalog;this.dimension=dimension;}
     }
     private static final Map<UUID,Map<Key,Session>> ACTIVE=new HashMap<>();
     private static boolean active(ServerPlayer p,String path,ObservedTrialSpec s){
-        if(!TrainingRewards.eligible(p,path)||!p.serverLevel().dimension().location().toString().equals(s.dimension()))return false;
+        if(!TrainingRewards.eligible(p,path)||!s.matchesDimension(p.serverLevel().dimension().location().toString()))return false;
         var def=PathRegistry.get(path);
         if(def==null||PathRegistry.channel(path)==null)return false;
         var track=ProgressionApi.track(p,path);
@@ -50,9 +51,10 @@ public final class ObservedTrials {
             var key=new Key(row.getKey(),spec.milestone());
             if(!eligible.contains(key))continue;
             long tick=p.serverLevel().getGameTime();
+            String dimension=p.serverLevel().dimension().location().toString();
             var session=sessions.get(key);
-            if(session==null||session.catalog!=catalog||!session.spec.equals(spec)||session.tick!=tick-1){
-                session=new Session(spec,catalog);sessions.put(key,session);
+            if(session==null||session.catalog!=catalog||!session.spec.equals(spec)||!session.dimension.equals(dimension)||session.tick!=tick-1){
+                session=new Session(spec,catalog,dimension);sessions.put(key,session);
             }
             session.tick=tick;
             boolean complete=switch(spec.kind()){

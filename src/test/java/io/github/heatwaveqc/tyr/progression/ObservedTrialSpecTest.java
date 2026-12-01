@@ -25,6 +25,34 @@ class ObservedTrialSpecTest {
         raw.getAsJsonArray("milestones").get(0).getAsJsonObject().remove("observed_trial");
         assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
     }
+    @Test void explicitAnyDimensionIsOptInForFireWalkOnly(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var row=raw.getAsJsonArray("milestones").get(0).getAsJsonObject();
+        var observed=row.getAsJsonObject("observed_trial");
+        var path=TestPaths.read("test:path",raw);
+        var defaultWater=ObservedTrialSpec.parse(raw,path).getFirst();
+        assertTrue(defaultWater.matchesDimension("minecraft:overworld"));
+        assertFalse(defaultWater.matchesDimension("minecraft:the_nether"));
+        observed.addProperty("dimension","*");
+        assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
+        observed.addProperty("kind","fire_walk");
+        observed.remove("ticks");
+        observed.addProperty("distance",10);
+        var any=ObservedTrialSpec.parse(raw,path).getFirst();
+        assertEquals(10.0,any.distance());
+        assertTrue(any.matchesDimension("minecraft:overworld"));
+        assertTrue(any.matchesDimension("minecraft:the_nether"));
+        assertTrue(any.matchesDimension("example:realm"));
+        observed.addProperty("dimension","minecraft:the_nether");
+        var scoped=ObservedTrialSpec.parse(raw,path).getFirst();
+        assertTrue(scoped.matchesDimension("minecraft:the_nether"));
+        assertFalse(scoped.matchesDimension("minecraft:overworld"));
+        observed.remove("dimension");
+        assertFalse(ObservedTrialSpec.parse(raw,path).getFirst().matchesDimension("minecraft:the_nether"));
+        observed.addProperty("dimension","not a valid dimension");
+        assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
+    }
+
     @Test void uniqueSubjectsArePersistentAndCannotPrecount(){
         var raw=JsonParser.parseString(JSON).getAsJsonObject();
         var path=TestPaths.read("test:path",raw);
