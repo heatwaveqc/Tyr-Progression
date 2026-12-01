@@ -10,7 +10,7 @@ class LifecycleStateBoundaryTest {
         return new Definition.Effect(type,"","add_value","","","",0,0,false,false,Map.of());
     }
     private static Definition.Skill skill(String... types){
-        return new Definition.Skill("test:skill",1,1,1,0,List.of(),List.of(),Arrays.stream(types).map(LifecycleStateBoundaryTest::fx).toList(),"",List.of(),List.of());
+        return new Definition.Skill("test:skill",1,1,1,0,List.of(),List.of(),List.of(),"",List.of(),Arrays.stream(types).map(LifecycleStateBoundaryTest::fx).toList());
     }
     @Test void registeredLifecycleHooksOwnPreflightSessionAndNotification(){
         var lifecycle=new ActivationLifecycle<String>();var observed=new ArrayList<String>();
