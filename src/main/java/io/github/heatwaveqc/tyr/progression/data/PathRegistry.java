@@ -71,10 +71,19 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     private record GateKey(String path,String skill,int index) {}
     private static volatile Map<GateKey,ActivationSpec> activations=Map.of();
     private static volatile Map<GateKey,Condition<ServerPlayer>> purchaseGates=Map.of();
+    private static volatile Map<GateKey,RankPurchaseGate> rankPurchaseGates=Map.of();
+    private static volatile Map<String,java.util.List<AdvancementCriterionGrant>> criterionGrants=Map.of();
+    public static Map<String,java.util.List<AdvancementCriterionGrant>> criterionGrants(){return criterionGrants;}
+    public static RankPurchaseGate nextRankPurchaseGate(ServerPlayer p,String path,String skill){
+        int owned=io.github.heatwaveqc.tyr.progression.core.ProgressionApi.track(p,path).skillRank(skill);
+        return rankPurchaseGates.get(new GateKey(path,skill,owned));
+    }
     private static volatile Map<GateKey,PresentationSpec> presentations=Map.of();
     public static boolean purchaseEligible(ServerPlayer p,String path,String skill){
         var gate=purchaseGates.get(new GateKey(path,skill,-1));
-        return skillEligible(p,path,skill)&&gate!=null&&gate.test(p);
+        if(!skillEligible(p,path,skill)||gate==null||!gate.test(p))return false;
+        var rankGate=nextRankPurchaseGate(p,path,skill);
+        return rankGate==null||rankGate.condition().test(p);
     }
     public static PresentationSpec presentation(String path,String skill){
         return presentations.getOrDefault(new GateKey(path,skill,-1),PresentationSpec.empty());
@@ -163,6 +172,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         Map<GateKey,Condition<ServerPlayer>> nextGates=new HashMap<>();
         Map<GateKey,ActivationSpec> nextActivations=new HashMap<>();
         Map<GateKey,Condition<ServerPlayer>> nextPurchase=new HashMap<>();
+        Map<GateKey,RankPurchaseGate> nextRankPurchase=new HashMap<>();
+        Map<String,java.util.List<AdvancementCriterionGrant>> nextCriterionGrants=new HashMap<>();
         Map<GateKey,PresentationSpec> nextPresentation=new HashMap<>();
         Map<String,JsonObject> experience=new HashMap<>();
         String prefix="tyr_progression/experience_systems/";
@@ -252,6 +263,9 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                     String skillId=skill.get("id").getAsString();
                     nextPresentation.put(new GateKey(path.id(),skillId,-1),PresentationSpec.parse(skill));
                     nextPurchase.put(new GateKey(path.id(),skillId,-1),Eligibility.parse(skill.get("purchase_when")));
+                    var rankGates=RankPurchaseGate.read(skill,path.skill(skillId).maxRank());
+                    for(int i=0;i<rankGates.size();i++)
+                        nextRankPurchase.put(new GateKey(path.id(),skillId,i),rankGates.get(i));
                     var activation=ActivationSpec.read(skill);
                     if(activation!=null)nextActivations.put(new GateKey(path.id(),skillId,-1),activation);
                     localGates.put(new GateKey(path.id(),skillId,-1),Eligibility.parse(skill.get("eligibility")));
@@ -267,6 +281,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 if (!permittedForms.isEmpty()) nativePairs.put(path.id(), permittedForms);
                 var physical=TrainingXpSpec.parse(raw,systems);
                 if(physical!=null)newTraining.put(path.id(),physical);
+                var grants=AdvancementCriterionGrant.read(raw);
+                if(!grants.isEmpty())nextCriterionGrants.put(path.id(),grants);
                 rawPaths.put(path.id(),raw);
                 next.put(path.id(),path);
                 modes.put(path.id(),element.getAsJsonObject().has("enrollment") ?
@@ -304,6 +320,8 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
         gates=Map.copyOf(nextGates);
         activations=Map.copyOf(nextActivations);
         purchaseGates=Map.copyOf(nextPurchase);
+        rankPurchaseGates=Map.copyOf(nextRankPurchase);
+        criterionGrants=Map.copyOf(nextCriterionGrants);
         presentations=Map.copyOf(nextPresentation);
         potionTriggers = Map.copyOf(triggers);
         hunterXpPolicies = Map.copyOf(xpPolicies);

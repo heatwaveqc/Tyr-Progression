@@ -34,6 +34,8 @@ class MartialAwarenessTest {
           ]}]}
           """;
         assertDoesNotThrow(()->TestPaths.read("test:path",JsonParser.parseString(raw).getAsJsonObject()));
+        assertDoesNotThrow(()->TestPaths.read("test:path",JsonParser.parseString(raw.replace("\"type\":\"danger_sense\",\"target\":\"#test:hostile\"","\"type\":\"danger_sense\",\"target\":\"*\"")).getAsJsonObject()));
+        assertThrows(IllegalArgumentException.class,()->TestPaths.read("test:path",JsonParser.parseString(raw.replace("\"type\":\"danger_sense\",\"target\":\"#test:hostile\",","\"type\":\"danger_sense\",")).getAsJsonObject()));
         for(String bad:List.of(raw.replace("idle_ticks\":40","idle_ticks\":0"),raw.replace("alert_cooldown_ticks\":100","alert_cooldown_ticks\":0"),
             raw.replace("native_range\":true","native_range\":\"invalid\"")))
             assertThrows(IllegalArgumentException.class,()->TestPaths.read("test:path",JsonParser.parseString(bad).getAsJsonObject()));

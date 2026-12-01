@@ -31,10 +31,7 @@ public abstract class MoreDarknessLightmapMixin {
                 || (client.player.hasEffect(MobEffects.CONDUIT_POWER) && client.player.getWaterVision() > 0)
                 || client.player.hasEffect(MobEffects.BLINDNESS)
                 || client.player.hasEffect(MobEffects.DARKNESS)) return;
-        if (ClientVision.night(client.player)) {
-            cir.setReturnValue(vanilla);
-            return;
-        }
+        // Progression Night Vision is now visible to the native NIGHT_VISION query above.
         int stage = ClientVision.astralStage();
         if (stage != AstralDarknessPolicy.NEWBIE && !client.level.dimensionType().hasSkyLight()) return;
         if (stage == AstralDarknessPolicy.REGULAR) return;

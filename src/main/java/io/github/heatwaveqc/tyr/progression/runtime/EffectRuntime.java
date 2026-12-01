@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import io.github.heatwaveqc.tyr.progression.foundation.HealthModifierPolicy;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,6 +27,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.DamageMultiplierPolicy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -75,9 +78,7 @@ public final class EffectRuntime {
         if ("true".equals(effect.params().get("requires_sprinting")) && !p.isSprinting()) return false;
         if ("true".equals(effect.params().get("requires_not_sneaking")) && p.isCrouching()) return false;
         if (effect.emptyHand() && !p.getMainHandItem().isEmpty()) return false;
-        if (effect.unarmored()) {
-            for (ItemStack worn : p.getArmorSlots()) if (!worn.isEmpty()) return false;
-        }
+        if (effect.unarmored() && !ClothingApi.isUnarmored(p)) return false;
         return true;
     }
     private static ResourceLocation modifierId(Active active) {
@@ -90,9 +91,10 @@ public final class EffectRuntime {
         return AttributeModifier.Operation.valueOf(id.toUpperCase(Locale.ROOT));
     }
 
-    /** Reconcile transient modifiers so changing armor, trees, logout and /reload cannot strand buffs. */
+    /** Reconcile skill-owned modifiers; max-health bonuses must survive vanilla health deserialization. */
     public static void reconcile(ServerPlayer player) {
         Map<ResourceLocation,String> desired = new HashMap<>();
+        Map<ResourceLocation,AttributeModifier> desiredHealth = new HashMap<>();
         for (Active active : active(player)) {
             Definition.Effect effect = active.effect();
             if (!effect.type().equals("attribute")) continue;
@@ -106,6 +108,16 @@ public final class EffectRuntime {
                 amount=io.github.heatwaveqc.tyr.progression.foundation.AttributeCap.suppressBonuses(amount,
                     io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.number(effect.params(),"max_contribution",0,0,1000000));
             AttributeModifier.Operation op = operation(effect.operation());
+            if (attr.equals(Attributes.MAX_HEALTH)) {
+                // Only this attribute needs early vanilla save/load persistence.
+                // The saved modifier is still conditional on the authoritative active skill.
+                if (amount != 0) {
+                    ResourceLocation healthId = ResourceLocation.fromNamespaceAndPath(
+                        "tyr_progression",HealthModifierPolicy.path(active.id()));
+                    desiredHealth.put(healthId,new AttributeModifier(healthId,amount,op));
+                }
+                continue;
+            }
             AttributeModifier old = instance.getModifier(id);
             if (old != null && (old.amount() != amount || old.operation() != op)) {
                 instance.removeModifier(id);
@@ -124,9 +136,47 @@ public final class EffectRuntime {
             }
         });
         previousAttributes.put(player.getUUID(),desired);
+        reconcileHealth(player,desiredHealth);
+    }
+
+    /**
+     * Recover owned modifiers from the attribute itself, not a session cache.
+     * Update only our reserved family, never other mods' modifiers or the base.
+     * Preserve absolute HP across a recalculation, capped at the final maximum.
+     */
+    private static void reconcileHealth(ServerPlayer player,Map<ResourceLocation,AttributeModifier> desired) {
+        AttributeInstance instance = player.getAttribute(Attributes.MAX_HEALTH);
+        if (instance == null) return;
+        float before = player.getHealth();
+        boolean changed = false;
+        for (AttributeModifier old : List.copyOf(instance.getModifiers())) {
+            ResourceLocation id = old.id();
+            if (HealthModifierPolicy.owns(id.getNamespace(),id.getPath()) && !desired.containsKey(id)) {
+                instance.removeModifier(id);
+                changed = true;
+            }
+        }
+        for (AttributeModifier modifier : desired.values()) {
+            AttributeModifier old = instance.getModifier(modifier.id());
+            if (old == null || old.amount() != modifier.amount() || old.operation() != modifier.operation()) {
+                instance.addOrReplacePermanentModifier(modifier);
+                changed = true;
+            }
+        }
+        if (changed && before > 0 && player.isAlive()) {
+            float target = HealthModifierPolicy.clamp(before,player.getMaxHealth());
+            if (player.getHealth() != target) player.setHealth(target);
+        }
+    }
+
+    public static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) reconcile(player);
     }
 
     public static void logout(ServerPlayer player) {
+        // Capture the current eligibility/rank even if the periodic refresh has
+        // not run yet. The health family stays in the vanilla attribute save.
+        reconcile(player);
         Map<ResourceLocation,String> previous = previousAttributes.remove(player.getUUID());
         if (previous == null) return;
         previous.forEach((id,name) -> {
@@ -134,6 +184,27 @@ public final class EffectRuntime {
             AttributeInstance instance = holder == null ? null : player.getAttribute(holder);
             if (instance != null) instance.removeModifier(id);
         });
+    }
+
+    private static boolean matchesDamageMultiplier(Definition.Effect fx,DamageSource source) {
+        return fx.type().equals("damage_multiplier") && sourceMatches(fx.damageTag(),source)
+            && (fx.selector().isEmpty() || fx.selector().equals("*")
+                || source.getEntity() instanceof LivingEntity attacker && Selectors.entity(fx.selector(),attacker));
+    }
+
+    /** HIGHEST priority: reject genuine immunity before ordinary hurt observers.
+     * Do not cancel arbitrary zero-valued events or alter physical landing.
+     */
+    public static void cancelImmuneDamage(LivingIncomingDamageEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer defender)) return;
+        for (Active a : active(defender)) {
+            Definition.Effect fx = a.effect();
+            if (matchesDamageMultiplier(fx,event.getSource())
+                && DamageMultiplierPolicy.immune(DamageMultiplierPolicy.factor(fx.amountPerRank(),a.rank()))) {
+                event.setCanceled(true);
+                return;
+            }
+        }
     }
 
     public static void incoming(LivingIncomingDamageEvent event) {
@@ -195,10 +266,15 @@ public final class EffectRuntime {
             double multiplier = 1;
             for (Active a : active(defender)) {
                 Definition.Effect fx = a.effect();
-                if (fx.type().equals("damage_multiplier") && sourceMatches(fx.damageTag(),event.getSource()) &&
-                    (fx.selector().isEmpty()||fx.selector().equals("*")||event.getSource().getEntity() instanceof LivingEntity attacker&&Selectors.entity(fx.selector(),attacker))) {
-                    multiplier *= Math.max(0,1.0 - fx.amountPerRank() * a.rank());
+                if (matchesDamageMultiplier(fx,event.getSource())) {
+                    multiplier *= DamageMultiplierPolicy.factor(fx.amountPerRank(),a.rank());
                 }
+            }
+            // Recheck at the original handler in case a condition changed
+            // during event dispatch; preserve the existing partial math.
+            if (DamageMultiplierPolicy.immune(multiplier)) {
+                event.setCanceled(true);
+                return;
             }
             if (multiplier != 1) event.setAmount((float) Math.max(0,event.getAmount() * multiplier));
         }

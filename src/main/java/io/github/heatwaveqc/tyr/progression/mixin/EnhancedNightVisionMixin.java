@@ -18,7 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Only the NIGHT_VISION lightmap check is overridden; unrelated effects retain vanilla semantics. */
+/** The native effect bridge exposes the shared projection to other mods; this JDT hook fixes its lightmap scale. */
 @Mixin(LightTexture.class)
 public abstract class EnhancedNightVisionMixin {
     @WrapOperation(method="updateLightTexture",at=@At(value="INVOKE",
@@ -28,7 +28,7 @@ public abstract class EnhancedNightVisionMixin {
         return VisionMath.hasNightVision(vanilla,MobEffects.NIGHT_VISION.equals(effect)&&ClientVision.night(player));
     }
     @WrapOperation(method="updateLightTexture",at=@At(value="INVOKE",
-        target="Lnet/minecraft/client/renderer/GameRenderer;getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"),require=0)
+        target="Lnet/minecraft/client/renderer/GameRenderer;getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"),require=1)
     private float tmm$nightScale(LivingEntity entity,float partial,Operation<Float> original){
         // Vanilla getNightVisionScale assumes a real potion instance. Do not call it when emulating the effect.
         if(ClientVision.night(entity))return VisionMath.nightVisionScale(0,true);

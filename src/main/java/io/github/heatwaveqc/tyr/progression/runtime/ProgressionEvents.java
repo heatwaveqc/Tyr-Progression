@@ -75,14 +75,17 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::jump);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::advancement);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,HeightFallTrial::protectLanding);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,EffectRuntime::cancelImmuneDamage);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::incoming);
         NeoForge.EVENT_BUS.addListener(MechanicalEffects::postDamage);
         NeoForge.EVENT_BUS.addListener(ObservedTrials::hit);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,ObservedTrials::lightning);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::breakSpeed);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::harvest);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::preTick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::login);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,EffectRuntime::login);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::logout);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::respawn);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::dimension);
@@ -205,8 +208,10 @@ public final class ProgressionEvents {
               if (!event.isCanceled()) EffectHandlers.projectileImpact(defender,event); }
     }
     private static void equipmentChange(LivingEquipmentChangeEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player)
+        if (event.getEntity() instanceof ServerPlayer player) {
             EffectHandlers.equipmentChange(player,event);
+            io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.reconcile(player);
+        }
     }
     private static void targetChange(LivingChangeTargetEvent event) {
         if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer player)
@@ -276,6 +281,7 @@ public final class ProgressionEvents {
             EffectHandlers.tick(player);
             MechanicalEffects.tick(player);
             MiningUtilities.tick(player);
+            io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.reconcile(player);
             VerifiedMiningXp.tick(player);
             VerifiedSprintingXp.tick(player);
             VillagerAttraction.tick(player);
@@ -307,7 +313,7 @@ public final class ProgressionEvents {
             TreeChopXpBridge.forget(player);
             AbilityNetwork.forget(player);
             ProgressionMenuNetwork.forget(player);
-            SkillActivation.stopAll(player);
+            SkillActivation.onRespawn(player);
             EffectRuntime.reconcile(player);
             MutationPowers.reconcile(player);
             VirtualElytra.reconcile(player,true);
@@ -340,6 +346,7 @@ public final class ProgressionEvents {
     }
     private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.clear(player);
             EffectRuntime.logout(player);
             MutationPowers.forget(player);
             PassivePowers.forget(player);

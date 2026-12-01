@@ -250,7 +250,7 @@
         {
           "type": "damage_bonus",
           "target": "*",
-          "weapon": "minecraft:bow",
+          "weapon": "#tyr_progression:bows",
           "per_rank": 0.5,
           "params": {
             "delivery": "arrow"
@@ -268,7 +268,7 @@
         {
           "type": "damage_bonus",
           "target": "*",
-          "weapon": "minecraft:crossbow",
+          "weapon": "#tyr_progression:crossbows",
           "per_rank": 0.5,
           "params": {
             "delivery": "arrow"
@@ -285,7 +285,7 @@
       "effects": [
         {
           "type": "fast_hands",
-          "weapon": "minecraft:bow",
+          "weapon": "#tyr_progression:bows",
           "per_rank": 0.2
         }
       ]
@@ -299,7 +299,7 @@
       "effects": [
         {
           "type": "fast_hands",
-          "weapon": "minecraft:crossbow",
+          "weapon": "#tyr_progression:crossbows",
           "per_rank": 0.2
         }
       ]

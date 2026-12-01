@@ -12,6 +12,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,7 +37,7 @@ public final class TreeChopXpBridge {
     private TreeChopXpBridge() {}
 
     private record OriginalLog(BlockPos pos, BlockState state,double hardness) {}
-    private record Pending(BlockPos clicked, String dimension, long tick, List<OriginalLog> logs) {}
+    private record Pending(BlockPos clicked, String dimension, long tick, List<OriginalLog> logs,BigDecimal multiplier) {}
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
     public static void register() {
@@ -101,7 +102,7 @@ public final class TreeChopXpBridge {
                 PENDING.put(player.getUUID(), new Pending(
                         ((BlockPos) invoke(event, "getChoppedBlockPos")).immutable(),
                         level.dimension().location().toString(),
-                        level.getGameTime(), List.copyOf(logs)));
+                        level.getGameTime(), List.copyOf(logs),TrainingRewards.physicalMultiplier(player)));
             }
         } catch (ReflectiveOperationException | RuntimeException failure) {
             ProgressionMod.LOGGER.warn("Unable to capture TreeChop pre-fell log positions", failure);
@@ -132,7 +133,7 @@ public final class TreeChopXpBridge {
                         pos.asLong(), pending.tick())) continue;
                 ProgressionApi.record(player, Selectors.blockBreak(original.state()));
                 ProgressionApi.record(player, Selectors.barehandBlockBreak(original.state()));
-                TrainingRewards.mining(player,original.hardness());
+                TrainingRewards.mining(player,original.hardness(),pending.multiplier());
                 credited++;
             }
             if (credited > 0) ProgressionMod.LOGGER.debug(
