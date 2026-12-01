@@ -57,6 +57,7 @@ public final class EffectRuntime {
                     int rank=io.github.heatwaveqc.tyr.progression.core.ProgressionMath.effectRank(path,track,skill,configured);
                     if(rank<1)continue;
                     Definition.Effect effect = configured.atRank(rank);
+                    if(!EquipmentExclusion.TYPE.equals(effect.type())&&EquipmentExclusion.conflicts(player,skill))continue;
                     if(PathRegistry.activation(path.id(),skill.id())!=null&&
                         !"true".equals(effect.params().get("passive"))&&!SkillActivation.active(player,path.id(),skill.id()))continue;
                     if (PathRegistry.effectEligible(player,path.id(),skill.id(),n) && eligible(player,effect,track)) {
