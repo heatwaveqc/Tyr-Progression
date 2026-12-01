@@ -95,7 +95,9 @@ public final class EffectRuntime {
     public static void reconcile(ServerPlayer player) {
         Map<ResourceLocation,String> desired = new HashMap<>();
         Map<ResourceLocation,AttributeModifier> desiredHealth = new HashMap<>();
-        for (Active active : active(player)) {
+        List<Active> current = active(player);
+        io.github.heatwaveqc.tyr.progression.runtime.curios.CurioSlotRuntime.reconcile(player,current);
+        for (Active active : current) {
             Definition.Effect effect = active.effect();
             if (!effect.type().equals("attribute")) continue;
             Holder<Attribute> attr = attribute(effect.attribute());

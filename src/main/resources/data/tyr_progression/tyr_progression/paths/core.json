@@ -2,7 +2,20 @@
   "schema": 1,
   "enrollment": "automatic",
   "xp_channel": "tyr_progression:mxp",
-  "milestones": [],
+  "milestones": [
+    {
+      "id": "tyr_progression:first_spellbook",
+      "criteria": [
+        {
+          "event": "advancement",
+          "target": "tyr_progression:first_spellbook",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    }
+  ],
   "skills": [
     {
       "id": "tyr_progression:tmm_magic_reservoir_1",
@@ -229,6 +242,31 @@
             0.792,
             0.99
           ]
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:expanded_library",
+      "title": "Expanded Library",
+      "description": "Learn to carry one additional equipped spellbook per rank. Your first spellbook slot is unlocked through acquisition.",
+      "lane": "Universal Magic",
+      "max_rank": 2,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "requires_milestones": [
+        "tyr_progression:first_spellbook"
+      ],
+      "effects": [
+        {
+          "type": "curio_slot_capacity",
+          "per_rank": 1,
+          "params": {
+            "slot": "spellbook"
+          }
         }
       ]
     }

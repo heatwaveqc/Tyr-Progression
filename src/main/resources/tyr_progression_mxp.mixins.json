@@ -121,9 +121,14 @@
     "ArsBreakMiningMixin",
     "ArsFellMiningMixin",
     "ArsFellRemovalMixin",
-    "SpectralHammerMiningMixin"
+    "SpectralHammerMiningMixin",
+    "IronMultiSpellbookMixin",
+    "IronZeroSlotMixin"
   ],
   "injectors": {
     "defaultRequire": 0
-  }
+  },
+  "client": [
+    "IronSpellbookTooltipMixin"
+  ]
 }
