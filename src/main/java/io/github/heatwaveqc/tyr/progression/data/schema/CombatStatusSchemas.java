@@ -12,6 +12,11 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class CombatStatusSchemas {
     private CombatStatusSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(true,false,CapabilityContext.FORM_MELEE,fx->{
+            bounded(fx.amountPerRank(),0,1000);
+            if(!fx.damageTag().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||!fx.attribute().isEmpty()||fx.params().containsKey("trial_milestone"))
+                throw new IllegalArgumentException("Scoped armor pierce requires explicit source ID/tag");
+        },"scoped_armor_pierce");
         catalog.add(false,false,fx->{
             bounded(fx.amountPerRank(),0,1);
             if(!fx.damageTag().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+"))

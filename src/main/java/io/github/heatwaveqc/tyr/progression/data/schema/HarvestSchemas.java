@@ -12,6 +12,13 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class HarvestSchemas {
     private HarvestSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(true,false,CapabilityContext.FORM_MINING,fx->{
+            bounded(fx.amountPerRank(),0,1000);
+            if(!fx.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||!fx.attribute().isEmpty()||!fx.damageTag().isEmpty()||fx.params().containsKey("trial_milestone"))
+                throw new IllegalArgumentException("Flat mining speed requires explicit block ID/tag and no trial selector");
+            if(fx.params().containsKey("native_mining")&&!fx.params().get("native_mining").equals("dragon_claw"))
+                throw new IllegalArgumentException("Flat native mining currently requires the Dragon claw context");
+        },"break_speed_flat");
         catalog.add(false,false,fx->{
             bounded(fx.amountPerRank(),0,0);
             if(!fx.attribute().isEmpty()||!fx.weapon().isEmpty()||!fx.damageTag().isEmpty()||fx.params().containsKey("trial_milestone")||

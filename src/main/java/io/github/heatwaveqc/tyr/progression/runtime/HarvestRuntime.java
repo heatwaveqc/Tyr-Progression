@@ -13,7 +13,18 @@ public final class HarvestRuntime {
         if(!(event.getEntity() instanceof ServerPlayer p))return;
         var settlement=new EquipmentPolicy.MiningSettlement();
         EffectHandlers.dispatch(p,EffectHandlers.MINING_SPEED,(h,e,r)->settlement.contribute(h.miningBonus(p,event,e,r)));
-        if(settlement.changes())event.setNewSpeed(settlement.speed(event.getNewSpeed()));
+        double flat=0;
+        if(!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p))
+            for(var a:ActiveEffects.type(p,"break_speed_flat")){
+                var fx=a.effect();
+                if(Selectors.block(fx.selector(),event.getState())&&io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.mining(p,event.getState(),fx))
+                    flat+=fx.amountPerRank()*a.rank();
+            }
+        if(settlement.changes()||flat>0){
+            double speed=settlement.speed(event.getNewSpeed());
+            if(flat>0&&speed>0)speed=io.github.heatwaveqc.tyr.progression.foundation.NativeSpecialtyMath.speed(speed,1,flat);
+            event.setNewSpeed((float)speed);
+        }
     }
     public static void harvest(PlayerEvent.HarvestCheck event){
         if(!(event.getEntity() instanceof ServerPlayer p))return;

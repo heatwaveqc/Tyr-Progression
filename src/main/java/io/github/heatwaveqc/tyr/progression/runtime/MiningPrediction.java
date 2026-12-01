@@ -25,6 +25,11 @@ public final class MiningPrediction {
                         if(!fx.params().containsKey("native_mining"))
                             rules.add(new Rule("speed",fx.selector(),"",fx.amountPerRank()*a.rank(),fx.emptyHand(),fx.unarmored()));
                     }
+                    case "break_speed_flat" -> {
+                        String mode=fx.params().getOrDefault("native_mining","");
+                        if(mode.isEmpty()||mode.equals("dragon_claw"))
+                            rules.add(new Rule("flat",fx.selector(),mode,fx.amountPerRank()*a.rank(),fx.emptyHand(),fx.unarmored()));
+                    }
                     case "native_harvest" -> {
                         if(ToolForms.usable(player))rules.add(new Rule("native",fx.selector(),fx.params().get("tool"),0,true,fx.unarmored()));
                     }
@@ -47,7 +52,18 @@ public final class MiningPrediction {
         List<Rule> rules=ClientPowerSnapshot.mining(player);
         double scale=MiningPredictionRules.scale(rules,s->Selectors.block(s,event.getState()),
             player.getMainHandItem().isEmpty(),unarmored(player));
-        if(scale!=1)event.setNewSpeed((float)Math.min(100000,Math.max(0,event.getNewSpeed()*scale)));
+        double flat=0;
+        for(var rule:rules){
+            if(!rule.kind().equals("flat")||!rule.eligible(player.getMainHandItem().isEmpty(),unarmored(player))||
+                !Selectors.block(rule.selector(),event.getState()))continue;
+            if(rule.tool().isEmpty()||io.github.heatwaveqc.tyr.progression.runtime.forms.DragonAttackContext.legalClawMining(player,event.getState()))
+                flat+=rule.amount();
+        }
+        if(scale!=1||flat>0){
+            double speed=Math.min(100000,Math.max(0,event.getNewSpeed()*scale));
+            if(flat>0&&speed>0)speed=io.github.heatwaveqc.tyr.progression.foundation.NativeSpecialtyMath.speed(speed,1,flat);
+            event.setNewSpeed((float)speed);
+        }
     }
     public static boolean correctTool(Player player,BlockState state){
         if(!player.level().isClientSide())return false;
