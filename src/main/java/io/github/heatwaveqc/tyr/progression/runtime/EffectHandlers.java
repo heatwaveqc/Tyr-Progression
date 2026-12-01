@@ -53,6 +53,10 @@ public final class EffectHandlers {
     static final String DEFENSIVE_DAMAGE="mechanical_defensive_damage";
     static final String REGENERATION="mechanical_regeneration";
     static final String OFFENSIVE_DAMAGE="mechanical_offensive_damage";
+    static final String POST_THRESHOLD="mechanical_post_threshold";
+    static final String POST_HURT="mechanical_post_hurt";
+    static final String POST_HIT="mechanical_post_hit";
+    static final String POST_KILL="mechanical_post_kill";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
@@ -63,7 +67,10 @@ public final class EffectHandlers {
         /** One contribution to the late offensive settlement, after shared matching. */
         default double offensiveMultiplier(ServerPlayer player,LivingIncomingDamageEvent event,String occurrence,int rank){return 1;}
         /** Positive, matched native post-damage receipt. */
-        default void creditOffensiveHit(ServerPlayer player,net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event,String occurrence,int rank){}
+        default void postHit(ServerPlayer player,net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event,String occurrence,int rank){}
+        default void postThreshold(ServerPlayer player,net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event,String occurrence,int rank){}
+        default void postHurt(ServerPlayer player,net.minecraft.world.entity.LivingEntity attacker,net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event,String occurrence,int rank){}
+        default void postKill(ServerPlayer player,LivingDeathEvent event,String occurrence,int rank){}
         default boolean invoke(ServerPlayer player,Definition.Effect effect,int rank){return false;}
         default void contributeDetection(ServerPlayer player,LivingChangeTargetEvent event,
             io.github.heatwaveqc.tyr.progression.foundation.DetectionPolicy.Contributions c,int rank){}

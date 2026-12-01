@@ -35,7 +35,7 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             paths=Map.copyOf(paths);
             java.util.Objects.requireNonNull(capabilities);
             // Build from the exact published path iteration order, not the mutable candidate.
-            effectIndex=EffectIndex.build(paths,capabilities::routeOfType);
+            effectIndex=EffectIndex.buildMulti(paths,capabilities::routesOfType);
         }
         static Snapshot empty(){return new Snapshot(Map.of(),CapabilityRegistry.Compiled.empty());}
     }

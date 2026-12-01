@@ -7,9 +7,9 @@ import java.util.Set;
 /** Strict, pure schema for shared mechanical effects. No registry or client classes here. */
 public final class MechanicalSpec {
     private MechanicalSpec(){}
-    public static final Set<String> TYPES=Set.of("permanent_buff","tame","charm","magnet","status_pulse","status_on_hit","status_on_hurt","heal_on_kill",
-        "heal_on_hit","enhanced_night_vision","otherworld_sight","otherworld_harvest","personal_elixir","lava_vision","food_efficiency","vanilla_xp_bonus","status_immunity",
-        "crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","lethal_rescue","experience_gain_bonus","xp_growth_reduction","counter_attack","breeding_cooldown","baby_growth","bonemeal_growth","health_threshold_status","quarry_mark","area_pull","landing_shockwave","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","direct_dodge","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
+    public static final Set<String> TYPES=Set.of("permanent_buff","tame","charm","magnet","status_pulse",
+        "enhanced_night_vision","otherworld_sight","otherworld_harvest","personal_elixir","lava_vision","food_efficiency","vanilla_xp_bonus","status_immunity",
+        "crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","lethal_rescue","experience_gain_bonus","xp_growth_reduction","breeding_cooldown","baby_growth","bonemeal_growth","quarry_mark","area_pull","landing_shockwave","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","direct_dodge","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
     public static boolean known(String type){return TYPES.contains(type);}
     public static double number(Map<String,String> p,String key,double fallback,double min,double max){
         double n=Double.parseDouble(p.getOrDefault(key,Double.toString(fallback)));
@@ -39,7 +39,7 @@ public final class MechanicalSpec {
         var p=fx.params();double a=fx.amountPerRank();String type=fx.type();
         if(type.equals("attribute")&&p.containsKey("max_contribution"))number(p,"max_contribution",0,0,1000000);
         if(!known(type))return;
-        if(!fx.weapon().isEmpty()&&!Set.of("status_on_hit","heal_on_hit","heal_on_kill","ordinary_drop_bonus","crop_bonus","virtual_fortune","virtual_looting","held_harvest_tier","vein_mining","radial_mining","ammo_conservation").contains(type))
+        if(!fx.weapon().isEmpty()&&!Set.of("ordinary_drop_bonus","crop_bonus","virtual_fortune","virtual_looting","held_harvest_tier","vein_mining","radial_mining","ammo_conservation").contains(type))
             throw new IllegalArgumentException("Weapon selector not supported for "+type);
         switch(type){
             case "permanent_buff" -> PermanentBuffSpec.validate(fx);
@@ -129,7 +129,6 @@ public final class MechanicalSpec {
             }
             case "breeding_cooldown","baby_growth" -> {bounded(a,0,4); scoped(fx);}
             case "bonemeal_growth" -> {bounded(a,0,1); scoped(fx); integer(p,"extra_stages",1,1,3);}
-            case "health_threshold_status" -> {status(p);bounded(a,0,1);number(p,"threshold",0.3,0.01,0.99);proc(p);}
             case "quarry_mark" -> {bounded(a,0,32);scoped(fx);integer(p,"interval_ticks",20,10,200);integer(p,"duration_ticks",80,1,1200);number(p,"min_look_cosine",0.985,0.5,1);}
             case "area_pull","landing_shockwave" -> {bounded(a,0,2);scoped(fx);number(p,"radius",4,0.5,16);integer(p,"max_targets",8,1,16);integer(p,"interval_ticks",20,10,200);number(p,"min_fall_distance",3,1,64);proc(p);}
             case "attack_idle_resistance" -> {bounded(a,0,4);integer(p,"idle_ticks",40,1,1200);integer(p,"amplifier",0,0,3);}
@@ -159,10 +158,6 @@ public final class MechanicalSpec {
                     throw new IllegalArgumentException("Beneficial effect duration needs wildcard or exact effect ID");
             }
             case "virtual_unbreaking" -> {bounded(a,0,32);scoped(fx);if(!Set.of("mainhand","offhand","armor","equipped").contains(p.getOrDefault("slot","equipped")))throw new IllegalArgumentException("Invalid wear slot");integer(p,"max_total",32,1,64);}
-            case "counter_attack" -> {
-                bounded(a,0,20);proc(p);integer(p,"cooldown_ticks",40,1,72000);
-                number(p,"max_damage",20,0.01,100);
-            }
             case "lethal_rescue" -> {bounded(a,.000001,1);integer(p,"cooldown_ticks",1200,20,72000);}
             case "status_immunity" -> {
                 if(!p.getOrDefault("effect","").matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
@@ -210,19 +205,6 @@ public final class MechanicalSpec {
                 if(!Set.of("self","hostile","allied","quarry").contains(p.getOrDefault("scope","self")))
                     throw new IllegalArgumentException("Invalid pulse scope");
                 // Leased self/ally effects expire naturally. No arbitrary PvP or instant effect farming.
-            }
-            case "status_on_hit" -> {status(p);bounded(a,0,1);proc(p);}
-            case "status_on_hurt" -> {
-                status(p);bounded(a,0,1);proc(p);
-                if(!Set.of("self","attacker").contains(p.getOrDefault("recipient","self")))
-                    throw new IllegalArgumentException("Invalid reactive status recipient");
-            }
-            case "heal_on_kill","heal_on_hit" -> {
-                bounded(a,0,p.getOrDefault("basis","").equals("flat")?100:1);proc(p);number(p,"max_heal",20,0.01,100);
-                if(!Set.of("flat","target_health","damage").contains(p.getOrDefault("basis",type.equals("heal_on_kill")?"target_health":"damage")))
-                    throw new IllegalArgumentException("Invalid healing basis");
-                if(type.equals("heal_on_kill")&&p.getOrDefault("basis","target_health").equals("damage"))
-                    throw new IllegalArgumentException("Kill event has no final damage amount");
             }
             case "enhanced_night_vision" -> {bounded(a,0,1);bool(p,"default_enabled",true);}
             case "lava_vision" -> {bounded(a,0.1,128);bool(p,"default_enabled",true);}

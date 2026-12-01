@@ -42,8 +42,8 @@ public final class CapabilityRegistry<H> {
     public enum Multiplicity { EACH, FIRST_PER_TYPE }
 
     private record Entry<H>(Function<Definition.Effect,H> bind, boolean rankValues,
-                            String route, Multiplicity multiplicity) {}
-    private record Binding<H>(H handler,String route,Multiplicity multiplicity) {}
+                            Set<String> routes, Multiplicity multiplicity) {}
+    private record Binding<H>(H handler,Set<String> routes,Multiplicity multiplicity) {}
 
     private final Predicate<String> legacyKnown;
     private final Consumer<Definition.Effect> commonValidation;
@@ -56,27 +56,30 @@ public final class CapabilityRegistry<H> {
 
     public void register(String id,H handler) {
         Objects.requireNonNull(handler,"handler");
-        insert(id,new Entry<>(effect -> handler,false,DEFAULT_ROUTE,Multiplicity.EACH),false);
+        insert(id,new Entry<>(effect -> handler,false,Set.of(DEFAULT_ROUTE),Multiplicity.EACH),false);
     }
 
     public <C> void registerCapability(String id,Capability<C,H> capability) {
-        registerTyped(id,capability,DEFAULT_ROUTE,Multiplicity.EACH,false);
+        registerTyped(id,capability,Set.of(DEFAULT_ROUTE),Multiplicity.EACH,false);
     }
 
     /** Engine-owned historical IDs only; existing legacy reservations remain protected. */
-    public <C> void registerBuiltin(String id,Capability<C,H> capability,String route,Multiplicity multiplicity) {
-        registerTyped(id,capability,route,multiplicity,true);
+    public <C> void registerBuiltin(String id,Capability<C,H> capability,String route,Multiplicity multiplicity,String... additionalRoutes) {
+        var routes=new HashSet<String>();
+        routes.add(route);
+        for(String other:additionalRoutes)if(!routes.add(other))throw new IllegalArgumentException("Duplicate dispatch route");
+        if(routes.stream().anyMatch(value->value==null||value.isBlank()))throw new IllegalArgumentException("Missing dispatch route");
+        registerTyped(id,capability,Set.copyOf(routes),multiplicity,true);
     }
 
-    private <C> void registerTyped(String id,Capability<C,H> capability,String route,
+    private <C> void registerTyped(String id,Capability<C,H> capability,Set<String> routes,
                                   Multiplicity multiplicity,boolean builtin) {
         Objects.requireNonNull(capability,"capability");
-        if(route==null||route.isBlank())throw new IllegalArgumentException("Missing dispatch route");
         Objects.requireNonNull(multiplicity,"multiplicity");
         insert(id,new Entry<>(effect -> {
             C configuration=Objects.requireNonNull(capability.decode(effect),"capability configuration");
             return Objects.requireNonNull(capability.bind(configuration),"bound capability handler");
-        },capability.supportsRankValues(),route,multiplicity),builtin);
+        },capability.supportsRankValues(),routes,multiplicity),builtin);
     }
 
     private void insert(String id,Entry<H> entry,boolean builtin) {
@@ -131,7 +134,7 @@ public final class CapabilityRegistry<H> {
             commonValidation.accept(effect);
             Entry<H> entry=entries.get(effect.type());
             if(entry!=null)bound.computeIfAbsent(effect,key ->
-                new Binding<>(entry.bind().apply(key),entry.route(),entry.multiplicity()));
+                new Binding<>(entry.bind().apply(key),entry.routes(),entry.multiplicity()));
         }
 
         public Compiled<H> finish() {
@@ -144,14 +147,18 @@ public final class CapabilityRegistry<H> {
     /** Bounded by the accepted configured effects and effective rank values. */
     public static final class Compiled<H> {
         private final Map<Definition.Effect,Binding<H>> bound;
-        private final Map<String,String> routesByType;
+        private final Map<String,Set<String>> routesByType;
         private final Set<String> routes;
         private Compiled(Map<Definition.Effect,Binding<H>> bound) {
             this.bound=bound;
-            var byType=new HashMap<String,String>();
-            bound.forEach((effect,binding)->byType.put(effect.type(),binding.route()));
+            var byType=new HashMap<String,Set<String>>();
+            var all=new HashSet<String>();
+            bound.forEach((effect,binding)->{
+                byType.put(effect.type(),binding.routes());
+                all.addAll(binding.routes());
+            });
             routesByType=Map.copyOf(byType);
-            routes=Set.copyOf(byType.values());
+            routes=Set.copyOf(all);
         }
 
         public static <H> Compiled<H> empty() { return new Compiled<>(Map.of()); }
@@ -159,7 +166,9 @@ public final class CapabilityRegistry<H> {
         public int size() { return bound.size(); }
         public boolean hasRoute(String route) { return routes.contains(route); }
         /** Reload-only structural lookup; live rank and eligibility are never indexed. */
-        public String routeOfType(String type){return routesByType.get(type);}
+        public Set<String> routesOfType(String type){return routesByType.getOrDefault(type,Set.of());}
+        /** Single-route compatibility query; multi-route consumers must use routesOfType. */
+        public String routeOfType(String type){var found=routesOfType(type);return found.size()==1?found.iterator().next():null;}
 
         /** No decode, bind, lazy insertion or registration lookup during execution. */
         public void dispatch(Iterable<? extends RankedEffect> activeEffects,Invoker<H> call) {
@@ -177,7 +186,7 @@ public final class CapabilityRegistry<H> {
             for(A active:activeEffects) {
                 if(active.rank()<1)continue;
                 Binding<H> binding=bound.get(active.effect());
-                if(binding==null||!binding.route().equals(route))continue;
+                if(binding==null||!binding.routes().contains(route))continue;
                 if(binding.multiplicity()==Multiplicity.FIRST_PER_TYPE) {
                     if(seen==null)seen=new HashSet<>();
                     if(!seen.add(active.effect().type()))continue;

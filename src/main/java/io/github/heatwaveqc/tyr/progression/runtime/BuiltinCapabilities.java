@@ -12,6 +12,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.BlindnessOrdeal
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactionCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.DefensiveCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.OffensiveCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactiveCapabilities;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -73,6 +74,18 @@ final class BuiltinCapabilities {
         registry.registerBuiltin("backstab",new OffensiveCapabilities.Backstab(),
             EffectHandlers.OFFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("hit_streak",new OffensiveCapabilities.HitStreak(),
-            EffectHandlers.OFFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
+            EffectHandlers.OFFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH,EffectHandlers.POST_HIT);
+        registry.registerBuiltin("status_on_hit",new ReactiveCapabilities.StatusHit(),
+            EffectHandlers.POST_HIT,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("heal_on_hit",new ReactiveCapabilities.HealHit(),
+            EffectHandlers.POST_HIT,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("status_on_hurt",new ReactiveCapabilities.StatusHurt(),
+            EffectHandlers.POST_HURT,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("counter_attack",new ReactiveCapabilities.Counter(),
+            EffectHandlers.POST_HURT,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("health_threshold_status",new ReactiveCapabilities.Threshold(),
+            EffectHandlers.POST_THRESHOLD,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("heal_on_kill",new ReactiveCapabilities.HealKill(),
+            EffectHandlers.POST_KILL,CapabilityRegistry.Multiplicity.EACH);
     }
 }

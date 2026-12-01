@@ -34,14 +34,14 @@ public final class MechanicalEffects {
     /** Claim/provider bridges can veto attraction; vanilla reservation is always honored. */
     public static void registerMagnetGuard(BiPredicate<ServerPlayer,ItemEntity> guard){MAGNET_GUARDS.add(Objects.requireNonNull(guard));}
     public static void forget(ServerPlayer player){ProcRuntime.forget(player);HitStreakRuntime.forget(player);}
-    private static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);}
+    static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);}
     private static double amount(EffectRuntime.Active a,double cap){return MechanicalSpec.scaled(a.effect().amountPerRank(),a.rank(),cap);}
     private static double num(EffectRuntime.Active a,String key,double d,double min,double max){return MechanicalSpec.number(a.effect().params(),key,d,min,max);}
     private static int integer(EffectRuntime.Active a,String key,int d,int min,int max){return MechanicalSpec.integer(a.effect().params(),key,d,min,max);}
     private static boolean roll(ServerPlayer p,EffectRuntime.Active a,double chance){
         return ProcRuntime.roll(p,a.id(),io.github.heatwaveqc.tyr.progression.foundation.ProcPolicy.cooldown(a.effect().params()),chance);
     }
-    static boolean areaAllowed(ServerPlayer owner,LivingEntity target){
+    public static boolean areaAllowed(ServerPlayer owner,LivingEntity target){
         for(var guard:AREA_GUARDS)try{if(!guard.test(owner,target))return false;}
         catch(RuntimeException|LinkageError denied){return false;}
         return true;
@@ -71,71 +71,9 @@ public final class MechanicalEffects {
         });
         return event.isCanceled();
     }
-    public static void postDamage(LivingDamageEvent.Post event){
-        if(event.getNewDamage()<=0)return;
-        if(event.getEntity() instanceof ServerPlayer defender&&usable(defender)){
-            RegenerationRuntime.damaged(defender);
-            for(var a:EffectRuntime.active(defender)){
-                if(!a.effect().type().equals("health_threshold_status")||!EffectRuntime.sourceMatches(a.effect().damageTag(),event.getSource()))continue;
-                double max=Math.max(1,defender.getMaxHealth()),after=defender.getHealth()/max,before=Math.min(1,after+event.getNewDamage()/max);
-                if(MechanicalSpec.crossesBelow(before,after,num(a,"threshold",0.3,0.01,0.99))&&roll(defender,a,amount(a,1)*num(a,"chance",1,0,1)))status(defender,a);
-            }
-            react(defender,event);
-        }
-        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!usable(p))return;
-        for(var a:EffectRuntime.active(p)){
-            var fx=a.effect();if(!fx.type().equals("status_on_hit")&&!fx.type().equals("heal_on_hit")&&!fx.type().equals("hit_streak"))continue;
-            if(!CombatMatch.match(p,event.getEntity(),event.getSource(),fx))continue;
-            if(fx.type().equals("hit_streak")){OffensiveRuntime.creditMatchedHit(p,event,a);continue;}
-            if(fx.type().equals("status_on_hit")){
-                if(event.getEntity().isAlive()&&roll(p,a,amount(a,1)*num(a,"chance",1,0,1)))status(event.getEntity(),a);
-            }else if(roll(p,a,num(a,"chance",1,0,1)))heal(p,event.getEntity(),a,event.getNewDamage());
-        }
-    }
-    private static void react(ServerPlayer owner,LivingDamageEvent.Post event){
-        var source=event.getSource();
-        // Reactive powers use the actual damage source owner, not a client target.
-        if(!(source.getEntity() instanceof LivingEntity attacker)||attacker==owner||attacker instanceof Player||
-            owner.isAlliedTo(attacker)||attacker instanceof TamableAnimal tame&&tame.isTame())return;
-        for(var a:EffectRuntime.active(owner)){
-            var fx=a.effect();
-            if(!fx.type().equals("status_on_hurt")&&!fx.type().equals("counter_attack")||!Selectors.entity(fx.selector(),attacker)||
-               !EffectRuntime.sourceMatches(fx.damageTag(),source))continue;
-            String delivery=fx.params().getOrDefault("delivery","any");
-            if(delivery.equals("melee")&&source.getDirectEntity()!=attacker||
-               delivery.equals("projectile")&&!(source.getDirectEntity() instanceof Projectile))continue;
-            if(fx.type().equals("counter_attack")){
-                // Non-player hostile direct melee only; anonymous damage cannot re-enter player-credit hooks.
-                if(!(attacker instanceof Monster)||source.getDirectEntity()!=attacker||!attacker.isAlive()||!areaAllowed(owner,attacker))continue;
-                if(roll(owner,a,num(a,"chance",1,0,1)))attacker.hurt(owner.damageSources().magic(),(float)amount(a,num(a,"max_damage",20,.01,100)));
-            }else if(roll(owner,a,amount(a,1)*num(a,"chance",1,0,1)))
-                status(fx.params().getOrDefault("recipient","self").equals("self")?owner:attacker,a);
-        }
-    }
-    public static void kill(ServerPlayer p,LivingDeathEvent event){
-        if(event.isCanceled()||!usable(p))return;
-        for(var a:EffectRuntime.active(p)){
-            if(!a.effect().type().equals("heal_on_kill")||!CombatMatch.match(p,event.getEntity(),event.getSource(),a.effect()))continue;
-            if(roll(p,a,num(a,"chance",1,0,1)))heal(p,event.getEntity(),a,0);
-        }
-    }
-    private static void heal(ServerPlayer owner,LivingEntity target,EffectRuntime.Active a,float damage){
-        String basis=a.effect().params().getOrDefault("basis",a.effect().type().equals("heal_on_kill")?"target_health":"damage");
-        double reference=switch(basis){case "flat"->1;case "damage"->damage;default->target.getMaxHealth();};
-        double cap=num(a,"max_heal",20,0.01,100);
-        double n=basis.equals("flat")?amount(a,cap):MechanicalSpec.heal(a.effect().amountPerRank(),a.rank(),reference,cap);
-        if(n>0)owner.heal((float)n);
-    }
-    private static void status(LivingEntity target,EffectRuntime.Active a){
-        if(!target.isAlive())return;
-        var key=ResourceLocation.parse(a.effect().params().get("effect"));
-        var holder=BuiltInRegistries.MOB_EFFECT.getHolder(key).orElse(null);
-        if(holder==null||holder.value().isInstantenous())return;
-        int amp=integer(a,"amplifier",0,0,9),duration=integer(a,"duration_ticks",60,1,12000);
-        var existing=target.getEffect(holder);
-        if(existing!=null&&(existing.getAmplifier()>amp||existing.getAmplifier()==amp&&existing.getDuration()>=duration))return;
-        target.addEffect(new MobEffectInstance(holder,duration,amp,true,false,true));
-    }
+    public static void postDamage(LivingDamageEvent.Post event){PostDamageRuntime.postDamage(event);}
+    public static void kill(ServerPlayer p,LivingDeathEvent event){PostDamageRuntime.kill(p,event);}
+
     public static void tick(ServerPlayer p){
         if(!usable(p)||p.tickCount%5!=0)return;
         RegenerationRuntime.tick(p);
@@ -170,7 +108,7 @@ public final class MechanicalEffects {
     }
     private static int pulse(ServerPlayer p,EffectRuntime.Active a,int limit){
         String scope=a.effect().params().getOrDefault("scope","self");
-        if(scope.equals("self")){status(p,a);return 1;}
+        if(scope.equals("self")){StatusRuntime.apply(p,io.github.heatwaveqc.tyr.progression.foundation.StatusPolicy.decode(a.effect().params()));return 1;}
         double r=amount(a,32);if(r<=0)return 0;
         var found=new ArrayList<LivingEntity>();
         p.serverLevel().getEntities(EntityTypeTest.forClass(LivingEntity.class),p.getBoundingBox().inflate(r),
@@ -178,7 +116,8 @@ public final class MechanicalEffects {
                 &&(scope.equals("quarry")?quarry(p,t):scope.equals("hostile")?t instanceof Monster&&!(t instanceof TamableAnimal animal&&animal.isTame())&&!p.isAlliedTo(t):
                     (!(t instanceof Player)||MechanicalSpec.bool(a.effect().params(),"allow_allied_players",false))
                     &&(p.isAlliedTo(t)||t instanceof TamableAnimal owned&&owned.isOwnedBy(p))),found,limit);
-        found.forEach(t->status(t,a));return found.size();
+        var status=io.github.heatwaveqc.tyr.progression.foundation.StatusPolicy.decode(a.effect().params());
+        found.forEach(t->StatusRuntime.apply(t,status));return found.size();
     }
     private static boolean quarry(ServerPlayer p,LivingEntity t){
         return t!=p&&t.isAlive()&&!(t instanceof Player)&&!p.isAlliedTo(t)&&!(t instanceof TamableAnimal animal&&animal.isTame());

@@ -39,6 +39,6 @@ public final class OffensiveCapabilities {
     }
     private record HitStreakBound(OffensivePolicy.HitStreak config) implements EffectHandlers.Handler{
         @Override public double offensiveMultiplier(ServerPlayer p,LivingIncomingDamageEvent e,String id,int rank){return OffensiveNative.streak(p,e,id,rank,config);}
-        @Override public void creditOffensiveHit(ServerPlayer p,LivingDamageEvent.Post e,String id,int rank){OffensiveNative.credit(p,e,id,config);}
+        @Override public void postHit(ServerPlayer p,LivingDamageEvent.Post e,String id,int rank){OffensiveNative.credit(p,e,id,config);}
     }
 }

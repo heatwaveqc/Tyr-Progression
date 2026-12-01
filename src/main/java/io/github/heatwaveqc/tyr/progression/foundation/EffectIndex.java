@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 
 /** Immutable structural index built once per accepted reload. No player state or eligibility cache. */
@@ -26,6 +27,10 @@ public final class EffectIndex {
     }
     public static EffectIndex build(Map<String,Definition.Path> paths,Function<String,String> routeOfType){
         Objects.requireNonNull(routeOfType);
+        return buildMulti(paths,type->{String route=routeOfType.apply(type);return route==null?Set.of():Set.of(route);});
+    }
+    public static EffectIndex buildMulti(Map<String,Definition.Path> paths,Function<String,Set<String>> routesOfType){
+        Objects.requireNonNull(routesOfType);
         var all=new ArrayList<PathEffects>();
         var types=new HashMap<String,List<PathEffects>>();
         var routes=new HashMap<String,List<PathEffects>>();
@@ -39,8 +44,8 @@ public final class EffectIndex {
                 var candidate=new Candidate(skill,effect,i,path.id().replace(':','/')+"/"+skill.id().replace(':','/')+"/"+i);
                 candidates.add(candidate);
                 perType.computeIfAbsent(effect.type(),k->new ArrayList<>()).add(candidate);
-                String route=routeOfType.apply(effect.type());
-                if(route!=null)perRoute.computeIfAbsent(route,k->new ArrayList<>()).add(candidate);
+                for(String route:routesOfType.apply(effect.type()))
+                    perRoute.computeIfAbsent(route,k->new ArrayList<>()).add(candidate);
             }
             if(!candidates.isEmpty())all.add(new PathEffects(path,candidates));
             perType.forEach((key,value)->types.computeIfAbsent(key,k->new ArrayList<>()).add(new PathEffects(path,value)));
