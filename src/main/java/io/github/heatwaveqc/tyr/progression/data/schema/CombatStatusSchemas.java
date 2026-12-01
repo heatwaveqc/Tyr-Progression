@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.data.schema;
 import io.github.heatwaveqc.tyr.progression.data.ElixirSpec;
 import io.github.heatwaveqc.tyr.progression.data.PermanentBuffSpec;
 import java.util.Set;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext;
 import static io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.*;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.bounded;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.scoped;
@@ -25,15 +26,15 @@ final class CombatStatusSchemas {
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,1,64);if(fx.selector().isEmpty())throw new IllegalArgumentException("Danger Sense requires an explicit target or wildcard");integer(p,"alert_cooldown_ticks",100,20,1200);
         },"danger_sense");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.AUTOMATIC,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,20);
         },"virtual_protection");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.AUTOMATIC,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,3);
         },"soul_step");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.AUTOMATIC,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,16);scoped(fx);
             if(!fx.emptyHand())throw new IllegalArgumentException("Flying kick requires empty hand");
@@ -46,15 +47,15 @@ final class CombatStatusSchemas {
             if(!fx.emptyHand())throw new IllegalArgumentException("Stunning strike requires empty hand");
             number(p,"chance",1,0,1);integer(p,"recovery_ticks",100,20,1200);
         },"stunning_strike");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.OWNED_TOGGLE,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,1);
         },"wall_climbing");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.STANDALONE_TOGGLE,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,1);integer(p,"aggro_radius",64,8,96);
         },"feign_death");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.AUTOMATIC,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,1);bool(p,"allow_player_projectiles",false);bool(p,"allow_ownerless",true);
         },"projectile_return");

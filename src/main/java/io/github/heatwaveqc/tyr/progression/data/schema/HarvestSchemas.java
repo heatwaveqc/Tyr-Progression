@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.data.schema;
 import io.github.heatwaveqc.tyr.progression.data.ElixirSpec;
 import io.github.heatwaveqc.tyr.progression.data.PermanentBuffSpec;
 import java.util.Set;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext;
 import static io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.*;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.bounded;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.scoped;
@@ -39,13 +40,13 @@ final class HarvestSchemas {
             ||!p.getOrDefault("tool","").matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
             throw new IllegalArgumentException("Native harvest requires empty hand, block selector and exact representative tool ID");
         },"native_harvest");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.EXCLUSIVE_TOGGLE,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,1);
             if(!fx.emptyHand()||fx.selector().isEmpty())
             throw new IllegalArgumentException("Silk Touch requires empty hand and explicit block selector");
         },"virtual_silk_touch");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.EXCLUSIVE_TOGGLE,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,1);
             if(!fx.emptyHand()||fx.selector().isEmpty()

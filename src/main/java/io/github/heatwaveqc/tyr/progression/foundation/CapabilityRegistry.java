@@ -1,6 +1,9 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.data.FormEffectSpec;
+import io.github.heatwaveqc.tyr.progression.data.ActivationSpec;
+import java.util.function.Supplier;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
@@ -22,6 +25,7 @@ public final class CapabilityRegistry<H> {
         C decode(Definition.Effect effect);
         H bind(C configuration);
         default boolean supportsRankValues() { return false; }
+        default CapabilityContext context(){return CapabilityContext.DEFAULT;}
     }
 
     public interface RankedEffect {
@@ -42,7 +46,7 @@ public final class CapabilityRegistry<H> {
     public enum Multiplicity { EACH, FIRST_PER_TYPE }
 
     private record Entry<H>(Function<Definition.Effect,H> bind, Consumer<Definition.Effect> validate,
-                            boolean rankValues, Set<String> routes, Multiplicity multiplicity) {}
+                            boolean rankValues, Set<String> routes, Multiplicity multiplicity,CapabilityContext context) {}
     private record Binding<H>(H handler,Set<String> routes,Multiplicity multiplicity) {}
 
     private final Predicate<String> legacyKnown;
@@ -56,7 +60,7 @@ public final class CapabilityRegistry<H> {
 
     public void register(String id,H handler) {
         Objects.requireNonNull(handler,"handler");
-        insert(id,new Entry<>(effect -> handler,effect->{},false,Set.of(DEFAULT_ROUTE),Multiplicity.EACH),false);
+        insert(id,new Entry<>(effect -> handler,effect->{},false,Set.of(DEFAULT_ROUTE),Multiplicity.EACH,CapabilityContext.DEFAULT),false);
     }
 
     public <C> void registerCapability(String id,Capability<C,H> capability) {
@@ -67,7 +71,10 @@ public final class CapabilityRegistry<H> {
      * No binding, route, dummy handler or runtime allocation is created.
      */
     public void registerBuiltinSchema(String id,boolean rankValues,Consumer<Definition.Effect> validator){
-        insert(id,new Entry<>(null,Objects.requireNonNull(validator),rankValues,Set.of(),Multiplicity.EACH),true);
+        registerBuiltinSchema(id,rankValues,validator,CapabilityContext.DEFAULT);
+    }
+    public void registerBuiltinSchema(String id,boolean rankValues,Consumer<Definition.Effect> validator,CapabilityContext context){
+        insert(id,new Entry<>(null,Objects.requireNonNull(validator),rankValues,Set.of(),Multiplicity.EACH,Objects.requireNonNull(context)),true);
     }
 
     /** Engine-owned historical IDs only; existing legacy reservations remain protected. */
@@ -86,7 +93,7 @@ public final class CapabilityRegistry<H> {
         insert(id,new Entry<>(effect -> {
             C configuration=Objects.requireNonNull(capability.decode(effect),"capability configuration");
             return Objects.requireNonNull(capability.bind(configuration),"bound capability handler");
-        },effect->{},capability.supportsRankValues(),routes,multiplicity),builtin);
+        },effect->{},capability.supportsRankValues(),routes,multiplicity,Objects.requireNonNull(capability.context())),builtin);
     }
 
     private void insert(String id,Entry<H> entry,boolean builtin) {
@@ -99,6 +106,12 @@ public final class CapabilityRegistry<H> {
 
     public boolean known(String id) {
         return id!=null&&(legacyKnown.test(id)||entries.containsKey(id));
+    }
+
+    /** Compatibility lookup; reload validation uses the frozen candidate instead. */
+    public CapabilityContext context(String id){
+        Entry<H> entry=entries.get(id);
+        return entry==null?CapabilityContext.DEFAULT:entry.context();
     }
 
     /** Registrations made after this point are visible only to future candidates. */
@@ -133,11 +146,23 @@ public final class CapabilityRegistry<H> {
             return entry!=null&&entry.rankValues();
         }
 
+        public CapabilityContext context(String id){
+            Entry<H> entry=entries.get(id);
+            return entry==null?CapabilityContext.DEFAULT:entry.context();
+        }
+
+        public void validateSkill(Definition.Effect effect,String skill,boolean declared,Supplier<ActivationSpec> activation){
+            if(closed)throw new IllegalStateException("Compilation already finished");
+            if(!known(effect.type()))throw new IllegalArgumentException("Unregistered effect handler: "+effect.type());
+            context(effect.type()).validateSkill(effect,skill,declared,activation);
+        }
+
         /** The parser supplies each effective rank value after its common schema checks. */
         public void validate(Definition.Effect effect) {
             if(closed)throw new IllegalStateException("Compilation already finished");
             if(!known(effect.type()))
                 throw new IllegalArgumentException("Unregistered effect handler: "+effect.type());
+            FormEffectSpec.validate(effect,context(effect.type()));
             commonValidation.accept(effect);
             Entry<H> entry=entries.get(effect.type());
             if(entry!=null){

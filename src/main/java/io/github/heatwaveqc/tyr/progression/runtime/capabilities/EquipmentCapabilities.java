@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.runtime.capabilities;
 import io.github.heatwaveqc.tyr.progression.foundation.AttributeProjectionPolicy;
 import io.github.heatwaveqc.tyr.progression.foundation.EquipmentPolicy;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectHandlers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +27,7 @@ public final class EquipmentCapabilities {
         @Override public void tick(ServerPlayer p,Definition.Effect e,int rank){EquipmentNative.durability(p,rank,config);}
     }
     public static final class MiningSpeed implements EffectHandlers.Capability<EquipmentPolicy.MiningSpeed>{
+        @Override public CapabilityContext context(){return CapabilityContext.FORM_MINING;}
         public EquipmentPolicy.MiningSpeed decode(Definition.Effect e){return EquipmentPolicy.MiningSpeed.decode(e);}
         public boolean supportsRankValues(){return true;}
         public EffectHandlers.Handler bind(EquipmentPolicy.MiningSpeed c){return new MiningBound(c);}

@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.runtime.capabilities;
 
 import io.github.heatwaveqc.tyr.progression.foundation.CoreDamagePolicy;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectHandlers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +14,7 @@ public final class CoreDamageCapabilities {
         @Override public final boolean supportsRankValues(){return true;}
     }
     public static final class Melee extends Ranked<CoreDamagePolicy.Melee>{
+        @Override public CapabilityContext context(){return CapabilityContext.FORM_MELEE;}
         public CoreDamagePolicy.Melee decode(Definition.Effect e){return CoreDamagePolicy.Melee.decode(e);}
         public EffectHandlers.Handler bind(CoreDamagePolicy.Melee c){return new MeleeBound(c);}
     }
@@ -20,6 +22,7 @@ public final class CoreDamageCapabilities {
         @Override public double meleeBonus(ServerPlayer p,LivingIncomingDamageEvent e,Definition.Effect fx,int rank){return CoreDamageNative.melee(p,e,fx,rank,config);}
     }
     public static final class SourceDamage extends Ranked<CoreDamagePolicy.SourceDamage>{
+        @Override public CapabilityContext context(){return CapabilityContext.FORM_SOURCE_AWARE;}
         public CoreDamagePolicy.SourceDamage decode(Definition.Effect e){return CoreDamagePolicy.SourceDamage.decode(e);}
         public EffectHandlers.Handler bind(CoreDamagePolicy.SourceDamage c){return new SourceBound(c);}
     }
@@ -43,6 +46,7 @@ public final class CoreDamageCapabilities {
         @Override public double dodgeChance(ServerPlayer p,LivingIncomingDamageEvent e,boolean direct,int rank){return CoreDamageNative.evasion(e,rank,config);}
     }
     public static final class Direct implements EffectHandlers.Capability<CoreDamagePolicy.Direct>{
+        @Override public CapabilityContext context(){return CapabilityContext.AUTOMATIC;}
         public CoreDamagePolicy.Direct decode(Definition.Effect e){return CoreDamagePolicy.Direct.decode(e);}
         public EffectHandlers.Handler bind(CoreDamagePolicy.Direct c){return new DirectBound(c);}
     }

@@ -218,28 +218,6 @@ public final class PathJson {
                 }
                 if(f.has("rank_values")&&(rankValues.size()!=max||f.has("per_rank")))
                     throw new IllegalArgumentException("rank_values must cover every rank and replace per_rank");
-                if(type.equals("feign_death")){
-                    var activation=ActivationSpec.read(j);
-                    if(activation==null||!activation.mode().equals("toggle")||!activation.exclusiveGroup().isEmpty()
-                        ||activation.jawrBloodCost()!=0||activation.jawrHealOnActivation()!=0
-                        ||"true".equals(params.get("passive"))||params.containsKey("trial_milestone"))
-                        throw new IllegalArgumentException("Feign Death requires a standalone owned toggle: "+sid);
-                }
-                if((type.equals("projectile_return")||type.equals("flying_kick")||type.equals("direct_dodge")||type.equals("virtual_protection")||type.equals("soul_step"))&&(j.has("activation")||params.containsKey("trial_milestone")))
-                    throw new IllegalArgumentException("Effect is automatic: "+sid);
-                if(type.equals("wall_climbing")){
-                    var activation=ActivationSpec.read(j);
-                    if(activation==null||!activation.mode().equals("toggle")
-                        ||"true".equals(params.get("passive"))||params.containsKey("trial_milestone"))
-                        throw new IllegalArgumentException("Wall climbing requires an owned toggle: "+sid);
-                }
-                if(type.equals("tool_form")||type.equals("virtual_silk_touch")){
-                    var activation=ActivationSpec.read(j);
-                    if(activation==null||!activation.mode().equals("toggle")
-                        ||activation.exclusiveGroup().isEmpty()||"true".equals(params.get("passive"))
-                        ||params.containsKey("trial_milestone"))
-                        throw new IllegalArgumentException("Virtual tools and Silk Touch require an exclusive toggle activation: "+sid);
-                }
                 // A trial may expose only the specified effect of a single-rank
                 // achievement-backed skill, never ownership or its other effects.
                 if(params.containsKey("trial_milestone")){
@@ -253,6 +231,7 @@ public final class PathJson {
                 }
                 var parsedEffect=new Definition.Effect(type,attribute,operation,target,weapon,damageTag,
                     amount,tier,flag(f,"empty_hand"),flag(f,"unarmored"),params,rankValues);
+                handlers.validateSkill(parsedEffect,sid,j.has("activation"),()->ActivationSpec.read(j));
                 if(rankValues.isEmpty())handlers.validate(parsedEffect);
                 else{
                     // Only handlers whose numeric contribution is explicitly rank-scaled opt into this schema.

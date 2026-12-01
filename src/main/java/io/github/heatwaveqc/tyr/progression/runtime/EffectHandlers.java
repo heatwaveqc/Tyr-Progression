@@ -26,7 +26,7 @@ import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 public final class EffectHandlers {
     private EffectHandlers() {}
     private static final CapabilityRegistry<Handler> REGISTRY =
-        new CapabilityRegistry<>(id->false,io.github.heatwaveqc.tyr.progression.data.FormEffectSpec::validate);
+        new CapabilityRegistry<>(id->false,effect->{});
     static final String BEFORE_PURIFICATION="before_purification";
     static final String PURIFICATION="purification_tick";
     static final String WATER_SURFACE="water_surface_tick";

@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.runtime.capabilities;
 
 import io.github.heatwaveqc.tyr.progression.foundation.ReactivePolicy;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectHandlers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,6 +16,7 @@ public final class ReactiveCapabilities {
         @Override public final boolean supportsRankValues(){return true;}
     }
     public static final class StatusHit extends Ranked<ReactivePolicy.Status>{
+        @Override public CapabilityContext context(){return CapabilityContext.FORM_SOURCE_AWARE;}
         public ReactivePolicy.Status decode(Definition.Effect e){return ReactivePolicy.Status.hit(e);}
         public EffectHandlers.Handler bind(ReactivePolicy.Status c){return new HitBound(c);}
     }
@@ -36,6 +38,7 @@ public final class ReactiveCapabilities {
         @Override public void postThreshold(ServerPlayer p,LivingDamageEvent.Post e,String id,int rank){ReactiveNative.threshold(p,e,id,rank,config);}
     }
     public static final class HealHit extends Ranked<ReactivePolicy.Heal>{
+        @Override public CapabilityContext context(){return CapabilityContext.FORM_SOURCE_AWARE;}
         public ReactivePolicy.Heal decode(Definition.Effect e){return ReactivePolicy.Heal.decode(e,false);}
         public EffectHandlers.Handler bind(ReactivePolicy.Heal c){return new HealHitBound(c);}
     }
@@ -43,6 +46,7 @@ public final class ReactiveCapabilities {
         @Override public void postHit(ServerPlayer p,LivingDamageEvent.Post e,String id,int rank){ReactiveNative.heal(p,e.getEntity(),e.getNewDamage(),id,rank,config);}
     }
     public static final class HealKill extends Ranked<ReactivePolicy.Heal>{
+        @Override public CapabilityContext context(){return CapabilityContext.FORM_SOURCE_AWARE;}
         public ReactivePolicy.Heal decode(Definition.Effect e){return ReactivePolicy.Heal.decode(e,true);}
         public EffectHandlers.Handler bind(ReactivePolicy.Heal c){return new HealKillBound(c);}
     }
