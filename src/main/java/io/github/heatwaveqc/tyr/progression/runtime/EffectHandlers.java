@@ -49,10 +49,16 @@ public final class EffectHandlers {
     static final String EARLY_INTERACTION="early_interaction";
     static final String DETECTION="detection_contributions";
     static final String NEUTRALITY="neutrality_query";
+    static final String DEFENSIVE_PROJECTILE="mechanical_defensive_projectile";
+    static final String DEFENSIVE_DAMAGE="mechanical_defensive_damage";
+    static final String REGENERATION="mechanical_regeneration";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
+        default void defensiveProjectile(ServerPlayer player,ProjectileImpactEvent event,String occurrence,int rank){}
+        default void defensiveDamage(ServerPlayer player,LivingIncomingDamageEvent event,String occurrence,int rank){}
+        default double regeneration(int tick,long now,long hurt,int rank){return 0;}
         default boolean invoke(ServerPlayer player,Definition.Effect effect,int rank){return false;}
         default void contributeDetection(ServerPlayer player,LivingChangeTargetEvent event,
             io.github.heatwaveqc.tyr.progression.foundation.DetectionPolicy.Contributions c,int rank){}
@@ -121,6 +127,12 @@ public final class EffectHandlers {
         var snapshot=PathRegistry.snapshot();
         if(!snapshot.capabilities().hasRoute(route))return;
         snapshot.capabilities().dispatch(route,EffectRuntime.activeRoute(player,snapshot,route),call);
+    }
+
+    static void dispatchLocated(ServerPlayer player,String route,CapabilityRegistry.LocatedInvoker<Handler,EffectRuntime.Active> call){
+        var snapshot=PathRegistry.snapshot();
+        if(!snapshot.capabilities().hasRoute(route))return;
+        snapshot.capabilities().dispatchLocated(route,EffectRuntime.activeRoute(player,snapshot,route),call);
     }
 
     /** A tick route executes at its explicit pipeline stage, not at the default stage. */

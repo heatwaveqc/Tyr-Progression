@@ -90,6 +90,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::respawn);
         NeoForge.EVENT_BUS.addListener(HungerRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(AffinityRuntime::serverStopped);
+        NeoForge.EVENT_BUS.addListener(ProcRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::dimension);
     }
 

@@ -28,62 +28,32 @@ import java.util.function.BiPredicate;
 /** Shared event-based mechanics. No skill/tree names, no inventory teleport and no runtime grants. */
 public final class MechanicalEffects {
     private MechanicalEffects(){}
-    private static final Map<UUID,Map<String,Long>> COOLDOWNS=new HashMap<>();
     private record Streak(UUID target,String dimension,long until,int count){}
     private static final Map<UUID,Map<String,Streak>> STREAKS=new HashMap<>();
-    private static final String LAST_DAMAGE="tyr_progression:last_regeneration_damage";
     private static final List<BiPredicate<ServerPlayer,LivingEntity>> AREA_GUARDS=new java.util.concurrent.CopyOnWriteArrayList<>();
     public static void registerAreaGuard(BiPredicate<ServerPlayer,LivingEntity> guard){AREA_GUARDS.add(Objects.requireNonNull(guard));}
     private static final List<BiPredicate<ServerPlayer,ItemEntity>> MAGNET_GUARDS=new java.util.concurrent.CopyOnWriteArrayList<>();
     /** Claim/provider bridges can veto attraction; vanilla reservation is always honored. */
     public static void registerMagnetGuard(BiPredicate<ServerPlayer,ItemEntity> guard){MAGNET_GUARDS.add(Objects.requireNonNull(guard));}
-    public static void forget(ServerPlayer player){COOLDOWNS.remove(player.getUUID());STREAKS.remove(player.getUUID());}
+    public static void forget(ServerPlayer player){ProcRuntime.forget(player);STREAKS.remove(player.getUUID());}
     private static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);}
     private static double amount(EffectRuntime.Active a,double cap){return MechanicalSpec.scaled(a.effect().amountPerRank(),a.rank(),cap);}
     private static double num(EffectRuntime.Active a,String key,double d,double min,double max){return MechanicalSpec.number(a.effect().params(),key,d,min,max);}
     private static int integer(EffectRuntime.Active a,String key,int d,int min,int max){return MechanicalSpec.integer(a.effect().params(),key,d,min,max);}
     private static boolean roll(ServerPlayer p,EffectRuntime.Active a,double chance){
-        if(chance<=0)return false;
-        long now=p.server.overworld().getGameTime();
-        var map=COOLDOWNS.computeIfAbsent(p.getUUID(),ignored->new HashMap<>());
-        if(map.size()>256)map.entrySet().removeIf(entry->entry.getValue()<=now);
-        int delay=integer(a,"cooldown_ticks",0,0,72000);
-        boolean persistent=MechanicalSpec.bool(a.effect().params(),"persistent_cooldown",false);
-        String key="tyr_progression:proc/"+UUID.nameUUIDFromBytes(a.id().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        long until=persistent?readTime(p,key,0):map.getOrDefault(a.id(),0L);
-        if(now<until&&until-now<=delay)return false;
-        if(p.getRandom().nextDouble()>=Math.min(1,chance))return false;
-        if(delay>0){
-            if(persistent)ProgressionApi.setMode(p,key,Long.toString(now+delay));
-            else map.put(a.id(),now+delay);
-        }
-        return true;
+        return ProcRuntime.roll(p,a.id(),io.github.heatwaveqc.tyr.progression.foundation.ProcPolicy.cooldown(a.effect().params()),chance);
     }
-    private static long readTime(ServerPlayer p,String key,long fallback){
-        try{return Long.parseLong(ProgressionApi.mode(p,key,Long.toString(fallback)));}
-        catch(NumberFormatException bad){return fallback;}
-    }
-    static boolean areaAllowed(ServerPlayer owner,LivingEntity target){
+    public static boolean areaAllowed(ServerPlayer owner,LivingEntity target){
         for(var guard:AREA_GUARDS)try{if(!guard.test(owner,target))return false;}
         catch(RuntimeException|LinkageError denied){return false;}
         return true;
     }
     /** Neutralize a hostile vanilla arrow; no ammo, ownership transfer, or retaliatory damage. */
     public static void deflect(ServerPlayer p,net.neoforged.neoforge.event.entity.ProjectileImpactEvent event){
-        if(event.isCanceled()||!usable(p)||!(event.getProjectile() instanceof AbstractArrow arrow)
-            ||arrow instanceof net.minecraft.world.entity.projectile.ThrownTrident
-            ||!(arrow.getOwner() instanceof Monster hostile)||p.isAlliedTo(hostile)||!areaAllowed(p,hostile))return;
-        var velocity=arrow.getDeltaMovement();
-        if(velocity.lengthSqr()<0.001)return;
-        for(var a:EffectRuntime.active(p)){
-            var fx=a.effect();
-            if(!fx.type().equals("projectile_deflection")||!Selectors.entity(fx.selector(),hostile)
-                ||p.getLookAngle().dot(velocity.normalize().scale(-1))<num(a,"min_front_cosine",0.5,0,1))continue;
-            if(!roll(p,a,amount(a,1)*num(a,"chance",1,0,1)))continue;
-            event.setCanceled(true);
-            arrow.discard();
-            return;
-        }
+        if(event.isCanceled()||!usable(p))return;
+        EffectHandlers.dispatchLocated(p,EffectHandlers.DEFENSIVE_PROJECTILE,(h,a)->{
+            if(!event.isCanceled())h.defensiveProjectile(p,event,a.id(),a.rank());
+        });
     }
     private static boolean match(ServerPlayer p,LivingEntity target,DamageSource source,Definition.Effect fx){
         if(target==p||target instanceof Player||p.isAlliedTo(target)||
@@ -115,19 +85,10 @@ public final class MechanicalEffects {
         if(multiplier!=1)event.setAmount((float)Math.min(1000000,event.getAmount()*Math.min(10,multiplier)));
     }
     private static boolean reflect(ServerPlayer p,LivingIncomingDamageEvent event){
-        var src=event.getSource();
-        if(!(src.getEntity() instanceof Monster mob)||src.getDirectEntity()!=mob||!mob.isAlive()||p.isAlliedTo(mob)||!areaAllowed(p,mob)
-            ||src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))return false;
-        for(var a:EffectRuntime.active(p)){
-            var fx=a.effect();
-            if(!fx.type().equals("melee_reflection")||!Selectors.entity(fx.selector(),mob)||!EffectRuntime.sourceMatches(fx.damageTag(),src))continue;
-            if(!roll(p,a,amount(a,0.75)*num(a,"chance",1,0,1)))continue;
-            float reflected=(float)Math.min(num(a,"max_damage",20,0.01,100),event.getAmount()*num(a,"reflect_fraction",1,0,1));
-            event.setCanceled(true);
-            if(reflected>0)mob.hurt(p.damageSources().magic(),reflected);
-            return true;
-        }
-        return false;
+        EffectHandlers.dispatchLocated(p,EffectHandlers.DEFENSIVE_DAMAGE,(h,a)->{
+            if(!event.isCanceled())h.defensiveDamage(p,event,a.id(),a.rank());
+        });
+        return event.isCanceled();
     }
     private static int streak(ServerPlayer p,EffectRuntime.Active a,LivingEntity target){
         var map=STREAKS.get(p.getUUID());var s=map==null?null:map.get(a.id());
@@ -152,8 +113,7 @@ public final class MechanicalEffects {
     public static void postDamage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0)return;
         if(event.getEntity() instanceof ServerPlayer defender&&usable(defender)){
-            if(EffectRuntime.active(defender).stream().anyMatch(a->a.effect().type().equals("delayed_regeneration")))
-                ProgressionApi.setMode(defender,LAST_DAMAGE,Long.toString(defender.server.overworld().getGameTime()));
+            RegenerationRuntime.damaged(defender);
             for(var a:EffectRuntime.active(defender)){
                 if(!a.effect().type().equals("health_threshold_status")||!EffectRuntime.sourceMatches(a.effect().damageTag(),event.getSource()))continue;
                 double max=Math.max(1,defender.getMaxHealth()),after=defender.getHealth()/max,before=Math.min(1,after+event.getNewDamage()/max);
@@ -217,16 +177,7 @@ public final class MechanicalEffects {
     }
     public static void tick(ServerPlayer p){
         if(!usable(p)||p.tickCount%5!=0)return;
-        double healing=0;
-        long now=p.server.overworld().getGameTime(),hurt=readTime(p,LAST_DAMAGE,-1);
-        for(var a:EffectRuntime.active(p)){
-            if(!a.effect().type().equals("delayed_regeneration"))continue;
-            int interval=integer(a,"interval_ticks",20,20,200);
-            if(p.tickCount%(((interval+4)/5)*5)==0&&
-                (hurt<0||hurt>now||now-hurt>=integer(a,"after_damage_ticks",80,0,72000)))
-                healing+=amount(a,20);
-        }
-        if(healing>0&&!FeignDeath.active(p)&&p.getHealth()<p.getMaxHealth())p.heal((float)Math.min(20,healing));
+        RegenerationRuntime.tick(p);
         int budget=32,operations=4;
         var due=EffectRuntime.active(p).stream().filter(a->{
             String type=a.effect().type();

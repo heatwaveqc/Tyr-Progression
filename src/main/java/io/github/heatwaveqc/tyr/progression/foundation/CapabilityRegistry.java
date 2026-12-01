@@ -33,6 +33,11 @@ public final class CapabilityRegistry<H> {
         void call(H handler, Definition.Effect effect, int rank);
     }
 
+    /** Some stateful mechanics require the original occurrence identity, not just its value. */
+    @FunctionalInterface public interface LocatedInvoker<H,A extends RankedEffect>{
+        void call(H handler,A active);
+    }
+
     public static final String DEFAULT_ROUTE="default";
     public enum Multiplicity { EACH, FIRST_PER_TYPE }
 
@@ -163,9 +168,13 @@ public final class CapabilityRegistry<H> {
 
         /** Preserve caller order; apply explicitly registered per-type multiplicity. */
         public void dispatch(String route,Iterable<? extends RankedEffect> activeEffects,Invoker<H> call) {
+            dispatchLocated(route,activeEffects,(handler,active)->call.call(handler,active.effect(),active.rank()));
+        }
+
+        public <A extends RankedEffect> void dispatchLocated(String route,Iterable<A> activeEffects,LocatedInvoker<H,A> call){
             if(!hasRoute(route))return;
             Set<String> seen=null;
-            for(RankedEffect active:activeEffects) {
+            for(A active:activeEffects) {
                 if(active.rank()<1)continue;
                 Binding<H> binding=bound.get(active.effect());
                 if(binding==null||!binding.route().equals(route))continue;
@@ -173,7 +182,7 @@ public final class CapabilityRegistry<H> {
                     if(seen==null)seen=new HashSet<>();
                     if(!seen.add(active.effect().type()))continue;
                 }
-                call.call(binding.handler(),active.effect(),active.rank());
+                call.call(binding.handler(),active);
             }
         }
     }

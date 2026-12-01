@@ -10,6 +10,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WitheringStareC
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.InventoryCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.BlindnessOrdealCapability;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactionCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.DefensiveCapabilities;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -58,5 +59,11 @@ final class BuiltinCapabilities {
             EffectHandlers.DETECTION,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("faction_neutrality",new ReactionCapabilities.Neutrality(),
             EffectHandlers.NEUTRALITY,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("projectile_deflection",new DefensiveCapabilities.Deflection(),
+            EffectHandlers.DEFENSIVE_PROJECTILE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("melee_reflection",new DefensiveCapabilities.Reflection(),
+            EffectHandlers.DEFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("delayed_regeneration",new DefensiveCapabilities.Regeneration(),
+            EffectHandlers.REGENERATION,CapabilityRegistry.Multiplicity.EACH);
     }
 }
