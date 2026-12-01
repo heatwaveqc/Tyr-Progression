@@ -217,6 +217,13 @@ public final class ProgressionMenuNetwork {
                 item.addProperty("required_invested_ranks",skill.nextInvestedRequirement(owned));
                 item.addProperty("invested_ranks",invested);
             }
+            if(owned<skill.maxRank()){
+                var rankGate=PathRegistry.nextRankPurchaseGate(player,pathId,skill.id());
+                if(rankGate!=null){
+                    item.addProperty("rank_purchase_requirement",rankGate.label());
+                    item.addProperty("rank_purchase_requirement_met",rankGate.condition().test(player));
+                }
+            }
             item.addProperty("eligible",PathRegistry.skillEligible(player,pathId,skill.id()));
             item.addProperty("auto", !skill.autoRanks().isEmpty());
             var binding=PathRegistry.config().skills().get(new io.github.heatwaveqc.tyr.progression.data.ChannelConfig.SkillKey(pathId,skill.id()));

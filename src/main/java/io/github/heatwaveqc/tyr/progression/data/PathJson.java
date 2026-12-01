@@ -173,6 +173,7 @@ public final class PathJson {
             if(j.has("rank_invested_requirements")&&(investedRequirements.size()!=max
                 || j.has("auto_achievements") || j.has("refundable")&&!flag(j,"refundable")))
                 throw new IllegalArgumentException("Invested gates require a refundable purchased rank schedule");
+            RankPurchaseSpec.gates(j,max);
             List<Definition.Effect> effects = new ArrayList<>();
             for (JsonElement effect : entries(j,"effects")) {
                 JsonObject f = effect.getAsJsonObject();

@@ -61,6 +61,18 @@ public final class Eligibility {
                     (io.github.heatwaveqc.tyr.progression.core.ProgressionApi.track(player,id).joined()
                         ? Condition.Result.PASS:Condition.Result.FAIL);
             }
+            case "invested_ranks" -> {
+                String path=ResourceLocation.parse(node.get("path").getAsString()).toString();
+                int minimum=node.get("minimum").getAsBigDecimal().intValueExact();
+                if(!node.get("minimum").getAsJsonPrimitive().isNumber()||minimum<0||minimum>1000000)
+                    throw new IllegalArgumentException("Invalid invested rank threshold");
+                yield player -> {
+                    if(PathRegistry.get(path)==null||PathRegistry.channel(path)==null)return Condition.Result.UNAVAILABLE;
+                    var ledger=player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get());
+                    return io.github.heatwaveqc.tyr.progression.core.ChannelEngine.investedRanks(ledger,path,PathRegistry.config())>=minimum
+                        ?Condition.Result.PASS:Condition.Result.FAIL;
+                };
+            }
             case "experience_level" -> {
                 String id=ResourceLocation.parse(node.get("id").getAsString()).toString();
                 int minimum=node.get("minimum").getAsInt();
