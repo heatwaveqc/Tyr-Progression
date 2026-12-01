@@ -15,6 +15,15 @@ public final class ArsAffinityPower {
     private ArsAffinityPower(){}
     private static final Set<String> NATIVE_SCHOOLS=Set.of("air","earth","fire","water","elemental",
         "abjuration","conjuration","necromancy","manipulation");
+    /** Independently verified addon boundary in the same Ars spell system.
+     * Native glyph ID and school remain exact; no duplicate provider grant. */
+    public static float applyElemental(Object glyph,LivingEntity caster,Object context,float base){
+        if(!ModList.get().getModContainerById("ars_elemental")
+            .filter(c->c.getModInfo().getVersion().toString().equals("0.7.11.3")).isPresent())return base;
+        Object id=MxpReflect.call(glyph,"getRegistryName");
+        if(!(id instanceof ResourceLocation key)||!key.getNamespace().equals("ars_elemental"))return base;
+        return apply(glyph,caster,context,base);
+    }
     public static float apply(Object glyph,LivingEntity caster,Object context,float base){
         if(!(caster instanceof ServerPlayer p)||!Float.isFinite(base)||base<=0||
             !ModList.get().getModContainerById("ars_nouveau")
@@ -26,7 +35,9 @@ public final class ArsAffinityPower {
         if(!(glyphId instanceof ResourceLocation id))return base;
         var actions=new ArrayList<MagicAffinityCatalog.Action>();
         actions.add(new MagicAffinityCatalog.Action("glyph",id.toString()));
-        Object schools=MxpReflect.call(glyph,"getSchools");
+        // AbstractSpellPart constructor populates this public registered list from
+        // getSchools(), which is protected for many vanilla and addon glyphs.
+        Object schools=MxpReflect.field(glyph,"spellSchools");
         if(schools instanceof Iterable<?> list){
             for(Object school:list){
                 Object schoolId=MxpReflect.call(school,"getId");
