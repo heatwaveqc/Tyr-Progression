@@ -15,7 +15,7 @@ import java.util.Map;
 public final class NativeMagicIdentity {
     private NativeMagicIdentity(){}
     private static void add(List<Action> out,String kind,Object raw){
-        String id=raw instanceof ResourceLocation rl?rl.toString():raw instanceof String s?s:null;
+        String id=raw instanceof String s?s:raw instanceof ResourceLocation rl?rl.toString():null;
         if(id!=null&&id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))out.add(new Action(kind,id));
     }
     private static void school(List<Action> out,String namespace,Object raw){
@@ -68,23 +68,17 @@ public final class NativeMagicIdentity {
         return primal(spellPackage,Evidence.PAID_EFFECT_RETURN);
     }
     public static MagicActionIdentity primal(Object spellPackage,Evidence evidence){
+        return primalSource(PrimalSourceProbe.source(spellPackage,false),evidence);
+    }
+    /** Direct observations require active native delivery and payload components. */
+    public static MagicActionIdentity primalDirect(Object spellPackage){
+        return primalSource(PrimalSourceProbe.source(spellPackage,true),Evidence.NATIVE_EFFECT_RETURN);
+    }
+    private static MagicActionIdentity primalSource(Object source,Evidence evidence){
         try{
             var actions=new ArrayList<Action>();
-            Object component=MxpReflect.call(MxpReflect.call(spellPackage,"payload"),"getComponent");
-            add(actions,"payload_source",MxpReflect.call(MxpReflect.call(component,"getSource"),"getId"));
+            add(actions,"payload_source",source);
             return actions.isEmpty()?null:identity("primalmagick",evidence,actions);
-        }catch(RuntimeException|LinkageError unavailable){return null;}
-    }
-    /** Direct observations require active native delivery and payload components.
-     * Do not infer a cast from the empty/partial package, spell name, or payment source list.
-     * Paid settlement identity is intentionally unchanged. */
-    public static MagicActionIdentity primalDirect(Object spellPackage){
-        try{
-            Object vehicle=MxpReflect.call(MxpReflect.call(spellPackage,"vehicle"),"getComponent");
-            Object payload=MxpReflect.call(MxpReflect.call(spellPackage,"payload"),"getComponent");
-            if(!Boolean.TRUE.equals(MxpReflect.call(vehicle,"isActive"))||
-               !Boolean.TRUE.equals(MxpReflect.call(payload,"isActive")))return null;
-            return primal(spellPackage,Evidence.NATIVE_EFFECT_RETURN);
         }catch(RuntimeException|LinkageError unavailable){return null;}
     }
     // Native ritual receipts are already allowlisted, actor-bound and terminal.

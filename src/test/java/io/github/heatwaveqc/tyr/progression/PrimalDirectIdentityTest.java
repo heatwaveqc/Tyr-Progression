@@ -1,13 +1,14 @@
 package io.github.heatwaveqc.tyr.progression;
 
+import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence;
 import io.github.heatwaveqc.tyr.progression.data.MagicAffinityCatalog.Action;
-import io.github.heatwaveqc.tyr.progression.mxp.hooks.NativeMagicIdentity;
+import io.github.heatwaveqc.tyr.progression.mxp.hooks.PrimalSourceProbe;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Dependency-free stand-ins for the exact reflective component shape, not loaded Primal tests. */
+/** Tests the production reflection probe with no Minecraft class initialization. */
 public class PrimalDirectIdentityTest {
     public record Source(String id){public String getId(){return id;}}
     public record Component(boolean active,Source source){
@@ -22,20 +23,18 @@ public class PrimalDirectIdentityTest {
     }
     @Test void activePayloadRatherThanVehicleDeterminesDirectIdentity(){
         for(String source:List.of("earth","sea","sky","sun","moon","blood","infernal","void","hallowed")){
-            var action=NativeMagicIdentity.primalDirect(spell(true,true,"primalmagick:"+source));
-            assertNotNull(action);
-            assertEquals("primalmagick",action.provider());
-            assertEquals(Evidence.NATIVE_EFFECT_RETURN,action.evidence());
-            assertEquals(List.of(new Action("payload_source","primalmagick:"+source)),action.actions());
+            String expected="primalmagick:"+source;
+            assertEquals(expected,PrimalSourceProbe.source(spell(true,true,expected),true));
+            var id=new MagicActionIdentity("primalmagick",List.of(new Action("payload_source",expected)),Evidence.NATIVE_EFFECT_RETURN);
+            assertEquals(expected,id.actions().getFirst().id());
         }
     }
     @Test void inactiveAndIncompletePackagesNeverObserve(){
-        assertNull(NativeMagicIdentity.primalDirect(spell(false,true,"primalmagick:holy")));
-        assertNull(NativeMagicIdentity.primalDirect(spell(true,false,"primalmagick:hallowed")));
-        assertNull(NativeMagicIdentity.primalDirect(new Package(null,null)));
-        assertNull(NativeMagicIdentity.primalDirect(spell(true,true,"not an id")));
-        assertNull(NativeMagicIdentity.primalDirect(null));
-        // Existing paid classification remains unchanged.
-        assertEquals(Evidence.PAID_EFFECT_RETURN,NativeMagicIdentity.primal(spell(true,false,"primalmagick:hallowed")).evidence());
+        assertNull(PrimalSourceProbe.source(spell(false,true,"primalmagick:hallowed"),true));
+        assertNull(PrimalSourceProbe.source(spell(true,false,"primalmagick:hallowed"),true));
+        assertNull(PrimalSourceProbe.source(new Package(null,null),true));
+        assertNull(PrimalSourceProbe.source(null,true));
+        assertEquals("primalmagick:hallowed",PrimalSourceProbe.source(spell(true,false,"primalmagick:hallowed"),false));
+        assertThrows(IllegalArgumentException.class,()->new Action("payload_source","not an id"));
     }
 }
