@@ -19,12 +19,12 @@ public record ObservedTrialSpec(String milestone,String kind,String dimension,in
     }
     private static boolean id(String s){return s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");}
     public ObservedTrialSpec{
-        if(!id(milestone)||!(id(dimension)||("fire_walk".equals(kind)&&"*".equals(dimension)))||!Set.of("underwater","moon_boat","fire_walk","arrow_dodge","powder_snow","night_lightning").contains(kind)
+        if(!id(milestone)||!(id(dimension)||(Set.of("fire_walk","powder_snow").contains(kind)&&"*".equals(dimension)))||!Set.of("underwater","moon_boat","fire_walk","arrow_dodge","powder_snow","night_lightning").contains(kind)
             ||ticks<1||ticks>72000||!Double.isFinite(distance)||distance<1||distance>1000
             ||!Double.isFinite(lookCosine)||lookCosine<0||lookCosine>1||!Double.isFinite(radius)||radius<1||radius>4
             ||!id(shooter)||strikes<1||strikes>64)throw new IllegalArgumentException("Invalid observed trial");
     }
-    /** Explicit wildcard is supported for fire walks; existing omitted fields keep their old scope. */
+    /** Explicit wildcard is supported for fire walks and powder snow; existing omitted fields keep their old scope. */
     public boolean matchesDimension(String actual) {
         return dimension.equals("*") || dimension.equals(actual);
     }

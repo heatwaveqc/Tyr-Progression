@@ -60,6 +60,9 @@ class ObservedTrialSpecTest {
         observed.addProperty("kind","powder_snow");
         observed.addProperty("ticks",340);
         assertEquals(340,ObservedTrialSpec.parse(raw,path).getFirst().ticks());
+        observed.addProperty("dimension","*");
+        assertTrue(ObservedTrialSpec.parse(raw,path).getFirst().matchesDimension("example:realm"));
+        observed.remove("dimension");
         observed.remove("ticks");
         assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
         observed.addProperty("kind","night_lightning");
