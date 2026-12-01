@@ -113,6 +113,16 @@ public final class Eligibility {
                 String id=node.get("id").getAsString();
                 yield PlayerConditions.biome(ResourceLocation.parse(id.startsWith("#")?id.substring(1):id),id.startsWith("#"));
             }
+            case "reward_receipt" -> {
+                String system=node.get("system").getAsString();
+                String key=io.github.heatwaveqc.tyr.progression.foundation.RewardReceiptCondition.key(
+                    system,node.get("source").getAsString(),node.get("completion").getAsString());
+                yield player -> PathRegistry.economyCatalog().systems().containsKey(system)?
+                    (io.github.heatwaveqc.tyr.progression.foundation.RewardReceiptCondition.earned(
+                        player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get())
+                            .economy().rewardReceipts(),key)?Condition.Result.PASS:Condition.Result.FAIL):
+                    Condition.Result.UNAVAILABLE;
+            }
             case "advancement" -> PlayerConditions.advancement(ResourceLocation.parse(node.get("id").getAsString()));
             case "effect" -> PlayerConditions.effect(ResourceLocation.parse(node.get("id").getAsString()),
                     node.has("min_amplifier")?node.get("min_amplifier").getAsInt():0);
