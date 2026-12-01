@@ -34,6 +34,7 @@ public final class ProgressionEvents {
         DangerSenseRuntime.register();
         StunningStrike.register();
         FlyingKick.register();
+        DodgeCounter.register();
         SoulStep.register();
         FeignDeath.register();
         VerifiedCombatXp.registerStrictVictory(ProgressionEvents::strictVictory);
@@ -307,6 +308,7 @@ public final class ProgressionEvents {
             Enrollment.clear(player);
             ObservedTrials.forget(player);
             BedrockRest.forget(player);
+            DodgeCounter.forget(player);
             ModeRuntime.forget(player);
             HungerRuntime.forget(player);
             PassivePowers.forget(player);
@@ -349,6 +351,7 @@ public final class ProgressionEvents {
             Enrollment.clear(player);
             ObservedTrials.forget(player);
             BedrockRest.forget(player);
+            DodgeCounter.forget(player);
             PassivePowers.forget(player);
             VirtualElytra.reconcile(player,true);
             VisionRuntime.reconcile(player,true);
@@ -366,6 +369,7 @@ public final class ProgressionEvents {
             Enrollment.clear(player);
             ObservedTrials.forget(player);
             BedrockRest.forget(player);
+            DodgeCounter.forget(player);
             ModeRuntime.forget(player);
             HungerRuntime.forget(player);
             ProcRuntime.forget(player);

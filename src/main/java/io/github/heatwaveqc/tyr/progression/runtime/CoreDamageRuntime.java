@@ -40,7 +40,9 @@ final class CoreDamageRuntime {
                 boolean direct=DirectDodge.eligible(defender,event.getSource());
                 EffectHandlers.dispatch(defender,EffectHandlers.CORE_DODGE,(h,e,r)->dodge.contribute(h.dodgeChance(defender,event,direct,r)));
                 if(dodge.rolls()&&dodge.succeeds(defender.getRandom().nextDouble())){
-                    event.setCanceled(true);return;
+                    event.setCanceled(true);
+                    if(direct)DodgeCounter.dodged(defender,event.getSource());
+                    return;
                 }
             }
             // Fresh live eligibility at this phase, not an early immunity snapshot.

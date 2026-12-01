@@ -36,6 +36,9 @@ final class CombatStatusSchemas {
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,1,64);if(fx.selector().isEmpty())throw new IllegalArgumentException("Danger Sense requires an explicit target or wildcard");integer(p,"alert_cooldown_ticks",100,20,1200);
         },"danger_sense");
+        catalog.add(false,false,fx->{
+            bounded(fx.amountPerRank(),0,1);integer(fx.params(),"cooldown_ticks",20,1,1200);
+        },"dodge_counter");
         catalog.add(false,false,CapabilityContext.AUTOMATIC,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,20);
