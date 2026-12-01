@@ -97,6 +97,8 @@ public final class ContextConditions {
             case "sprinting"->p.isSprinting();
             case "underwater"->p.isUnderWater();
             case "in_lava"->p.isInLava();
+            case "burning"->p.isOnFire();
+            case "wet"->p.isInWaterOrRain();
             case "submerged_lava"->p.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
             case "swimming"->p.isSwimming();
             case "on_ground"->p.onGround();

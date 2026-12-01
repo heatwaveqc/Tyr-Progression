@@ -12,6 +12,9 @@ final class UtilitySchemas {
     private UtilitySchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
         catalog.add(false,false,fx->{
+            bounded(fx.amountPerRank(),0,20);integer(fx.params(),"interval_ticks",20,20,200);
+        },"saturation_regeneration","periodic_self_damage");
+        catalog.add(false,false,fx->{
             bounded(fx.amountPerRank(),0,1);
             if(!fx.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||fx.emptyHand()||fx.unarmored())
                 throw new IllegalArgumentException("Equipment exclusion requires exact item ID/tag and unconditional owned skill");

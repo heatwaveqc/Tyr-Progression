@@ -13,7 +13,7 @@ public final class ConditionSpec {
         return target;
     }
     public static String movementState(String name){
-        if(name==null||!java.util.Set.of("sneaking","sprinting","underwater","in_lava","submerged_lava","swimming","on_ground","sky_visible","empty_hand","empty_hands","curios_empty","unarmored").contains(name))
+        if(name==null||!java.util.Set.of("sneaking","sprinting","underwater","in_lava","burning","wet","submerged_lava","swimming","on_ground","sky_visible","empty_hand","empty_hands","curios_empty","unarmored").contains(name))
             throw new IllegalArgumentException("Unknown movement/environment state");
         return name;
     }

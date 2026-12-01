@@ -11,6 +11,7 @@ final class AreaRuntime {
     static void tick(ServerPlayer p){
         if(!MechanicalCombatRuntime.usable(p)||p.tickCount%5!=0)return;
         RegenerationRuntime.tick(p);
+        PeriodicVitals.tick(p);
         var operations=new ArrayList<AreaScheduler.Operation>();
         EffectHandlers.dispatchLocated(p,EffectHandlers.PERIODIC_AREA,(h,a)->{
             var op=h.areaOperation(p,a.id(),a.rank());
