@@ -5,6 +5,7 @@ import io.github.heatwaveqc.tyr.progression.data.MagicAffinityEffect;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import org.junit.jupiter.api.Test;
 import java.util.Map;
+import java.util.List;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -35,6 +36,39 @@ class MagicAffinityMathTest {
         assertEquals(5,MagicAffinityMath.apply(100,-10),1e-9);
         assertEquals(0,MagicAffinityMath.contribution(MagicAffinityMath.Match.UNKNOWN,1,-.75,.25));
         assertEquals(0,MagicAffinityMath.contribution(MagicAffinityMath.Match.CONFLICT,1,-.75,.25));
+    }
+    private static MagicAffinityMath.Contribution c(String group,double amount){
+        return new MagicAffinityMath.Contribution(group,amount);
+    }
+    @Test void maximumGroupSelectsStrongestAndPreservesSignedAddition(){
+        String group="tyr_progression:example_specialization";
+        for(int first=0;first<=10;first++)for(int second=0;second<=10;second++){
+            var bonuses=List.of(c("",2),c(group,first*.1),c(group,second*.1));
+            assertEquals(100*(3+Math.max(first,second)*.1),
+                MagicAffinityMath.apply(100,MagicAffinityMath.combine(bonuses)),1e-9);
+        }
+        assertEquals(.7,MagicAffinityMath.combine(List.of(c(group,.5),c(group,.5),c("other:group",.4),c("",-.2))),1e-9);
+        assertEquals(-.2,MagicAffinityMath.combine(List.of(c("",.4),c("",-.6))),1e-9);
+        assertEquals(0,MagicAffinityMath.combine(List.of(c(group,0))),1e-9);
+        assertEquals(100,MagicAffinityMath.apply(100,MagicAffinityMath.combine(List.of(c(group,-1)))),1e-9);
+        assertEquals(100,MagicAffinityMath.apply(100,MagicAffinityMath.combine(List.of(c(group,Double.NaN)))),1e-9);
+    }
+    private static Definition.Effect groupEffect(Map<String,String> params){
+        return new Definition.Effect("magic_affinity_potency","","add_value","tyr_progression:example","","",.1,0,false,false,params);
+    }
+    @Test void groupedSchemaIsFavorableOnly(){
+        String group="tyr_progression:example_specialization";
+        var spec=MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",FIRE,"maximum_group",group)));
+        assertEquals(group,spec.maximumGroup());
+        assertTrue(spec.opposed().isEmpty());
+        assertEquals(MagicAffinityMath.Match.FAVORABLE,MagicAffinityMath.classify(Set.of(FIRE,DEMONIC),spec.favorable(),spec.opposed()));
+        assertEquals(MagicAffinityMath.Match.NEUTRAL,MagicAffinityMath.classify(Set.of(HOLY),spec.favorable(),spec.opposed()));
+        assertEquals(0,MagicAffinityMath.contribution(MagicAffinityMath.Match.UNKNOWN,spec.favoredRate(),spec.opposedRate(),spec.neutralRate()));
+        assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",FIRE,"maximum_group",""))));
+        assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",FIRE,"maximum_group","bad"))));
+        assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",FIRE,"maximum_group",group,"opposed_tags",HOLY))));
+        assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",FIRE,"maximum_group",group,"neutral_per_rank",".1"))));
+        assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",FIRE,"maximum_group",group,"opposed_per_rank","-.1"))));
     }
     @Test void invalidConfigFailsClosed(){
         var params=Map.of("favorable_tags",FIRE+","+DEMONIC,"opposed_tags",HOLY+","+NATURE,"opposed_per_rank","-0.025","neutral_per_rank","0.008333333333333333");

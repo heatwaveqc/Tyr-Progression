@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
 import java.util.Set;
+import java.util.HashMap;
 
 /** Signed, per-effect affinity contribution, independent of provider and Path. */
 public final class MagicAffinityMath {
@@ -21,6 +22,25 @@ public final class MagicAffinityMath {
             case NEUTRAL->neutral;
             case UNKNOWN,CONFLICT->0;
         };
+    }
+    /** An empty group means ordinary signed addition. Each named positive-only
+     * group contributes its highest matching invested magnitude, never its sum. */
+    public record Contribution(String maximumGroup,double amount){}
+    public static double combine(Iterable<Contribution> contributions){
+        double sum=0;
+        var maxima=new HashMap<String,Double>();
+        for(var contribution:contributions){
+            double amount=contribution.amount();
+            if(!Double.isFinite(amount))return Double.NaN;
+            String group=contribution.maximumGroup();
+            if(group==null||group.isEmpty())sum+=amount;
+            else {
+                if(amount<0)return Double.NaN;
+                maxima.merge(group,amount,Math::max);
+            }
+        }
+        for(double amount:maxima.values())sum+=amount;
+        return sum;
     }
     /** Apply exactly once to native positive magnitude, after native stats/gear.
      * Multiple eligible configured rank effects add; unknown/conflict has no grant.

@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** Generic data schema: no class or school names hardcoded into effect logic. */
-public record MagicAffinityEffect(Set<String> favorable,Set<String> opposed,double favoredRate,double opposedRate,double neutralRate){
+public record MagicAffinityEffect(Set<String> favorable,Set<String> opposed,double favoredRate,double opposedRate,double neutralRate,String maximumGroup){
     private static Set<String> tags(String raw){
         var result=new HashSet<String>();
         if(raw==null||raw.isBlank())throw new IllegalArgumentException("Missing affinity tags");
@@ -21,12 +21,20 @@ public record MagicAffinityEffect(Set<String> favorable,Set<String> opposed,doub
             effect.amountPerRank()<0||effect.amountPerRank()>1||!Double.isFinite(effect.amountPerRank()))
             throw new IllegalArgumentException("Invalid affinity potency effect");
         var p=effect.params();
-        for(String key:p.keySet())if(!Set.of("favorable_tags","opposed_tags","opposed_per_rank","neutral_per_rank","passive","requires_milestone").contains(key))
+        for(String key:p.keySet())if(!Set.of("favorable_tags","opposed_tags","opposed_per_rank","neutral_per_rank","maximum_group","passive","requires_milestone").contains(key))
             throw new IllegalArgumentException("Unknown affinity potency parameter "+key);
-        var good=tags(p.get("favorable_tags"));var bad=tags(p.get("opposed_tags"));
+        var good=tags(p.get("favorable_tags"));
+        String group=p.getOrDefault("maximum_group","");
+        if(p.containsKey("maximum_group")&&!group.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
+            throw new IllegalArgumentException("Invalid affinity maximum group");
+        var bad=group.isEmpty()||p.containsKey("opposed_tags")?tags(p.get("opposed_tags")):Set.<String>of();
         if(good.stream().anyMatch(bad::contains))throw new IllegalArgumentException("Affinity lists overlap");
         double opposed=MechanicalSpec.number(p,"opposed_per_rank",0,-1,0);
         double neutral=MechanicalSpec.number(p,"neutral_per_rank",0,0,1);
-        return new MagicAffinityEffect(good,bad,effect.amountPerRank(),opposed,neutral);
+        // Maximum groups select one positive favorable contribution. Signed and neutral
+        // effects remain additive; grouping them would have ambiguous penalty semantics.
+        if(!group.isEmpty()&&(!bad.isEmpty()||opposed!=0||neutral!=0))
+            throw new IllegalArgumentException("Maximum group requires favorable-only affinity");
+        return new MagicAffinityEffect(good,bad,effect.amountPerRank(),opposed,neutral,group);
     }
 }
