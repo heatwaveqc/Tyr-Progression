@@ -23,6 +23,14 @@ final class BuiltinCapabilities {
     private BuiltinCapabilities() {}
 
     static void registerAll(CapabilityRegistry<EffectHandlers.Handler> registry) {
+        // Dedicated native-service effects are schema-only, not no-op event bindings.
+        io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.registerAll(registry::registerBuiltinSchema);
+        registry.registerBuiltinSchema("glass_touch",false,fx->{});
+        registry.registerBuiltinSchema("bedrock_rest",false,fx->{});
+        registry.registerBuiltinSchema("hunter_specialty",false,fx->{
+            if(!fx.selector().startsWith("#")||!fx.weapon().isEmpty())
+                throw new IllegalArgumentException("Hunter specialty requires a creature category tag");
+        });
         registry.registerBuiltin("water_breathing",new WaterBreathingCapability(),
             EffectHandlers.BEFORE_PURIFICATION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
         registry.registerBuiltin("purification",new PurificationCapability(),

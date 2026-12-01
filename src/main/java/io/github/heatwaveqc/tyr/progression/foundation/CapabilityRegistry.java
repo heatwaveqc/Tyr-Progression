@@ -41,8 +41,8 @@ public final class CapabilityRegistry<H> {
     public static final String DEFAULT_ROUTE="default";
     public enum Multiplicity { EACH, FIRST_PER_TYPE }
 
-    private record Entry<H>(Function<Definition.Effect,H> bind, boolean rankValues,
-                            Set<String> routes, Multiplicity multiplicity) {}
+    private record Entry<H>(Function<Definition.Effect,H> bind, Consumer<Definition.Effect> validate,
+                            boolean rankValues, Set<String> routes, Multiplicity multiplicity) {}
     private record Binding<H>(H handler,Set<String> routes,Multiplicity multiplicity) {}
 
     private final Predicate<String> legacyKnown;
@@ -56,11 +56,18 @@ public final class CapabilityRegistry<H> {
 
     public void register(String id,H handler) {
         Objects.requireNonNull(handler,"handler");
-        insert(id,new Entry<>(effect -> handler,false,Set.of(DEFAULT_ROUTE),Multiplicity.EACH),false);
+        insert(id,new Entry<>(effect -> handler,effect->{},false,Set.of(DEFAULT_ROUTE),Multiplicity.EACH),false);
     }
 
     public <C> void registerCapability(String id,Capability<C,H> capability) {
         registerTyped(id,capability,Set.of(DEFAULT_ROUTE),Multiplicity.EACH,false);
+    }
+
+    /** An existing native service owns execution; register only its data schema.
+     * No binding, route, dummy handler or runtime allocation is created.
+     */
+    public void registerBuiltinSchema(String id,boolean rankValues,Consumer<Definition.Effect> validator){
+        insert(id,new Entry<>(null,Objects.requireNonNull(validator),rankValues,Set.of(),Multiplicity.EACH),true);
     }
 
     /** Engine-owned historical IDs only; existing legacy reservations remain protected. */
@@ -79,7 +86,7 @@ public final class CapabilityRegistry<H> {
         insert(id,new Entry<>(effect -> {
             C configuration=Objects.requireNonNull(capability.decode(effect),"capability configuration");
             return Objects.requireNonNull(capability.bind(configuration),"bound capability handler");
-        },capability.supportsRankValues(),routes,multiplicity),builtin);
+        },effect->{},capability.supportsRankValues(),routes,multiplicity),builtin);
     }
 
     private void insert(String id,Entry<H> entry,boolean builtin) {
@@ -133,8 +140,11 @@ public final class CapabilityRegistry<H> {
                 throw new IllegalArgumentException("Unregistered effect handler: "+effect.type());
             commonValidation.accept(effect);
             Entry<H> entry=entries.get(effect.type());
-            if(entry!=null)bound.computeIfAbsent(effect,key ->
-                new Binding<>(entry.bind().apply(key),entry.routes(),entry.multiplicity()));
+            if(entry!=null){
+                entry.validate().accept(effect);
+                if(entry.bind()!=null)bound.computeIfAbsent(effect,key ->
+                    new Binding<>(entry.bind().apply(key),entry.routes(),entry.multiplicity()));
+            }
         }
 
         public Compiled<H> finish() {

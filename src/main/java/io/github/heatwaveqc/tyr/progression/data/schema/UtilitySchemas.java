@@ -1,0 +1,42 @@
+package io.github.heatwaveqc.tyr.progression.data.schema;
+
+import io.github.heatwaveqc.tyr.progression.data.ElixirSpec;
+import io.github.heatwaveqc.tyr.progression.data.PermanentBuffSpec;
+import java.util.Set;
+import static io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.*;
+import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.bounded;
+import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.scoped;
+
+/** Schema contracts for existing native services; does not introduce new event handlers. */
+final class UtilitySchemas {
+    private UtilitySchemas(){}
+    static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(false,false,fx->{
+            PermanentBuffSpec.validate(fx);
+        },"permanent_buff");
+        catalog.add(false,false,fx->{
+            io.github.heatwaveqc.tyr.progression.runtime.charm.CharmPolicy.validate(fx);
+        },"charm");
+        catalog.add(false,false,fx->{
+            io.github.heatwaveqc.tyr.progression.runtime.taming.TamePolicy.validate(fx);
+        },"tame");
+        catalog.add(false,false,fx->{
+            ElixirSpec.read(fx);
+        },"personal_elixir");
+        catalog.add(false,false,fx->{
+            if(fx.tier()<1||fx.tier()>2)throw new IllegalArgumentException("Otherworld sight tier must be 1 or 2");
+        },"otherworld_sight");
+        catalog.add(true,false,fx->{
+            var p=fx.params();double a=fx.amountPerRank();
+            bounded(a,0,12);scoped(fx);number(p,"speed",1,0.1,1.5);integer(p,"max_targets",4,1,8);
+        },"villager_attraction");
+        catalog.add(false,false,fx->{
+            var p=fx.params();double a=fx.amountPerRank();
+            bounded(a,0,1);bool(p,"default_enabled",true);
+        },"enhanced_night_vision");
+        catalog.add(true,false,fx->{
+            var p=fx.params();double a=fx.amountPerRank();
+            bounded(a,0.1,128);bool(p,"default_enabled",true);
+        },"lava_vision");
+    }
+}

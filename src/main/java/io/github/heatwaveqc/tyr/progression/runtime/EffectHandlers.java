@@ -15,10 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
-import java.util.Set;
 
 /**
  * Mod-to-mod extension seam. A custom effect handler is written ONCE; a datapack can
@@ -27,10 +25,8 @@ import java.util.Set;
  */
 public final class EffectHandlers {
     private EffectHandlers() {}
-    private static final Set<String> BUILTIN = Set.of(
-        "glass_touch","xp_growth_reduction","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
-        new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
+        new CapabilityRegistry<>(id->false,io.github.heatwaveqc.tyr.progression.data.FormEffectSpec::validate);
     static final String BEFORE_PURIFICATION="before_purification";
     static final String PURIFICATION="purification_tick";
     static final String WATER_SURFACE="water_surface_tick";
@@ -137,10 +133,6 @@ public final class EffectHandlers {
      * not on player events. Handlers may capture immutable configuration only.
      */
     public interface Capability<C> extends CapabilityRegistry.Capability<C,Handler> {}
-
-    private static boolean legacyKnown(String id) {
-        return BUILTIN.contains(id) || MechanicalSpec.known(id);
-    }
 
     public static CapabilityRegistry<Handler> registry() { return REGISTRY; }
 
