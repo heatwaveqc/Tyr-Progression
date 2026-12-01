@@ -37,7 +37,16 @@ public final class BotaniaDirectPolicy {
         "extrabotany:shadow_katana",
         "extrabotany:flamescion_weapon",
         "extrabotany:silver_bullet",
-        "extrabotany:spear_of_subspace");
+        "extrabotany:spear_of_subspace",
+        "botania:terra_axe",
+        "extrabotany:magic_finger",
+        "extrabotany:void_archives",
+        "extrabotany:camera",
+        "extrabotany:infinite_wine",
+        "extrabotany:gem_of_conquest",
+        "extrabotany:feather_of_jingwei",
+        "extrabotany:motor_accessory",
+        "extrabotany:cosmic_car_key_accessory");
     public static boolean accepted(String id,boolean completed){
         return completed&&id!=null&&ACTIONS.contains(id);
     }

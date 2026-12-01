@@ -32,11 +32,21 @@ public abstract class ExtraBotanySubspaceSpearObservationMixin {
             BotaniaDirectActions.completed(p,level,id,Evidence.NATIVE_EFFECT_ACCEPTED);
         return accepted;
     }
-    @WrapOperation(method="releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",at=@At(value="INVOKE",target="Lvelrondevs/extrabotany/common/item/relic/SpearOfSubspaceItem;openDomain(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V"),require=0,remap=false)
-    private void tyr$domain(Level level,Player p,Operation<Void> original,ItemStack stack,Level castLevel,LivingEntity user){
+    @WrapMethod(method="releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",require=0,remap=false)
+    private void tyr$release(ItemStack stack,Level level,LivingEntity user,int duration,Operation<Void> original){
+        if(!(user instanceof Player p)){original.call(stack,level,user,duration);return;}
         String id=BotaniaDirectActions.id(p,level,stack);
-        tyr$scope.around(p,()->{original.call(level,p);return null;},
-            ()->{if(user==p&&castLevel==level&&"extrabotany:spear_of_subspace".equals(id))BotaniaDirectActions.completed(p,level,id,Evidence.NATIVE_EFFECT_ACCEPTED);});
+        tyr$scope.around(p,()->{original.call(stack,level,user,duration);return null;},
+            ()->{if("extrabotany:spear_of_subspace".equals(id))BotaniaDirectActions.completed(p,level,id,Evidence.NATIVE_EFFECT_ACCEPTED);});
+    }
+    @WrapOperation(method="releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/player/Player;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"),require=0,remap=false)
+    private void tyr$jump(Player p,net.minecraft.world.phys.Vec3 velocity,Operation<Void> original,ItemStack stack,Level level,LivingEntity actor){
+        var before=p.getDeltaMovement();original.call(p,velocity);var after=p.getDeltaMovement();
+        tyr$scope.accept(actor,p==actor&&p.level()==level&&io.github.heatwaveqc.tyr.progression.foundation.BotaniaDirectPolicy.changedMotion(after.x,after.y,after.z,after.equals(before)));
+    }
+    @WrapOperation(method="releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/player/Player;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z"),require=0,remap=false)
+    private boolean tyr$buff(Player p,net.minecraft.world.effect.MobEffectInstance effect,Operation<Boolean> original,ItemStack stack,Level level,LivingEntity actor){
+        boolean accepted=original.call(p,effect);tyr$scope.accept(actor,accepted&&p==actor&&p.level()==level);return accepted;
     }
     @WrapOperation(method="openDomain(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"),require=0,remap=false)
     private static boolean tyr$domainSpawn(Level level,Entity projectile,Operation<Boolean> original,Level castLevel,Player p){

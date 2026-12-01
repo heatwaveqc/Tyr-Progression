@@ -16,7 +16,11 @@ class BotaniaDirectPolicyTest {
             assertFalse(BotaniaDirectPolicy.accepted(id,false));
         }
         assertFalse(BotaniaDirectPolicy.accepted("extrabotany:mana_driver_ring",true));
-        assertFalse(BotaniaDirectPolicy.accepted("extrabotany:void_archives",true));
+        for(String id:new String[]{"botania:terra_axe","extrabotany:magic_finger","extrabotany:void_archives","extrabotany:camera","extrabotany:infinite_wine","extrabotany:gem_of_conquest","extrabotany:feather_of_jingwei","extrabotany:motor_accessory","extrabotany:cosmic_car_key_accessory"}){
+            assertTrue(BotaniaDirectPolicy.accepted(id,true));
+            assertFalse(BotaniaDirectPolicy.accepted(id,false));
+        }
+        assertFalse(BotaniaDirectPolicy.accepted("extrabotany:core_of_the_void",true));
         assertFalse(BotaniaDirectPolicy.accepted(null,true));
         assertTrue(BotaniaDirectPolicy.changedMotion(1,0,0,false));
         assertFalse(BotaniaDirectPolicy.changedMotion(1,0,0,true));

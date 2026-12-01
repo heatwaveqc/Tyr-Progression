@@ -231,7 +231,17 @@
     "ExtraBotanyShadowKatanaObservationMixin",
     "ExtraBotanyFlamescionSlashObservationMixin",
     "ExtraBotanySilverBulletObservationMixin",
-    "ExtraBotanySubspaceSpearObservationMixin"
+    "ExtraBotanySubspaceSpearObservationMixin",
+    "ExtraBotanyMagicFingerObservationMixin",
+    "ExtraBotanyIgniteObservationMixin",
+    "ExtraBotanyArchiveExcaliburObservationMixin",
+    "ExtraBotanyCameraObservationMixin",
+    "ExtraBotanyWineObservationMixin",
+    "ExtraBotanyKeySkillObservationMixin",
+    "ExtraBotanyHerrscherObservationMixin",
+    "ExtraBotanyJingweiObservationMixin",
+    "ExtraBotanyMountObservationMixin",
+    "BotaniaTruncatorObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0

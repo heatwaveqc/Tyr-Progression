@@ -21,15 +21,16 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 
 /** Aggregate one funded bow release across all accepted bursts. No charge or target impact. */
 @Pseudo
-@Mixin(targets="velrondevs.extrabotany.common.item.relic.FailnaughtItem",remap=false)
+@Mixin(targets={"velrondevs.extrabotany.common.item.relic.FailnaughtItem","velrondevs.extrabotany.common.item.relic.void_archives.variants.Failnaught"},remap=false)
 public abstract class ExtraBotanyFailnaughtObservationMixin {
     @Unique private static final NativeCompletionScope tyr$scope=new NativeCompletionScope();
     @WrapMethod(method="releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",require=0,remap=false)
     private void tyr$release(ItemStack stack,Level level,LivingEntity user,int duration,Operation<Void> original){
         if(!(user instanceof Player p)){original.call(stack,level,user,duration);return;}
         String id=BotaniaDirectActions.id(p,level,stack);
+        boolean observed="extrabotany:failnaught".equals(id)||io.github.heatwaveqc.tyr.progression.mxp.hooks.ExtraBotanyArchiveIdentity.selected(p,level,stack,"failnaught");
         tyr$scope.around(p,()->{original.call(stack,level,user,duration);return null;},
-            ()->{if("extrabotany:failnaught".equals(id))BotaniaDirectActions.completed(p,level,id,Evidence.NATIVE_EFFECT_ACCEPTED);});
+            ()->{if(observed)BotaniaDirectActions.completed(p,level,id,Evidence.NATIVE_EFFECT_ACCEPTED);});
     }
     @WrapOperation(method="releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"),require=0,remap=false)
     private boolean tyr$burst(Level level,Entity projectile,Operation<Boolean> original,ItemStack stack,Level castLevel,LivingEntity actor){
