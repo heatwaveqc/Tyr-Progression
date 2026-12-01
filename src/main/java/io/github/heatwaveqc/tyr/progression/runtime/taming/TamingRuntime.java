@@ -168,7 +168,7 @@ public final class TamingRuntime {
     }
     private static void tick(EntityTickEvent.Pre event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel))return;
-        var s=state(mob).orElse(null);
+        var s=hasCompanionReceipt(mob)?state(mob).orElse(null):null;
         if(mob.tickCount%20==0&&(hasCompanionReceipt(mob)||NativeCompanionOwnership.candidate(mob)||
             hasBonusModifier(mob))){
             refreshBonuses(mob,bonusOwner(mob,s),s==null);
