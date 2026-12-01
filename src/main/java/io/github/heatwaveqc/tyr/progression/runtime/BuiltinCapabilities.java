@@ -16,6 +16,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactiveCapabil
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.AreaCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.EquipmentCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.CoreDamageCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.InteractionCapabilities;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -118,5 +119,9 @@ final class BuiltinCapabilities {
             EffectHandlers.CORE_DODGE,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("direct_dodge",new CoreDamageCapabilities.Direct(),
             EffectHandlers.CORE_DODGE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("fast_hands",new InteractionCapabilities.FastHands(),
+            EffectHandlers.BOW_CHARGE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("animal_friendship",new InteractionCapabilities.AnimalFriendship(),
+            EffectHandlers.ANIMAL_INTERACTION,CapabilityRegistry.Multiplicity.EACH);
     }
 }

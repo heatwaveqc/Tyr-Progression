@@ -1,7 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.capabilities;
 
 import io.github.heatwaveqc.tyr.progression.foundation.DefensivePolicy;
-import io.github.heatwaveqc.tyr.progression.runtime.EffectRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.ProcRuntime;
 import io.github.heatwaveqc.tyr.progression.runtime.Selectors;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +28,7 @@ final class DefensiveNative {
         if(event.isCanceled()||!(src.getEntity() instanceof Monster mob)||src.getDirectEntity()!=mob||!mob.isAlive()
             ||p.isAlliedTo(mob)
             ||src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))return;
-        if(!Selectors.entity(config.selector(),mob)||!EffectRuntime.sourceMatches(config.damageTag(),src))return;
+        if(!Selectors.entity(config.selector(),mob)||!Selectors.damageSource(config.damageTag(),src))return;
         if(!ProcRuntime.roll(p,id,config.proc().cooldown(),config.chance(rank)))return;
         float reflected=config.damage(event.getAmount());
         event.setCanceled(true);

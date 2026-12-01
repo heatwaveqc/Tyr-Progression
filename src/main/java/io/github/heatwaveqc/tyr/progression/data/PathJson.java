@@ -203,8 +203,6 @@ public final class PathJson {
                     throw new IllegalArgumentException("Unsafe effect value");
                 if (type.equals("hunter_specialty") && (!target.startsWith("#") || !weapon.isEmpty()))
                     throw new IllegalArgumentException("Hunter specialty requires a creature category tag");
-                if (type.equals("fast_hands") && (weapon.isEmpty() || amount < 0 || amount > 2))
-                    throw new IllegalArgumentException("Fast Hands requires a weapon ID/tag and bounded speed bonus");
                 Map<String,String> params = new HashMap<>();
                 if (f.has("params")) {
                     f.getAsJsonObject("params").entrySet().forEach(entry -> {

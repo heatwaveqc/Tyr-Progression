@@ -28,8 +28,7 @@ import java.util.Set;
 public final class EffectHandlers {
     private EffectHandlers() {}
     private static final Set<String> BUILTIN = Set.of(
-        "animal_friendship","glass_touch","xp_growth_reduction",
-        "fast_hands","hunter_specialty","bedrock_rest");
+        "glass_touch","xp_growth_reduction","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
         new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
     static final String BEFORE_PURIFICATION="before_purification";
@@ -65,10 +64,14 @@ public final class EffectHandlers {
     static final String CORE_SOURCE_DAMAGE="core_source_damage";
     static final String CORE_DODGE="core_dodge";
     static final String CORE_RESISTANCE="core_resistance";
+    static final String BOW_CHARGE="bow_charge_contributions";
+    static final String ANIMAL_INTERACTION="animal_interaction";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
+        default double bowChargeBonus(ItemStack used,int rank){return 0;}
+        default boolean animalInteractionMatches(net.minecraft.world.entity.animal.Animal animal){return false;}
         default double meleeBonus(ServerPlayer p,LivingIncomingDamageEvent event,Definition.Effect effect,int rank){return 0;}
         default double sourceDamageBonus(ServerPlayer p,LivingIncomingDamageEvent event,Definition.Effect effect,
             ItemStack capturedWeapon,boolean melee,boolean arrow,int rank){return 0;}
@@ -156,13 +159,13 @@ public final class EffectHandlers {
     static void dispatch(ServerPlayer player,String route,CapabilityRegistry.Invoker<Handler> call) {
         var snapshot=PathRegistry.snapshot();
         if(!snapshot.capabilities().hasRoute(route))return;
-        snapshot.capabilities().dispatch(route,EffectRuntime.activeRoute(player,snapshot,route),call);
+        snapshot.capabilities().dispatch(route,ActiveEffects.route(player,snapshot,route),call);
     }
 
     static void dispatchLocated(ServerPlayer player,String route,CapabilityRegistry.LocatedInvoker<Handler,EffectRuntime.Active> call){
         var snapshot=PathRegistry.snapshot();
         if(!snapshot.capabilities().hasRoute(route))return;
-        snapshot.capabilities().dispatchLocated(route,EffectRuntime.activeRoute(player,snapshot,route),call);
+        snapshot.capabilities().dispatchLocated(route,ActiveEffects.route(player,snapshot,route),call);
     }
 
     /** A tick route executes at its explicit pipeline stage, not at the default stage. */

@@ -16,7 +16,7 @@ final class PostDamageRuntime {
         if(event.getEntity() instanceof ServerPlayer defender&&MechanicalCombatRuntime.usable(defender)){
             RegenerationRuntime.damaged(defender);
             EffectHandlers.dispatchLocated(defender,EffectHandlers.POST_THRESHOLD,(h,a)->{
-                if(EffectRuntime.sourceMatches(a.effect().damageTag(),event.getSource()))
+                if(Selectors.damageSource(a.effect().damageTag(),event.getSource()))
                     h.postThreshold(defender,event,a.id(),a.rank());
             });
             react(defender,event);
@@ -33,7 +33,7 @@ final class PostDamageRuntime {
             owner.isAlliedTo(attacker)||attacker instanceof TamableAnimal tame&&tame.isTame())return;
         EffectHandlers.dispatchLocated(owner,EffectHandlers.POST_HURT,(h,a)->{
             var fx=a.effect();
-            if(!Selectors.entity(fx.selector(),attacker)||!EffectRuntime.sourceMatches(fx.damageTag(),source))return;
+            if(!Selectors.entity(fx.selector(),attacker)||!Selectors.damageSource(fx.damageTag(),source))return;
             String delivery=fx.params().getOrDefault("delivery","any");
             if(delivery.equals("melee")&&source.getDirectEntity()!=attacker||
                delivery.equals("projectile")&&!(source.getDirectEntity() instanceof Projectile))return;

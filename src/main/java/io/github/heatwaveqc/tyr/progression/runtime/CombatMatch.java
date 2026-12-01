@@ -15,7 +15,7 @@ public final class CombatMatch {
     private CombatMatch(){}
     public static boolean match(ServerPlayer p,LivingEntity target,DamageSource source,Definition.Effect fx){
         if(target==p||target instanceof Player||p.isAlliedTo(target)||
-            (target instanceof TamableAnimal tame&&tame.isTame())||!Selectors.entity(fx.selector(),target)||!EffectRuntime.sourceMatches(fx.damageTag(),source))return false;
+            (target instanceof TamableAnimal tame&&tame.isTame())||!Selectors.entity(fx.selector(),target)||!Selectors.damageSource(fx.damageTag(),source))return false;
         if(!io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.attack(p,target,source,fx))return false;
         boolean melee=source.getDirectEntity()==p,projectile=source.getDirectEntity() instanceof Projectile;
         String delivery=fx.params().getOrDefault("delivery","any");

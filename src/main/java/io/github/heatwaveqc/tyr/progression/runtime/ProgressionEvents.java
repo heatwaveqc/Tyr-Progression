@@ -163,7 +163,7 @@ public final class ProgressionEvents {
     /** Server-authoritative bow draw and crossbow charging adjustments. */
     private static void useTick(LivingEntityUseItemEvent.Tick event) {
         if (event.getEntity() instanceof ServerPlayer player && !event.isCanceled()) {
-            EffectRuntime.useTick(player,event);
+            InteractionRuntime.useTick(player,event);
             EffectHandlers.useTick(player,event);
         }
     }
@@ -174,7 +174,7 @@ public final class ProgressionEvents {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.isCanceled()) return;
         if (ToolForms.entityInteract(player,event)) return;
         if (!CombatRuntime.interact(player,event)
-                && !EffectRuntime.animalFriendship(player,event))
+                && !InteractionRuntime.animalFriendship(player,event))
             EffectHandlers.entityInteract(player,event);
     }
     /** Loot-aware callback needed for Monk Glass Touch and Treasure Hand; no generic drop mutation. */
