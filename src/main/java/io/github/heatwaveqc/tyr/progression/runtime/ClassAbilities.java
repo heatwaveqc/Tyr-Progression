@@ -453,11 +453,6 @@ public final class ClassAbilities {
         if (!(event.getEntity() instanceof Mob mob)) return;
         if (mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
                 || mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss) return;
-        if (mob instanceof Creeper creeper &&
-                creeper.getPersistentData().getBoolean("tyr_progression:pacified")) {
-            event.setNewAboutToBeSetTarget(null);
-            return;
-        }
         var last = RETALIATION.get(mob.getUUID());
         if (last != null && last.attacker().equals(p.getUUID())
                 && p.serverLevel().getGameTime() <= last.until()) return;
@@ -495,11 +490,10 @@ public final class ClassAbilities {
     public static boolean entityInteract(ServerPlayer p,PlayerInteractEvent.EntityInteract event) {
         if (event.getHand() != InteractionHand.MAIN_HAND || !p.getMainHandItem().isEmpty())
             return false;
-        if (event.getTarget() instanceof Creeper creeper && unlocked(p,"creeper_peace")) {
+        if (event.getTarget() instanceof Creeper creeper && unlocked(p,"creeper_peace")
+                && CreatureFriendship.kiss(p,creeper)) {
+            // Record the trial only after the authoritative friendship was applied.
             ProgressionApi.recordExternal(p,"tyr_progression:creeper_kissed");
-            creeper.getPersistentData().putBoolean("tyr_progression:pacified",true);
-            creeper.setTarget(null);
-            creeper.setSwellDir(-1);
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
             return true;
