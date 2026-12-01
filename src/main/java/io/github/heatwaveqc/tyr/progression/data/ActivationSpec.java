@@ -34,6 +34,16 @@ public record ActivationSpec(String mode,int durationTicks,int cooldownTicks,int
             throw new IllegalArgumentException("Invalid toggle member");
         return member.equals(selected)?"off":member;
     }
+    /** Toggle selection is a saved preference, except for runtime-session effects.
+     * A dormant preference never confers eligibility or grants a rank.
+     */
+    public boolean persistentSelection(boolean sessionBoundEffect) {
+        return mode.equals("toggle")&&!sessionBoundEffect;
+    }
+    public boolean shouldStop(State state,long now,boolean eligible,boolean respawning,boolean sessionBoundEffect) {
+        return state.until()!=0&&(!state.active(now)||
+            !persistentSelection(sessionBoundEffect)&&(respawning||!eligible));
+    }
     public record State(long until,long ready){
         public State {if(until<0||ready<0)throw new IllegalArgumentException("Invalid activation state");}
         public static State empty(){return new State(0,0);}

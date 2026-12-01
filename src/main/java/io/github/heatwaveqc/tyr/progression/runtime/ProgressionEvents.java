@@ -307,7 +307,7 @@ public final class ProgressionEvents {
             TreeChopXpBridge.forget(player);
             AbilityNetwork.forget(player);
             ProgressionMenuNetwork.forget(player);
-            SkillActivation.stopAll(player);
+            SkillActivation.onRespawn(player);
             EffectRuntime.reconcile(player);
             MutationPowers.reconcile(player);
             VirtualElytra.reconcile(player,true);
