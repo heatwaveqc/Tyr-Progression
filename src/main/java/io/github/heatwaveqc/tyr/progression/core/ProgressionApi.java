@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.core;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.data.XpSourceRouting;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
+import io.github.heatwaveqc.tyr.progression.runtime.SourceCooldownRuntime;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.Discoveries;
 import io.github.heatwaveqc.tyr.progression.state.Modes;
@@ -31,7 +32,6 @@ import java.math.BigDecimal;
  */
 public final class ProgressionApi {
     private ProgressionApi() {}
-    private static final Map<UUID,Map<String,Long>> cooldowns = new HashMap<>();
     /** Registration-time join vetoes, including optional supernatural-species compatibility. */
     private static final List<BiPredicate<ServerPlayer,String>> JOIN_VETOES = new CopyOnWriteArrayList<>();
 
@@ -311,12 +311,9 @@ public final class ProgressionApi {
                     io.github.heatwaveqc.tyr.progression.admin.XpTrace.note(player,()->cooldownKey+" rejected: source eligibility");continue;
                 }
                 long now=player.level().getGameTime();
-                var recent=cooldowns.computeIfAbsent(player.getUUID(),ignored->new HashMap<>());
-                long last=recent.getOrDefault(cooldownKey,Long.MIN_VALUE);
-                if(last!=Long.MIN_VALUE&&now>=last&&now-last<source.cooldownTicks()){
+                if(!SourceCooldownRuntime.claim(player.getUUID(),cooldownKey,now,source.cooldownTicks())){
                     io.github.heatwaveqc.tyr.progression.admin.XpTrace.note(player,()->cooldownKey+" rejected: source cooldown");continue;
                 }
-                recent.put(cooldownKey,now);
                 long xp=io.github.heatwaveqc.tyr.progression.runtime.ExperienceBonuses.apply(player,system.id(),source.xp());
                 next=ChannelEngine.grant(next,system,xp,0,PathRegistry.economyCatalog());
                 io.github.heatwaveqc.tyr.progression.admin.XpTrace.note(player,()->cooldownKey+" native grant nominal="+xp);
@@ -543,28 +540,12 @@ public final class ProgressionApi {
                 ChannelEngine.grant(prior,system,nominal,0,PathRegistry.economyCatalog()));
         return true;
     }
-    /** Existing legacy source cooldowns; separate from persisted skill activation. */
-    public static java.util.Set<String> adminSourceCooldownKeys(ServerPlayer p){
-        var keys=new java.util.TreeSet<String>();
-        for(var system:PathRegistry.economies().values()){
-            if(system.magic())continue;
-            for(int i=0;i<system.sources().size();i++)
-                if(system.sources().get(i).cooldownTicks()>0)keys.add(system.id()+"/"+i);
-        }
-        keys.addAll(cooldowns.getOrDefault(p.getUUID(),Map.of()).keySet());
-        return java.util.Set.copyOf(keys);
-    }
-    public static Long adminSourceCooldown(ServerPlayer p,String key){
-        return cooldowns.getOrDefault(p.getUUID(),Map.of()).get(key);
-    }
-    public static void adminResetSourceCooldown(ServerPlayer p,String key,Long expected){
-        if(p.getServer()==null||!p.getServer().isSameThread())throw new IllegalStateException("Server thread required");
-        if(!java.util.Objects.equals(adminSourceCooldown(p,key),expected))throw new IllegalStateException("Cooldown changed");
-        var rows=cooldowns.get(p.getUUID());
-        if(rows!=null){rows.remove(key);if(rows.isEmpty())cooldowns.remove(p.getUUID());}
-    }
+    /** Compatibility operator entry points; cooldown ownership is in SourceCooldownRuntime. */
+    public static java.util.Set<String> adminSourceCooldownKeys(ServerPlayer p){return SourceCooldownRuntime.keys(p);}
+    public static Long adminSourceCooldown(ServerPlayer p,String key){return SourceCooldownRuntime.last(p.getUUID(),key);}
+    public static void adminResetSourceCooldown(ServerPlayer p,String key,Long expected){SourceCooldownRuntime.reset(p,key,expected);}
     public static void forgetTransient(UUID playerId) {
-        cooldowns.remove(playerId);
+        SourceCooldownRuntime.forget(playerId);
         io.github.heatwaveqc.tyr.progression.admin.XpTrace.forget(playerId);
         io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags.forget(playerId);
     }

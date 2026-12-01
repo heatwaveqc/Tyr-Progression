@@ -43,12 +43,11 @@ public final class SkillActivation {
     }
     public static boolean canRequest(ServerPlayer p,String path,String skill){
         var spec=PathRegistry.activation(path,skill);
-        if(spec==null||!owned(p,path,skill)||spec.jawrHealOnActivation()>0&&p.getHealth()>=p.getMaxHealth())return false;
+        if(spec==null||!owned(p,path,skill)||!io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationUseful(p,spec))return false;
         var before=get(p,path,skill);
-        if(!before.active(now(p))&&hasEffect(path,skill,"feign_death")&&!FeignDeath.validPose(p))return false;
+        if(!before.active(now(p))&&!ActivationHooks.mayStart(p,path,skill))return false;
         var next=before.request(spec,now(p));
-        return !next.equals(before)&&(spec.jawrBloodCost()==0||before.active(now(p))||
-            io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.affordable(p,spec.jawrBloodCost()));
+        return !next.equals(before)&&io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.activationAffordable(p,spec,()->before.active(now(p)));
     }
     public static long remaining(ServerPlayer p,String path,String skill){
         var state=get(p,path,skill);return Math.max(0,state.ready()-now(p));
@@ -68,13 +67,11 @@ public final class SkillActivation {
             }
             // Paid timed activation only. No spell credit here: the existing native
             // BloodPoolHandler receipt is the sole source of eligible MXP.
-            if(spec.jawrBloodCost()>0&&!before.active(at)&&
-                !io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.pay(p,spec.jawrBloodCost()))return false;
+            if(!io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.payActivation(p,spec,before.active(at)))return false;
             if(!owned(p,path,skill))return false;
             if(!ProgressionApi.setMode(p,key(path,skill),next.encode()))return false;
-            if(spec.jawrHealOnActivation()>0&&!before.active(at)&&p.isAlive())
-                p.heal((float)Math.min(spec.jawrHealOnActivation(),Math.max(0,p.getMaxHealth()-p.getHealth())));
-            if(hasEffect(path,skill,"feign_death"))FeignDeath.activationChanged(p);
+            io.github.heatwaveqc.tyr.progression.runtime.forms.NativeBloodCost.afterActivation(p,spec,before.active(at));
+            ActivationHooks.changed(p,path,skill);
             return true;
         }finally{REQUESTING.remove();}
     }
@@ -125,8 +122,7 @@ public final class SkillActivation {
             if(spec==null)continue;
             var state=get(p,tree.id(),skill.id());
             if(state.until()==0)continue;
-            // Feign Death owns a live pose/session, not a persistent preference.
-            boolean sessionBound=skill.effects().stream().anyMatch(e->e.type().equals("feign_death"));
+            boolean sessionBound=ActivationHooks.sessionBound(skill);
             // Persistent selections remain stored while eligibility is temporarily
             // false. active() still checks owned() on every actual effect query.
             if(spec.shouldStop(state,at,owned(p,tree.id(),skill.id()),respawning,sessionBound))
