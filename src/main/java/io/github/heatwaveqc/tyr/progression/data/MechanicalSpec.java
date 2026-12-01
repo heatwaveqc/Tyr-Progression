@@ -44,8 +44,10 @@ public final class MechanicalSpec {
         switch(type){
             case "charm_range_bonus" -> bounded(a,0,8);
             case "charm_cooldown_reduction" -> bounded(a,0,40);
-            case "companion_damage","companion_health","companion_speed" -> {bounded(a,0,1);scoped(fx);}
-            case "companion_armor","companion_regeneration" -> {bounded(a,0,20);scoped(fx);}
+            case "companion_damage","companion_health","companion_speed" -> {
+                bounded(a,0,1);scoped(fx);companionScope(fx);
+            }
+            case "companion_armor","companion_regeneration" -> {bounded(a,0,20);scoped(fx);companionScope(fx);}
             case "charm" -> io.github.heatwaveqc.tyr.progression.runtime.charm.CharmPolicy.validate(fx);
             case "tame" -> io.github.heatwaveqc.tyr.progression.runtime.taming.TamePolicy.validate(fx);
             case "lich_soul_recovery","lich_soul_capacity","lich_servant_damage" -> bounded(a,0,1);
@@ -247,6 +249,13 @@ public final class MechanicalSpec {
             case "lava_vision" -> {bounded(a,0.1,128);bool(p,"default_enabled",true);}
             default -> throw new IllegalArgumentException("Unhandled mechanical effect");
         }
+    }
+    private static void companionScope(Definition.Effect fx){
+        if(!Set.of("progression","native_or_progression").contains(fx.params().getOrDefault("ownership","progression")))
+            throw new IllegalArgumentException("Invalid companion ownership scope");
+        if(fx.params().containsKey("basis")&&(!fx.type().equals("companion_damage")||
+            !Set.of("hit","native_base").contains(fx.params().get("basis"))))
+            throw new IllegalArgumentException("Invalid companion damage basis");
     }
     private static void scoped(Definition.Effect fx){
         if(fx.selector().isEmpty()||fx.selector().equals("*"))throw new IllegalArgumentException("Effect requires explicit target");
