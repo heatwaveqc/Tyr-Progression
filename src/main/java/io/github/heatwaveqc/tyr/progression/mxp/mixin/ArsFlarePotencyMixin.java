@@ -26,4 +26,15 @@ public abstract class ArsFlarePotencyMixin {
         return original.call(glyph,level,caster,stats,context,resolver,target,source,
             ArsAffinityPower.apply(glyph,caster,context,amount));
     }
+
+    /** Native Cinder baseDamage write precedes the spawn; the carrier's later
+     * speed and block-state bonus are native and independent. */
+    @WrapOperation(method="spawnCinders(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;Lcom/hollingsworth/arsnouveau/api/spell/SpellStats;Lcom/hollingsworth/arsnouveau/api/spell/SpellContext;Lcom/hollingsworth/arsnouveau/api/spell/SpellResolver;)V",
+        at=@At(value="FIELD",target="Lcom/hollingsworth/arsnouveau/common/entity/Cinder;baseDamage:F",
+            opcode=org.objectweb.asm.Opcodes.PUTFIELD),require=0,remap=false)
+    private void tyr$cinderBase(@Coerce Object carrier,float amount,Operation<Void> original,
+        LivingEntity caster,Level world,net.minecraft.world.phys.Vec3 point,
+        @Coerce Object stats,@Coerce Object context,@Coerce Object resolver){
+        original.call(carrier,ArsAffinityPower.apply(this,caster,context,amount));
+    }
 }

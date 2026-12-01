@@ -40,4 +40,17 @@ class SpellMagnitudeScopeTest {
         // Intrinsic components each scale once, flat native addition stays flat.
         assertEquals(54f,SpellMagnitudeScope.scale(5,4)+2+2*SpellMagnitudeScope.scale(3,4)+SpellMagnitudeScope.scale(2,4));
     }
+
+    @Test void rocketAndCinderNativeComponentsStayDistinct(){
+        // Rocket damage already contains native item star count and distance.
+        // No change to payload, line of sight, radius, or count.
+        assertEquals(28f,SpellMagnitudeScope.scale(7,4));
+        assertEquals(14f,SpellMagnitudeScope.scale(3.5f,4));
+        assertEquals(0f,SpellMagnitudeScope.scale(0,4));
+        assertEquals(7f,SpellMagnitudeScope.scale(7,1));
+        // Cinder scales the glyph base only; native velocity and block state
+        // bonus apply once after that calculation.
+        assertEquals(11f,2*SpellMagnitudeScope.scale(1,4)+3);
+        assertEquals(5f,2*SpellMagnitudeScope.scale(1,1)+3);
+    }
 }

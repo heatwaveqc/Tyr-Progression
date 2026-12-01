@@ -22,6 +22,8 @@
     "ArsFangsPotencyMixin",
     "ArsExplosionPotencyMixin",
     "ArsExplosionCarrierPotencyMixin",
+    "ArsFireworkPotencyMixin",
+    "FireworkCarrierPotencyMixin",
     "MxpNeoNetworkMixin",
     "MxpBotaniaManaMixin",
     "PsiItemCadMixin",
