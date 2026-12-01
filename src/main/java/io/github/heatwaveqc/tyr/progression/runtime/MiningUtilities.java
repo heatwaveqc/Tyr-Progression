@@ -25,17 +25,18 @@ public final class MiningUtilities {
     @FunctionalInterface public interface Guard { boolean permits(ServerPlayer player,BlockPos pos,boolean reveal); }
     private static final List<Guard> GUARDS=new CopyOnWriteArrayList<>();
     public static void registerGuard(Guard guard){GUARDS.add(Objects.requireNonNull(guard));}
-    private record Receipt(ServerLevel level,BlockPos pos,BlockState state,ItemStack hand,String effect,long tick,BlockDropsEvent event,Direction face,float hardness){}
+    private record Receipt(ServerLevel level,BlockPos pos,BlockState state,ItemStack hand,String effect,long tick,BlockDropsEvent event,Direction face,float hardness,boolean grounded){}
     private static final Map<UUID,Receipt> PENDING=new HashMap<>();
     private static final Map<UUID,Long> NEXT=new HashMap<>();
     private static final Set<UUID> RUNNING=new HashSet<>();
     private static final ThreadLocal<NativeBreak> NATIVE=new ThreadLocal<>();
     private static final class NativeBreak {
         final ServerPlayer player;final BlockPos pos;final ItemStack hand;
-        final Direction face;final float hardness;
+        final Direction face;final float hardness;final boolean grounded;
         Receipt receipt;boolean bulk;
         NativeBreak(ServerPlayer p,BlockPos pos,Direction face,float hardness){
             player=p;this.pos=pos.immutable();hand=p.getMainHandItem();this.face=face;this.hardness=hardness;
+            grounded=p.onGround()&&!p.isFallFlying()&&!p.getAbilities().flying;
         }
     }
     private static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p)
@@ -111,7 +112,7 @@ public final class MiningUtilities {
                 .thenComparing(EffectRuntime.Active::id)).toList();
         if(!candidates.isEmpty())
             root.receipt=new Receipt(level,event.getPos().immutable(),event.getState(),hand,
-                candidates.getFirst().id(),now,event,root.face,root.hardness);
+                candidates.getFirst().id(),now,event,root.face,root.hardness,root.grounded);
     }
     public static void forget(ServerPlayer p){PENDING.remove(p.getUUID());NEXT.remove(p.getUUID());RUNNING.remove(p.getUUID());}
     public static void tick(ServerPlayer p){
@@ -146,7 +147,8 @@ public final class MiningUtilities {
             if(radial){
                 var axis=BoundedVein.Axis.valueOf(r.face().getAxis().name());
                 double ratio=MechanicalSpec.number(fx.params(),"hardness_multiplier",3,1,3);
-                for(var offset:BoundedVein.plane(axis,radius))
+                boolean raised=r.grounded()&&MechanicalSpec.bool(fx.params(),"grounded_wall_anchor",false);
+                for(var offset:BoundedVein.plane(axis,radius,raised))
                     commitSecondary(p,r,a,r.pos().offset(offset.x(),offset.y(),offset.z()),true,ratio);
             }else{
                 BoundedVein.walk(r.pos(),budget,1+6*(budget+1),pos->{

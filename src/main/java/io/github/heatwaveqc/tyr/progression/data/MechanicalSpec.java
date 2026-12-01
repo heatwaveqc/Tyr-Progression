@@ -72,6 +72,7 @@ public final class MechanicalSpec {
                 if(fx.weapon().isEmpty()&&!fx.emptyHand()||fx.weapon().equals("*"))
                     throw new IllegalArgumentException("Radial mining needs a scoped tool or empty hand");
                 integer(p,"max_radius",3,1,3);number(p,"hardness_multiplier",3,1,3);
+                bool(p,"grounded_wall_anchor",false);
                 integer(p,"cooldown_ticks",20,5,200);bool(p,"sneak_only",true);
             }
             case "ore_sense" -> {bounded(a,0,12);scoped(fx);integer(p,"interval_ticks",60,40,200);integer(p,"max_targets",8,1,16);}

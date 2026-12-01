@@ -10,9 +10,16 @@ public final class BoundedVein {
     public record Offset(int x,int y,int z){}
     /** Centered, one-layer square perpendicular to the captured face; excludes the origin. */
     public static List<Offset> plane(Axis normal,int radius){
+        return plane(normal,radius,false);
+    }
+    /** Grounded wall mode keeps the struck block one row above the lowest row. */
+    public static List<Offset> plane(Axis normal,int radius,boolean groundedWallAnchor){
         if(radius<1||radius>3)throw new IllegalArgumentException("Radial radius outside 1..3");
         var result=new ArrayList<Offset>();
-        for(int u=-radius;u<=radius;u++)for(int v=-radius;v<=radius;v++){
+        int bottom=groundedWallAnchor&&normal!=Axis.Y?-1:-radius;
+        int top=bottom+2*radius;
+        for(int u=normal==Axis.Z?-radius:bottom;u<=(normal==Axis.Z?radius:top);u++)
+            for(int v=normal==Axis.Z?bottom:-radius;v<=(normal==Axis.Z?top:radius);v++){
             if(u==0&&v==0)continue;
             result.add(switch(normal){
                 case X -> new Offset(0,u,v);
