@@ -30,13 +30,15 @@ public final class EffectHandlers {
     private static final Set<String> BUILTIN = Set.of(
         "attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
         "harvest_tier","gear_durability","animal_friendship",
-        "blink","catch_arrows","armor_lock","reserved_fist","water_breathing",
+        "blink","catch_arrows","armor_lock","reserved_fist",
         "purification","faction_neutrality","creeper_peace","treasure_hand",
         "glass_touch","hunger_discipline","monk_leap","withering_stare",
         "water_walk","momentum_glide","blindness_ordeal","lava_protection","xp_growth_reduction",
         "evasion","fast_hands","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
         new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
+    static final String BEFORE_PURIFICATION="before_purification";
+    static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
@@ -91,9 +93,18 @@ public final class EffectHandlers {
     public static boolean known(String id) { return REGISTRY.known(id); }
 
     private static void dispatch(ServerPlayer player, CapabilityRegistry.Invoker<Handler> call) {
+        dispatch(player,CapabilityRegistry.DEFAULT_ROUTE,call);
+    }
+
+    private static void dispatch(ServerPlayer player,String route,CapabilityRegistry.Invoker<Handler> call) {
         var snapshot=PathRegistry.snapshot();
-        if(snapshot.capabilities().isEmpty())return;
-        snapshot.capabilities().dispatch(EffectRuntime.active(player,snapshot.paths()),call);
+        if(!snapshot.capabilities().hasRoute(route))return;
+        snapshot.capabilities().dispatch(route,EffectRuntime.active(player,snapshot.paths()),call);
+    }
+
+    /** Transitional event phase at the exact legacy point before purification. */
+    static void beforePurificationTick(ServerPlayer player) {
+        dispatch(player,BEFORE_PURIFICATION,(h,e,r)->h.tick(player,e,r));
     }
 
     public static void tick(ServerPlayer player) {

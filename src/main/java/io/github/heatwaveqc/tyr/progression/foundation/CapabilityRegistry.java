@@ -2,6 +2,8 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,7 +33,12 @@ public final class CapabilityRegistry<H> {
         void call(H handler, Definition.Effect effect, int rank);
     }
 
-    private record Entry<H>(Function<Definition.Effect,H> bind, boolean rankValues) {}
+    public static final String DEFAULT_ROUTE="default";
+    public enum Multiplicity { EACH, FIRST_PER_TYPE }
+
+    private record Entry<H>(Function<Definition.Effect,H> bind, boolean rankValues,
+                            String route, Multiplicity multiplicity) {}
+    private record Binding<H>(H handler,String route,Multiplicity multiplicity) {}
 
     private final Predicate<String> legacyKnown;
     private final Consumer<Definition.Effect> commonValidation;
@@ -44,20 +51,33 @@ public final class CapabilityRegistry<H> {
 
     public void register(String id,H handler) {
         Objects.requireNonNull(handler,"handler");
-        insert(id,new Entry<>(effect -> handler,false));
+        insert(id,new Entry<>(effect -> handler,false,DEFAULT_ROUTE,Multiplicity.EACH),false);
     }
 
     public <C> void registerCapability(String id,Capability<C,H> capability) {
+        registerTyped(id,capability,DEFAULT_ROUTE,Multiplicity.EACH,false);
+    }
+
+    /** Engine-owned historical IDs only; existing legacy reservations remain protected. */
+    public <C> void registerBuiltin(String id,Capability<C,H> capability,String route,Multiplicity multiplicity) {
+        registerTyped(id,capability,route,multiplicity,true);
+    }
+
+    private <C> void registerTyped(String id,Capability<C,H> capability,String route,
+                                  Multiplicity multiplicity,boolean builtin) {
         Objects.requireNonNull(capability,"capability");
+        if(route==null||route.isBlank())throw new IllegalArgumentException("Missing dispatch route");
+        Objects.requireNonNull(multiplicity,"multiplicity");
         insert(id,new Entry<>(effect -> {
             C configuration=Objects.requireNonNull(capability.decode(effect),"capability configuration");
             return Objects.requireNonNull(capability.bind(configuration),"bound capability handler");
-        },capability.supportsRankValues()));
+        },capability.supportsRankValues(),route,multiplicity),builtin);
     }
 
-    private void insert(String id,Entry<H> entry) {
-        if(id==null||!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
-            throw new IllegalArgumentException("Custom effect requires namespaced type");
+    private void insert(String id,Entry<H> entry,boolean builtin) {
+        String pattern=builtin?"[a-z0-9_]+":"[a-z0-9_.-]+:[a-z0-9_./-]+";
+        if(id==null||!id.matches(pattern))
+            throw new IllegalArgumentException(builtin?"Invalid built-in effect ID":"Custom effect requires namespaced type");
         if(legacyKnown.test(id)||entries.putIfAbsent(id,entry)!=null)
             throw new IllegalArgumentException("Duplicate effect type "+id);
     }
@@ -79,7 +99,7 @@ public final class CapabilityRegistry<H> {
         private final Map<String,Entry<H>> entries;
         private final Predicate<String> legacyKnown;
         private final Consumer<Definition.Effect> commonValidation;
-        private final Map<Definition.Effect,H> bound = new HashMap<>();
+        private final Map<Definition.Effect,Binding<H>> bound = new HashMap<>();
         private boolean closed;
 
         private Compilation(Map<String,Entry<H>> entries,Predicate<String> legacyKnown,
@@ -105,7 +125,8 @@ public final class CapabilityRegistry<H> {
                 throw new IllegalArgumentException("Unregistered effect handler: "+effect.type());
             commonValidation.accept(effect);
             Entry<H> entry=entries.get(effect.type());
-            if(entry!=null)bound.computeIfAbsent(effect,entry.bind());
+            if(entry!=null)bound.computeIfAbsent(effect,key ->
+                new Binding<>(entry.bind().apply(key),entry.route(),entry.multiplicity()));
         }
 
         public Compiled<H> finish() {
@@ -117,20 +138,38 @@ public final class CapabilityRegistry<H> {
 
     /** Bounded by the accepted configured effects and effective rank values. */
     public static final class Compiled<H> {
-        private final Map<Definition.Effect,H> bound;
-        private Compiled(Map<Definition.Effect,H> bound) { this.bound=bound; }
+        private final Map<Definition.Effect,Binding<H>> bound;
+        private final Set<String> routes;
+        private Compiled(Map<Definition.Effect,Binding<H>> bound) {
+            this.bound=bound;
+            var used=new HashSet<String>();
+            bound.values().forEach(binding -> used.add(binding.route()));
+            routes=Set.copyOf(used);
+        }
 
         public static <H> Compiled<H> empty() { return new Compiled<>(Map.of()); }
         public boolean isEmpty() { return bound.isEmpty(); }
         public int size() { return bound.size(); }
+        public boolean hasRoute(String route) { return routes.contains(route); }
 
         /** No decode, bind, lazy insertion or registration lookup during execution. */
         public void dispatch(Iterable<? extends RankedEffect> activeEffects,Invoker<H> call) {
+            dispatch(DEFAULT_ROUTE,activeEffects,call);
+        }
+
+        /** Preserve caller order; apply explicitly registered per-type multiplicity. */
+        public void dispatch(String route,Iterable<? extends RankedEffect> activeEffects,Invoker<H> call) {
+            if(!hasRoute(route))return;
+            Set<String> seen=null;
             for(RankedEffect active:activeEffects) {
                 if(active.rank()<1)continue;
-                H handler=bound.get(active.effect());
-                // Uncompiled or removed configurations fail closed; never bind at runtime.
-                if(handler!=null)call.call(handler,active.effect(),active.rank());
+                Binding<H> binding=bound.get(active.effect());
+                if(binding==null||!binding.route().equals(route))continue;
+                if(binding.multiplicity()==Multiplicity.FIRST_PER_TYPE) {
+                    if(seen==null)seen=new HashSet<>();
+                    if(!seen.add(active.effect().type()))continue;
+                }
+                call.call(binding.handler(),active.effect(),active.rank());
             }
         }
     }

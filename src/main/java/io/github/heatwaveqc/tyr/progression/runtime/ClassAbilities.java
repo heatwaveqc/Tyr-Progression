@@ -188,12 +188,7 @@ public final class ClassAbilities {
         waterWalk(p);
         glide(p);
         ordeal(p);
-        if (unlocked(p,"water_breathing") && p.isUnderWater()) {
-            int level = effect(p,"water_breathing").rank();
-            if (level >= 2 || "true".equals(effect(p,"water_breathing").effect().params().get("full_breathing"))) p.setAirSupply(p.getMaxAirSupply());
-            else if (p.tickCount % 5 == 0)
-                p.setAirSupply(Math.min(p.getMaxAirSupply(),p.getAirSupply()+2));
-        }
+        EffectHandlers.beforePurificationTick(p);
         var purify=effect(p,"purification");
         if(purify!=null&&p.tickCount%Integer.parseInt(purify.effect().params().getOrDefault("interval_ticks","10"))==0){
             var excluded=java.util.Set.copyOf(java.util.Arrays.asList(

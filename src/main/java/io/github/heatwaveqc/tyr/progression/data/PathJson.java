@@ -220,8 +220,6 @@ public final class PathJson {
                         params.put(entry.getKey(),value);
                     });
                 }
-                if(type.equals("water_breathing")&&params.containsKey("full_breathing"))
-                    MechanicalSpec.bool(params,"full_breathing",false);
                 if(type.equals("purification")){
                     MechanicalSpec.integer(params,"interval_ticks",10,1,1200);
                     String excluded=params.getOrDefault("exclude_effects","");
