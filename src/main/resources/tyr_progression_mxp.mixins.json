@@ -190,7 +190,16 @@
     "NeoFluidSigilObservationMixin",
     "NeoTelepositionObservationMixin",
     "NeoLavaCrystalObservationMixin",
-    "NeoLexBeamObservationMixin"
+    "NeoLexBeamObservationMixin",
+    "BotaniaLandsRodObservationMixin",
+    "BotaniaHighlandsRodObservationMixin",
+    "BotaniaSeasRodObservationMixin",
+    "BotaniaSkiesRodObservationMixin",
+    "BotaniaHellsRodObservationMixin",
+    "BotaniaBifrostRodObservationMixin",
+    "BotaniaMoltenRodObservationMixin",
+    "BotaniaTerraFirmaObservationMixin",
+    "BotaniaReservoirObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0
