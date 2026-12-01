@@ -5,6 +5,8 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WaterBreathingC
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.PurificationCapability;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WaterWalkingCapability;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.HungerCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.MovementCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.WitheringStareCapability;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -21,5 +23,17 @@ final class BuiltinCapabilities {
             EffectHandlers.EXHAUSTION,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
         registry.registerBuiltin("hunger_efficiency",new HungerCapabilities.Efficiency(),
             EffectHandlers.EXHAUSTION,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("monk_leap",new MovementCapabilities.Leap(),
+            EffectHandlers.MOVEMENT,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("jump_bonus",new MovementCapabilities.JumpBonus(),
+            EffectHandlers.MOVEMENT,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("fall_reduction",new MovementCapabilities.FallReduction(),
+            EffectHandlers.MOVEMENT,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("momentum_glide",new MovementCapabilities.GlideAccess(),
+            EffectHandlers.MOVEMENT,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
+        registry.registerBuiltin("glide_control_bonus",new MovementCapabilities.GlideControl(),
+            EffectHandlers.MOVEMENT,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("withering_stare",new WitheringStareCapability(),
+            EffectHandlers.GAZE,CapabilityRegistry.Multiplicity.FIRST_PER_TYPE);
     }
 }

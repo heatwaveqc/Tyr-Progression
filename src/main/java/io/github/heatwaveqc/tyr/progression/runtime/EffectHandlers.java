@@ -32,8 +32,8 @@ public final class EffectHandlers {
         "harvest_tier","gear_durability","animal_friendship",
         "blink","catch_arrows","armor_lock","reserved_fist",
         "faction_neutrality","creeper_peace","treasure_hand",
-        "glass_touch","monk_leap","withering_stare",
-        "momentum_glide","blindness_ordeal","lava_protection","xp_growth_reduction",
+        "glass_touch",
+        "blindness_ordeal","lava_protection","xp_growth_reduction",
         "evasion","fast_hands","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
         new CapabilityRegistry<>(EffectHandlers::legacyKnown,MechanicalSpec::validate);
@@ -41,12 +41,16 @@ public final class EffectHandlers {
     static final String PURIFICATION="purification_tick";
     static final String WATER_SURFACE="water_surface_tick";
     static final String EXHAUSTION="exhaustion_contributions";
+    static final String MOVEMENT="movement_contributions";
+    static final String GAZE="gaze_tick";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
         /** Contribute to the shared exhaustion settlement; never write player state here. */
         default void contributeExhaustion(io.github.heatwaveqc.tyr.progression.foundation.HungerExhaustion.Contributions contributions,int rank) {}
+        /** Shared movement inputs, with the native event write owned by the host service. */
+        default void contributeMovement(io.github.heatwaveqc.tyr.progression.foundation.MovementPolicy.Contributions contributions,int rank) {}
         default void incoming(ServerPlayer owner, LivingIncomingDamageEvent event,
                               Definition.Effect effect, int rank) {}
         default void harvest(ServerPlayer player, PlayerEvent.HarvestCheck event,
@@ -118,6 +122,10 @@ public final class EffectHandlers {
 
     static void waterSurfaceTick(ServerPlayer player) {
         dispatch(player,WATER_SURFACE,(h,e,r)->h.tick(player,e,r));
+    }
+
+    static void gazeTick(ServerPlayer player) {
+        dispatch(player,GAZE,(h,e,r)->h.tick(player,e,r));
     }
 
     public static void tick(ServerPlayer player) {

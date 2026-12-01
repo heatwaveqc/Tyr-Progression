@@ -5,13 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -180,97 +177,17 @@ public final class ClassAbilities {
 
         VirtualElytra.reconcile(p);
         HungerRuntime.tick(p);
-        stare(p);
+        EffectHandlers.gazeTick(p);
         EffectHandlers.waterSurfaceTick(p);
-        glide(p);
+        MovementRuntime.glide(p);
         ordeal(p);
         EffectHandlers.beforePurificationTick(p);
         EffectHandlers.purificationTick(p);
     }
 
-    /** Conservative gaze implementation: line of sight, range, no invulnerable bosses. */
-    private static void stare(ServerPlayer p) {
-        var active = effect(p,"withering_stare");
-        if (active == null || p.tickCount % 20 != 0) return;
-        double max = Math.max(2,Math.min(24,number(active,"range",20)));
-        var candidates = p.serverLevel().getEntitiesOfClass(LivingEntity.class,
-            p.getBoundingBox().inflate(max), living ->
-                living.isAlive() && living != p && !(living instanceof EnderDragon)
-                && Selectors.entity(active.effect().selector(),living));
-        LivingEntity candidate = null;
-        double nearest = max*max;
-        for (LivingEntity living : candidates) {
-            Vec3 direction = living.getEyePosition().subtract(p.getEyePosition());
-            double dist = direction.lengthSqr();
-            if (dist >= nearest || dist < 0.1 || !p.hasLineOfSight(living)) continue;
-            if (p.getLookAngle().dot(direction.normalize()) < 0.985) continue;
-            nearest = dist;
-            candidate = living;
-        }
-        if (candidate == null) return;
-        if (candidate instanceof WitherBoss) {
-            // Let the vanilla boss's damage code enforce spawn invulnerability
-            // and current phase, rather than forcing effects or ignoring immunity.
-            candidate.hurt(p.damageSources().magic(),1.0f);
-            return;
-        }
-        boolean applied = candidate.addEffect(new MobEffectInstance(MobEffects.WITHER,50,0),p);
-        // Vanilla undead can reject Wither status; still permit a modest direct gaze effect.
-        if (!applied && candidate.getType().is(EntityTypeTags.UNDEAD))
-            candidate.hurt(p.damageSources().magic(),1.0f);
-    }
-
+    /** Compatibility facade; shared movement settlement owns native writes. */
     public static void jump(ServerPlayer p, LivingEvent.LivingJumpEvent event) {
-        var active = effect(p,"monk_leap");
-        double factor=active==null?1:Math.max(1.0,Math.min(1.5,number(active,"factor",1.2)));
-        double bonus=0;
-        for(var a:EffectRuntime.active(p))if(a.effect().type().equals("jump_bonus"))bonus+=a.effect().amountPerRank()*a.rank();
-        factor=Math.min(3,factor*(1+Math.max(0,bonus)));
-        if(factor==1||p.isCreative()||p.isSpectator())return;
-        Vec3 speed = p.getDeltaMovement();
-        p.setDeltaMovement(speed.x,speed.y*factor,speed.z);
-        p.hurtMarked = true;
-    }
-
-    /**
-     * The vanilla Elytra pipeline supplies all glide/turn/pitch physics.
-     * Our ONLY movement addition is a light persistent firework-like
-     * impulse during real fall-flying, never simulated gliding or hovering.
-     *
-     * Keep it below the strength needed for a steep climb: looking far
-     * upward reduces both components to zero, and normal Elytra stalls.
-     */
-    private static void glide(ServerPlayer p) {
-        if (!p.isFallFlying() || !VirtualElytra.eligible(p)
-                || p.isPassenger() || p.isInWater() || p.isInLava()) return;
-
-        Vec3 velocity = p.getDeltaMovement();
-        Vec3 look = p.getLookAngle();
-        double horizontalLook = Math.hypot(look.x,look.z);
-        double horizontalSpeed = Math.hypot(velocity.x,velocity.z);
-        // A near-vertical pitch receives NO boost; the player cannot rocket skyward.
-        double levelFactor = Math.max(0.0, 1.0 - Math.pow(Math.abs(look.y) / 0.65, 2));
-        if (horizontalLook < 0.2 || levelFactor <= 0.0) return;
-
-        // Native, player-owned effects may improve small thrust; no retired Tyz rank bonus.
-        double monkControl = 0.0;
-        for(var a:EffectRuntime.active(p))if(a.effect().type().equals("glide_control_bonus"))monkControl+=a.effect().amountPerRank()*a.rank();
-        double forwardBoost = (0.016 + Math.min(0.1,Math.max(0,monkControl)) * 0.04) * levelFactor;
-        Vec3 heading = new Vec3(look.x / horizontalLook, 0, look.z / horizontalLook);
-        Vec3 horizontal = new Vec3(velocity.x,0,velocity.z);
-        // We never snap/reduce natural Elytra or firework speed; only stop adding thrust.
-        if (horizontalSpeed < 1.05)
-            horizontal = horizontal.add(heading.scale(Math.min(forwardBoost,1.05-horizontalSpeed)));
-
-        // At level pitch with existing airspeed, the ~0.026/tick lift offsets
-        // vanilla Elytra's shallow descent and supports a slow altitude gain.
-        // Starting from a standstill cannot generate vertical thrust.
-        double airspeedFactor = Math.min(1.0,Math.max(0.0,(horizontalSpeed-0.2)/0.35));
-        double lift = 0.026 * levelFactor * airspeedFactor;
-        double vertical = velocity.y;
-        if (vertical < 0.065) vertical = Math.min(0.065,vertical+lift);
-        p.setDeltaMovement(horizontal.x,vertical,horizontal.z);
-        p.hurtMarked = true;
+        MovementRuntime.jump(p);
     }
 
     private static boolean ordealComplete(ServerPlayer p,EffectRuntime.Active active) {
@@ -314,9 +231,7 @@ public final class ClassAbilities {
     }
 
     public static void fall(ServerPlayer p,LivingFallEvent event) {
-        double reduction=unlocked(p,"monk_leap")?3:0;
-        for(var a:EffectRuntime.active(p))if(a.effect().type().equals("fall_reduction"))reduction+=a.effect().amountPerRank()*a.rank();
-        if(reduction>0&&!p.isCreative()&&!p.isSpectator())event.setDistance((float)Math.max(0,event.getDistance()-Math.min(128,reduction)));
+        MovementRuntime.fall(p,event);
     }
 
     /** Server-authoritative aimed movement; does not load chunks or teleport through solid blocks. */
