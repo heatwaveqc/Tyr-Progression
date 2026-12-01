@@ -52,6 +52,7 @@ public final class EffectHandlers {
     static final String DEFENSIVE_PROJECTILE="mechanical_defensive_projectile";
     static final String DEFENSIVE_DAMAGE="mechanical_defensive_damage";
     static final String REGENERATION="mechanical_regeneration";
+    static final String OFFENSIVE_DAMAGE="mechanical_offensive_damage";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
@@ -59,6 +60,10 @@ public final class EffectHandlers {
         default void defensiveProjectile(ServerPlayer player,ProjectileImpactEvent event,String occurrence,int rank){}
         default void defensiveDamage(ServerPlayer player,LivingIncomingDamageEvent event,String occurrence,int rank){}
         default double regeneration(int tick,long now,long hurt,int rank){return 0;}
+        /** One contribution to the late offensive settlement, after shared matching. */
+        default double offensiveMultiplier(ServerPlayer player,LivingIncomingDamageEvent event,String occurrence,int rank){return 1;}
+        /** Positive, matched native post-damage receipt. */
+        default void creditOffensiveHit(ServerPlayer player,net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event,String occurrence,int rank){}
         default boolean invoke(ServerPlayer player,Definition.Effect effect,int rank){return false;}
         default void contributeDetection(ServerPlayer player,LivingChangeTargetEvent event,
             io.github.heatwaveqc.tyr.progression.foundation.DetectionPolicy.Contributions c,int rank){}

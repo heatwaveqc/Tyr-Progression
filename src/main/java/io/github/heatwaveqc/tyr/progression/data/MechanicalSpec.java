@@ -8,8 +8,8 @@ import java.util.Set;
 public final class MechanicalSpec {
     private MechanicalSpec(){}
     public static final Set<String> TYPES=Set.of("permanent_buff","tame","charm","magnet","status_pulse","status_on_hit","status_on_hurt","heal_on_kill",
-        "heal_on_hit","critical_hit","damage_at_low_health","enhanced_night_vision","otherworld_sight","otherworld_harvest","personal_elixir","lava_vision","food_efficiency","vanilla_xp_bonus","status_immunity",
-        "crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","lethal_rescue","experience_gain_bonus","xp_growth_reduction","backstab","counter_attack","breeding_cooldown","baby_growth","bonemeal_growth","hit_streak","health_threshold_status","quarry_mark","area_pull","landing_shockwave","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","direct_dodge","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
+        "heal_on_hit","enhanced_night_vision","otherworld_sight","otherworld_harvest","personal_elixir","lava_vision","food_efficiency","vanilla_xp_bonus","status_immunity",
+        "crop_bonus","ordinary_drop_bonus","virtual_fortune","virtual_looting","magic_cost_discount","diet_permission","lethal_rescue","experience_gain_bonus","xp_growth_reduction","counter_attack","breeding_cooldown","baby_growth","bonemeal_growth","health_threshold_status","quarry_mark","area_pull","landing_shockwave","attack_idle_resistance","danger_sense","stunning_strike","flying_kick","direct_dodge","virtual_protection","soul_step","wall_climbing","feign_death","projectile_return","status_duration_reduction","beneficial_duration_bonus","virtual_unbreaking","piglin_kinship","fire_immunity","held_harvest_tier","native_harvest","tool_form","virtual_silk_touch","food_restriction","ore_practice","lava_fishing_practice","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity");
     public static boolean known(String type){return TYPES.contains(type);}
     public static double number(Map<String,String> p,String key,double fallback,double min,double max){
         double n=Double.parseDouble(p.getOrDefault(key,Double.toString(fallback)));
@@ -39,7 +39,7 @@ public final class MechanicalSpec {
         var p=fx.params();double a=fx.amountPerRank();String type=fx.type();
         if(type.equals("attribute")&&p.containsKey("max_contribution"))number(p,"max_contribution",0,0,1000000);
         if(!known(type))return;
-        if(!fx.weapon().isEmpty()&&!Set.of("status_on_hit","heal_on_hit","heal_on_kill","critical_hit","damage_at_low_health","ordinary_drop_bonus","crop_bonus","virtual_fortune","virtual_looting","backstab","hit_streak","held_harvest_tier","vein_mining","radial_mining","ammo_conservation").contains(type))
+        if(!fx.weapon().isEmpty()&&!Set.of("status_on_hit","heal_on_hit","heal_on_kill","ordinary_drop_bonus","crop_bonus","virtual_fortune","virtual_looting","held_harvest_tier","vein_mining","radial_mining","ammo_conservation").contains(type))
             throw new IllegalArgumentException("Weapon selector not supported for "+type);
         switch(type){
             case "permanent_buff" -> PermanentBuffSpec.validate(fx);
@@ -129,7 +129,6 @@ public final class MechanicalSpec {
             }
             case "breeding_cooldown","baby_growth" -> {bounded(a,0,4); scoped(fx);}
             case "bonemeal_growth" -> {bounded(a,0,1); scoped(fx); integer(p,"extra_stages",1,1,3);}
-            case "hit_streak" -> {bounded(a,0,2);scoped(fx);integer(p,"max_stacks",5,1,20);integer(p,"expiry_ticks",100,1,1200);bool(p,"same_target",true);delivery(p);}
             case "health_threshold_status" -> {status(p);bounded(a,0,1);number(p,"threshold",0.3,0.01,0.99);proc(p);}
             case "quarry_mark" -> {bounded(a,0,32);scoped(fx);integer(p,"interval_ticks",20,10,200);integer(p,"duration_ticks",80,1,1200);number(p,"min_look_cosine",0.985,0.5,1);}
             case "area_pull","landing_shockwave" -> {bounded(a,0,2);scoped(fx);number(p,"radius",4,0.5,16);integer(p,"max_targets",8,1,16);integer(p,"interval_ticks",20,10,200);number(p,"min_fall_distance",3,1,64);proc(p);}
@@ -160,7 +159,6 @@ public final class MechanicalSpec {
                     throw new IllegalArgumentException("Beneficial effect duration needs wildcard or exact effect ID");
             }
             case "virtual_unbreaking" -> {bounded(a,0,32);scoped(fx);if(!Set.of("mainhand","offhand","armor","equipped").contains(p.getOrDefault("slot","equipped")))throw new IllegalArgumentException("Invalid wear slot");integer(p,"max_total",32,1,64);}
-            case "backstab" -> {bounded(a,0,2);number(p,"min_rear_cosine",0.5,0,1);}
             case "counter_attack" -> {
                 bounded(a,0,20);proc(p);integer(p,"cooldown_ticks",40,1,72000);
                 number(p,"max_damage",20,0.01,100);
@@ -226,8 +224,6 @@ public final class MechanicalSpec {
                 if(type.equals("heal_on_kill")&&p.getOrDefault("basis","target_health").equals("damage"))
                     throw new IllegalArgumentException("Kill event has no final damage amount");
             }
-            case "critical_hit" -> {bounded(a,0,1);proc(p);number(p,"multiplier",2,1,5);}
-            case "damage_at_low_health" -> {bounded(a,0,5);number(p,"threshold",0.3,0.01,1);delivery(p);}
             case "enhanced_night_vision" -> {bounded(a,0,1);bool(p,"default_enabled",true);}
             case "lava_vision" -> {bounded(a,0.1,128);bool(p,"default_enabled",true);}
             default -> throw new IllegalArgumentException("Unhandled mechanical effect");

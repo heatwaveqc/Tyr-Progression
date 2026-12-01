@@ -11,6 +11,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.InventoryCapabi
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.BlindnessOrdealCapability;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactionCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.DefensiveCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.OffensiveCapabilities;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -65,5 +66,13 @@ final class BuiltinCapabilities {
             EffectHandlers.DEFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("delayed_regeneration",new DefensiveCapabilities.Regeneration(),
             EffectHandlers.REGENERATION,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("critical_hit",new OffensiveCapabilities.Critical(),
+            EffectHandlers.OFFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("damage_at_low_health",new OffensiveCapabilities.LowHealth(),
+            EffectHandlers.OFFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("backstab",new OffensiveCapabilities.Backstab(),
+            EffectHandlers.OFFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("hit_streak",new OffensiveCapabilities.HitStreak(),
+            EffectHandlers.OFFENSIVE_DAMAGE,CapabilityRegistry.Multiplicity.EACH);
     }
 }

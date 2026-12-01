@@ -28,14 +28,12 @@ import java.util.function.BiPredicate;
 /** Shared event-based mechanics. No skill/tree names, no inventory teleport and no runtime grants. */
 public final class MechanicalEffects {
     private MechanicalEffects(){}
-    private record Streak(UUID target,String dimension,long until,int count){}
-    private static final Map<UUID,Map<String,Streak>> STREAKS=new HashMap<>();
     private static final List<BiPredicate<ServerPlayer,LivingEntity>> AREA_GUARDS=new java.util.concurrent.CopyOnWriteArrayList<>();
     public static void registerAreaGuard(BiPredicate<ServerPlayer,LivingEntity> guard){AREA_GUARDS.add(Objects.requireNonNull(guard));}
     private static final List<BiPredicate<ServerPlayer,ItemEntity>> MAGNET_GUARDS=new java.util.concurrent.CopyOnWriteArrayList<>();
     /** Claim/provider bridges can veto attraction; vanilla reservation is always honored. */
     public static void registerMagnetGuard(BiPredicate<ServerPlayer,ItemEntity> guard){MAGNET_GUARDS.add(Objects.requireNonNull(guard));}
-    public static void forget(ServerPlayer player){ProcRuntime.forget(player);STREAKS.remove(player.getUUID());}
+    public static void forget(ServerPlayer player){ProcRuntime.forget(player);HitStreakRuntime.forget(player);}
     private static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);}
     private static double amount(EffectRuntime.Active a,double cap){return MechanicalSpec.scaled(a.effect().amountPerRank(),a.rank(),cap);}
     private static double num(EffectRuntime.Active a,String key,double d,double min,double max){return MechanicalSpec.number(a.effect().params(),key,d,min,max);}
@@ -58,34 +56,11 @@ public final class MechanicalEffects {
             if(!event.isCanceled())h.defensiveProjectile(p,event,a.id(),a.rank());
         });
     }
-    private static boolean match(ServerPlayer p,LivingEntity target,DamageSource source,Definition.Effect fx){
-        if(target==p||target instanceof Player||p.isAlliedTo(target)||
-            (target instanceof TamableAnimal tame&&tame.isTame())||!Selectors.entity(fx.selector(),target)||!EffectRuntime.sourceMatches(fx.damageTag(),source))return false;
-        if(!io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.attack(p,target,source,fx))return false;
-        boolean melee=source.getDirectEntity()==p,projectile=source.getDirectEntity() instanceof Projectile;
-        String delivery=fx.params().getOrDefault("delivery","any");
-        if(delivery.equals("melee")&&!melee||delivery.equals("projectile")&&!projectile)return false;
-        ItemStack weapon=melee?p.getMainHandItem():source.getDirectEntity() instanceof AbstractArrow arrow?arrow.getWeaponItem():ItemStack.EMPTY;
-        return fx.weapon().isEmpty()||weapon!=null&&Selectors.item(fx.weapon(),weapon);
-    }
     public static void incoming(LivingIncomingDamageEvent event){
         if(event.isCanceled()||event.getAmount()<=0)return;
         if(event.getEntity() instanceof ServerPlayer defender&&usable(defender)&&reflect(defender,event))return;
         if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!usable(p))return;
-        double multiplier=1;
-        for(var a:EffectRuntime.active(p)){
-            var fx=a.effect();
-            if(!fx.type().equals("critical_hit")&&!fx.type().equals("damage_at_low_health")&&!fx.type().equals("backstab")&&!fx.type().equals("hit_streak"))continue;
-            if(!match(p,event.getEntity(),event.getSource(),fx))continue;
-            if(fx.type().equals("critical_hit")&&roll(p,a,amount(a,1)*num(a,"chance",1,0,1)))
-                multiplier*=num(a,"multiplier",2,1,5);
-            else if(fx.type().equals("damage_at_low_health")&&p.getHealth()/Math.max(1,p.getMaxHealth())<=num(a,"threshold",0.3,0.01,1))
-                multiplier*=1+amount(a,5);
-            else if(fx.type().equals("backstab")&&event.getSource().getDirectEntity()==p&&rear(p,event.getEntity(),num(a,"min_rear_cosine",0.5,0,1)))
-                multiplier*=1+amount(a,2);
-            else if(fx.type().equals("hit_streak"))multiplier*=1+Math.min(5,amount(a,2)*streak(p,a,event.getEntity()));
-        }
-        if(multiplier!=1)event.setAmount((float)Math.min(1000000,event.getAmount()*Math.min(10,multiplier)));
+        OffensiveRuntime.incoming(p,event);
     }
     private static boolean reflect(ServerPlayer p,LivingIncomingDamageEvent event){
         var src=event.getSource();
@@ -95,26 +70,6 @@ public final class MechanicalEffects {
             if(!event.isCanceled())h.defensiveDamage(p,event,a.id(),a.rank());
         });
         return event.isCanceled();
-    }
-    private static int streak(ServerPlayer p,EffectRuntime.Active a,LivingEntity target){
-        var map=STREAKS.get(p.getUUID());var s=map==null?null:map.get(a.id());
-        long now=p.server.overworld().getGameTime();
-        return s!=null&&s.until()>=now&&s.dimension().equals(p.level().dimension().location().toString())
-            &&(!MechanicalSpec.bool(a.effect().params(),"same_target",true)||s.target().equals(target.getUUID()))?s.count():0;
-    }
-    private static void creditStreak(ServerPlayer p,EffectRuntime.Active a,LivingEntity target){
-        var map=STREAKS.computeIfAbsent(p.getUUID(),k->new HashMap<>());
-        long now=p.server.overworld().getGameTime();
-        map.entrySet().removeIf(x->x.getValue().until()<now);
-        if(map.size()>=64&&!map.containsKey(a.id()))return;
-        int previous=streak(p,a,target);
-        int count=MechanicalSpec.nextStreak(previous,integer(a,"max_stacks",5,1,20),previous>0);
-        map.put(a.id(),new Streak(target.getUUID(),p.level().dimension().location().toString(),now+integer(a,"expiry_ticks",100,1,1200),count));
-    }
-    private static boolean rear(ServerPlayer p,LivingEntity target,double min){
-        var look=target.getLookAngle();
-        double dx=p.getX()-target.getX(),dz=p.getZ()-target.getZ(),len=Math.hypot(dx,dz),facing=Math.hypot(look.x,look.z);
-        return len>1e-6&&facing>1e-6&&(dx*look.x+dz*look.z)/(len*facing)<=-min;
     }
     public static void postDamage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0)return;
@@ -130,8 +85,8 @@ public final class MechanicalEffects {
         if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!usable(p))return;
         for(var a:EffectRuntime.active(p)){
             var fx=a.effect();if(!fx.type().equals("status_on_hit")&&!fx.type().equals("heal_on_hit")&&!fx.type().equals("hit_streak"))continue;
-            if(!match(p,event.getEntity(),event.getSource(),fx))continue;
-            if(fx.type().equals("hit_streak")){creditStreak(p,a,event.getEntity());continue;}
+            if(!CombatMatch.match(p,event.getEntity(),event.getSource(),fx))continue;
+            if(fx.type().equals("hit_streak")){OffensiveRuntime.creditMatchedHit(p,event,a);continue;}
             if(fx.type().equals("status_on_hit")){
                 if(event.getEntity().isAlive()&&roll(p,a,amount(a,1)*num(a,"chance",1,0,1)))status(event.getEntity(),a);
             }else if(roll(p,a,num(a,"chance",1,0,1)))heal(p,event.getEntity(),a,event.getNewDamage());
@@ -160,7 +115,7 @@ public final class MechanicalEffects {
     public static void kill(ServerPlayer p,LivingDeathEvent event){
         if(event.isCanceled()||!usable(p))return;
         for(var a:EffectRuntime.active(p)){
-            if(!a.effect().type().equals("heal_on_kill")||!match(p,event.getEntity(),event.getSource(),a.effect()))continue;
+            if(!a.effect().type().equals("heal_on_kill")||!CombatMatch.match(p,event.getEntity(),event.getSource(),a.effect()))continue;
             if(roll(p,a,num(a,"chance",1,0,1)))heal(p,event.getEntity(),a,0);
         }
     }
