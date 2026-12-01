@@ -23,6 +23,7 @@
     "HexPackagedPaymentMixin",
     "RootsTerraPaymentMixin",
     "RootsResourceRegenMixin",
+    "ArsPersonalCapacityMixin",
     "EmberPersonalPaymentMixin",
     "EmberCuriosPaymentMixin",
     "GoetySoulPaymentMixin",
