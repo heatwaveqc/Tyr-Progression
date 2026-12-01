@@ -80,6 +80,17 @@ public final class RegularHomePolicy {
         return placed ? SPENT + choice : AVAILABLE;
     }
 
+    /** The catalog owns selection. Progression owns delivery only. */
+    public static String reserveNative(boolean regular,String stored) {
+        return canUse(regular,stored) ? RESERVED + GENERIC : null;
+    }
+
+    /** Only a still-selected, matching legacy paper receipt may be exchanged. */
+    public static String reserveLegacyExchange(boolean regular,String stored,String house,boolean ownsMatchingPaper,boolean nativeBuildAbsent) {
+        return regular && ownsMatchingPaper && nativeBuildAbsent && custom(house)
+            && (SELECTED+house).equals(stored) ? RESERVED+GENERIC : null;
+    }
+
     public static boolean terminal(String state) {
         return state != null && state.startsWith(SPENT);
     }
