@@ -53,6 +53,39 @@ class ObservedTrialSpecTest {
         assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
     }
 
+    @Test void elementalTrialsValidateTypedThresholds(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var path=TestPaths.read("test:path",raw);
+        var observed=raw.getAsJsonArray("milestones").get(0).getAsJsonObject().getAsJsonObject("observed_trial");
+        observed.addProperty("kind","powder_snow");
+        observed.addProperty("ticks",340);
+        assertEquals(340,ObservedTrialSpec.parse(raw,path).getFirst().ticks());
+        observed.addProperty("dimension","*");
+        assertTrue(ObservedTrialSpec.parse(raw,path).getFirst().matchesDimension("example:realm"));
+        observed.remove("dimension");
+        observed.remove("ticks");
+        assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
+        observed.addProperty("kind","night_lightning");
+        assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
+        observed.addProperty("strikes",3);
+        assertEquals(3,ObservedTrialSpec.parse(raw,path).getFirst().strikes());
+        observed.addProperty("strikes",3.5);
+        assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
+    }
+    @Test void lightningDeduplicatesAndResetsAtDawnAndTimeRewind(){
+        var counter=new io.github.heatwaveqc.tyr.progression.data.NightStrikeCounter();
+        UUID a=UUID.randomUUID(),b=UUID.randomUUID(),c=UUID.randomUUID();
+        counter.strike(13000,a,3);counter.strike(13001,a,3);counter.strike(13002,b,3);
+        assertFalse(counter.complete(13002,3));
+        counter.strike(13003,c,3);assertTrue(counter.complete(13003,3));
+        assertFalse(counter.complete(23000,3));
+        counter.strike(37000,a,3);counter.strike(37001,b,3);
+        assertFalse(counter.complete(37001,3));
+        counter.strike(37002,c,3);assertTrue(counter.complete(37002,3));
+        assertFalse(counter.complete(37000,3));
+        counter.strike(38000,a,3);assertFalse(counter.complete(38000,3));
+    }
+
     @Test void uniqueSubjectsArePersistentAndCannotPrecount(){
         var raw=JsonParser.parseString(JSON).getAsJsonObject();
         var path=TestPaths.read("test:path",raw);
