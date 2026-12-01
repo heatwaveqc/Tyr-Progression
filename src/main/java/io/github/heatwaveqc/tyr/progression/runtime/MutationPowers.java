@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.*;
 
-/** Derived from existing saved mutations. No MobEffect is ever inserted in the active effect map. */
+/** Shared native-query, attribute and periodic bridge for permanent buffs from any authorized source. */
 public final class MutationPowers {
     private MutationPowers(){}
     private record Key(Holder<Attribute> attr,ResourceLocation id){}
@@ -27,7 +27,9 @@ public final class MutationPowers {
         if(location==null)return -1;
         String id=location.toString();
         if(!MutationPowerPolicy.validId(id)||effect.value().isInstantenous())return -1;
-        if(entity instanceof ServerPlayer p)return HunterMutations.active(p).getOrDefault(id,-1);
+        if(entity instanceof ServerPlayer p)return PermanentBuffs.active(p).getOrDefault(id,-1);
+        // Night Vision has one persistent visual projection, regardless of its grant source.
+        if(effect.equals(MobEffects.NIGHT_VISION))return ClientNightVision.amplifier(entity);
         return ClientPowerSnapshot.mutation(entity,id);
     }
     /** A detached query descriptor for native predicates only. Never stored, ticked or sent as potion state. */
@@ -47,7 +49,7 @@ public final class MutationPowers {
             // Opted-in effects use the native periodic callback without adding a
             // status instance. Ordinary temporary versions own their own ticks;
             // no double application from the generic callback.
-            for(var entry:HunterMutations.active(p).entrySet()){
+            for(var entry:PermanentBuffs.active(p).entrySet()){
                 if(entry.getKey().equals("minecraft:regeneration"))continue;
                 var holder=BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(entry.getKey())).orElse(null);
                 if(holder==null||p.getActiveEffectsMap().containsKey(holder))continue;
@@ -60,7 +62,7 @@ public final class MutationPowers {
         if(event.getEntity() instanceof ServerPlayer p)reconcile(p);
     }
     public static void reconcile(ServerPlayer p){
-        var active=HunterMutations.active(p);
+        var active=PermanentBuffs.active(p);
         Set<Key> previous=APPLIED.getOrDefault(p,Set.of());
         if(active.isEmpty()&&previous.isEmpty()&&!INVISIBLE.contains(p))return;
         Set<Key> desired=new HashSet<>();

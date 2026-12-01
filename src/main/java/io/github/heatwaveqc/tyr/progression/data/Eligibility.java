@@ -61,6 +61,18 @@ public final class Eligibility {
                     (io.github.heatwaveqc.tyr.progression.core.ProgressionApi.track(player,id).joined()
                         ? Condition.Result.PASS:Condition.Result.FAIL);
             }
+            case "invested_ranks" -> {
+                String path=ResourceLocation.parse(node.get("path").getAsString()).toString();
+                int minimum=node.get("minimum").getAsBigDecimal().intValueExact();
+                if(!node.get("minimum").getAsJsonPrimitive().isNumber()||minimum<0||minimum>1000000)
+                    throw new IllegalArgumentException("Invalid invested rank threshold");
+                yield player -> {
+                    if(PathRegistry.get(path)==null||PathRegistry.channel(path)==null)return Condition.Result.UNAVAILABLE;
+                    var ledger=player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get());
+                    return io.github.heatwaveqc.tyr.progression.core.ChannelEngine.investedRanks(ledger,path,PathRegistry.config())>=minimum
+                        ?Condition.Result.PASS:Condition.Result.FAIL;
+                };
+            }
             case "experience_level" -> {
                 String id=ResourceLocation.parse(node.get("id").getAsString()).toString();
                 int minimum=node.get("minimum").getAsInt();
@@ -112,6 +124,16 @@ public final class Eligibility {
             case "biome" -> {
                 String id=node.get("id").getAsString();
                 yield PlayerConditions.biome(ResourceLocation.parse(id.startsWith("#")?id.substring(1):id),id.startsWith("#"));
+            }
+            case "reward_receipt" -> {
+                String system=node.get("system").getAsString();
+                String key=io.github.heatwaveqc.tyr.progression.foundation.RewardReceiptCondition.key(
+                    system,node.get("source").getAsString(),node.get("completion").getAsString());
+                yield player -> PathRegistry.economyCatalog().systems().containsKey(system)?
+                    (io.github.heatwaveqc.tyr.progression.foundation.RewardReceiptCondition.earned(
+                        player.getData(io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments.LEDGER.get())
+                            .economy().rewardReceipts(),key)?Condition.Result.PASS:Condition.Result.FAIL):
+                    Condition.Result.UNAVAILABLE;
             }
             case "advancement" -> PlayerConditions.advancement(ResourceLocation.parse(node.get("id").getAsString()));
             case "effect" -> PlayerConditions.effect(ResourceLocation.parse(node.get("id").getAsString()),

@@ -10,6 +10,8 @@ import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
+import io.github.heatwaveqc.tyr.progression.data.NightStrikeCounter;
 import java.util.*;
 
 /** Transient observations are scoped to a continuously eligible server actor and trial. */
@@ -20,16 +22,18 @@ public final class ObservedTrials {
     private static final class Session{
         final ObservedTrialSpec spec;
         final Object catalog;
+        final String dimension;
         long tick=Long.MIN_VALUE;
         Vec3 previous;
         int duration;
+        final NightStrikeCounter lightning=new NightStrikeCounter();
         double distance;
         final Map<UUID,ArrowSample> arrows=new HashMap<>();
-        Session(ObservedTrialSpec spec,Object catalog){this.spec=spec;this.catalog=catalog;}
+        Session(ObservedTrialSpec spec,Object catalog,String dimension){this.spec=spec;this.catalog=catalog;this.dimension=dimension;}
     }
     private static final Map<UUID,Map<Key,Session>> ACTIVE=new HashMap<>();
     private static boolean active(ServerPlayer p,String path,ObservedTrialSpec s){
-        if(!TrainingRewards.eligible(p,path)||!p.serverLevel().dimension().location().toString().equals(s.dimension()))return false;
+        if(!TrainingRewards.eligible(p,path)||!s.matchesDimension(p.serverLevel().dimension().location().toString()))return false;
         var def=PathRegistry.get(path);
         if(def==null||PathRegistry.channel(path)==null)return false;
         var track=ProgressionApi.track(p,path);
@@ -50,14 +54,17 @@ public final class ObservedTrials {
             var key=new Key(row.getKey(),spec.milestone());
             if(!eligible.contains(key))continue;
             long tick=p.serverLevel().getGameTime();
+            String dimension=p.serverLevel().dimension().location().toString();
             var session=sessions.get(key);
-            if(session==null||session.catalog!=catalog||!session.spec.equals(spec)||session.tick!=tick-1){
-                session=new Session(spec,catalog);sessions.put(key,session);
+            if(session==null||session.catalog!=catalog||!session.spec.equals(spec)||!session.dimension.equals(dimension)||session.tick!=tick-1){
+                session=new Session(spec,catalog,dimension);sessions.put(key,session);
             }
             session.tick=tick;
             boolean complete=switch(spec.kind()){
                 case "underwater" -> timed(session,p.isUnderWater()&&!p.isPassenger(),spec.ticks());
                 case "moon_boat" -> timed(session,moon(p,spec.lookCosine()),spec.ticks());
+                case "powder_snow" -> timed(session,p.isInPowderSnow&&p.canFreeze(),spec.ticks());
+                case "night_lightning" -> session.lightning.complete(p.serverLevel().getDayTime(),spec.strikes());
                 case "fire_walk" -> fire(p,session);
                 case "arrow_dodge" -> {arrows(p,key,session);yield false;}
                 default -> false;
@@ -71,6 +78,26 @@ public final class ObservedTrials {
             }
         }
         if(sessions.isEmpty())ACTIVE.remove(p.getUUID());
+    }
+    /** Cancellable native strike event precedes thunderHit; settle only in a surviving eligible player tick. */
+    public static void lightning(EntityStruckByLightningEvent event){
+        if(event.isCanceled()||!(event.getEntity() instanceof ServerPlayer p))return;
+        var catalog=PathRegistry.observedTrials();
+        for(var row:catalog.entrySet())for(var spec:row.getValue()){
+            if(!spec.kind().equals("night_lightning")||!active(p,row.getKey(),spec))continue;
+            var key=new Key(row.getKey(),spec.milestone());
+            var sessions=ACTIVE.computeIfAbsent(p.getUUID(),k->new HashMap<>());
+            long tick=p.serverLevel().getGameTime();
+            String dimension=p.serverLevel().dimension().location().toString();
+            var session=sessions.get(key);
+            if(session==null||session.catalog!=catalog||!session.spec.equals(spec)||!session.dimension.equals(dimension)
+                ||(session.tick!=tick&&session.tick!=tick-1)){
+                session=new Session(spec,catalog,dimension);
+                session.tick=tick-1;
+                sessions.put(key,session);
+            }
+            session.lightning.strike(p.serverLevel().getDayTime(),event.getLightning().getUUID(),spec.strikes());
+        }
     }
     private static boolean timed(Session s,boolean condition,int target){
         s.duration=condition?s.duration+1:0;

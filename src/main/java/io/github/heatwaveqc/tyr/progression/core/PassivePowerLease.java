@@ -1,6 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.core;
 
-/** Client snapshot freshness is fail-closed after a bounded lifetime. */
+/** Freshness for ephemeral mining prediction, not permanent entitlements. */
 public final class PassivePowerLease {
     public static final int MAX_AGE_TICKS = 40;
     private PassivePowerLease() {}
