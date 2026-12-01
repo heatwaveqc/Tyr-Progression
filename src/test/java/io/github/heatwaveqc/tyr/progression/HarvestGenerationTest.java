@@ -181,4 +181,23 @@ class HarvestGenerationTest {
             .forEach(e->shuffled.put(e.getKey(),e.getValue()));
         assertEquals(expand(JSON,survey()).path(),expand(JSON,shuffled).path());
     }
+    @Test void companionToolCannotBypassExplicitMaterialReservation(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var row=raw.getAsJsonArray("harvest_generation").get(0).getAsJsonObject();
+        row.add("companion_tools",JsonParser.parseString("""
+            {"test:wood":["test:wood_axe"]}
+            """));
+        row.add("exclusive_blocks",JsonParser.parseString("""
+            {"#test:reserved":["test:final"]}
+            """));
+        var result=HarvestGeneration.expand(PATH,raw,(i,b)->b.equals("#test:reserved")
+            ?Map.of("test:final",Set.of("test:obsidian")):survey());
+        var path=TestPaths.read(PATH,result.path());
+        var wood=path.skill(HarvestGeneration.receipt(PATH,FAMILY,"test:wood")+"/skill");
+        assertEquals(2,wood.effects().size());
+        assertTrue(wood.effects().stream().allMatch(e->"#test:reserved".equals(e.params().get("exclude_selectors"))));
+        var last=path.skill(HarvestGeneration.receipt(PATH,FAMILY,"test:final")+"/skill");
+        assertFalse(last.effects().getFirst().params().containsKey("exclude_selectors"));
+        assertEquals(Set.of("test:obsidian"),result.trials().get("test:final"));
+    }
 }
