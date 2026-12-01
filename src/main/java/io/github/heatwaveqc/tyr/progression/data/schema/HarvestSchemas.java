@@ -73,19 +73,32 @@ final class HarvestSchemas {
             if(fx.selector().isEmpty()||fx.selector().equals("*"))
             throw new IllegalArgumentException("Drop bonus requires scoped target");
         },"crop_bonus","ordinary_drop_bonus");
-        catalog.add(true,true,fx->{
+        catalog.add(false,true,fx->{
+            var p=fx.params();bounded(fx.amountPerRank(),0,10);number(p,"max_bonus",5,0,10);scoped(fx);
+            if(!fx.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||!p.getOrDefault("produce","").matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+"))
+                throw new IllegalArgumentException("Harvest yield requires explicit crop and produce ID/tag");
+        },"harvest_yield");
+        catalog.add(true,true,CapabilityContext.FORM_MINING,HarvestSchemas::virtualEnchantment,"virtual_fortune");
+        catalog.add(true,true,HarvestSchemas::virtualEnchantment,"virtual_looting");
+    }
+    private static void virtualEnchantment(io.github.heatwaveqc.tyr.progression.model.Definition.Effect fx){
             var p=fx.params();double a=fx.amountPerRank();String type=fx.type();
             bounded(a,0,32);integer(p,"max_total",8,1,32);
-            if(fx.selector().isEmpty()||fx.selector().equals("*"))
-            throw new IllegalArgumentException("Virtual enchantment requires a scoped target");
-            if(fx.weapon().isEmpty()&&!fx.emptyHand())
-            throw new IllegalArgumentException("Virtual enchantment requires weapon or empty hand condition");
+            boolean universal=bool(p,"all_living",false);
+            if(universal&&(!type.equals("virtual_looting")||!fx.selector().equals("*")||!fx.weapon().equals("*")||fx.emptyHand()))
+                throw new IllegalArgumentException("Universal Looting requires explicit wildcard living target and weapon");
+            if(!universal&&(fx.selector().isEmpty()||fx.selector().equals("*")))
+                throw new IllegalArgumentException("Virtual enchantment requires a scoped target");
+            boolean nativeMining=type.equals("virtual_fortune")&&p.containsKey("native_mining");
+            if(nativeMining&&(fx.emptyHand()||!fx.weapon().isEmpty()&&!fx.weapon().equals("*")))
+                throw new IllegalArgumentException("Native Fortune uses authoritative claw context, not held weapon or empty hand");
+            if(!nativeMining&&fx.weapon().isEmpty()&&!fx.emptyHand())
+                throw new IllegalArgumentException("Virtual enchantment requires weapon or empty hand condition");
             if(p.containsKey("mode_key")!=p.containsKey("mode_value"))
             throw new IllegalArgumentException("Mode restriction needs both key and value");
             if(p.containsKey("mode_key") &&
             (!type.equals("virtual_fortune") || !p.get("mode_key").matches("[a-z0-9_.-]+:[a-z0-9_./-]+") ||
             !p.get("mode_value").matches("[a-z0-9_-]{1,40}")))
             throw new IllegalArgumentException("Invalid virtual Fortune mode restriction");
-        },"virtual_fortune","virtual_looting");
     }
 }

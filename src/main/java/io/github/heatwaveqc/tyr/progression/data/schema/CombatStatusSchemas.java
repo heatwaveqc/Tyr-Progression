@@ -12,6 +12,11 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class CombatStatusSchemas {
     private CombatStatusSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(false,false,fx->{
+            bounded(fx.amountPerRank(),0,1);
+            if(!fx.damageTag().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+"))
+                throw new IllegalArgumentException("Post-armor reduction requires explicit damage type ID/tag");
+        },"post_armor_damage_reduction");
         catalog.add(true,true,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,0.5);

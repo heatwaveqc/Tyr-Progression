@@ -158,6 +158,11 @@ public final class NativeHarvest {
     private static boolean exactScope(Scope scope,ServerPlayer player,ServerLevel level,BlockPos pos){
         return scope!=null&&scope.player==player&&scope.level==level&&scope.pos.equals(pos);
     }
+    /** Exact original native player removal, excluding spell/simulated contexts. */
+    static boolean realLootScope(ServerPlayer player,net.minecraft.world.level.storage.loot.LootContext context){
+        var origin=context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+        return origin!=null&&exactScope(SCOPE.get(),player,context.getLevel(),BlockPos.containing(origin));
+    }
     /** True only for the exact temporary loot context, not a held or simulated tool. */
     static boolean virtualContext(ServerPlayer player,ItemStack tool){
         var scope=SCOPE.get();
