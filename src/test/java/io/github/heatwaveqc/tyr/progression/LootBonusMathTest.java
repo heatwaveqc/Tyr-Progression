@@ -14,6 +14,23 @@ class LootBonusMathTest {
         assertEquals(0, LootBonusMath.monkFortune(1, 3, true, false)); // tool
     }
 
+    @Test void nativeFortuneIsNotAddedTwiceAndDoesNotReevaluateEntitlement() {
+        assertEquals(3,LootBonusMath.fortuneFormulaLevel(3,true,true,()->{
+            throw new AssertionError("materialized Fortune must not invoke legacy formula bonus");
+        }));
+    }
+
+    @Test void unrelatedEnchantmentFormulaIsUnchanged() {
+        assertEquals(2,LootBonusMath.fortuneFormulaLevel(2,false,false,()->{
+            throw new AssertionError("non-Fortune formula must not invoke Fortune bonus");
+        }));
+    }
+
+    @Test void legacyFallbackKeepsNativePlusConfiguredFortune() {
+        assertEquals(5,LootBonusMath.fortuneFormulaLevel(2,true,false,()->3));
+        assertEquals(0,LootBonusMath.fortuneFormulaLevel(0,true,false,()->0));
+    }
+
     @Test void huntersOnlyGetBonusForJoinedSpecialtyAndValidKill() {
         assertEquals(1, LootBonusMath.favoredLooting(true, true, true));
         assertEquals(0, LootBonusMath.favoredLooting(false, true, true));
