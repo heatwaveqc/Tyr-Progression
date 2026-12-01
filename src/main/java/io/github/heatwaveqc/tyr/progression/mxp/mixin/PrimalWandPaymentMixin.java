@@ -23,7 +23,7 @@ public abstract class PrimalWandPaymentMixin {
     }
     @WrapOperation(method="use",at=@At(value="INVOKE",target="Lcom/verdantartifice/primalmagick/common/spells/SpellPackage;cast(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)V"),require=0,remap=false)
     private void tyr$actualPackage(@Coerce Object spellPackage,Level level,net.minecraft.world.entity.LivingEntity player,ItemStack wand,Operation<Void> original){
-        PrimalPaidCast.castPackage(spellPackage,player,wand,()->original.call(spellPackage,level,player,wand));
+        PrimalPaidCast.castPackage(spellPackage,level,player,wand,()->original.call(spellPackage,level,player,wand));
     }
     @WrapOperation(method="use",at=@At(value="INVOKE",target="Lcom/verdantartifice/primalmagick/common/wands/ManaManager;consumeMana(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lcom/verdantartifice/primalmagick/common/sources/SourceList;Lnet/minecraft/core/HolderLookup$Provider;)Z"),require=0,remap=false)
     private boolean tmm$consume(Player player,ItemStack wand,@Coerce Object sources,HolderLookup.Provider lookup,Operation<Boolean> original){

@@ -180,7 +180,8 @@
     "MahouRuleBreakerObservationMixin",
     "MahouRipperObservationMixin",
     "MahouEmrysObservationMixin",
-    "MahouSpatialStaffObservationMixin"
+    "MahouSpatialStaffObservationMixin",
+    "PrimalScrollObservationMixin"
   ],
   "injectors": {
     "defaultRequire": 0
