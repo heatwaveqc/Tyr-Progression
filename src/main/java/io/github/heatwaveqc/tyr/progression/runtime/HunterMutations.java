@@ -87,6 +87,7 @@ public final class HunterMutations {
         player.setData(ProgressionAttachments.MUTATIONS.get(),player.getData(ProgressionAttachments.MUTATIONS.get()).with(owner,next));
         MutationPowers.reconcile(player);
         PassivePowers.reconcile(player,true);
+        VisionRuntime.reconcile(player,true);
         long target = policy.targetDurationTicks();
         for (String id : changed.stream().distinct().limit(3).toList()) {
             String msg = id;
