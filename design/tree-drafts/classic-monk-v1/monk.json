@@ -1547,7 +1547,7 @@
       "effects": [
         {
           "type": "danger_sense",
-          "target": "#tyr_progression:monk_training_hostiles",
+          "target": "*",
           "per_rank": 8,
           "params": {
             "alert_cooldown_ticks": 100
