@@ -14,6 +14,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.DefensiveCapabi
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.OffensiveCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactiveCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.AreaCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.EquipmentCapabilities;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -98,5 +99,13 @@ final class BuiltinCapabilities {
             EffectHandlers.PERIODIC_AREA,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("landing_shockwave",new AreaCapabilities.Landing(),
             EffectHandlers.LANDING_AREA,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("attribute",new EquipmentCapabilities.Attribute(),
+            EffectHandlers.ATTRIBUTE_PROJECTION,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("gear_durability",new EquipmentCapabilities.Durability(),
+            EffectHandlers.GEAR_DURABILITY,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("break_speed",new EquipmentCapabilities.MiningSpeed(),
+            EffectHandlers.MINING_SPEED,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("harvest_tier",new EquipmentCapabilities.HarvestTier(),
+            EffectHandlers.HARVEST_PERMISSION,CapabilityRegistry.Multiplicity.EACH);
     }
 }

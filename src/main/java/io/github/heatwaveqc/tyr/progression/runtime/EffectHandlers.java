@@ -28,8 +28,7 @@ import java.util.Set;
 public final class EffectHandlers {
     private EffectHandlers() {}
     private static final Set<String> BUILTIN = Set.of(
-        "attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
-        "harvest_tier","gear_durability","animal_friendship",
+        "melee_bonus","damage_bonus","damage_multiplier","animal_friendship",
         "glass_touch","xp_growth_reduction",
         "evasion","fast_hands","hunter_specialty","bedrock_rest");
     private static final CapabilityRegistry<Handler> REGISTRY =
@@ -59,10 +58,17 @@ public final class EffectHandlers {
     static final String POST_KILL="mechanical_post_kill";
     static final String PERIODIC_AREA="mechanical_periodic_area";
     static final String LANDING_AREA="mechanical_landing_area";
+    static final String ATTRIBUTE_PROJECTION="attribute_projection";
+    static final String GEAR_DURABILITY="gear_durability_tick";
+    static final String MINING_SPEED="mining_speed_contributions";
+    static final String HARVEST_PERMISSION="harvest_permission";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
+        default io.github.heatwaveqc.tyr.progression.foundation.AttributeProjectionPolicy.Contribution attributeContribution(String occurrence,int rank){return null;}
+        default double miningBonus(ServerPlayer p,PlayerEvent.BreakSpeed event,Definition.Effect effect,int rank){return 0;}
+        default boolean grantsHarvest(ServerPlayer p,net.minecraft.world.level.block.state.BlockState state,int required,int rank){return false;}
         default io.github.heatwaveqc.tyr.progression.foundation.AreaScheduler.Operation areaOperation(ServerPlayer p,String occurrence,int rank){return null;}
         default io.github.heatwaveqc.tyr.progression.foundation.AreaScheduler.Operation landingOperation(ServerPlayer p,LivingFallEvent event,String occurrence,int rank){return null;}
         default void defensiveProjectile(ServerPlayer player,ProjectileImpactEvent event,String occurrence,int rank){}

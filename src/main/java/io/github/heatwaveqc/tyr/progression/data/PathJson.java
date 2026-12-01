@@ -201,8 +201,6 @@ public final class PathJson {
                 int tier = number(f,"tier",0);
                 if (!Double.isFinite(amount) || Math.abs(amount) > 10000 || tier < 0 || tier > 5)
                     throw new IllegalArgumentException("Unsafe effect value");
-                if (type.equals("attribute") && attribute.isEmpty())
-                    throw new IllegalArgumentException("Attribute handler requires attribute");
                 if (type.equals("damage_multiplier") && (amount < 0 || amount > 1))
                     throw new IllegalArgumentException("Damage reduction must be in [0,1]");
                 if (type.equals("evasion") && (!target.startsWith("#") || amount < 0 || amount > 0.75))
@@ -219,17 +217,6 @@ public final class PathJson {
                             throw new IllegalArgumentException("Effect parameter too long");
                         params.put(entry.getKey(),value);
                     });
-                }
-                if (type.equals("gear_durability")) {
-                    String slot = params.getOrDefault("slot","mainhand");
-                    String action = params.getOrDefault("action","repair");
-                    int interval;
-                    try { interval = Integer.parseInt(params.getOrDefault("interval_ticks","20")); }
-                    catch (NumberFormatException bad) { throw new IllegalArgumentException("Invalid gear interval"); }
-                    if (!Set.of("mainhand","offhand","head","chest","legs","feet","armor","all").contains(slot)
-                            || !Set.of("repair","damage").contains(action) || interval < 1 || interval > 72000
-                            || amount < 0 || amount > 64)
-                        throw new IllegalArgumentException("Unsafe gear durability effect");
                 }
                 if (type.equals("damage_bonus") &&
                     !Set.of("melee","arrow","any").contains(params.getOrDefault("delivery","melee")))
@@ -280,7 +267,7 @@ public final class PathJson {
                 if(rankValues.isEmpty())handlers.validate(parsedEffect);
                 else{
                     // Only handlers whose numeric contribution is explicitly rank-scaled opt into this schema.
-                    if(!handlers.supportsRankValues(type)&&!Set.of("attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
+                    if(!handlers.supportsRankValues(type)&&!Set.of("melee_bonus","damage_bonus","damage_multiplier",
                         
                         "food_efficiency","vanilla_xp_bonus","crop_bonus","ordinary_drop_bonus",
                         "virtual_fortune","virtual_looting","magic_cost_discount",

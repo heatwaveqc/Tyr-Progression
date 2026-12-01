@@ -85,13 +85,14 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::preTick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::login);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,EffectRuntime::login);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,AttributeRuntime::login);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::logout);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::respawn);
         NeoForge.EVENT_BUS.addListener(HungerRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(AffinityRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(ProcRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(HitStreakRuntime::serverStopped);
+        NeoForge.EVENT_BUS.addListener(AttributeRuntime::serverStopped);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::dimension);
     }
 
@@ -261,18 +262,18 @@ public final class ProgressionEvents {
         if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.incoming(event);
     }
     private static void breakSpeed(PlayerEvent.BreakSpeed event) {
-        EffectRuntime.breakSpeed(event);
+        HarvestRuntime.breakSpeed(event);
         if (event.getEntity() instanceof ServerPlayer player)
             EffectHandlers.breakSpeed(player,event);
     }
     private static void harvest(PlayerEvent.HarvestCheck event) {
-        EffectRuntime.harvest(event);
+        HarvestRuntime.harvest(event);
         if (event.getEntity() instanceof ServerPlayer player)
             EffectHandlers.harvest(player,event);
     }
     private static void tick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            if (player.tickCount % 10 == 0) { SkillActivation.reconcile(player); EffectRuntime.reconcile(player); }
+            if (player.tickCount % 10 == 0) { SkillActivation.reconcile(player); AttributeRuntime.reconcile(player); }
             Enrollment.tick(player);
             MasteryCompletionRuntime.tick(player);
             ObservedTrials.tick(player);
@@ -281,7 +282,7 @@ public final class ProgressionEvents {
             io.github.heatwaveqc.tyr.progression.runtime.forms.JawrBloodCapacity.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.LichSoulCapacity.tick(player);
             GildedMechanics.tick(player);
-            EffectRuntime.tick(player);
+            EffectHandlers.tickRoute(player,EffectHandlers.GEAR_DURABILITY);
             EffectHandlers.tick(player);
             AreaRuntime.tick(player);
             MiningUtilities.tick(player);
@@ -321,7 +322,7 @@ public final class ProgressionEvents {
             AbilityNetwork.forget(player);
             ProgressionMenuNetwork.forget(player);
             SkillActivation.onRespawn(player);
-            EffectRuntime.reconcile(player);
+            AttributeRuntime.reconcile(player);
             MutationPowers.reconcile(player);
             VirtualElytra.reconcile(player,true);
             VisionRuntime.reconcile(player,true);
@@ -354,7 +355,7 @@ public final class ProgressionEvents {
     private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.clear(player);
-            EffectRuntime.logout(player);
+            AttributeRuntime.logout(player);
             MutationPowers.forget(player);
             PassivePowers.forget(player);
             ProgressionApi.forgetTransient(player.getUUID());

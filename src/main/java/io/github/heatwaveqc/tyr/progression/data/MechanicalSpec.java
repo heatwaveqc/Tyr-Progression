@@ -37,7 +37,6 @@ public final class MechanicalSpec {
     public static void validate(Definition.Effect fx){
         FormEffectSpec.validate(fx);
         var p=fx.params();double a=fx.amountPerRank();String type=fx.type();
-        if(type.equals("attribute")&&p.containsKey("max_contribution"))number(p,"max_contribution",0,0,1000000);
         if(!known(type))return;
         if(!fx.weapon().isEmpty()&&!Set.of("ordinary_drop_bonus","crop_bonus","virtual_fortune","virtual_looting","held_harvest_tier","vein_mining","radial_mining","ammo_conservation").contains(type))
             throw new IllegalArgumentException("Weapon selector not supported for "+type);
