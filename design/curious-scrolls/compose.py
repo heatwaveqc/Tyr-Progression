@@ -1,80 +1,46 @@
-"""Offline asset composition, no image generation. Requires Pillow and pinned mod JARs.
-Run: python compose.py /path/to/mods [--check]
-Add a reviewed native icon source (or explicit reuse) to sprite-sources.json,
-and a matching canonical entry to the catalogue. Does not modify gameplay data.
-The original approved parchment is the committed shared 32px base texture.
+"""Validate local pinned sprite sources and generate the atlas mapping, never export provider pixels.
+Usage: python compose.py /path/to/mods [--check]
 """
-import argparse
-import hashlib
-import io
-import json
+import argparse, hashlib, io, json, re, zipfile
 from pathlib import Path
-import re
-import zipfile
 from PIL import Image
 
-HERE = Path(__file__).resolve().parent
-RES = HERE.parent.parent / "src/main/resources"
-ASSETS = RES / "assets/tyr_progression"
-TEXTURES = ASSETS / "textures/item/curious_scroll"
-MODELS = ASSETS / "models/item"
-
-def canonical_json(obj):
-    return json.dumps(obj, indent=2) + "\n"
-
-def glyph(raw, source, manifest):
-    if hashlib.sha256(raw).hexdigest() != source["sha256"]:
-        raise ValueError("Native sprite bytes differ from audited pin")
-    image = Image.open(io.BytesIO(raw)).convert("RGBA")
-    background = source["background_rgb"]
-    color = tuple(manifest["ink_rgb"])
-    ink = Image.new("RGBA", image.size)
-    ink.putdata([(*color, 0 if background is not None and (r,g,b) == tuple(background) else a)
-                 for r,g,b,a in image.getdata()])
-    box = ink.getbbox()
-    if not box:
-        raise ValueError("Empty native glyph")
-    ink = ink.crop(box)
-    max_size = manifest["glyph_max"]
-    ink.thumbnail((max_size, max_size), Image.Resampling.NEAREST)
-    side = manifest["canvas"]
-    layer = Image.new("RGBA", (side,side))
-    layer.alpha_composite(ink, ((side-ink.width)//2, (side-ink.height)//2))
-    return layer
-
+HERE=Path(__file__).resolve().parent
+RES=HERE.parent.parent/"src/main/resources"
+MANIFEST=HERE/"sprite-sources.json"
+ATLAS=RES/"assets/minecraft/atlases/blocks.json"
+ASSETS=RES/"assets/tyr_progression"
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mods", type=Path)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    manifest = json.loads((HERE / "sprite-sources.json").read_text())
-    catalogue = json.loads((RES / "tyr_progression/curious_scroll_catalogue.json").read_text())
-    sources, reuse = manifest["sources"], manifest["reuse"]
-    approved = {e["slot"] for e in catalogue["entries"]}
-    assert manifest["schema"] == 1 and manifest["canvas"] == 32
-    assert set(sources).isdisjoint(reuse) and set(sources) | set(reuse) == approved
-    assert all(re.fullmatch(r"[a-z0-9_]+", s) for s in approved)
-    assert set(reuse.values()) <= set(sources)
-    base = Image.open(TEXTURES / manifest["base"]).convert("RGBA")
-    assert base.size == (32,32)
-    for slot, source in sources.items():
-        with zipfile.ZipFile(args.mods / source["jar"]) as jar:
-            layer = glyph(jar.read(source["path"]), source, manifest)
-        target = TEXTURES / (slot + ".png")
-        if args.check:
-            actual = Image.open(target).convert("RGBA")
-            assert actual.size == layer.size and actual.tobytes() == layer.tobytes(), target
-        else:
-            layer.save(target, optimize=True)
-    for slot in sorted(approved):
-        model = {"parent": "tyr_progression:item/curious_scroll_base",
-                 "textures": {"layer1": "tyr_progression:item/curious_scroll/" + reuse.get(slot, slot)}}
-        target = MODELS / ("curious_scroll_" + slot + ".json")
-        if args.check:
-            assert json.loads(target.read_text()) == model, target
-        else:
-            target.write_text(canonical_json(model), encoding="utf-8")
-    print(f"PASS: {len(approved)} variants; {len(sources)} native glyphs; {len(reuse)} explicit reuses")
-
-if __name__ == "__main__":
-    main()
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("mods",type=Path);p.add_argument("--check",action="store_true")
+    args=p.parse_args()
+    m=json.loads(MANIFEST.read_text())
+    catalog=json.loads((RES/"tyr_progression/curious_scroll_catalogue.json").read_text())
+    approved={e["slot"] for e in catalog["entries"]}
+    assert set(m["sources"]).isdisjoint(m["reuse"])
+    assert set(m["sources"])|set(m["reuse"])==approved
+    assert set(m["reuse"].values())<=set(m["sources"])
+    atlas=[]
+    for slot,s in m["sources"].items():
+        with zipfile.ZipFile(args.mods/s["jar"]) as z: raw=z.read(s["path"])
+        assert hashlib.sha256(raw).hexdigest()==s["sha256"], slot
+        with Image.open(io.BytesIO(raw)) as i:
+            i.verify()
+            assert 0<i.width<=256 and 0<i.height<=256
+        match=re.fullmatch(r"assets/([^/]+)/textures/(.+)\.png",s["path"])
+        assert match,slot
+        atlas.append({"type":"tyr_progression:curious_scroll_ink",
+            "resource":match[1]+":"+match[2],"sprite":"tyr_progression:item/curious_scroll/"+slot,
+            "grey_background":s["background_rgb"] is not None})
+    desired={"sources":atlas}
+    if args.check: assert json.loads(ATLAS.read_text())==desired
+    else: ATLAS.write_text(json.dumps(desired,indent=2)+"\n",encoding="utf-8")
+    for slot in approved:
+        model=json.loads((ASSETS/"models/item"/("curious_scroll_"+slot+".json")).read_text())
+        assert model=={"parent":"tyr_progression:item/curious_scroll_base","textures":{
+            "layer1":"tyr_progression:item/curious_scroll/"+m["reuse"].get(slot,slot)}},slot
+    texture=ASSETS/"textures/item/curious_scroll"
+    assert {p.name for p in texture.glob("*.png")}=={"parchment.png"}
+    with Image.open(texture/"parchment.png") as i: assert i.size==(32,32)
+    print(f"PASS: {len(approved)} variants, {len(atlas)} native resource references, no bundled provider PNGs")
+if __name__=="__main__":main()
