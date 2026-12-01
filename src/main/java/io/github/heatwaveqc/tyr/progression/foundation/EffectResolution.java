@@ -15,6 +15,7 @@ public final class EffectResolution {
         Track track(String path);
         boolean pathEligible(String path);
         default int effectiveRank(String path,String skill,int owned){return owned;}
+        default boolean equipmentAllows(Definition.Skill skill,Definition.Effect effect){return true;}
         boolean hasActivation(String path,String skill);
         boolean activationActive(String path,String skill);
         boolean effectEligible(String path,String skill,int index);
@@ -37,6 +38,7 @@ public final class EffectResolution {
                 int rank=live.effectiveRank(path.id(),skill.id(),ProgressionMath.effectRank(path,track,skill,candidate.effect()));
                 if(rank<1)continue;
                 var effect=candidate.effect().atRank(rank);
+                if(!live.equipmentAllows(skill,effect))continue;
                 if(live.hasActivation(path.id(),skill.id())&&
                     !"true".equals(effect.params().get("passive"))&&!live.activationActive(path.id(),skill.id()))continue;
                 if(live.effectEligible(path.id(),skill.id(),candidate.index())&&eligible(live,effect,track))

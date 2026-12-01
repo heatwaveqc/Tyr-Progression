@@ -12,6 +12,11 @@ final class UtilitySchemas {
     private UtilitySchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
         catalog.add(false,false,fx->{
+            bounded(fx.amountPerRank(),0,1);
+            if(!fx.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||fx.emptyHand()||fx.unarmored())
+                throw new IllegalArgumentException("Equipment exclusion requires exact item ID/tag and unconditional owned skill");
+        },"equipment_exclusion");
+        catalog.add(false,false,fx->{
             bounded(fx.amountPerRank(),0,0);
             if(!fx.attribute().isEmpty()||!fx.weapon().isEmpty()||!fx.damageTag().isEmpty()||fx.params().containsKey("trial_milestone")||
                 !fx.selector().matches("#[a-z0-9_.-]+:[a-z0-9_./-]+"))
