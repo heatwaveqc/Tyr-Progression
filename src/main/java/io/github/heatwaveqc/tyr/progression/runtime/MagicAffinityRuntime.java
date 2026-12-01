@@ -10,22 +10,35 @@ import java.util.Set;
 import java.util.ArrayList;
 
 /** Native action adapters own attribution and choose a single potency boundary.
- * Do not also apply a generic damage multiplier to the same spell. */
+ * General personal potency and matching affinity contributions are additive before
+ * the one magnitude application. No separate generic damage multiplier. */
 public final class MagicAffinityRuntime {
     private MagicAffinityRuntime(){}
     public static double potency(ServerPlayer p,Set<String> tags,double nativeValue){
-        if(p==null||!MxpPlayerPolicy.eligible(p)||NewbieMode.isNewbie(p)||tags==null||tags.isEmpty())return nativeValue;
+        return apply(p,null,tags,nativeValue);
+    }
+    private static double apply(ServerPlayer p,String verifiedProvider,Set<String> tags,double nativeValue){
+        if(p==null||!MxpPlayerPolicy.eligible(p)||NewbieMode.isNewbie(p))return nativeValue;
         var contributions=new ArrayList<MagicAffinityMath.Contribution>();
         for(var a:EffectRuntime.active(p)){
-            if(!a.effect().type().equals("magic_affinity_potency"))continue;
-            var spec=MagicAffinityEffect.read(a.effect());
-            var match=MagicAffinityMath.classify(tags,spec.favorable(),spec.opposed());
-            double signed=a.rank()*MagicAffinityMath.contribution(match,spec.favoredRate(),spec.opposedRate(),spec.neutralRate());
-            contributions.add(new MagicAffinityMath.Contribution(spec.maximumGroup(),signed));
+            var effect=a.effect();
+            if(effect.type().equals("magic_personal_spell_potency")&&verifiedProvider!=null&&
+                verifiedProvider.equals(effect.selector())){
+                contributions.add(new MagicAffinityMath.Contribution("",a.rank()*effect.amountPerRank()));
+            }else if(effect.type().equals("magic_affinity_potency")){
+                var spec=MagicAffinityEffect.read(effect);
+                var match=MagicAffinityMath.classify(tags,spec.favorable(),spec.opposed());
+                double signed=a.rank()*MagicAffinityMath.contribution(match,spec.favoredRate(),spec.opposedRate(),spec.neutralRate());
+                contributions.add(new MagicAffinityMath.Contribution(spec.maximumGroup(),signed));
+            }
         }
         return MagicAffinityMath.apply(nativeValue,MagicAffinityMath.combine(contributions));
     }
     public static double potency(ServerPlayer p,String verifiedProvider,Iterable<MagicAffinityCatalog.Action> actions,double nativeValue){
-        return potency(p,MagicAffinityRegistry.tagsForProvider(verifiedProvider,actions),nativeValue);
+        if(verifiedProvider==null||verifiedProvider.isBlank()||actions==null)return nativeValue;
+        var actual=new ArrayList<MagicAffinityCatalog.Action>();
+        for(var action:actions)if(action!=null)actual.add(action);
+        if(actual.isEmpty())return nativeValue;
+        return apply(p,verifiedProvider,MagicAffinityRegistry.tagsForProvider(verifiedProvider,actual),nativeValue);
     }
 }
