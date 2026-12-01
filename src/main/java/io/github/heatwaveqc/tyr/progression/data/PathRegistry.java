@@ -9,6 +9,7 @@ import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPo
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
+import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
 import io.github.heatwaveqc.tyr.progression.runtime.EffectHandlers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -25,10 +26,16 @@ import net.minecraft.server.level.ServerPlayer;
 public final class PathRegistry extends SimpleJsonResourceReloadListener {
     /** Paths and their compiled handlers are published as a single immutable pair. */
     public record Snapshot(Map<String,Definition.Path> paths,
-                           CapabilityRegistry.Compiled<EffectHandlers.Handler> capabilities) {
+                           CapabilityRegistry.Compiled<EffectHandlers.Handler> capabilities,
+                           EffectIndex effectIndex) {
+        public Snapshot(Map<String,Definition.Path> paths,CapabilityRegistry.Compiled<EffectHandlers.Handler> capabilities){
+            this(Map.copyOf(paths),capabilities,null);
+        }
         public Snapshot {
             paths=Map.copyOf(paths);
             java.util.Objects.requireNonNull(capabilities);
+            // Build from the exact published path iteration order, not the mutable candidate.
+            effectIndex=EffectIndex.build(paths,capabilities::routeOfType);
         }
         static Snapshot empty(){return new Snapshot(Map.of(),CapabilityRegistry.Compiled.empty());}
     }

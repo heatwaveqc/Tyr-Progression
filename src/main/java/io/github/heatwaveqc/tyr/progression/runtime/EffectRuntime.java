@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.CapabilityRegistry;
+import io.github.heatwaveqc.tyr.progression.foundation.EffectIndex;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.ProgressionAttachments;
@@ -50,36 +51,46 @@ public final class EffectRuntime {
     private static final Map<UUID,Map<ResourceLocation,String>> previousAttributes = new HashMap<>();
 
     public static List<Active> active(ServerPlayer player) {
-        return active(player,PathRegistry.all());
+        return resolve(player,PathRegistry.snapshot().effectIndex().all());
     }
 
-    static List<Active> active(ServerPlayer player,Map<String,Definition.Path> paths) {
-        List<Active> out = new ArrayList<>();
-        for (Definition.Path path : paths.values()) {
-            Track track = ProgressionApi.track(player,path.id());
-            if (!track.joined() || !PathRegistry.eligible(player,path.id())) continue;
-            for (Definition.Skill skill : path.skills()) {
-                for (int n = 0; n < skill.effects().size(); n++) {
-                    Definition.Effect configured=skill.effects().get(n);
-                    int rank=io.github.heatwaveqc.tyr.progression.core.ProgressionMath.effectRank(path,track,skill,configured);
-                    if(rank<1)continue;
-                    Definition.Effect effect = configured.atRank(rank);
-                    if(PathRegistry.activation(path.id(),skill.id())!=null&&
-                        !"true".equals(effect.params().get("passive"))&&!SkillActivation.active(player,path.id(),skill.id()))continue;
-                    if (PathRegistry.effectEligible(player,path.id(),skill.id(),n) && eligible(player,effect,track)) {
-                        String id = path.id().replace(':','/') + "/" +
-                            skill.id().replace(':','/') + "/" + n;
-                        out.add(new Active(id,effect,rank));
-                    }
-                }
+    static List<Active> activeRoute(ServerPlayer player,PathRegistry.Snapshot snapshot,String route){
+        return resolve(player,snapshot.effectIndex().route(route));
+    }
+
+    public static List<Active> activeType(ServerPlayer player,String type){
+        return resolve(player,PathRegistry.snapshot().effectIndex().type(type));
+    }
+
+    // Compatibility for callers holding an explicit configuration map.
+    static List<Active> active(ServerPlayer player,Map<String,Definition.Path> paths){
+        return resolve(player,EffectIndex.build(paths,type->null).all());
+    }
+
+    private static List<Active> resolve(ServerPlayer player,List<EffectIndex.PathEffects> groups){
+        List<Active> out=new ArrayList<>();
+        for(var group:groups){
+            var path=group.path();
+            Track track=ProgressionApi.track(player,path.id());
+            if(!track.joined()||!PathRegistry.eligible(player,path.id()))continue;
+            for(var candidate:group.effects()){
+                var skill=candidate.skill();
+                var configured=candidate.effect();
+                int rank=io.github.heatwaveqc.tyr.progression.core.ProgressionMath.effectRank(path,track,skill,configured);
+                if(rank<1)continue;
+                var effect=configured.atRank(rank);
+                if(PathRegistry.activation(path.id(),skill.id())!=null&&
+                    !"true".equals(effect.params().get("passive"))&&!SkillActivation.active(player,path.id(),skill.id()))continue;
+                if(PathRegistry.effectEligible(player,path.id(),skill.id(),candidate.index())&&eligible(player,effect,track))
+                    out.add(new Active(candidate.id(),effect,rank));
             }
         }
         return out;
     }
-    /** Generic ownership/eligibility query, not a capability-specific dispatcher. */
-    public static boolean hasActive(ServerPlayer player,String type) {
-        for(var active:active(player))if(active.effect().type().equals(type))return true;
-        return false;
+
+    /** Resolve only the requested effect type; ownership and conditions remain live. */
+    public static boolean hasActive(ServerPlayer player,String type){
+        return !activeType(player,type).isEmpty();
     }
 
     private static boolean eligible(ServerPlayer p, Definition.Effect effect, Track track) {

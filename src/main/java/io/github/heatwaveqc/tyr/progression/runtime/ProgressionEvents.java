@@ -129,7 +129,7 @@ public final class ProgressionEvents {
             if (event.getSource().getDirectEntity() == player
                     && player.getMainHandItem().isEmpty())
                 ProgressionApi.recordFiltered(player,Selectors.unarmedKill(event.getEntity()),path->HunterExperience.allowsMilestone(path.id(),credited));
-            ClassAbilities.creditedKill(player,event);
+            OrdealRuntime.kill(player,event);
             EffectHandlers.kill(player,event);
             MechanicalEffects.kill(player,event);
         }
@@ -165,12 +165,12 @@ public final class ProgressionEvents {
         }
     }
     private static void pickup(ItemEntityPickupEvent.Pre event) {
-        if (event.getPlayer() instanceof ServerPlayer p) ClassAbilities.pickup(p,event);
+        if (event.getPlayer() instanceof ServerPlayer p) EffectHandlers.reservedPickup(p,event);
     }
     private static void entityInteract(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.isCanceled()) return;
         if (ToolForms.entityInteract(player,event)) return;
-        if (!ClassAbilities.entityInteract(player,event)
+        if (!CombatRuntime.interact(player,event)
                 && !EffectRuntime.animalFriendship(player,event))
             EffectHandlers.entityInteract(player,event);
     }
@@ -205,7 +205,7 @@ public final class ProgressionEvents {
         if (event.getRayTraceResult() instanceof EntityHitResult hit && hit.getEntity() instanceof ServerPlayer defender)
             { if(ProjectileReturn.tryReturn(defender,event))return;
               if(FeignDeath.active(defender))return;
-              ClassAbilities.arrowImpact(defender,event);
+              CombatRuntime.arrowImpact(defender,event);
               if (!event.isCanceled()) MechanicalEffects.deflect(defender,event);
               if (!event.isCanceled()) EffectHandlers.projectileImpact(defender,event); }
     }
@@ -217,12 +217,12 @@ public final class ProgressionEvents {
     }
     private static void targetChange(LivingChangeTargetEvent event) {
         if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer player)
-            { ClassAbilities.targetChange(player,event);
+            { AffinityRuntime.targetChange(player,event);
               EffectHandlers.targetChange(player,event); }
     }
     private static void jump(LivingEvent.LivingJumpEvent event) {
         if (event.getEntity() instanceof ServerPlayer player)
-            { ClassAbilities.jump(player,event);
+            { MovementRuntime.jump(player);
               EffectHandlers.jump(player,event); }
     }
     private static void advancement(AdvancementEvent.AdvancementEarnEvent event) {
@@ -244,13 +244,13 @@ public final class ProgressionEvents {
     }
     private static void fall(LivingFallEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ClassAbilities.fall(player,event);
+            MovementRuntime.fall(player,event);
             EffectHandlers.fall(player,event);
         }
     }
     private static void incoming(LivingIncomingDamageEvent event) {
         if (event.isCanceled()) return;
-        ClassAbilities.incoming(event);
+        CombatRuntime.incoming(event);
         if(!event.isCanceled())GildedMechanics.fireDamage(event);
         if (event.isCanceled()) return;
         EffectRuntime.incoming(event);
@@ -275,7 +275,7 @@ public final class ProgressionEvents {
             MasteryCompletionRuntime.tick(player);
             ObservedTrials.tick(player);
             if (player.tickCount % 20 == 0) HunterMutations.tick(player);
-            ClassAbilities.tick(player);
+            CapabilityTickPipeline.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.JawrBloodCapacity.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.LichSoulCapacity.tick(player);
             GildedMechanics.tick(player);
@@ -299,7 +299,8 @@ public final class ProgressionEvents {
             Enrollment.clear(player);
             ObservedTrials.forget(player);
             BedrockRest.forget(player);
-            ClassAbilities.forget(player);
+            ModeRuntime.forget(player);
+            AffinityRuntime.forget(player);
             HungerRuntime.forget(player);
             PassivePowers.forget(player);
             MechanicalEffects.forget(player);
@@ -357,7 +358,8 @@ public final class ProgressionEvents {
             Enrollment.clear(player);
             ObservedTrials.forget(player);
             BedrockRest.forget(player);
-            ClassAbilities.forget(player);
+            ModeRuntime.forget(player);
+            AffinityRuntime.forget(player);
             HungerRuntime.forget(player);
             MechanicalEffects.forget(player);
             UtilityEffects.forget(player);

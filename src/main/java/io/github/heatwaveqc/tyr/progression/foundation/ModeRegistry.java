@@ -8,18 +8,24 @@ import java.util.Set;
 /** Trusted mode definitions and transitions; no player or game classes. */
 public final class ModeRegistry<P> {
     public record Spec(String action,String savedKey,String effect,String defaultValue,String first,String second,
-                       String terminal,String label,String unavailable){
+                       String terminal,String label,String unavailable,String adminZero){
+        public Spec(String action,String savedKey,String effect,String defaultValue,String first,String second,
+                    String terminal,String label,String unavailable){
+            this(action,savedKey,effect,defaultValue,first,second,terminal,label,unavailable,first);
+        }
         public Spec {
             for(String s:new String[]{action,savedKey,effect,defaultValue,first,second,label,unavailable})
                 if(s==null||s.isBlank())throw new IllegalArgumentException("Missing mode field");
             if(!action.matches("[a-z0-9_]+")||!savedKey.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||
                 first.equals(second)||(!defaultValue.equals(first)&&!defaultValue.equals(second))||
+                (!first.equals(adminZero)&&!second.equals(adminZero))||
                 terminal!=null&&(terminal.isBlank()||terminal.equals(first)||terminal.equals(second)))
                 throw new IllegalArgumentException("Invalid mode definition");
         }
         public Set<String> values(){return terminal==null?Set.of(first,second):Set.of(first,second,terminal);}
         public boolean terminal(String value){return terminal!=null&&terminal.equals(value);}
         public String next(String value){return value.equals(first)?second:first;}
+        public String adminValue(long index){return index==0?adminZero:adminZero.equals(first)?second:first;}
     }
     public interface Store<P>{
         String read(P player,String key,String fallback);

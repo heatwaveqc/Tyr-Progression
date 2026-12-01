@@ -120,28 +120,13 @@ public final class EffectHandlers {
     static void dispatch(ServerPlayer player,String route,CapabilityRegistry.Invoker<Handler> call) {
         var snapshot=PathRegistry.snapshot();
         if(!snapshot.capabilities().hasRoute(route))return;
-        snapshot.capabilities().dispatch(route,EffectRuntime.active(player,snapshot.paths()),call);
+        snapshot.capabilities().dispatch(route,EffectRuntime.activeRoute(player,snapshot,route),call);
     }
 
-    /** Transitional event phase at the exact legacy point before purification. */
-    static void beforePurificationTick(ServerPlayer player) {
-        dispatch(player,BEFORE_PURIFICATION,(h,e,r)->h.tick(player,e,r));
+    /** A tick route executes at its explicit pipeline stage, not at the default stage. */
+    static void tickRoute(ServerPlayer player,String route){
+        dispatch(player,route,(h,e,r)->h.tick(player,e,r));
     }
-
-    static void purificationTick(ServerPlayer player) {
-        dispatch(player,PURIFICATION,(h,e,r)->h.tick(player,e,r));
-    }
-
-    static void waterSurfaceTick(ServerPlayer player) {
-        dispatch(player,WATER_SURFACE,(h,e,r)->h.tick(player,e,r));
-    }
-
-    static void gazeTick(ServerPlayer player) {
-        dispatch(player,GAZE,(h,e,r)->h.tick(player,e,r));
-    }
-
-    static void reservedFistTick(ServerPlayer p){dispatch(p,RESERVED_FIST,(h,e,r)->h.tick(p,e,r));}
-    static void armorLockTick(ServerPlayer p){dispatch(p,ARMOR_LOCK,(h,e,r)->h.tick(p,e,r));}
     static void reservedPickup(ServerPlayer p,net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event){
         dispatch(p,RESERVED_FIST,(h,e,r)->h.pickup(p,event));
     }

@@ -12,7 +12,7 @@ final class MovementRuntime {
         EffectHandlers.dispatch(player,EffectHandlers.MOVEMENT,(h,e,r)->h.contributeMovement(c,r));
         return c;
     }
-    static boolean glideUnlocked(ServerPlayer player){return contributions(player).hasGlideAccess();}
+    static boolean glideUnlocked(ServerPlayer player){return EffectRuntime.hasActive(player,"momentum_glide");}
 
     static void jump(ServerPlayer p){
         double factor=contributions(p).jumpFactor();

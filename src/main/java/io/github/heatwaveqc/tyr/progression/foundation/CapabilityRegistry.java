@@ -139,18 +139,22 @@ public final class CapabilityRegistry<H> {
     /** Bounded by the accepted configured effects and effective rank values. */
     public static final class Compiled<H> {
         private final Map<Definition.Effect,Binding<H>> bound;
+        private final Map<String,String> routesByType;
         private final Set<String> routes;
         private Compiled(Map<Definition.Effect,Binding<H>> bound) {
             this.bound=bound;
-            var used=new HashSet<String>();
-            bound.values().forEach(binding -> used.add(binding.route()));
-            routes=Set.copyOf(used);
+            var byType=new HashMap<String,String>();
+            bound.forEach((effect,binding)->byType.put(effect.type(),binding.route()));
+            routesByType=Map.copyOf(byType);
+            routes=Set.copyOf(byType.values());
         }
 
         public static <H> Compiled<H> empty() { return new Compiled<>(Map.of()); }
         public boolean isEmpty() { return bound.isEmpty(); }
         public int size() { return bound.size(); }
         public boolean hasRoute(String route) { return routes.contains(route); }
+        /** Reload-only structural lookup; live rank and eligibility are never indexed. */
+        public String routeOfType(String type){return routesByType.get(type);}
 
         /** No decode, bind, lazy insertion or registration lookup during execution. */
         public void dispatch(Iterable<? extends RankedEffect> activeEffects,Invoker<H> call) {

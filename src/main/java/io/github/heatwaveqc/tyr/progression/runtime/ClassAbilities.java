@@ -11,7 +11,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 
-/** Reusable, server-owned handlers: class powers are enabled only by active JSON effect ranks. */
+/** Compatibility-only facade for downstream callers and overlapping feature branches. */
+@Deprecated
 public final class ClassAbilities {
     private ClassAbilities() {}
     public static boolean unlocked(ServerPlayer p,String type){return EffectRuntime.hasActive(p,type);}
@@ -26,20 +27,7 @@ public final class ClassAbilities {
     public static String mode(ServerPlayer p,String type){return ModeRuntime.value(p,ModeRuntime.keys().contains(type)?type:"treasure");}
     public static void pickup(ServerPlayer p,ItemEntityPickupEvent.Pre event){EffectHandlers.reservedPickup(p,event);}
 
-    public static void tick(ServerPlayer p) {
-        AffinityRuntime.tick(p);
-        EffectHandlers.reservedFistTick(p);
-        EffectHandlers.armorLockTick(p);
-
-        VirtualElytra.reconcile(p);
-        HungerRuntime.tick(p);
-        EffectHandlers.gazeTick(p);
-        EffectHandlers.waterSurfaceTick(p);
-        MovementRuntime.glide(p);
-        OrdealRuntime.tick(p);
-        EffectHandlers.beforePurificationTick(p);
-        EffectHandlers.purificationTick(p);
-    }
+    public static void tick(ServerPlayer p){CapabilityTickPipeline.tick(p);}
 
     /** Compatibility facade; shared movement settlement owns native writes. */
     public static void jump(ServerPlayer p, LivingEvent.LivingJumpEvent event) {
