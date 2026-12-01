@@ -13,6 +13,7 @@ import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactionCapabil
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.DefensiveCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.OffensiveCapabilities;
 import io.github.heatwaveqc.tyr.progression.runtime.capabilities.ReactiveCapabilities;
+import io.github.heatwaveqc.tyr.progression.runtime.capabilities.AreaCapabilities;
 
 /** Engine composition root: adding a capability changes registration, not dispatch. */
 final class BuiltinCapabilities {
@@ -87,5 +88,15 @@ final class BuiltinCapabilities {
             EffectHandlers.POST_THRESHOLD,CapabilityRegistry.Multiplicity.EACH);
         registry.registerBuiltin("heal_on_kill",new ReactiveCapabilities.HealKill(),
             EffectHandlers.POST_KILL,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("magnet",new AreaCapabilities.Magnet(),
+            EffectHandlers.PERIODIC_AREA,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("status_pulse",new AreaCapabilities.Pulse(),
+            EffectHandlers.PERIODIC_AREA,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("quarry_mark",new AreaCapabilities.Mark(),
+            EffectHandlers.PERIODIC_AREA,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("area_pull",new AreaCapabilities.Pull(),
+            EffectHandlers.PERIODIC_AREA,CapabilityRegistry.Multiplicity.EACH);
+        registry.registerBuiltin("landing_shockwave",new AreaCapabilities.Landing(),
+            EffectHandlers.LANDING_AREA,CapabilityRegistry.Multiplicity.EACH);
     }
 }

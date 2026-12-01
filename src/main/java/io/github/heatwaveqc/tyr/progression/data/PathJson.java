@@ -281,10 +281,10 @@ public final class PathJson {
                 else{
                     // Only handlers whose numeric contribution is explicitly rank-scaled opt into this schema.
                     if(!handlers.supportsRankValues(type)&&!Set.of("attribute","melee_bonus","damage_bonus","damage_multiplier","break_speed",
-                        "magnet",
+                        
                         "food_efficiency","vanilla_xp_bonus","crop_bonus","ordinary_drop_bonus",
                         "virtual_fortune","virtual_looting","magic_cost_discount",
-                        "lava_vision","experience_gain_bonus","breeding_cooldown","baby_growth","bonemeal_growth","quarry_mark","area_pull","landing_shockwave","stunning_strike","status_duration_reduction","virtual_unbreaking","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity").contains(type))
+                        "lava_vision","experience_gain_bonus","breeding_cooldown","baby_growth","bonemeal_growth","stunning_strike","status_duration_reduction","virtual_unbreaking","vein_mining","radial_mining","ore_sense","villager_attraction","ammo_conservation","jawr_blood_thrift","jawr_feeding_bonus","jawr_sun_resistance","jawr_blood_capacity","jawr_bat_duration","lich_soul_recovery","lich_soul_treasury","lich_soul_capacity","lich_servant_damage","lich_servant_protection","lich_rescue_heal","lich_rescue_resistance","lich_servant_capacity").contains(type))
                         throw new IllegalArgumentException("rank_values not supported for "+type);
                     for(int rank=1;rank<=max;rank++){
                         var effective=parsedEffect.atRank(rank);

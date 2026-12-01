@@ -13,7 +13,7 @@ final class PostDamageRuntime {
     private PostDamageRuntime(){}
     static void postDamage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0)return;
-        if(event.getEntity() instanceof ServerPlayer defender&&MechanicalEffects.usable(defender)){
+        if(event.getEntity() instanceof ServerPlayer defender&&MechanicalCombatRuntime.usable(defender)){
             RegenerationRuntime.damaged(defender);
             EffectHandlers.dispatchLocated(defender,EffectHandlers.POST_THRESHOLD,(h,a)->{
                 if(EffectRuntime.sourceMatches(a.effect().damageTag(),event.getSource()))
@@ -21,7 +21,7 @@ final class PostDamageRuntime {
             });
             react(defender,event);
         }
-        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!MechanicalEffects.usable(p))return;
+        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!MechanicalCombatRuntime.usable(p))return;
         EffectHandlers.dispatchLocated(p,EffectHandlers.POST_HIT,(h,a)->{
             if(CombatMatch.match(p,event.getEntity(),event.getSource(),a.effect()))
                 h.postHit(p,event,a.id(),a.rank());
@@ -41,7 +41,7 @@ final class PostDamageRuntime {
         });
     }
     static void kill(ServerPlayer p,LivingDeathEvent event){
-        if(event.isCanceled()||!MechanicalEffects.usable(p))return;
+        if(event.isCanceled()||!MechanicalCombatRuntime.usable(p))return;
         EffectHandlers.dispatchLocated(p,EffectHandlers.POST_KILL,(h,a)->{
             if(CombatMatch.match(p,event.getEntity(),event.getSource(),a.effect()))
                 h.postKill(p,event,a.id(),a.rank());

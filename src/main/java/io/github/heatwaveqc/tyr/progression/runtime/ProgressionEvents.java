@@ -48,7 +48,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,VerifiedCombatXp::death);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::mobDrops);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::fall);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, MechanicalEffects::landing);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, AreaRuntime::landing);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::consumedFood);
         NeoForge.EVENT_BUS.addListener(UtilityEffects::foodTick);
         NeoForge.EVENT_BUS.addListener(UtilityEffects::foodStopped);
@@ -77,7 +77,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,HeightFallTrial::protectLanding);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,EffectRuntime::cancelImmuneDamage);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::incoming);
-        NeoForge.EVENT_BUS.addListener(MechanicalEffects::postDamage);
+        NeoForge.EVENT_BUS.addListener(PostDamageRuntime::postDamage);
         NeoForge.EVENT_BUS.addListener(ObservedTrials::hit);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,ObservedTrials::lightning);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::breakSpeed);
@@ -133,7 +133,7 @@ public final class ProgressionEvents {
                 ProgressionApi.recordFiltered(player,Selectors.unarmedKill(event.getEntity()),path->HunterExperience.allowsMilestone(path.id(),credited));
             OrdealRuntime.kill(player,event);
             EffectHandlers.kill(player,event);
-            MechanicalEffects.kill(player,event);
+            PostDamageRuntime.kill(player,event);
         }
     }
     private static void mobDrops(LivingDropsEvent event) {
@@ -208,7 +208,7 @@ public final class ProgressionEvents {
             { if(ProjectileReturn.tryReturn(defender,event))return;
               if(FeignDeath.active(defender))return;
               CombatRuntime.arrowImpact(defender,event);
-              if (!event.isCanceled()) MechanicalEffects.deflect(defender,event);
+              if (!event.isCanceled()) MechanicalCombatRuntime.deflect(defender,event);
               if (!event.isCanceled()) EffectHandlers.projectileImpact(defender,event); }
     }
     private static void equipmentChange(LivingEquipmentChangeEvent event) {
@@ -257,7 +257,7 @@ public final class ProgressionEvents {
         if (event.isCanceled()) return;
         EffectRuntime.incoming(event);
         if (!event.isCanceled()) EffectHandlers.incoming(event);
-        if (!event.isCanceled()) MechanicalEffects.incoming(event);
+        if (!event.isCanceled()) MechanicalCombatRuntime.incoming(event);
         if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.incoming(event);
     }
     private static void breakSpeed(PlayerEvent.BreakSpeed event) {
@@ -283,7 +283,7 @@ public final class ProgressionEvents {
             GildedMechanics.tick(player);
             EffectRuntime.tick(player);
             EffectHandlers.tick(player);
-            MechanicalEffects.tick(player);
+            AreaRuntime.tick(player);
             MiningUtilities.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.clothing.WeightedClothing.reconcile(player);
             VerifiedMiningXp.tick(player);
@@ -305,7 +305,8 @@ public final class ProgressionEvents {
             AffinityRuntime.forget(player);
             HungerRuntime.forget(player);
             PassivePowers.forget(player);
-            MechanicalEffects.forget(player);
+            ProcRuntime.forget(player);
+            HitStreakRuntime.forget(player);
             UtilityEffects.forget(player);
             MiningUtilities.forget(player);
             VerifiedMiningXp.forget(player);
@@ -363,7 +364,8 @@ public final class ProgressionEvents {
             ModeRuntime.forget(player);
             AffinityRuntime.forget(player);
             HungerRuntime.forget(player);
-            MechanicalEffects.forget(player);
+            ProcRuntime.forget(player);
+            HitStreakRuntime.forget(player);
             UtilityEffects.forget(player);
             MiningUtilities.forget(player);
             VerifiedMiningXp.forget(player);

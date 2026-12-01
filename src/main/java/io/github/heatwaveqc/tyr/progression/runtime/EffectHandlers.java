@@ -57,10 +57,14 @@ public final class EffectHandlers {
     static final String POST_HURT="mechanical_post_hurt";
     static final String POST_HIT="mechanical_post_hit";
     static final String POST_KILL="mechanical_post_kill";
+    static final String PERIODIC_AREA="mechanical_periodic_area";
+    static final String LANDING_AREA="mechanical_landing_area";
     static { BuiltinCapabilities.registerAll(REGISTRY); }
 
     public interface Handler {
         default void tick(ServerPlayer player, Definition.Effect effect, int rank) {}
+        default io.github.heatwaveqc.tyr.progression.foundation.AreaScheduler.Operation areaOperation(ServerPlayer p,String occurrence,int rank){return null;}
+        default io.github.heatwaveqc.tyr.progression.foundation.AreaScheduler.Operation landingOperation(ServerPlayer p,LivingFallEvent event,String occurrence,int rank){return null;}
         default void defensiveProjectile(ServerPlayer player,ProjectileImpactEvent event,String occurrence,int rank){}
         default void defensiveDamage(ServerPlayer player,LivingIncomingDamageEvent event,String occurrence,int rank){}
         default double regeneration(int tick,long now,long hurt,int rank){return 0;}
