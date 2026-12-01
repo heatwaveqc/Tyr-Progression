@@ -1,6 +1,5 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
-import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import java.util.Set;
 
@@ -17,7 +16,7 @@ public final class EquipmentPolicy {
                 !Set.of("repair","damage").contains(action)||!Double.isFinite(n)||n<0||n>64)
                 throw new IllegalArgumentException("Unsafe gear durability effect");
             return new Durability(e.selector(),Slot.valueOf(slot.toUpperCase(java.util.Locale.ROOT)),action.equals("repair"),
-                MechanicalSpec.integer(p,"interval_ticks",20,1,72000),n);
+                ParameterValues.integer(p,"interval_ticks",20,1,72000),n);
         }
         public int amount(int tick,int rank){
             return tick%interval==0?(int)Math.min(64,Math.floor(perRank*rank)):0;

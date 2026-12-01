@@ -1,6 +1,5 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
-import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 
 /** Reload-compiled defensive and regeneration configurations. */
@@ -16,26 +15,26 @@ public final class DefensivePolicy {
     public record Deflection(String selector,double perRank,ProcPolicy proc,double minFront){
         public static Deflection decode(Definition.Effect fx){
             return new Deflection(fx.selector(),validate(fx,1,false),ProcPolicy.decode(fx.params()),
-                MechanicalSpec.number(fx.params(),"min_front_cosine",.5,0,1));
+                ParameterValues.number(fx.params(),"min_front_cosine",.5,0,1));
         }
-        public double chance(int rank){return MechanicalSpec.scaled(perRank,rank,1)*proc.chance();}
+        public double chance(int rank){return EffectMath.scaled(perRank,rank,1)*proc.chance();}
     }
     public record Reflection(String selector,String damageTag,double perRank,ProcPolicy proc,double fraction,double maxDamage){
         public static Reflection decode(Definition.Effect fx){
             return new Reflection(fx.selector(),fx.damageTag(),validate(fx,1,true),ProcPolicy.decode(fx.params()),
-                MechanicalSpec.number(fx.params(),"reflect_fraction",1,0,1),MechanicalSpec.number(fx.params(),"max_damage",20,.01,100));
+                ParameterValues.number(fx.params(),"reflect_fraction",1,0,1),ParameterValues.number(fx.params(),"max_damage",20,.01,100));
         }
-        public double chance(int rank){return MechanicalSpec.scaled(perRank,rank,.75)*proc.chance();}
+        public double chance(int rank){return EffectMath.scaled(perRank,rank,.75)*proc.chance();}
         public float damage(float incoming){return (float)Math.min(maxDamage,incoming*fraction);}
     }
     public record Regeneration(double perRank,int interval,int afterDamage){
         public static Regeneration decode(Definition.Effect fx){
-            return new Regeneration(validate(fx,20,false),MechanicalSpec.integer(fx.params(),"interval_ticks",20,20,200),
-                MechanicalSpec.integer(fx.params(),"after_damage_ticks",80,0,72000));
+            return new Regeneration(validate(fx,20,false),ParameterValues.integer(fx.params(),"interval_ticks",20,20,200),
+                ParameterValues.integer(fx.params(),"after_damage_ticks",80,0,72000));
         }
         public double healing(int tick,long now,long hurt,int rank){
             return tick%(((interval+4)/5)*5)==0&&(hurt<0||hurt>now||now-hurt>=afterDamage)
-                ?MechanicalSpec.scaled(perRank,rank,20):0;
+                ?EffectMath.scaled(perRank,rank,20):0;
         }
     }
 }

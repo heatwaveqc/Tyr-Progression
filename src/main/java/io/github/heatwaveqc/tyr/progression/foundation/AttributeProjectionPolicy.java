@@ -1,6 +1,5 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
-import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -16,7 +15,7 @@ public final class AttributeProjectionPolicy {
             if(!Set.of("add_value","add_multiplied_base","add_multiplied_total").contains(e.operation()))
                 throw new IllegalArgumentException("Bad attribute operation");
             var p=e.params();
-            Double cap=p.containsKey("max_contribution")?MechanicalSpec.number(p,"max_contribution",0,0,1000000):null;
+            Double cap=p.containsKey("max_contribution")?ParameterValues.number(p,"max_contribution",0,0,1000000):null;
             return new Config(e.attribute(),e.operation(),e.amountPerRank(),cap);
         }
         public Contribution contribution(String occurrence,int rank){

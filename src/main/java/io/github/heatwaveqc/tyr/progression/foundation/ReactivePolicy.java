@@ -1,6 +1,5 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
-import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import java.util.Set;
 
@@ -18,7 +17,7 @@ public final class ReactivePolicy {
         static Status decode(Definition.Effect e,boolean weapon){
             return new Status(bounded(e,1,weapon),StatusPolicy.decode(e.params()),ProcPolicy.decode(e.params()));
         }
-        public double chance(int rank){return MechanicalSpec.scaled(perRank,rank,1)*proc.chance();}
+        public double chance(int rank){return EffectMath.scaled(perRank,rank,1)*proc.chance();}
     }
     public record Hurt(Status status,boolean self){
         public static Hurt decode(Definition.Effect e){
@@ -29,11 +28,11 @@ public final class ReactivePolicy {
     }
     public record Threshold(Status status,double threshold){
         public static Threshold decode(Definition.Effect e){
-            return new Threshold(Status.decode(e,false),MechanicalSpec.number(e.params(),"threshold",.3,.01,.99));
+            return new Threshold(Status.decode(e,false),ParameterValues.number(e.params(),"threshold",.3,.01,.99));
         }
         public boolean crossed(double health,double maxHealth,float damage){
             double max=Math.max(1,maxHealth),after=health/max,before=Math.min(1,after+damage/max);
-            return MechanicalSpec.crossesBelow(before,after,threshold);
+            return EffectMath.crossesBelow(before,after,threshold);
         }
     }
     public enum Basis { FLAT,TARGET_HEALTH,DAMAGE }
@@ -48,20 +47,20 @@ public final class ReactivePolicy {
             };
             if(kill&&basis==Basis.DAMAGE)throw new IllegalArgumentException("Kill event has no final damage amount");
             return new Heal(bounded(e,basis==Basis.FLAT?100:1,true),ProcPolicy.decode(e.params()),basis,
-                MechanicalSpec.number(e.params(),"max_heal",20,.01,100));
+                ParameterValues.number(e.params(),"max_heal",20,.01,100));
         }
         public double healing(int rank,double targetMax,float damage){
-            return basis==Basis.FLAT?MechanicalSpec.scaled(perRank,rank,maxHeal):
-                MechanicalSpec.heal(perRank,rank,basis==Basis.DAMAGE?damage:targetMax,maxHeal);
+            return basis==Basis.FLAT?EffectMath.scaled(perRank,rank,maxHeal):
+                EffectMath.heal(perRank,rank,basis==Basis.DAMAGE?damage:targetMax,maxHeal);
         }
     }
     public record Counter(double perRank,ProcPolicy proc,double maxDamage){
         public static Counter decode(Definition.Effect e){
             // Preserve the historical distinction: omission validates with 40,
             // but legacy roll() actually used the common cooldown default of zero.
-            MechanicalSpec.integer(e.params(),"cooldown_ticks",40,1,72000);
-            return new Counter(bounded(e,20,false),ProcPolicy.decode(e.params()),MechanicalSpec.number(e.params(),"max_damage",20,.01,100));
+            ParameterValues.integer(e.params(),"cooldown_ticks",40,1,72000);
+            return new Counter(bounded(e,20,false),ProcPolicy.decode(e.params()),ParameterValues.number(e.params(),"max_damage",20,.01,100));
         }
-        public float damage(int rank){return (float)MechanicalSpec.scaled(perRank,rank,maxDamage);}
+        public float damage(int rank){return (float)EffectMath.scaled(perRank,rank,maxDamage);}
     }
 }

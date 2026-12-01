@@ -8,15 +8,13 @@ public final class MovementPolicy {
     private MovementPolicy(){}
     public record Leap(double factor) {
         public static Leap decode(Definition.Effect effect){
-            return new Leap(Math.max(1,Math.min(1.5,legacyNumber(effect,"factor",1.2))));
+            return new Leap(Math.max(1,Math.min(1.5,ParameterValues.legacyNumber(effect,"factor",1.2))));
         }
     }
 
-    // Historical parameters tolerated malformed numbers with a fallback and clamped
-    // numeric values, not a newly stricter schema.
+    /** Compatibility accessor for old callers. */
     public static double legacyNumber(Definition.Effect effect,String key,double fallback){
-        try{return Double.parseDouble(effect.params().getOrDefault(key,Double.toString(fallback)));}
-        catch(NumberFormatException ignored){return fallback;}
+        return ParameterValues.legacyNumber(effect,key,fallback);
     }
 
     /** Prior MechanicalSpec limits and weapon restriction for ranked bonuses. */
