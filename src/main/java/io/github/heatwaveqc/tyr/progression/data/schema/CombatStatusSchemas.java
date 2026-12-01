@@ -51,6 +51,13 @@ final class CombatStatusSchemas {
             number(p,"base_radius",0,0,16);
             number(p,"min_clearance",1,1,4);
         },"flying_kick");
+        catalog.add(false,false,fx->{
+            var p=fx.params();double a=fx.amountPerRank();
+            bounded(a,0.01,100);scoped(fx);
+            if(!fx.emptyHand())throw new IllegalArgumentException("Elemental chain requires empty hand");
+            number(p,"radius",6,1,8);integer(p,"max_targets",8,1,16);
+            number(p,"min_charge",0.98,0.5,1);
+        },"elemental_chain");
         catalog.add(true,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,1,60);scoped(fx);
