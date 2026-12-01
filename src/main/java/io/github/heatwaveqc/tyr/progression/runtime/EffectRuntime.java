@@ -189,6 +189,7 @@ public final class EffectRuntime {
                 }
                 if (evasionChance > 0 && defender.getRandom().nextDouble() < evasionChance) {
                     event.setCanceled(true);
+                    if(direct)DodgeCounter.dodged(defender,event.getSource());
                     return;
                 }
             }
