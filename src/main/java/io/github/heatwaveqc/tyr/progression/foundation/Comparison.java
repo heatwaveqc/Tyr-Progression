@@ -7,59 +7,15 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
 
-/**
- * Comparison operators shared across multiple Condition types.
- */
+/** Compatibility enum; operator keys and arithmetic are canonical in Tyr Library. */
 public enum Comparison {
-    GREATER_OR_EQUAL(">="),
-    LESS_OR_EQUAL("<="),
-    EQUAL("=="),
-    GREATER(">"),
-    LESS("<");
-
-
-    private final String key;
-
-    Comparison(String key) {
-        this.key = key;
+    GREATER_OR_EQUAL, LESS_OR_EQUAL, EQUAL, GREATER, LESS;
+    public io.github.heatwaveqc.tyr.library.condition.Comparison shared(){
+        return io.github.heatwaveqc.tyr.library.condition.Comparison.valueOf(name());
     }
-
-    public String getKey() {
-        return key;
-    }
-
-    public static Comparison fromKey(String key) {
-        return switch (key) {
-            case ">=" -> GREATER_OR_EQUAL;
-            case "<=" -> LESS_OR_EQUAL;
-            case "==" -> EQUAL;
-            case ">" -> GREATER;
-            case "<" -> LESS;
-            default -> throw new IllegalArgumentException("Unknown comparison: " + key);
-        };
-    }
-
-    public boolean test(long actual, long expected) {
-        return switch (this) {
-            case GREATER_OR_EQUAL -> actual >= expected;
-            case LESS_OR_EQUAL -> actual <= expected;
-            case EQUAL -> actual == expected;
-            case GREATER -> actual > expected;
-            case LESS -> actual < expected;
-        };
-    }
-
-    public boolean test(int actual, int expected) {
-        return test((double) actual, (double) expected);
-    }
-
-    public boolean test(double actual, double expected) {
-        return switch (this) {
-            case GREATER_OR_EQUAL -> actual >= expected;
-            case LESS_OR_EQUAL -> actual <= expected;
-            case EQUAL -> actual == expected;
-            case GREATER -> actual > expected;
-            case LESS -> actual < expected;
-        };
-    }
+    public String getKey(){return shared().getKey();}
+    public static Comparison fromKey(String key){return valueOf(io.github.heatwaveqc.tyr.library.condition.Comparison.fromKey(key).name());}
+    public boolean test(long actual,long expected){return shared().test(actual,expected);}
+    public boolean test(int actual,int expected){return shared().test(actual,expected);}
+    public boolean test(double actual,double expected){return shared().test(actual,expected);}
 }

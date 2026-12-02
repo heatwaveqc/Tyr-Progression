@@ -4,7 +4,7 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 public final class EnvironmentalMath {
     private EnvironmentalMath(){}
     public static int daylight(int sky,int darken){
-        return Math.max(0,Math.min(15,sky)-Math.max(0,darken));
+        return io.github.heatwaveqc.tyr.library.condition.NativeContextConditions.daylight(sky,darken);
     }
     public static double remainingMultiplier(double perRank,int rank){
         if(!Double.isFinite(perRank)||perRank<=0||rank<=0)return 1;

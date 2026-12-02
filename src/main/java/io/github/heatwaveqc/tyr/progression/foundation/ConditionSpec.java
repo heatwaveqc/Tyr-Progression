@@ -4,8 +4,7 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 public final class ConditionSpec {
     private ConditionSpec(){}
     public static double threshold(double value,double min,double max){
-        if(!Double.isFinite(value)||value<min||value>max)throw new IllegalArgumentException("Invalid condition value");
-        return value;
+        return io.github.heatwaveqc.tyr.library.condition.ConditionBounds.threshold(value,min,max);
     }
     public static String standingTarget(String target){
         if(target==null||!target.matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+"))
@@ -18,10 +17,7 @@ public final class ConditionSpec {
         return name;
     }
     public record TimeWindow(int start,int end){
-        public TimeWindow{if(start<0||start>=24000||end<0||end>=24000)throw new IllegalArgumentException("Invalid time window");}
-        public boolean contains(long time){
-            long t=Math.floorMod(time,24000L);
-            return start<=end?t>=start&&t<=end:t>=start||t<=end;
-        }
+        public TimeWindow{new io.github.heatwaveqc.tyr.library.condition.ConditionBounds.CyclicWindow(start,end,24000);}
+        public boolean contains(long time){return new io.github.heatwaveqc.tyr.library.condition.ConditionBounds.CyclicWindow(start,end,24000).contains(time);}
     }
 }

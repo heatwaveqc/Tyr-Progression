@@ -8,17 +8,17 @@ import io.github.heatwaveqc.tyr.progression.foundation.Comparison;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayList;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import io.github.heatwaveqc.tyr.library.condition.ConditionRegistry;
 
 /** Declarative eligibility; trusted provider adapters register read-only flags. */
 public final class Eligibility {
     private Eligibility() {}
-    private static final Map<String,Condition<ServerPlayer>> FLAGS=new ConcurrentHashMap<>();
+    private static final ConditionRegistry<ServerPlayer> FLAGS=new ConditionRegistry<>(
+        id->ResourceLocation.parse(id).toString().equals(id));
     public static void registerFlag(String id,Condition<ServerPlayer> predicate) {
         ResourceLocation parsed=ResourceLocation.parse(id);
-        if(!parsed.toString().equals(id) || FLAGS.putIfAbsent(id,java.util.Objects.requireNonNull(predicate))!=null)
-            throw new IllegalArgumentException("Invalid or duplicate provider flag "+id);
+        if(!parsed.toString().equals(id))throw new IllegalArgumentException("Invalid or duplicate provider flag "+id);
+        FLAGS.register(id,java.util.Objects.requireNonNull(predicate).shared());
     }
     public static Condition<ServerPlayer> parse(JsonElement node) {
         if(node==null) return player -> Condition.Result.PASS;
@@ -38,12 +38,7 @@ public final class Eligibility {
             case "not" -> Condition.not(parse(node.getAsJsonObject("condition"),depth+1,count));
             case "flag" -> {
                 String id=ResourceLocation.parse(node.get("id").getAsString()).toString();
-                yield player -> {
-                    var condition=FLAGS.get(id);
-                    if(condition==null) return Condition.Result.UNAVAILABLE;
-                    try { return java.util.Objects.requireNonNull(condition.evaluate(player)); }
-                    catch(RuntimeException | LinkageError e) { return Condition.Result.UNAVAILABLE; }
-                };
+                yield Condition.fromShared(FLAGS.lookup(id));
             }
             // A diet binding is active only when a real, currently eligible
             // joined Path owns it. Unlike path_joined, this follows live
