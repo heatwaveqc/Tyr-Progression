@@ -5,6 +5,7 @@ import io.github.heatwaveqc.tyr.progression.data.ExperienceEconomyRuntime;
 import io.github.heatwaveqc.tyr.progression.data.ExperienceEconomyConfig;
 import io.github.heatwaveqc.tyr.progression.model.XpChannel;
 import java.math.BigDecimal;
+import io.github.heatwaveqc.tyr.library.state.ImmutableState;
 import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.List;
@@ -20,9 +21,7 @@ public record Ledger(Map<String, Track> paths, Map<String, Wallet> wallets,
     public Ledger {
         paths = Map.copyOf(paths);
         wallets = Map.copyOf(wallets);
-        var copy = new HashMap<String,List<String>>();
-        payments.forEach((k,v) -> copy.put(k, List.copyOf(v)));
-        payments = Map.copyOf(copy);
+        payments = ImmutableState.copyLists(payments);
         if (economy == null) throw new IllegalArgumentException("Missing XP economy state");
     }
 
@@ -65,8 +64,7 @@ public record Ledger(Map<String, Track> paths, Map<String, Wallet> wallets,
     }
 
     public Ledger with(String id,Track state) {
-        var copy = new HashMap<>(paths);copy.put(id,state);
-        return new Ledger(copy,wallets,payments,economy);
+        return new Ledger(ImmutableState.with(paths,id,state),wallets,payments,economy);
     }
     public Ledger withWallet(String id,Wallet wallet) {
         return withWallet(id,wallet,ExperienceEconomyRuntime.current());

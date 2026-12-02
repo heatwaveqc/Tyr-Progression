@@ -7,6 +7,7 @@ import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPo
 import io.github.heatwaveqc.tyr.progression.data.Eligibility;
 import io.github.heatwaveqc.tyr.progression.foundation.Condition.Result;
 import java.util.HashMap;
+import io.github.heatwaveqc.tyr.library.compat.TickObservationCache;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,8 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class ProviderFlags {
     private ProviderFlags() {}
 
-    private record Cached(Object server, long tick, Snapshot snapshot) {}
-    private static final Map<UUID, Cached> CACHE = new HashMap<>();
+    private static final TickObservationCache<UUID,Snapshot> CACHE = new TickObservationCache<>();
 
     public static void register() {
         register("jawr_vampire", "JAWR_VAMPIRE");
@@ -75,12 +75,7 @@ public final class ProviderFlags {
             return NativePhysiologyObservations.observe(player);
         }
         long tick = player.getServer().overworld().getGameTime();
-        Cached prior = CACHE.get(player.getUUID());
-        if (prior != null && prior.server() == player.getServer()
-                && prior.tick() == tick) return prior.snapshot();
-        Snapshot fresh = NativePhysiologyObservations.observe(player);
-        CACHE.put(player.getUUID(), new Cached(player.getServer(), tick, fresh));
-        return fresh;
+        return CACHE.observe(player.getUUID(),player.getServer(),tick,()->NativePhysiologyObservations.observe(player));
     }
 
     public static Result nativeDragon(ServerPlayer player) {
@@ -116,5 +111,5 @@ public final class ProviderFlags {
 
     /** Read-only provider-owned native truth; no transformation is performed. */
     public static Snapshot adminSnapshot(ServerPlayer player){return snapshot(player);}
-    public static void forget(UUID player) { CACHE.remove(player); }
+    public static void forget(UUID player) { CACHE.forget(player); }
 }

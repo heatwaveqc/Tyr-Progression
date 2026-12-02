@@ -3,6 +3,7 @@ package io.github.heatwaveqc.tyr.progression.state;
 import io.github.heatwaveqc.tyr.progression.model.XpChannel;
 import java.util.List;
 import java.util.ArrayList;
+import io.github.heatwaveqc.tyr.library.transaction.ReceiptHistory;
 
 /** Legacy native wallet and read-only generic XP display projection. */
 public record Wallet(long xp, int rank, int points, long magicLevels, double magicProgress,
@@ -34,9 +35,7 @@ public record Wallet(long xp, int rank, int points, long magicLevels, double mag
         int nextRank=levels>=Integer.MAX_VALUE-1L?Integer.MAX_VALUE:(int)levels+1;
         long display=levels>=Long.MAX_VALUE/1000?Long.MAX_VALUE:levels*1000+(long)progress;
         int nextPoints=gained>=Integer.MAX_VALUE-points?Integer.MAX_VALUE:points+(int)gained;
-        var transactions=new ArrayList<>(recentTransactions);
-        transactions.add(tx);
-        if(transactions.size()>1024) transactions.remove(0);
+        var transactions=ReceiptHistory.appendRecent(recentTransactions,tx,1024);
         var firsts=new ArrayList<>(firstCompletions);
         if(first!=null) firsts.add(first);
         return new Wallet(display,nextRank,nextPoints,levels,progress,transactions,firsts);

@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.state;
 
-import java.util.ArrayList;
+import io.github.heatwaveqc.tyr.library.state.ImmutableState;
+import io.github.heatwaveqc.tyr.library.transaction.ReceiptHistory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,21 +9,15 @@ import java.util.Map;
 /** Local "first since joining" progress, separate from permanent paid MXP receipts. */
 public record PathDiscoveries(Map<String,List<String>> consumed) {
     public PathDiscoveries {
-        var entries=new HashMap<String,List<String>>();
-        consumed.forEach((key,value)->entries.put(key,List.copyOf(value)));
-        consumed=Map.copyOf(entries);
+        consumed=ImmutableState.copyLists(consumed);
     }
     public static PathDiscoveries empty(){return new PathDiscoveries(Map.of());}
     public boolean contains(String path,String item){
         return consumed.getOrDefault(path,List.of()).contains(item);
     }
     public PathDiscoveries discover(String path,String item){
-        if(contains(path,item))return this;
-        var rows=new HashMap<>(consumed);
-        var history=new ArrayList<>(rows.getOrDefault(path,List.of()));
-        if(history.size()>=65536)return this;
-        history.add(item);rows.put(path,List.copyOf(history));
-        return new PathDiscoveries(rows);
+        return ReceiptHistory.claimOnce(consumed.getOrDefault(path,List.of()),item,65536)
+            .map(history->new PathDiscoveries(ImmutableState.with(consumed,path,history))).orElse(this);
     }
     public PathDiscoveries clear(String path){
         if(!consumed.containsKey(path))return this;

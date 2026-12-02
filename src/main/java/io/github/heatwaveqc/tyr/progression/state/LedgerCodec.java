@@ -4,8 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.heatwaveqc.tyr.progression.core.ExperienceEconomy;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import io.github.heatwaveqc.tyr.library.state.StateCodecs;
 import java.util.Set;
 
 /** Pre-stable player save schema; no established worlds require old-wallet migration. */
@@ -33,9 +32,9 @@ final class LedgerCodec {
     ).apply(i,Wallet::new));
 
     private static final Codec<BigDecimal> DECIMAL_XP =
-            Codec.STRING.xmap(BigDecimal::new,BigDecimal::toPlainString);
+            StateCodecs.DECIMAL_STRING;
     private static final Codec<Set<String>> RECEIPT_SET =
-            Codec.STRING.listOf().xmap(LinkedHashSet::new,ArrayList::new);
+            StateCodecs.ORDERED_STRING_SET;
 
     private static final Codec<ExperienceEconomy.PaidRank> PAID_RANK =
             RecordCodecBuilder.create(i -> i.group(

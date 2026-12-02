@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.core;
 
 import java.math.BigDecimal;
+import io.github.heatwaveqc.tyr.library.transaction.ReceiptHistory;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -301,13 +302,7 @@ public final class ExperienceEconomy {
 
         var xp = new HashMap<>(current.currentXp());
         xp.put(system.id(), nextXp);
-        var tx = new LinkedHashSet<>(current.recentTransactions());
-        tx.add(txReceipt);
-        while (tx.size() > MAX_RECENT_TRANSACTIONS) {
-            var oldest = tx.iterator();
-            oldest.next();
-            oldest.remove();
-        }
+        var tx = ReceiptHistory.appendRecent(current.recentTransactions(),txReceipt,MAX_RECENT_TRANSACTIONS);
         var completed = new HashSet<>(current.rewardReceipts());
         if (firstReceipt != null) completed.add(firstReceipt);
         var result = new Ledger(xp, current.paidRanks(), current.achievements(), completed, tx);

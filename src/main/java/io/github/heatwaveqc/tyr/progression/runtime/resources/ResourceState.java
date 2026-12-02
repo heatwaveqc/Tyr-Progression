@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime.resources;
 
 import java.util.*;
+import io.github.heatwaveqc.tyr.library.transaction.ReceiptHistory;
 
 /** Per-player saved resource balances and bounded recent committed-event receipts. */
 public record ResourceState(Map<String,Integer> balances,List<String> receipts) {
@@ -18,10 +19,7 @@ public record ResourceState(Map<String,Integer> balances,List<String> receipts) 
             return Optional.empty();
         return ResourcePolicy.apply(balances,changes).map(next->{
             if(receipt==null)return next.equals(balances)?this:new ResourceState(next,receipts);
-            var recent=new ArrayList<>(receipts);
-            recent.add(receipt);
-            if(recent.size()>ResourcePolicy.MAX_RECEIPTS)recent.removeFirst();
-            return new ResourceState(next,recent);
+            return new ResourceState(next,ReceiptHistory.appendRecent(receipts,receipt,ResourcePolicy.MAX_RECEIPTS));
         });
     }
     public ResourceState reset(Set<String> ids){
