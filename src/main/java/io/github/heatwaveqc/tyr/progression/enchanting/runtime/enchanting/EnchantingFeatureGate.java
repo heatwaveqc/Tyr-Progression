@@ -17,15 +17,15 @@ public final class EnchantingFeatureGate {
         return reviewedOccultism && loaded.test("occultism") && enabled(loaded);
     }
 
-    public static boolean portableAnvilEnabled() {
+    private static String version(String id) {
         ModList mods = ModList.get();
-        return mods != null && portableAnvilEnabled(mods::isLoaded,
-            mods.getModContainerById("occultism").map(container ->
-                container.getModInfo().getVersion().toString().equals("1.227.0")).orElse(false));
+        return mods == null ? null : mods.getModContainerById(id)
+            .map(container -> container.getModInfo().getVersion().toString()).orElse(null);
     }
-
+    public static boolean portableAnvilEnabled() {
+        return io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy.anvil(EnchantingFeatureGate::version);
+    }
     public static boolean enabled() {
-        ModList mods = ModList.get();
-        return mods != null && enabled(mods::isLoaded);
+        return io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy.enchanting(EnchantingFeatureGate::version);
     }
 }
