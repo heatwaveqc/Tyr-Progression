@@ -3,7 +3,7 @@ package io.github.heatwaveqc.tyr.progression.enchanting.mixin;
 import io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy;
 import java.util.List;
 import java.util.Set;
-import net.neoforged.fml.loading.LoadingModList;
+import io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -11,20 +11,15 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 /** Feature-local early provider check; never resolve optional target classes here. */
 public final class ProgressionEnchantingMixinPlugin implements IMixinConfigPlugin {
     private static final String PREFIX = "io.github.heatwaveqc.tyr.progression.enchanting.mixin.";
-    private static String version(String id) {
-        var list = LoadingModList.get();
-        if (list == null) return null;
-        return list.getMods().stream().filter(mod -> mod.getModId().equals(id))
-            .map(mod -> mod.getVersion().toString()).findFirst().orElse(null);
-    }
+
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (!mixinClassName.startsWith(PREFIX)) return false;
         return switch (mixinClassName.substring(PREFIX.length())) {
-            case "EidolonPersonalFilterMixin" -> EnchantingProviderPolicy.eidolon(ProgressionEnchantingMixinPlugin::version);
-            case "PortableAnvilOpenMixin" -> EnchantingProviderPolicy.anvil(ProgressionEnchantingMixinPlugin::version);
+            case "EidolonPersonalFilterMixin" -> EnchantingProviderPolicy.eidolon(NeoForgeProviderVersions.early());
+            case "PortableAnvilOpenMixin" -> EnchantingProviderPolicy.anvil(NeoForgeProviderVersions.early());
             case "ApothicPersonalFilterMixin", "PortableEnchantingOpenMixin",
                  "PortableEnchantingLegacyMenuMixin", "PortableEnchantingLegacyBooksMixin" ->
-                EnchantingProviderPolicy.enchanting(ProgressionEnchantingMixinPlugin::version);
+                EnchantingProviderPolicy.enchanting(NeoForgeProviderVersions.early());
             default -> false;
         };
     }

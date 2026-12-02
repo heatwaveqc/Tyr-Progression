@@ -114,3 +114,31 @@ tasks.named('compileJava') {
         if (!enchantingModsDir.isPresent()) throw new GradleException('Supply -PenchantingCompileModsDir=<hash-verified exact dependencies>; see tools/fetch_enchanting_classpath.py')
     }
 }
+
+
+// Provisional source-reference mode, not a distributable dependency.
+def libraryDevelopmentJar = providers.gradleProperty('tyrLibraryDevelopmentJar')
+def libraryDevelopmentSha = providers.gradleProperty('tyrLibraryDevelopmentSha256')
+if (libraryDevelopmentJar.isPresent() != libraryDevelopmentSha.isPresent())
+    throw new GradleException('Supply both Library reference JAR and SHA-256')
+def verifyLibraryReference = tasks.register('verifyLibraryReference') {
+    doLast {
+        if (!libraryDevelopmentJar.isPresent()) throw new GradleException('Exact Library reference required')
+        def ref = file(libraryDevelopmentJar.get())
+        if (!ref.isFile()) throw new GradleException('Missing Library reference')
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(ref.bytes).encodeHex().toString()
+        if (digest != libraryDevelopmentSha.get()) throw new GradleException('Library reference digest mismatch')
+        logger.lifecycle("Development-only Library reference 6afaf0323c729b55ad79fd6ee06e611ee08a0073, SHA-256 ${digest}")
+    }
+}
+if (libraryDevelopmentJar.isPresent()) {
+    dependencies {
+        compileOnly files(file(libraryDevelopmentJar.get()))
+        testImplementation files(file(libraryDevelopmentJar.get()))
+    }
+}
+tasks.named('compileJava') { dependsOn verifyLibraryReference }
+tasks.named('compileTestJava') { dependsOn verifyLibraryReference }
+tasks.named('jar') {
+    doFirst { throw new GradleException('Non-distributable source-reference candidate; adopt a published immutable Library artifact before creating a Progression mod JAR.') }
+}

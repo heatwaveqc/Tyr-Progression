@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
 import org.junit.jupiter.api.Test;
+import io.github.heatwaveqc.tyr.library.config.ConfigurationPublication;
 import java.util.Map;
 import java.util.List;
 import java.util.HashMap;

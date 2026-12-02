@@ -1,6 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.data;
 
-import io.github.heatwaveqc.tyr.progression.foundation.ConfigurationPublication;
+import io.github.heatwaveqc.tyr.library.config.ConfigurationPublication;
 import java.util.Objects;
 
 /** Single live publication for the server configuration and its pure economy projection.

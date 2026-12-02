@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
+import io.github.heatwaveqc.tyr.library.registry.RegistrationCatalog;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -51,7 +51,7 @@ public final class CapabilityRegistry<H> {
 
     private final Predicate<String> legacyKnown;
     private final Consumer<Definition.Effect> commonValidation;
-    private final Map<String,Entry<H>> entries = new ConcurrentHashMap<>();
+    private final RegistrationCatalog<String,Entry<H>> entries = new RegistrationCatalog<>();
 
     public CapabilityRegistry(Predicate<String> legacyKnown, Consumer<Definition.Effect> commonValidation) {
         this.legacyKnown = Objects.requireNonNull(legacyKnown);
@@ -100,23 +100,24 @@ public final class CapabilityRegistry<H> {
         String pattern=builtin?"[a-z0-9_]+":"[a-z0-9_.-]+:[a-z0-9_./-]+";
         if(id==null||!id.matches(pattern))
             throw new IllegalArgumentException(builtin?"Invalid built-in effect ID":"Custom effect requires namespaced type");
-        if(legacyKnown.test(id)||entries.putIfAbsent(id,entry)!=null)
-            throw new IllegalArgumentException("Duplicate effect type "+id);
+        if(legacyKnown.test(id)) throw new IllegalArgumentException("Duplicate effect type "+id);
+        try { entries.register(id,entry); }
+        catch(IllegalArgumentException duplicate) { throw new IllegalArgumentException("Duplicate effect type "+id,duplicate); }
     }
 
     public boolean known(String id) {
-        return id!=null&&(legacyKnown.test(id)||entries.containsKey(id));
+        return id!=null&&(legacyKnown.test(id)||entries.find(id).isPresent());
     }
 
     /** Compatibility lookup; reload validation uses the frozen candidate instead. */
     public CapabilityContext context(String id){
-        Entry<H> entry=entries.get(id);
+        Entry<H> entry=entries.find(id).orElse(null);
         return entry==null?CapabilityContext.DEFAULT:entry.context();
     }
 
     /** Registrations made after this point are visible only to future candidates. */
     public Compilation<H> beginCompilation() {
-        return new Compilation<>(Map.copyOf(entries),legacyKnown,commonValidation);
+        return new Compilation<>(entries.snapshot(),legacyKnown,commonValidation);
     }
 
     /**

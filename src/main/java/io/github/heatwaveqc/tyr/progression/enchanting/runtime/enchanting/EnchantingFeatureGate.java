@@ -1,7 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.enchanting.runtime.enchanting;
 
 import java.util.function.Predicate;
-import net.neoforged.fml.ModList;
+import io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions;
 
 /** Optional feature, not an Economy-wide dependency. No native mod classes here. */
 public final class EnchantingFeatureGate {
@@ -17,15 +17,11 @@ public final class EnchantingFeatureGate {
         return reviewedOccultism && loaded.test("occultism") && enabled(loaded);
     }
 
-    private static String version(String id) {
-        ModList mods = ModList.get();
-        return mods == null ? null : mods.getModContainerById(id)
-            .map(container -> container.getModInfo().getVersion().toString()).orElse(null);
-    }
+
     public static boolean portableAnvilEnabled() {
-        return io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy.anvil(EnchantingFeatureGate::version);
+        return io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy.anvil(NeoForgeProviderVersions.runtime());
     }
     public static boolean enabled() {
-        return io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy.enchanting(EnchantingFeatureGate::version);
+        return io.github.heatwaveqc.tyr.progression.enchanting.foundation.EnchantingProviderPolicy.enchanting(NeoForgeProviderVersions.runtime());
     }
 }

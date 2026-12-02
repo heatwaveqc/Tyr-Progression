@@ -42,7 +42,31 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Checkout exact Library API candidate (development only)
+        uses: actions/checkout@v4
+        with:
+          repository: heatwaveqc/Tyr-Library
+          ref: 6afaf0323c729b55ad79fd6ee06e611ee08a0073
+          path: library-reference
+          persist-credentials: false
+      - name: Set up Library Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+          cache-read-only: true
+      - name: Build isolated exact Library reference
+        working-directory: library-reference
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 6afaf0323c729b55ad79fd6ee06e611ee08a0073
+          gradle --no-daemon clean check jar
+          ref="$PWD/build/libs/tyr_library-0.1.0.jar"
+          test -f "$ref"
+          echo "TYR_DEV_LIBRARY_JAR=$ref" >> "$GITHUB_ENV"
+          echo "TYR_DEV_LIBRARY_SHA256=$(sha256sum "$ref" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
+          sha256sum "$ref"
+      - name: Set up Progression Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
           cache-read-only: true
@@ -59,28 +83,29 @@ jobs:
         run: |
           python3 tools/validate_runtime_namespace.py
           python3 tools/audit_portable_anvil_abi.py ../donor-lock "$RUNNER_TEMP/progression-enchanting-mods"
-      - name: Compile and execute combined module tests
+      - name: Compile and test against exact Library source reference (no consumer JAR)
         working-directory: progression
-        run: gradle --no-daemon --console=plain "-PenchantingCompileModsDir=$RUNNER_TEMP/progression-enchanting-mods" clean build
-      - name: Verify candidate module identity and dormant enchanting boundary
+        run: gradle --no-daemon --console=plain "-PenchantingCompileModsDir=$RUNNER_TEMP/progression-enchanting-mods" "-PtyrLibraryDevelopmentJar=$TYR_DEV_LIBRARY_JAR" "-PtyrLibraryDevelopmentSha256=$TYR_DEV_LIBRARY_SHA256" clean check
+      - name: Verify regression evidence, dormant boundaries and no distributable artifact
         working-directory: progression
         run: |
           python3 - <<'PY'
-          import pathlib, tomllib, zipfile
-          jars = list(pathlib.Path("build/libs").glob("tyr_progression-*.jar"))
-          assert len(jars) == 1, jars
-          with zipfile.ZipFile(jars[0]) as z:
-              names = set(z.namelist())
-              meta = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
-              assert [row["modId"] for row in meta["mods"]] == ["tyr_progression"]
-              assert "io/github/heatwaveqc/tyr/progression/enchanting/EnchantingModule.class" in names
-              assert "tyr_progression_enchanting.mixins.json" not in names
-              assert "tyr_progression_encounters.mixins.json" not in names
-              assert "io/github/heatwaveqc/tyr/progression/encounters/EncounterModule.class" in names
-              assert "assets/tyr_progression/dracolich/shared.mesh.json" in names
-              assert "data/tmm_economy/recipe/arcane_discrimination.json" not in names
-              assert not any(n.startswith(("org/zeith/improvableskills/", "dev/shadowsoffire/apothic_enchanting/", "com/klikli_dev/occultism/")) for n in names)
-              print("PASS: one Tyr Progression mod; optional native classes not bundled; enchanting activation dormant")
+          import pathlib, xml.etree.ElementTree as ET
+          root = pathlib.Path("src/main")
+          files = list(pathlib.Path("build/test-results/test").glob("TEST-*.xml"))
+          totals = {k: sum(int(ET.parse(p).getroot().get(k, "0")) for p in files) for k in ("tests", "failures", "errors", "skipped")}
+          assert totals["tests"] > totals["skipped"] and not totals["failures"] and not totals["errors"], totals
+          assert any("ConfigurationPublicationTest" in p.name for p in files)
+          assert any("EnchantingProviderPolicyTest" in p.name for p in files)
+          assert any("EncounterProviderPolicyTest" in p.name for p in files)
+          assert not list(pathlib.Path("build/libs").glob("*.jar"))
+          assert not (root / "java/io/github/heatwaveqc/tyr/library").exists()
+          assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ConfigurationPublication.java").exists()
+          assert not (root / "resources/tyr_progression_enchanting.mixins.json").exists()
+          assert not (root / "resources/tyr_progression_encounters.mixins.json").exists()
+          assert not (root / "resources/data/tmm_economy/recipe/arcane_discrimination.json").exists()
+          assert (root / "resources/assets/tyr_progression/dracolich/shared.mesh.json").is_file()
+          print("PASS development-only Progression JUnit", totals, "no Progression JAR")
           PY
       - name: Preserve test report
         if: always()
