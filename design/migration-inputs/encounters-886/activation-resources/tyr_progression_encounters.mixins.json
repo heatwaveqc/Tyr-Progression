@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.heatwaveqc.tyr.progression.encounters.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ApotheosisEncounterTierMixin",
+    "BornChaosBadFeelingMixin",
+    "BornChaosPinnacleSpawnMixin",
+    "BornChaosStalkerDamageMixin",
+    "BornChaosStalkerHurtMixin",
+    "BornChaosStalkerTickMixin",
+    "BornChaosSummitSpawnMixin",
+    "BornChaosTerrifyingPresenceMixin",
+    "BornChaosWarningSoundMixin",
+    "GraveyardHordeEncounterMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "plugin": "io.github.heatwaveqc.tyr.progression.encounters.mixin.ProgressionEncounterMixinPlugin"
+}

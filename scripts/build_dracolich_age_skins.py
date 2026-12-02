@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 import build_dracolich_mesh as author
 
 ROOT = Path(__file__).resolve().parents[1]
-RES = ROOT/'compat/progression/src/main/resources/assets/tyr_progression'
+RES = ROOT/'src/main/resources/assets/tyr_progression'
 SIDES = ['north','south','east','west','up','down']
 ATLAS=1024
 AGES=('early','mature','late')
@@ -29,7 +29,7 @@ def convert_geckolib(mesh):
             if 'rotation' not in cube: continue
             R=P(cube['rotation']); b=-np.arcsin(np.clip(R[2,0],-1,1))
             a=np.arctan2(R[2,1],R[2,2]); g=np.arctan2(R[1,0],R[0,0])
-            cube['rotation']=[round(float(v),5) for v in [-a,b,-g]]
+            cube['rotation']=[round(float(v),5) for v in np.degrees([-a,b,-g])]
     mesh['coordinates']='bedrock_model_space_geckolib_rotation'
 
 

@@ -75,6 +75,9 @@ jobs:
               assert [row["modId"] for row in meta["mods"]] == ["tyr_progression"]
               assert "io/github/heatwaveqc/tyr/progression/enchanting/EnchantingModule.class" in names
               assert "tyr_progression_enchanting.mixins.json" not in names
+              assert "tyr_progression_encounters.mixins.json" not in names
+              assert "io/github/heatwaveqc/tyr/progression/encounters/EncounterModule.class" in names
+              assert "assets/tyr_progression/dracolich/shared.mesh.json" in names
               assert "data/tmm_economy/recipe/arcane_discrimination.json" not in names
               assert not any(n.startswith(("org/zeith/improvableskills/", "dev/shadowsoffire/apothic_enchanting/", "com/klikli_dev/occultism/")) for n in names)
               print("PASS: one Tyr Progression mod; optional native classes not bundled; enchanting activation dormant")
