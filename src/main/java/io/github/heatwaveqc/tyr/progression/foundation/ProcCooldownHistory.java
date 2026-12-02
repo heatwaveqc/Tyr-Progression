@@ -1,17 +1,13 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
-import java.util.HashMap;
+import io.github.heatwaveqc.tyr.library.time.DeadlineCooldowns;
 import java.util.Map;
 import java.util.UUID;
 
-/** One transient cooldown store, scoped by owner and configured occurrence. */
+/** Progression's transient occurrence deadlines; retain the original pruning threshold. */
 public final class ProcCooldownHistory {
-    private final Map<UUID,Map<String,Long>> players=new HashMap<>();
-    public Map<String,Long> observe(UUID player,long now){
-        var map=players.computeIfAbsent(player,ignored->new HashMap<>());
-        if(map.size()>256)map.entrySet().removeIf(entry->entry.getValue()<=now);
-        return map;
-    }
-    public void forget(UUID player){players.remove(player);}
-    public void clear(){players.clear();}
+    private final DeadlineCooldowns<UUID,String> history=new DeadlineCooldowns<>(256);
+    public Map<String,Long> observe(UUID player,long now){return history.observe(player,now);}
+    public void forget(UUID player){history.forget(player);}
+    public void clear(){history.clear();}
 }
