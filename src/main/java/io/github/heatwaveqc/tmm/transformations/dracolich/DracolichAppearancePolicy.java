@@ -1,7 +1,8 @@
 package io.github.heatwaveqc.tmm.transformations.dracolich;
 
-/** Pure, deliberately narrow cosmetic scope. Never changes native form data. */
+/** Cosmetic eligibility only. Native species, body, growth and ownership remain untouched. */
 public final class DracolichAppearancePolicy {
+    private static final String MODEL = "dragonsurvival:dragon_model";
     private DracolichAppearancePolicy() { }
 
     public static boolean eligible(boolean dragon, boolean goety, boolean forbidden,
@@ -10,8 +11,14 @@ public final class DracolichAppearancePolicy {
     }
 
     public static boolean supports(String species, String body, String model) {
-        return "dragonsurvival:cave_dragon".equals(species)
-                && "dragonsurvival:center".equals(body)
-                && "dragonsurvival:dragon_model".equals(model);
+        boolean supportedSpecies = "dragonsurvival:cave_dragon".equals(species)
+                || "dragonsurvival:sea_dragon".equals(species)
+                || "dragonsurvival:forest_dragon".equals(species);
+        boolean supportedBody = "dragonsurvival:center".equals(body)
+                || "dragonsurvival:east".equals(body)
+                || "dragonsurvival:north".equals(body)
+                || "dragonsurvival:south".equals(body)
+                || "dragonsurvival:west".equals(body);
+        return supportedSpecies && supportedBody && MODEL.equals(model);
     }
 }

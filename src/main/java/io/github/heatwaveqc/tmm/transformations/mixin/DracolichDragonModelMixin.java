@@ -22,6 +22,7 @@ public abstract class DracolichDragonModelMixin {
     @Inject(method = "getTextureResource(Lby/dragonsurvivalteam/dragonsurvival/common/entity/DragonEntity;)Lnet/minecraft/resources/ResourceLocation;",
             at = @At("HEAD"), cancellable = true, remap = false)
     private void tmm$texture(@Coerce Object dragon, CallbackInfoReturnable<ResourceLocation> cir) {
-        if (DracolichClientVisuals.applies(dragon)) cir.setReturnValue(DracolichModelLoader.TEXTURE);
+        ResourceLocation texture = DracolichClientVisuals.texture(dragon);
+        if (texture != null) cir.setReturnValue(texture);
     }
 }

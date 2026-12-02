@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
-/** Matches the native eye render pass using our per-player atlas and baked mesh. */
+/** Matches the native eye render pass using the selected species/age atlas. */
 public final class DracolichGlowRenderer {
     private static boolean warned;
     private DracolichGlowRenderer() { }
@@ -21,7 +21,7 @@ public final class DracolichGlowRenderer {
             Object renderer = field.get(layer);
             Class<?> dragonClass = Class.forName("by.dragonsurvivalteam.dragonsurvival.common.entity.DragonEntity");
             Class<?> modelClass = Class.forName("software.bernie.geckolib.cache.object.BakedGeoModel");
-            RenderType eyes = RenderType.eyes(DracolichModelLoader.GLOW);
+            RenderType eyes = RenderType.eyes(DracolichClientVisuals.glow(dragon));
             int color = -1;
             for (Method method : renderer.getClass().getMethods()) {
                 if (method.getName().equals("getRenderColor") && method.getParameterCount() == 3) {
@@ -39,7 +39,7 @@ public final class DracolichGlowRenderer {
         } catch (ReflectiveOperationException | LinkageError | RuntimeException failure) {
             if (!warned) {
                 warned = true;
-                TransformationsMod.LOGGER.warn("Cave Dracolich emissive pass unavailable; base skin remains visible", failure);
+                TransformationsMod.LOGGER.warn("Dracolich emissive pass unavailable; base skin remains visible", failure);
             }
         }
     }

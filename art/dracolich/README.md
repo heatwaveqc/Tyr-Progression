@@ -25,6 +25,18 @@ atlases in runtime resources. Sea prismarine/coral and Forest white bone/moss
 remain future texture passes. The neutral kit below retains its original
 material placeholders for structural reference.
 
+## Rotation convention (2026-11-29 fix)
+
+Cube coordinates are raw (unrotated) bone space, exactly like native cubes;
+the native rest rotations pose them. Runtime `cave_center.mesh.json` cube
+rotations use GeckoLib's convention, model-space `Rz(-z) Ry(y) Rx(-x)`.
+`build_dracolich_mesh.py` solves bar angles for `Rz(z) Ry(y) Rx(x)`, which
+mirrored every angled bar in-game; its output must go through
+`scripts/fix_dracolich_mesh_geckolib.py` before shipping. The neutral
+`dracolich.mesh.json` kit is unconverted. The old offline preview also applied
+bone rest rotations in the wrong convention, so its bind-pose images are not
+trustworthy; `preview_dracolich_model.py` now uses the GeckoLib convention.
+
 ## Files
 
 | File | Purpose |

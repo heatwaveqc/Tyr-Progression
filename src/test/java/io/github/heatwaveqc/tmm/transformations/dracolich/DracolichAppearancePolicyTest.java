@@ -23,15 +23,21 @@ class DracolichAppearancePolicyTest {
         assertFalse(eligible(true, true, false, false));
     }
 
-    @Test void onlyNativeCaveCenterIsSupported() {
-        assertTrue(DracolichAppearancePolicy.supports("dragonsurvival:cave_dragon", "dragonsurvival:center", "dragonsurvival:dragon_model"));
-        for (String body : new String[]{"east", "north", "south", "west"}) {
-            assertFalse(DracolichAppearancePolicy.supports("dragonsurvival:cave_dragon", "dragonsurvival:"+body, "dragonsurvival:dragon_model"));
+    @Test void supportsAllFifteenNativeSpeciesBodyCombinationsOnly() {
+        String model = "dragonsurvival:dragon_model";
+        for (String species : new String[]{"cave_dragon", "sea_dragon", "forest_dragon"}) {
+            for (String body : new String[]{"center", "east", "north", "south", "west"}) {
+                String speciesId = "dragonsurvival:" + species;
+                String bodyId = "dragonsurvival:" + body;
+                assertTrue(DracolichAppearancePolicy.supports(speciesId, bodyId, model));
+                assertFalse(DracolichAppearancePolicy.supports(speciesId, bodyId, "addon:custom_dragon"));
+            }
+            assertFalse(DracolichAppearancePolicy.supports("dragonsurvival:" + species, "addon:custom_body", model));
         }
-        for (String species : new String[]{"sea_dragon", "forest_dragon"}) {
-            assertFalse(DracolichAppearancePolicy.supports("dragonsurvival:"+species, "dragonsurvival:center", "dragonsurvival:dragon_model"));
-        }
-        assertFalse(DracolichAppearancePolicy.supports("dragonsurvival:cave_dragon", "dragonsurvival:center", "addon:custom_dragon"));
+        assertFalse(DracolichAppearancePolicy.supports("addon:custom_species", "dragonsurvival:center", model));
+        assertFalse(DracolichAppearancePolicy.supports(null, "dragonsurvival:center", model));
+        assertFalse(DracolichAppearancePolicy.supports("dragonsurvival:cave_dragon", null, model));
+        assertFalse(DracolichAppearancePolicy.supports("dragonsurvival:cave_dragon", "dragonsurvival:center", null));
     }
 
     @Test void replicatedStateIsIndependentAndCureAndDisconnectRemoveIt() {

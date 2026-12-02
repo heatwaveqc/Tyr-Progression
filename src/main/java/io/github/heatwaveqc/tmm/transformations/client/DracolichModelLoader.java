@@ -12,15 +12,21 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 /** Called only inside the client GeckoLib model resource reload. No file output. */
 public final class DracolichModelLoader {
-    public static final ResourceLocation MODEL = id("geo/dracolich_cave_center.geo.json");
-    public static final ResourceLocation TEXTURE = id("textures/entity/dracolich/cave_center.png");
-    public static final ResourceLocation GLOW = id("textures/entity/dracolich/cave_center_glow.png");
+    public static final ResourceLocation MODEL = id("geo/dracolich_shared.geo.json");
     private static final ResourceLocation NATIVE = ResourceLocation.fromNamespaceAndPath(
             "dragonsurvival", "geo/dragon_model.geo.json");
     private DracolichModelLoader() { }
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(TransformationsMod.MOD_ID, path);
+    }
+
+    public static ResourceLocation texture(String species, String age) {
+        return id("textures/entity/dracolich/" + species + "_" + age + ".png");
+    }
+
+    public static ResourceLocation glow(String species, String age) {
+        return id("textures/entity/dracolich/" + species + "_" + age + "_glow.png");
     }
 
     public static Object load(ResourceManager resources) {
@@ -30,11 +36,11 @@ public final class DracolichModelLoader {
             JsonObject model;
             try {
                 JsonObject nativeModel = read(resources, NATIVE);
-                JsonObject mesh = read(resources, id("dracolich/cave_center.mesh.json"));
-                String expected = read(resources, id("dracolich/cave_center.rig.json"))
+                JsonObject mesh = read(resources, id("dracolich/shared.mesh.json"));
+                String expected = read(resources, id("dracolich/shared.rig.json"))
                         .get("rig_sha256_normalized").getAsString();
                 model = DracolichGeometryAssembler.assemble(nativeModel, mesh, expected);
-                TransformationsMod.LOGGER.info("Assembled Cave/Center Dracolich geometry from the installed native rig");
+                TransformationsMod.LOGGER.info("Assembled shared Dracolich mesh from the installed native Dragon Survival rig");
             } catch (IOException | RuntimeException failure) {
                 TransformationsMod.LOGGER.warn("Dracolich visual resource unsupported; keeping ordinary dragon visuals: {}",
                         failure.toString());

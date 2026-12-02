@@ -167,19 +167,27 @@
       "files": [
         {
           "path": "compat/progression/art/dracolich/README.md",
-          "destination": "art/dracolich/README.md"
+          "destination": "art/dracolich/README.md",
+          "blob": "654de41dec34611709b8707dd5f1e036fd8d989d",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/dracolich/cave_center.mesh.json",
-          "destination": "src/main/resources/assets/tyr_progression/dracolich/cave_center.mesh.json"
+          "destination": "src/main/resources/assets/tyr_progression/dracolich/cave_center.mesh.json",
+          "blob": "371634d1bc0d99468bb344bbf5c1c1c1c8817133",
+          "mode": "100644"
         },
         {
           "path": "scripts/fix_dracolich_mesh_geckolib.py",
-          "destination": "scripts/fix_dracolich_mesh_geckolib.py"
+          "destination": "scripts/fix_dracolich_mesh_geckolib.py",
+          "blob": "1e4fca481ba95693c4dbf1c4542806d691eba9a2",
+          "mode": "100644"
         },
         {
           "path": "scripts/preview_dracolich_model.py",
-          "destination": "scripts/preview_dracolich_model.py"
+          "destination": "scripts/preview_dracolich_model.py",
+          "blob": "6cc7f620379072a5bc82594ee43f73c22a7a0df1",
+          "mode": "100644"
         }
       ]
     },
@@ -191,119 +199,177 @@
       "files": [
         {
           "path": "compat/progression/design/transformations/DRACOLICH-MODEL-MATRIX-IMPLEMENTATION.md",
-          "destination": "design/transformations/DRACOLICH-MODEL-MATRIX-IMPLEMENTATION.md"
+          "destination": "design/transformations/DRACOLICH-MODEL-MATRIX-IMPLEMENTATION.md",
+          "blob": "557f97f0e5c7d65405dfca3430f9bac48eaefe14",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichClientVisuals.java",
-          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichClientVisuals.java"
+          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichClientVisuals.java",
+          "blob": "caea25ea5b7bd596c2f086db8b88271e273b02ac",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichGlowRenderer.java",
-          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichGlowRenderer.java"
+          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichGlowRenderer.java",
+          "blob": "90ed949047bf657aaeaeb9c82a3862fd38443bfe",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichModelLoader.java",
-          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichModelLoader.java"
+          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/client/DracolichModelLoader.java",
+          "blob": "31cf4d23791a73e952580e747c9ca35498de7f9e",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/java/io/github/heatwaveqc/tmm/transformations/dracolich/DracolichAppearancePolicy.java",
-          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/dracolich/DracolichAppearancePolicy.java"
+          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/dracolich/DracolichAppearancePolicy.java",
+          "blob": "f97011a9c0f58d8991892075d20b3d727ec922e8",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/java/io/github/heatwaveqc/tmm/transformations/mixin/DracolichDragonModelMixin.java",
-          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/mixin/DracolichDragonModelMixin.java"
+          "destination": "src/main/java/io/github/heatwaveqc/tmm/transformations/mixin/DracolichDragonModelMixin.java",
+          "blob": "1d133adbeb34a5fda12c2461c2f3b4d5a54b94d7",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/dracolich/shared.mesh.json",
-          "destination": "src/main/resources/assets/tyr_progression/dracolich/shared.mesh.json"
+          "destination": "src/main/resources/assets/tyr_progression/dracolich/shared.mesh.json",
+          "blob": "700f834b02beea8c888a2091671cdcda617a174e",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/dracolich/shared.rig.json",
-          "destination": "src/main/resources/assets/tyr_progression/dracolich/shared.rig.json"
+          "destination": "src/main/resources/assets/tyr_progression/dracolich/shared.rig.json",
+          "blob": "fac7cca57c458f676ecb8f02267e759ea1beba45",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/geo/dracolich_shared.geo.json",
-          "destination": "src/main/resources/assets/tyr_progression/geo/dracolich_shared.geo.json"
+          "destination": "src/main/resources/assets/tyr_progression/geo/dracolich_shared.geo.json",
+          "blob": "d58fbc83538340bda81a1c385f4250b580911810",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_early.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_early.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_early.png",
+          "blob": "2199b1798cc33cb15d1696ee328298ac586ae700",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_early_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_early_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_early_glow.png",
+          "blob": "1a7b206b8493afd74f1911230d36afa7667ecff9",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_late.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_late.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_late.png",
+          "blob": "ccdb87e5da1863e37e27b110d03e1edd5bc6bc11",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_late_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_late_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_late_glow.png",
+          "blob": "30c83cae15579fa26bea10f5ab40a056305f2775",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_mature.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_mature.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_mature.png",
+          "blob": "fc044a43c427427409972ca26808cdf2ecba8b47",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_mature_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_mature_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/cave_mature_glow.png",
+          "blob": "6f32bdd2d6536193ef88f3eeeb6ae0e0ac78594c",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_early.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_early.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_early.png",
+          "blob": "f13a26951cbf8887e9f03eed4254164ec4584e72",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_early_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_early_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_early_glow.png",
+          "blob": "21a60129c5edbe93fe75c58b0e47a35a86136835",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_late.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_late.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_late.png",
+          "blob": "18c547ebebf6a4540567c1e05a966618d2bdce19",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_late_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_late_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_late_glow.png",
+          "blob": "21a60129c5edbe93fe75c58b0e47a35a86136835",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_mature.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_mature.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_mature.png",
+          "blob": "892fe30955dcf70edae569a97e6c4e1d34af4285",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_mature_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_mature_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/forest_mature_glow.png",
+          "blob": "21a60129c5edbe93fe75c58b0e47a35a86136835",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_early.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_early.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_early.png",
+          "blob": "24d8b0fd250763916299195b97d55cd69d99f268",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_early_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_early_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_early_glow.png",
+          "blob": "c3a0e812d30c961e3c6538633d8fc7e97ccd61af",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_late.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_late.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_late.png",
+          "blob": "6c78a0b55d9df9a1d9fd7b4a21c302c222911bc4",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_late_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_late_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_late_glow.png",
+          "blob": "c3a0e812d30c961e3c6538633d8fc7e97ccd61af",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_mature.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_mature.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_mature.png",
+          "blob": "b77f70d62662cb37a4569c4ffcd61738242721c6",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_mature_glow.png",
-          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_mature_glow.png"
+          "destination": "src/main/resources/assets/tyr_progression/textures/entity/dracolich/sea_mature_glow.png",
+          "blob": "c3a0e812d30c961e3c6538633d8fc7e97ccd61af",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/test/java/io/github/heatwaveqc/tmm/transformations/dracolich/DracolichAppearancePolicyTest.java",
-          "destination": "src/test/java/io/github/heatwaveqc/tmm/transformations/dracolich/DracolichAppearancePolicyTest.java"
+          "destination": "src/test/java/io/github/heatwaveqc/tmm/transformations/dracolich/DracolichAppearancePolicyTest.java",
+          "blob": "d28fd35b5a606e03348894c227e6e3061cabcb3f",
+          "mode": "100644"
         },
         {
           "path": "scripts/build_dracolich_age_skins.py",
-          "destination": "scripts/build_dracolich_age_skins.py"
+          "destination": "scripts/build_dracolich_age_skins.py",
+          "blob": "cc6040daf2d379af95e2367c72abdc1414082172",
+          "mode": "100644"
         }
       ]
     },
@@ -314,35 +380,51 @@
       "files": [
         {
           "path": "compat/progression/design/tree-drafts/unlimited-monk-v1/README.md",
-          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/README.md"
+          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/README.md",
+          "blob": "3752ba0507cec1063dfdcc3cbd0ee831e023885a",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/tree-drafts/unlimited-monk-v1/SPIRITUAL-AEGIS-DESIGN.md",
-          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/SPIRITUAL-AEGIS-DESIGN.md"
+          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/SPIRITUAL-AEGIS-DESIGN.md",
+          "blob": "e3c824e7b373ed1ec57f82308702fcd816810c1b",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/ascent.json",
-          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/ascent.json"
+          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/ascent.json",
+          "blob": "a12090bc6508d913e3142a5e0fde8a02a7f9474f",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/frontier.json",
-          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/frontier.json"
+          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/frontier.json",
+          "blob": "bdc60364927dae8235389289f83b3762ecb489f9",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/pinnacle.json",
-          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/pinnacle.json"
+          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/pinnacle.json",
+          "blob": "3ca0b860d4b5958e4543994ac8e8690e45894137",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/summit.json",
-          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/summit.json"
+          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/advancement-overlay-candidates/summit.json",
+          "blob": "63194db8a0d735aa646357db0908f126c2c764b7",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/tree-drafts/unlimited-monk-v1/martial-candidate.json",
-          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/martial-candidate.json"
+          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/martial-candidate.json",
+          "blob": "2a802c264cb38062e1e9e1d0ec6a41bfa90ac1a3",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/tree-drafts/unlimited-monk-v1/tier-allocation-candidate.json",
-          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/tier-allocation-candidate.json"
+          "destination": "design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/tier-allocation-candidate.json",
+          "blob": "347fefcd54bde2f9309b0002af4f4515644a2969",
+          "mode": "100644"
         }
       ]
     },
@@ -353,27 +435,39 @@
       "files": [
         {
           "path": "compat/progression/design/tree-drafts/SEXY-DEMON-415-CANDIDATE.md",
-          "destination": "design/migration-inputs/tmm-877/design/tree-drafts/SEXY-DEMON-415-CANDIDATE.md"
+          "destination": "design/migration-inputs/tmm-877/design/tree-drafts/SEXY-DEMON-415-CANDIDATE.md",
+          "blob": "788874d2e4602fd207e7d50dc691fd4321058613",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/tree-drafts/SEXY-DEMON-DEMONIC-MAGIC-30PT.json",
-          "destination": "design/migration-inputs/tmm-877/design/tree-drafts/SEXY-DEMON-DEMONIC-MAGIC-30PT.json"
+          "destination": "design/migration-inputs/tmm-877/design/tree-drafts/SEXY-DEMON-DEMONIC-MAGIC-30PT.json",
+          "blob": "f97eeeaed25b1a4660fa3618e2a07f43cb12ff6e",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/data/tyr_progression/tags/entity_type/sexy_demon_charm.json",
-          "destination": "design/migration-inputs/tmm-877/src/main/resources/data/tyr_progression/tags/entity_type/sexy_demon_charm.json"
+          "destination": "design/migration-inputs/tmm-877/src/main/resources/data/tyr_progression/tags/entity_type/sexy_demon_charm.json",
+          "blob": "c9f6af1b84761a4b805ff5cd2c2ca8540617a52c",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/data/tyr_progression/tags/entity_type/sexy_demon_tame.json",
-          "destination": "design/migration-inputs/tmm-877/src/main/resources/data/tyr_progression/tags/entity_type/sexy_demon_tame.json"
+          "destination": "design/migration-inputs/tmm-877/src/main/resources/data/tyr_progression/tags/entity_type/sexy_demon_tame.json",
+          "blob": "c9f6af1b84761a4b805ff5cd2c2ca8540617a52c",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/data/tyr_progression/tags/item/sexy_demon_food.json",
-          "destination": "design/migration-inputs/tmm-877/src/main/resources/data/tyr_progression/tags/item/sexy_demon_food.json"
+          "destination": "design/migration-inputs/tmm-877/src/main/resources/data/tyr_progression/tags/item/sexy_demon_food.json",
+          "blob": "62ca7d7adfc09db412ecf2f359ae38d3a5b516f0",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/data/tyr_progression/tyr_progression/paths/sexy_demon.json",
-          "destination": "design/migration-inputs/tmm-877/src/main/resources/data/tyr_progression/tyr_progression/paths/sexy_demon.json"
+          "destination": "design/migration-inputs/tmm-877/src/main/resources/data/tyr_progression/tyr_progression/paths/sexy_demon.json",
+          "blob": "80688fe23b915ef8f7f43324e370f9d2d89b4724",
+          "mode": "100644"
         }
       ]
     },
@@ -384,35 +478,51 @@
       "files": [
         {
           "path": "compat/progression/build.gradle",
-          "destination": "design/migration-inputs/tmm-946/build.gradle"
+          "destination": "design/migration-inputs/tmm-946/build.gradle",
+          "blob": "1b712fb110428d2c24824907fdeda860ccb9f6be",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/design/TYR-LIBRARY-DISCOVERABILITY-450.md",
-          "destination": "design/migration-inputs/tmm-946/design/TYR-LIBRARY-DISCOVERABILITY-450.md"
+          "destination": "design/migration-inputs/tmm-946/design/TYR-LIBRARY-DISCOVERABILITY-450.md",
+          "blob": "cd4d6ba7e5f764d9b8c3ff6a2b4e26cbded3142e",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/settings.gradle",
-          "destination": "design/migration-inputs/tmm-946/settings.gradle"
+          "destination": "design/migration-inputs/tmm-946/settings.gradle",
+          "blob": "e7381266b68add29cb2b9416a1a63e9a0644085d",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/java/io/github/heatwaveqc/tyr/progression/ProgressionMod.java",
-          "destination": "design/migration-inputs/tmm-946/src/main/java/io/github/heatwaveqc/tyr/progression/ProgressionMod.java"
+          "destination": "design/migration-inputs/tmm-946/src/main/java/io/github/heatwaveqc/tyr/progression/ProgressionMod.java",
+          "blob": "a54427af3a693557cc0d55530008e047e83191de",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/java/io/github/heatwaveqc/tyr/progression/runtime/ProgressionCreativeTab.java",
-          "destination": "design/migration-inputs/tmm-946/src/main/java/io/github/heatwaveqc/tyr/progression/runtime/ProgressionCreativeTab.java"
+          "destination": "design/migration-inputs/tmm-946/src/main/java/io/github/heatwaveqc/tyr/progression/runtime/ProgressionCreativeTab.java",
+          "blob": "6a32b46229bc198bbdb682c320390c32c1362724",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/java/io/github/heatwaveqc/tyr/progression/runtime/cuisine/BloodCuisineRecipe.java",
-          "destination": "design/migration-inputs/tmm-946/src/main/java/io/github/heatwaveqc/tyr/progression/runtime/cuisine/BloodCuisineRecipe.java"
+          "destination": "design/migration-inputs/tmm-946/src/main/java/io/github/heatwaveqc/tyr/progression/runtime/cuisine/BloodCuisineRecipe.java",
+          "blob": "68b3d6752578dd466b7e71688b15d68da061a53d",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/resources/assets/tyr_progression/lang/en_us.json",
-          "destination": "design/migration-inputs/tmm-946/src/main/resources/assets/tyr_progression/lang/en_us.json"
+          "destination": "design/migration-inputs/tmm-946/src/main/resources/assets/tyr_progression/lang/en_us.json",
+          "blob": "abea13fbdda04c67f7f39e652db170de20ca1308",
+          "mode": "100644"
         },
         {
           "path": "compat/progression/src/main/templates/META-INF/neoforge.mods.toml",
-          "destination": "design/migration-inputs/tmm-946/src/main/templates/META-INF/neoforge.mods.toml"
+          "destination": "design/migration-inputs/tmm-946/src/main/templates/META-INF/neoforge.mods.toml",
+          "blob": "56b7a3525c660af52a1e91117b3f160f4da05a57",
+          "mode": "100644"
         }
       ]
     }
@@ -420,5 +530,31 @@
   "notes": [
     "Historical 27 open donors + #887 = 28; #882/#978 already incorporated separately. #894 and prerequisite #885 additional. #954/#965 Economy; #890 mixed pack denomination not blanket migration.",
     "Only the Dracolich approved code/assets become runtime source; old source composite and unfinished Paths remain dormant. Pack data remains in TMM. No old PR closure."
-  ]
+  ],
+  "verified_engine_ancestors": [
+    964,
+    953,
+    950,
+    949,
+    947,
+    944,
+    940,
+    938,
+    936,
+    931,
+    925,
+    924,
+    919,
+    914,
+    913,
+    884,
+    880,
+    876,
+    875,
+    866,
+    859,
+    836,
+    656
+  ],
+  "verification": "Exact blob/mode union; 23 donor heads ancestors of original consolidated source; no donor code executed."
 }
