@@ -128,7 +128,7 @@ def verifyLibraryReference = tasks.register('verifyLibraryReference') {
         if (!ref.isFile()) throw new GradleException('Missing Library reference')
         def digest = java.security.MessageDigest.getInstance('SHA-256').digest(ref.bytes).encodeHex().toString()
         if (digest != libraryDevelopmentSha.get()) throw new GradleException('Library reference digest mismatch')
-        logger.lifecycle("Development-only Library reference 0932cf7726470118a2b44fce31d45fb93fc5d3f9, SHA-256 ${digest}")
+        logger.lifecycle("Development-only Library reference 94523bb9f181041bb30524a49e989ab29fda7b30, SHA-256 ${digest}")
     }
 }
 if (libraryDevelopmentJar.isPresent()) {
