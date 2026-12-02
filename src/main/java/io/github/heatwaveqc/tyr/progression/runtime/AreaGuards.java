@@ -1,6 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
-import io.github.heatwaveqc.tyr.progression.foundation.ProtectionGuards;
+import io.github.heatwaveqc.tyr.library.protection.ProtectionGuards;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;

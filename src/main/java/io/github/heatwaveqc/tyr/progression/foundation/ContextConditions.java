@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
+import io.github.heatwaveqc.tyr.library.registry.RegistryMembership;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.runtime.Selectors;
@@ -45,7 +46,7 @@ public final class ContextConditions {
         record Sample(net.minecraft.world.level.Level level,net.minecraft.core.BlockPos pos,long tick,Condition.Result result){}
         var cache=new java.util.WeakHashMap<ServerPlayer,Sample>();
         return p->{
-            if(tag?BuiltInRegistries.BLOCK.getTag(TagKey.create(Registries.BLOCK,id)).isEmpty():!BuiltInRegistries.BLOCK.containsKey(id))return UNAVAILABLE;
+            if(tag?!RegistryMembership.tagResolved(BuiltInRegistries.BLOCK,TagKey.create(Registries.BLOCK,id)):!RegistryMembership.idResolved(BuiltInRegistries.BLOCK,id))return UNAVAILABLE;
             var level=p.serverLevel();var center=p.blockPosition();long now=level.getGameTime();
             var old=cache.get(p);
             if(old!=null&&old.level()==level&&old.pos().equals(center)&&now>=old.tick()&&now-old.tick()<20)return old.result();
@@ -64,7 +65,7 @@ public final class ContextConditions {
         boolean tag=target.startsWith("#");
         var id=ResourceLocation.parse(tag?target.substring(1):target);
         return p->{
-            if(tag?BuiltInRegistries.BLOCK.getTag(TagKey.create(Registries.BLOCK,id)).isEmpty():!BuiltInRegistries.BLOCK.containsKey(id))return UNAVAILABLE;
+            if(tag?!RegistryMembership.tagResolved(BuiltInRegistries.BLOCK,TagKey.create(Registries.BLOCK,id)):!RegistryMembership.idResolved(BuiltInRegistries.BLOCK,id))return UNAVAILABLE;
             if(!p.onGround())return FAIL;
             var pos=p.getOnPos();var level=p.serverLevel();
             if(!level.hasChunkAt(pos))return UNAVAILABLE;
@@ -152,7 +153,7 @@ public final class ContextConditions {
         if(!wildcard&&!target.matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+"))throw new IllegalArgumentException("Invalid item selector");
         ResourceLocation id=wildcard?null:ResourceLocation.parse(tag?target.substring(1):target);
         return p->{
-            if(!wildcard&&(tag?BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM,id)).isEmpty():!BuiltInRegistries.ITEM.containsKey(id)))return UNAVAILABLE;
+            if(!wildcard&&(tag?!RegistryMembership.tagResolved(BuiltInRegistries.ITEM,TagKey.create(Registries.ITEM,id)):!RegistryMembership.idResolved(BuiltInRegistries.ITEM,id)))return UNAVAILABLE;
             return truth(slots.stream().map(p::getItemBySlot).anyMatch(stack->!stack.isEmpty()&&Selectors.item(target,stack)));
         };
     }

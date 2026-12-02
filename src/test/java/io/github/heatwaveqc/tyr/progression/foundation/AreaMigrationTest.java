@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
+import io.github.heatwaveqc.tyr.library.protection.ProtectionGuards;
 import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.data.PathJson;
 import io.github.heatwaveqc.tyr.progression.model.Definition;

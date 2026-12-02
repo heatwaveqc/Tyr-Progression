@@ -10,6 +10,8 @@
  */
 package io.github.heatwaveqc.tyr.progression.foundation;
 
+import io.github.heatwaveqc.tyr.library.registry.MembershipEvidence;
+import io.github.heatwaveqc.tyr.library.registry.RegistryMembership;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,12 +53,14 @@ public final class PlayerConditions {
         return player -> {
             var registry = player.registryAccess().registryOrThrow(Registries.BIOME);
             Holder<Biome> current = player.level().getBiome(player.blockPosition());
-            if (tag) {
-                if (registry.getTag(tagKey).isEmpty()) return Result.UNAVAILABLE;
-                return truth(current.is(tagKey));
-            }
-            if (registry.getHolder(key).isEmpty()) return Result.UNAVAILABLE;
-            return truth(current.is(key));
+            MembershipEvidence evidence = tag
+                ? RegistryMembership.tag(registry, tagKey, () -> current.is(tagKey))
+                : RegistryMembership.key(registry, key, () -> current.is(key));
+            return switch (evidence) {
+                case MATCH -> Result.PASS;
+                case NO_MATCH -> Result.FAIL;
+                case UNAVAILABLE -> Result.UNAVAILABLE;
+            };
         };
     }
 
