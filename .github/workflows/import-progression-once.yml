@@ -1,0 +1,86 @@
+name: One-time Progression history import
+on:
+  push:
+    branches: [migration/1-economy-enchanting-inputs]
+    paths: ['.github/workflows/import-progression-once.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.repository == 'heatwaveqc/Tyr-Progression' && github.ref == 'refs/heads/migration/1-economy-enchanting-inputs' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    outputs:
+      candidate: ${{ steps.extract.outputs.candidate }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DONOR: heatwaveqc/Too-Much-Magic-Modpack
+      REVISION: e7caf21970fa4b8d0d7df9d9bb219ee4d53aa202
+      EXPECTED_TREE: b282130919f3823ee4f50f63b025a134e6fc1ed8
+      PREVIOUS: 210d4f3bd5122ff4228d435abb5ef3eec8194d8d
+      BRANCH: migration/1-economy-enchanting-inputs
+    steps:
+      - name: Verify immutable subtree and publish only to existing migration ref
+        id: extract
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = heatwaveqc/Tyr-Progression
+          test "$GITHUB_REF" = "refs/heads/$BRANCH"
+          test "$GITHUB_EVENT_NAME" = push
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          git clone --no-tags --no-checkout "https://github.com/$DONOR.git" "$work/repo"
+          cd "$work/repo"
+          git fetch --no-tags origin "$REVISION"
+          test "$(git rev-parse "$REVISION:compat/progression")" = "$EXPECTED_TREE"
+          git config user.name "Tyr repository migration"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          split=$(git subtree split --prefix=compat/progression "$REVISION")
+          test "$(git rev-parse "$split^{tree}")" = "$EXPECTED_TREE"
+          git remote add destination "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags destination "refs/heads/$BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$GITHUB_SHA^")" = "$PREVIOUS"
+          test "$(git diff --name-only "$PREVIOUS" "$GITHUB_SHA")" = ".github/workflows/import-progression-once.yml"
+          python3 - "$split" "$GITHUB_SHA" <<'PY'
+          import subprocess, sys
+          def entries(ref):
+              return dict(row.split(b"\t", 1)[::-1] for row in subprocess.check_output(["git", "ls-tree", "-r", "-z", ref]).split(b"\0") if row)
+          donor, base = map(entries, sys.argv[1:])
+          assert len(donor) == 2033, len(donor)
+          for p in donor:
+              if p == b"AGENTS.md" or p.startswith(b".github/"):
+                  raise SystemExit("Governance collision: " + repr(p))
+              if any(p == q or p.startswith(q+b"/") or q.startswith(p+b"/") for q in base):
+                  raise SystemExit("Destination collision: " + repr(p))
+          PY
+          git -c core.hooksPath=/dev/null switch --detach "$GITHUB_SHA"
+          git -c core.hooksPath=/dev/null merge --no-ff --allow-unrelated-histories "$split" -m "Import verified TMM Progression history at $REVISION"
+          python3 - "$split" "$GITHUB_SHA" <<'PY'
+          import subprocess, sys
+          def entries(ref):
+              return dict(row.split(b"\t", 1)[::-1] for row in subprocess.check_output(["git","ls-tree","-r","-z",ref]).split(b"\0") if row)
+          donor, base = map(entries, sys.argv[1:])
+          assert entries("HEAD") == base | donor
+          print("Verified exact union:", len(donor), "donor files;", len(base), "destination files")
+          PY
+          head=$(git rev-parse HEAD)
+          test "$(git rev-parse HEAD^1)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^2)" = "$split"
+          # No source execution with write credentials; only the exact verified union.
+          gh auth setup-git --hostname github.com
+          test "$(git ls-remote destination "refs/heads/$BRANCH" | cut -f1)" = "$GITHUB_SHA"
+          git -c core.hooksPath=/dev/null push destination "HEAD:refs/heads/$BRANCH"
+          test "$(git ls-remote destination "refs/heads/$BRANCH" | cut -f1)" = "$head"
+          printf 'candidate=%s\n' "$head" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Verified source import"
+            echo "- Donor: $REVISION"
+            echo "- Source tree: $EXPECTED_TREE"
+            echo "- Filtered history: $split"
+            echo "- Candidate: $head"
+            echo "- Exact union and ref readback: PASS"
+          } >> "$GITHUB_STEP_SUMMARY"
