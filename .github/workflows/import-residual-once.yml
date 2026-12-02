@@ -1,0 +1,99 @@
+name: One-time residual Progression import
+on:
+  push:
+    branches: [migration/1-economy-enchanting-inputs]
+    paths: ['.github/workflows/import-residual-once.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.repository == 'heatwaveqc/Tyr-Progression' && github.ref == 'refs/heads/migration/1-economy-enchanting-inputs' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PREVIOUS: a9fe7d583e010d6011fd4a66df8a8bffc23b3506
+      BRANCH: migration/1-economy-enchanting-inputs
+      DONOR: heatwaveqc/Too-Much-Magic-Modpack
+    steps:
+      - name: Verify exact sources, import selected blobs, preserve other files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = heatwaveqc/Tyr-Progression
+          test "$GITHUB_REF" = "refs/heads/$BRANCH"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          git clone --no-tags --no-checkout "https://github.com/$DONOR.git" "$work/repo"
+          cd "$work/repo"
+          git remote add destination "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags destination "refs/heads/$BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$GITHUB_SHA^")" = "$PREVIOUS"
+          git switch --detach "$GITHUB_SHA"
+          git config user.name "Tyr repository migration"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 - <<'PY'
+          import json, pathlib, subprocess, re
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          def entries(ref):
+              return dict(row.split(b"\t", 1)[::-1] for row in git("ls-tree", "-r", "-z", ref).split(b"\0") if row)
+          path = pathlib.Path("design/migration-inputs/RESIDUAL-DONOR-INTAKE.json")
+          m = json.loads(path.read_text())
+          assert m["source"] == "heatwaveqc/Too-Much-Magic-Modpack"
+          old = entries("HEAD")
+          expected = dict(old)
+          verified = []
+          for row in m["inventory"]:
+              assert re.fullmatch("[0-9a-f]{40}", row["head"])
+              git("cat-file", "-e", row["head"] + "^{commit}")
+              if row["status"] == "engine-reconciled":
+                  git("merge-base", "--is-ancestor", row["head"], m["engine_source"])
+                  verified.append(row["pr"])
+          assert len(verified) == 23, verified
+          for group in m["groups"]:
+              head = group["head"]
+              assert re.fullmatch("[0-9a-f]{40}", head)
+              source = entries(head)
+              base = entries(group["base"]) if "base" in group else {}
+              for f in group["files"]:
+                  src, dst = f["path"].encode(), f["destination"].encode()
+                  assert src.startswith((b"compat/progression/", b"scripts/"))
+                  assert not dst.startswith(b".github/") and b".." not in dst.split(b"/")
+                  mode, kind, sha = source[src].split()
+                  assert kind == b"blob" and mode in (b"100644", b"100755")
+                  current = expected.get(dst)
+                  if group["kind"] == "dracolich":
+                      # The module extraction did not include TMM's root scripts.
+                      assert current is None and src.startswith(b"scripts/") or current == base.get(src) or current == source[src], (src, current, base.get(src))
+                  else:
+                      assert current is None, dst
+                  git("update-index", "--add", "--cacheinfo", mode.decode(), sha.decode(), dst.decode())
+                  expected[dst] = source[src]
+                  f["blob"] = sha.decode()
+                  f["mode"] = mode.decode()
+              print("Imported", group["pr"], len(group["files"]), "exact files")
+          m["verified_engine_ancestors"] = verified
+          m["verification"] = "Exact blob/mode union; 23 donor heads ancestors of original consolidated source; no donor code executed."
+          path.write_text(json.dumps(m, indent=2) + "\n")
+          git("add", str(path))
+          # Remove write-capable launcher in the imported commit, not in a later manual pass.
+          git("rm", ".github/workflows/import-residual-once.yml")
+          expected.pop(b".github/workflows/import-residual-once.yml")
+          manifest_path = str(path).encode()
+          tree = git("write-tree").decode().strip()
+          actual = entries(tree)
+          assert set(expected) == set(actual)
+          assert all(actual[p] == v for p,v in expected.items() if p != manifest_path)
+          print("PASS exact residual file union; 23 ancestry checks; launcher removed")
+          PY
+          git -c core.hooksPath=/dev/null commit -m "Import exact Dracolich and residual Progression donor inputs"
+          head=$(git rev-parse HEAD)
+          gh auth setup-git --hostname github.com
+          test "$(git ls-remote destination "refs/heads/$BRANCH" | cut -f1)" = "$GITHUB_SHA"
+          git -c core.hooksPath=/dev/null push destination "HEAD:refs/heads/$BRANCH"
+          test "$(git ls-remote destination "refs/heads/$BRANCH" | cut -f1)" = "$head"
+          echo "Verified candidate: $head"
