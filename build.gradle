@@ -96,3 +96,21 @@ def keyCatalog = tasks.register('generateSkillKeyCatalog') {
 }
 sourceSets.main.resources.srcDir(keyCatalog)
 neoForge.ideSyncTask keyCatalog
+
+// Optional native enchanting compile dependencies: immutable hash-verified input only.
+// Classes remain dormant until a separately reviewed single-owner runtime cutover.
+def enchantingModsDir = providers.gradleProperty('enchantingCompileModsDir')
+def enchantingJars = ["Apotheosis-1.21.1-8.9.0.jar","ApothicEnchanting-1.21.1-1.6.4.jar","ApothicAttributes-1.21.1-2.11.0.jar","Placebo-1.21.1-9.9.4.jar","ImprovableSkills-1.21-21.0.2.jar","HammerLib-1.21-21.0.17.jar","occultism-1.21.1-neoforge-1.227.0.jar","eidolon_repraised-1.21.1-0.5.0.8.jar"]
+if (enchantingModsDir.isPresent()) {
+    def selected = enchantingJars.collect { file("${enchantingModsDir.get()}/${it}") }
+    selected.each { if (!it.isFile()) throw new GradleException("Missing pinned enchanting compile dependency: ${it.name}") }
+    dependencies {
+        compileOnly files(selected)
+        testCompileOnly files(selected)
+    }
+}
+tasks.named('compileJava') {
+    doFirst {
+        if (!enchantingModsDir.isPresent()) throw new GradleException('Supply -PenchantingCompileModsDir=<hash-verified exact dependencies>; see tools/fetch_enchanting_classpath.py')
+    }
+}

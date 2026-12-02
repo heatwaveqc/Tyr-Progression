@@ -1,0 +1,89 @@
+name: Progression Module CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: progression
+      - name: Verify prospective merge identity
+        working-directory: progression
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -eu
+          git log -1 --format='candidate=%H tree=%T parents=%P'
+          if [ "$EVENT_NAME" = pull_request ]; then
+            test "$(git rev-parse HEAD^1)" = "$EXPECTED_BASE"
+            test "$(git rev-parse HEAD^2)" = "$EXPECTED_HEAD"
+          fi
+      - name: Checkout immutable reviewed Packwiz lock
+        uses: actions/checkout@v4
+        with:
+          repository: heatwaveqc/Too-Much-Magic-Modpack
+          ref: 7d2544a5d61ce0817010724b1926d1416ba81c11
+          path: donor-lock
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+          cache-read-only: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch only hash-verified enchanting classpath
+        run: |
+          set -eu
+          test "$(git -C donor-lock rev-parse HEAD)" = 7d2544a5d61ce0817010724b1926d1416ba81c11
+          python3 progression/tools/fetch_enchanting_classpath.py donor-lock "$RUNNER_TEMP/progression-enchanting-mods"
+      - name: Static namespace and pinned anvil ABI
+        working-directory: progression
+        run: |
+          python3 tools/validate_runtime_namespace.py
+          python3 tools/audit_portable_anvil_abi.py ../donor-lock "$RUNNER_TEMP/progression-enchanting-mods"
+      - name: Compile and execute combined module tests
+        working-directory: progression
+        run: gradle --no-daemon --console=plain "-PenchantingCompileModsDir=$RUNNER_TEMP/progression-enchanting-mods" clean build
+      - name: Verify candidate module identity and dormant enchanting boundary
+        working-directory: progression
+        run: |
+          python3 - <<'PY'
+          import pathlib, tomllib, zipfile
+          jars = list(pathlib.Path("build/libs").glob("tyr_progression-*.jar"))
+          assert len(jars) == 1, jars
+          with zipfile.ZipFile(jars[0]) as z:
+              names = set(z.namelist())
+              meta = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
+              assert [row["modId"] for row in meta["mods"]] == ["tyr_progression"]
+              assert "io/github/heatwaveqc/tyr/progression/enchanting/EnchantingModule.class" in names
+              assert "tyr_progression_enchanting.mixins.json" not in names
+              assert "data/tmm_economy/recipe/arcane_discrimination.json" not in names
+              assert not any(n.startswith(("org/zeith/improvableskills/", "dev/shadowsoffire/apothic_enchanting/", "com/klikli_dev/occultism/")) for n in names)
+              print("PASS: one Tyr Progression mod; optional native classes not bundled; enchanting activation dormant")
+          PY
+      - name: Preserve test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: progression-test-results
+          path: progression/build/test-results/test/
+          if-no-files-found: ignore
+          retention-days: 7
