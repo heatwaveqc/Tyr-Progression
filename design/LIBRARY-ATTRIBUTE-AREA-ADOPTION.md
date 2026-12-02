@@ -1,0 +1,9 @@
+# Shared extraction pass 4 — attribute ownership and area scheduling
+
+2026-12-02; source-only continuation of existing Library #18 and Progression #4, governance dee2d5a8214ae1cb92a7f90cf635801be538b9e5. Previous Progression head b441e868a4b9a7c37e11df84b9318ff8761d4752, new exact development Library reference e6f46e1a32734293bbfd3d527f1589f209627dad.
+
+Actual consumer AreaScheduler retains the public Operation/Settlement API and delegates execution/rotation/cadence to BoundedAreaScheduler. 5-tick cadence, four periodic operations, 32 targets, 32 per operation, ordered 16-target landing, queried-target accounting and empty-query operation charge preserved for configured inputs. Library avoids interval/index overflow for extreme integer values outside current configuration limits. AreaPolicy, AreaNative, AreaRuntime, native selectors, query predicates, effects and proc logic untouched.
+
+AttributeRuntime now delegates native transient and permanent modifier operations and stale-location detection to OwnedAttributeModifiers. Product still owns all active effect queries, contribution caps, Curios-before-attributes order, IDs and reserved persistent health family, absolute HP clamp, per-player session records, logout and stop lifecycle. AttributeProjectionPolicy compatibility methods delegate; old public API and tests preserved. Persistent desired IDs are checked for family membership before mutation; current product constructs these IDs itself. No native base attribute writes. Health and AttributeCap not moved. No other consumer adoption claimed.
+
+Original AreaMigrationTest and EquipmentProjectionMigrationTest retained and required in CI report; new upstream scheduler and attribute contract tests authored but not run. Exact native compilation, independent CI, integration and publication deferred. The development reference is not an approved released dependency; no Progression JAR, merge, activation, pack cutover, or source retirement.

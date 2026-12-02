@@ -1,6 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
-import io.github.heatwaveqc.tyr.progression.foundation.AttributeProjectionPolicy;
+import io.github.heatwaveqc.tyr.library.attribute.OwnedAttributeModifiers;
 import io.github.heatwaveqc.tyr.progression.foundation.HealthModifierPolicy;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,7 +13,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -59,17 +58,11 @@ public final class AttributeRuntime {
                 }
                 return;
             }
-            AttributeModifier old = instance.getModifier(id);
-            if (old != null && AttributeProjectionPolicy.changed(old.amount(),old.operation(),amount,op)) {
-                instance.removeModifier(id);
-                old = null;
-            }
-            if (old == null && amount != 0)
-                instance.addTransientModifier(new AttributeModifier(id,amount,op));
+            OwnedAttributeModifiers.reconcileTransient(instance,id,amount,op);
             desired.put(id,contribution.attribute());
         });
         Map<ResourceLocation,String> previous = previousAttributes.getOrDefault(player.getUUID(),Map.of());
-        AttributeProjectionPolicy.stale(previous,desired).forEach((id,attrName) -> {
+        OwnedAttributeModifiers.stale(previous,desired).forEach((id,attrName) -> {
             Holder<Attribute> holder = attribute(attrName);
             AttributeInstance instance = holder == null ? null : player.getAttribute(holder);
             if (instance != null) instance.removeModifier(id);
@@ -87,21 +80,8 @@ public final class AttributeRuntime {
         AttributeInstance instance = player.getAttribute(Attributes.MAX_HEALTH);
         if (instance == null) return;
         float before = player.getHealth();
-        boolean changed = false;
-        for (AttributeModifier old : List.copyOf(instance.getModifiers())) {
-            ResourceLocation id = old.id();
-            if (HealthModifierPolicy.owns(id.getNamespace(),id.getPath()) && !desired.containsKey(id)) {
-                instance.removeModifier(id);
-                changed = true;
-            }
-        }
-        for (AttributeModifier modifier : desired.values()) {
-            AttributeModifier old = instance.getModifier(modifier.id());
-            if (old == null || AttributeProjectionPolicy.changed(old.amount(),old.operation(),modifier.amount(),modifier.operation())) {
-                instance.addOrReplacePermanentModifier(modifier);
-                changed = true;
-            }
-        }
+        boolean changed = OwnedAttributeModifiers.reconcilePermanent(instance,desired,
+            id -> HealthModifierPolicy.owns(id.getNamespace(),id.getPath()));
         if (changed && before > 0 && player.isAlive()) {
             float target = HealthModifierPolicy.clamp(before,player.getMaxHealth());
             if (player.getHealth() != target) player.setHealth(target);

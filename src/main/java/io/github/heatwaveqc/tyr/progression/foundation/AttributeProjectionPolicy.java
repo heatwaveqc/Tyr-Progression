@@ -1,9 +1,8 @@
 package io.github.heatwaveqc.tyr.progression.foundation;
 
 import io.github.heatwaveqc.tyr.progression.model.Definition;
-import java.util.LinkedHashMap;
+import io.github.heatwaveqc.tyr.library.attribute.OwnedAttributeModifiers;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 /** Configured occurrence is the identity, not attribute name or effect value. */
@@ -26,12 +25,10 @@ public final class AttributeProjectionPolicy {
     }
     public record Contribution(String occurrence,String attribute,String operation,double amount){}
     public static boolean changed(double oldAmount,Object oldOperation,double amount,Object operation){
-        return oldAmount!=amount||!Objects.equals(oldOperation,operation);
+        return OwnedAttributeModifiers.changed(oldAmount,oldOperation,amount,operation);
     }
     /** Remove only previous session-owned IDs no longer desired on their original attribute. */
     public static <K,V> Map<K,V> stale(Map<K,V> previous,Map<K,V> desired){
-        var stale=new LinkedHashMap<K,V>();
-        previous.forEach((key,value)->{if(!Objects.equals(desired.get(key),value))stale.put(key,value);});
-        return stale;
+        return OwnedAttributeModifiers.stale(previous,desired);
     }
 }

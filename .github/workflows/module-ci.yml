@@ -46,7 +46,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: heatwaveqc/Tyr-Library
-          ref: d9301a41a40eb7eed874b8e446847e0bb279345c
+          ref: e6f46e1a32734293bbfd3d527f1589f209627dad
           path: library-reference
           persist-credentials: false
       - name: Set up Library Gradle
@@ -58,7 +58,7 @@ jobs:
         working-directory: library-reference
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = d9301a41a40eb7eed874b8e446847e0bb279345c
+          test "$(git rev-parse HEAD)" = e6f46e1a32734293bbfd3d527f1589f209627dad
           gradle --no-daemon clean check jar
           ref="$PWD/build/libs/tyr_library-0.1.0.jar"
           test -f "$ref"
@@ -103,6 +103,7 @@ jobs:
           assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ConfigurationPublication.java").exists()
           assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ProtectionGuards.java").exists()
           assert any("AreaMigrationTest" in p.name for p in files)
+          assert any("EquipmentProjectionMigrationTest" in p.name for p in files)
           assert any("NativeCompletionScopeTest" in p.name for p in files)
           assert any("NativeAttackScopeTest" in p.name for p in files)
           assert any("ScopedFellActorTest" in p.name for p in files)
