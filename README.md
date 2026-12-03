@@ -1,5 +1,7 @@
 # Tyr Progression — reusable player progression engine
 
+**Standalone build:** Java 21, Python 3.12, curl, Gradle 9.2.1. Run `gradle --no-daemon --rerun-tasks check jar`. The module prepares and verifies its exact locked Library and compile-only provider inputs, runs native/static regression and archive checks, and creates one local JAR. No pack checkout or game boot. See [artifact preparation](design/FIRST-ARTIFACT-PREPARATION.md).
+
 > **Identity:** Player-facing name **Tyr Progression**; NeoForge mod ID and resource namespace `tyr_progression`; Java package root `io.github.heatwaveqc.tyr.progression`. The reusable engine belongs to the Tyr family; Too Much Magic remains the modpack name.
 >
 > **Unified migration:** The approved single-engine cutover in PR #376 removes Tyz and standalone MXP runtime selection from the integration target. This module remains the one Progression engine; no separate `tyr_mxp` module is part of the design. Keep the documented implementation status and remaining QA gates below accurate; source compilation does not establish gameplay acceptance.
