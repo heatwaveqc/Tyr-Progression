@@ -13,6 +13,11 @@ neoForge {
         server { server(); programArgument '--nogui' }
     }
     mods { "${mod_id}" { sourceSet(sourceSets.main) } }
+    // Native Library helpers may link Minecraft classes even in otherwise pure regression tests.
+    unitTest {
+        enable()
+        testedMod = mods.getByName(project.mod_id)
+    }
 }
 // Source-only optional integration with the exact 1.21.1 Jade pin from
 // test/full-integration/mods/jade.pw.toml. Compile against the native API;
@@ -28,7 +33,10 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
-tasks.named('test', Test) { useJUnitPlatform() }
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging { exceptionFormat = 'full' }
+}
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     def properties = [
