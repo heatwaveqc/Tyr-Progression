@@ -25,7 +25,9 @@ class TransformationPackagingTest {
 
     @Test void onlyOneNeoForgeModIsDeclared() throws Exception {
         String metadata;
-        try (InputStream input = resource("META-INF/neoforge.mods.toml")) {
+        // The native test launcher also exposes dependency mod metadata; inspect ours specifically.
+        try (InputStream input = java.nio.file.Files.newInputStream(
+                java.nio.file.Path.of("build/resources/main/META-INF/neoforge.mods.toml"))) {
             metadata = new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
         assertTrue(metadata.contains("modId=\"tyr_progression\""));
