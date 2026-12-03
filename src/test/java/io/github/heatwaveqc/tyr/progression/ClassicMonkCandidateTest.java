@@ -7,13 +7,12 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Assumptions;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** The historical Monk fixtures remain separate; parse the current Classic candidate with generated harvest tiers. */
 class ClassicMonkCandidateTest {
     private static final String MONK="tyr_progression:monk";
-    private static final Path CANDIDATE=Path.of("design","tree-drafts","classic-monk-v1","monk.json");
+    private static final Path CANDIDATE=TestFiles.source("design/tree-drafts/classic-monk-v1/monk.json");
     static Map<String,Set<String>> vanillaSurvey(){
         return Map.of(
             "minecraft:wooden_pickaxe",Set.of("minecraft:stone"),
@@ -22,7 +21,7 @@ class ClassicMonkCandidateTest {
             "minecraft:diamond_pickaxe",Set.of("minecraft:stone","minecraft:iron_ore","minecraft:copper_ore","minecraft:diamond_ore","minecraft:obsidian"));
     }
     @Test void installedCandidateParsesAndRequiresAllPaidRanksAndBothBosses() throws Exception {
-        Assumptions.assumeTrue(Files.isRegularFile(CANDIDATE),"config-only candidate not present on standalone engine branch");
+        assertTrue(Files.isRegularFile(CANDIDATE),"Migrated Classic Monk candidate must be preserved");
         var raw=JsonParser.parseString(Files.readString(CANDIDATE)).getAsJsonObject();
         var expanded=HarvestGeneration.expand(MONK,raw,(i,b)->vanillaSurvey());
         var path=TestPaths.read(MONK,expanded.path());
@@ -80,7 +79,7 @@ class ClassicMonkCandidateTest {
         assertTrue(path.milestones().stream().anyMatch(m->m.id().equals(gate.get("milestone").getAsString())&&m.points()==0&&m.xp()==0));
     }
     @Test void allClassicDeedsAndPurchasesReachMasteryWithVanillaEquivalentTools() throws Exception {
-        Assumptions.assumeTrue(Files.isRegularFile(CANDIDATE));
+        assertTrue(Files.isRegularFile(CANDIDATE),"Migrated Classic Monk candidate must be preserved");
         var raw=JsonParser.parseString(Files.readString(CANDIDATE)).getAsJsonObject();
         var survey=new java.util.HashMap<>(vanillaSurvey());
         survey.put("minecraft:golden_pickaxe",survey.get("minecraft:wooden_pickaxe"));

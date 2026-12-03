@@ -95,7 +95,7 @@ jobs:
           root = pathlib.Path("src/main")
           files = list(pathlib.Path("build/test-results/test").glob("TEST-*.xml"))
           totals = {k: sum(int(ET.parse(p).getroot().get(k, "0")) for p in files) for k in ("tests", "failures", "errors", "skipped")}
-          assert totals["tests"] > totals["skipped"] and not totals["failures"] and not totals["errors"], totals
+          assert totals["tests"] > 0 and not totals["skipped"] and not totals["failures"] and not totals["errors"], totals
           assert any("ConfigurationPublicationTest" in p.name for p in files)
           assert any("EnchantingProviderPolicyTest" in p.name for p in files)
           assert any("EncounterProviderPolicyTest" in p.name for p in files)
