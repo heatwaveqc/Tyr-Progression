@@ -1,5 +1,13 @@
 package io.github.heatwaveqc.tyr.progression.runtime.cuisine;
 
+import io.github.heatwaveqc.tyr.library.discovery.CraftingSample;
+import io.github.heatwaveqc.tyr.library.discovery.DiscoverableCraftingRecipe;
+import io.github.heatwaveqc.tyr.library.discovery.DiscoveryContext;
+import io.github.heatwaveqc.tyr.library.discovery.DiscoveryLimits;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -26,7 +34,7 @@ import net.minecraft.world.level.Level;
  * Standard shapeless item tags would include special JAWR blood components
  * and cannot safely validate a single common native JAWR bottle registry ID.
  */
-public final class BloodCuisineRecipe extends CustomRecipe {
+public final class BloodCuisineRecipe extends CustomRecipe implements DiscoverableCraftingRecipe {
     private static final TagKey<Item> PIES = TagKey.create(
             Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "foods/pie"));
     private static final TagKey<Item> SAUSAGES = TagKey.create(
@@ -66,6 +74,38 @@ public final class BloodCuisineRecipe extends CustomRecipe {
                 ? stack.is(SAUSAGES)
                     && !RAW_HOGLIN_SAUSAGE.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))
                 : stack.is(PIES);
+    }
+
+    /** Display only: derive samples from effective tags and existing validation.
+     * Round-robin bottles by food; each eligible food receives a representative
+     * sample before additional bottle variations, bounded by the library.
+     */
+    @Override public List<CraftingSample> discoverySamples(DiscoveryContext context) {
+        if (!BloodCuisineNative.pinned()) return List.of();
+        List<ItemStack> bottles = new ArrayList<>();
+        for (String id : List.of(BloodCuisineNative.JAWR, BloodCuisineNative.IRONS, BloodCuisineNative.HEXEREI)) {
+            ItemStack stack = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)).getDefaultInstance();
+            if (BloodCuisineNative.verifiedBottleBlood(stack) > 0) bottles.add(stack);
+        }
+        if (bottles.isEmpty()) return List.of();
+        var tag = product == BloodCuisinePolicy.Product.SAUSAGE ? SAUSAGES : PIES;
+        var foods = BuiltInRegistries.ITEM.getTag(tag).stream()
+                .flatMap(holders -> holders.stream()).map(Holder::value)
+                .sorted(Comparator.comparing(item -> BuiltInRegistries.ITEM.getKey(item).toString()))
+                .map(Item::getDefaultInstance).filter(this::isSourceFood).toList();
+        List<CraftingSample> samples = new ArrayList<>();
+        for (int round = 0; round < bottles.size(); round++) {
+            for (int f = 0; f < foods.size(); f++) {
+                if (samples.size() >= DiscoveryLimits.MAX_SAMPLES) return List.copyOf(samples);
+                int b = (f + round) % bottles.size();
+                List<ItemStack> grid = new ArrayList<>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
+                grid.set(0, bottles.get(b).copy());
+                grid.set(1, foods.get(f).copy());
+                // Numeric sample keys are deterministic for the effective sorted tag.
+                samples.add(new CraftingSample("food_" + f + "_bottle_" + b, grid));
+            }
+        }
+        return List.copyOf(samples);
     }
 
     @Override public boolean matches(CraftingInput input, Level level) {

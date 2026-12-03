@@ -50,6 +50,7 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tyr.progression.runtime.clothing.ClothingItems.ITEMS.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.clothing.ClothingRecipeSerializers.SERIALIZERS.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineItems.ITEMS.register(modBus);
+        io.github.heatwaveqc.tyr.progression.runtime.ProgressionCreativeTab.TABS.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.cuisine.BloodCuisineRecipes.SERIALIZERS.register(modBus);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.PathResourceNetwork::register);
         modBus.addListener(io.github.heatwaveqc.tyr.progression.network.RootsResourceNetwork::register);
