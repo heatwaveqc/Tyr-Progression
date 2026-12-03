@@ -1,0 +1,653 @@
+{
+  "schema": 1,
+  "title": "Sexy Demon",
+  "description": "Partial admin-only QA candidate: physiology, surface hover, cosmetic forms, vision and companionship; final initiation and magic affinity work pending.",
+  "xp_channel": "tyr_progression:mxp",
+  "enrollment": "admin",
+  "exclusive_group": "tyr_progression:human_disciplines",
+  "native_compatible_forms": [
+    "cave_dragon"
+  ],
+  "challenge_hud": [
+    {
+      "id": "demonic_journey",
+      "title": "Demonic Journey"
+    }
+  ],
+  "unified_mxp_sources": [
+    {
+      "system": "tyr_progression:mxp",
+      "source": "tyr_progression:demon_magical_food",
+      "event": "food_consumed",
+      "target": "#tmm:foods/magical",
+      "base_mxp": 5,
+      "once_per_target": false
+    },
+    {
+      "system": "tyr_progression:mxp",
+      "source": "tyr_progression:demon_companion_kill",
+      "event": "external",
+      "target": "tyr_progression:companion_kill",
+      "base_mxp": 20,
+      "once_per_target": false
+    }
+  ],
+  "milestones": [
+    {
+      "id": "tyr_progression:sexy_demon/dark_trial",
+      "title": "Eyes of the Night",
+      "strict_order": true,
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "observed_trial",
+          "target": "tyr_progression:sexy_demon/dark_trial",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "hud": {
+        "group": "demonic_journey",
+        "objectives": [
+          {
+            "text": "Remain in underground darkness throughout one full night."
+          }
+        ]
+      },
+      "observed_trial": {
+        "kind": "dark_night",
+        "dimension": "minecraft:overworld",
+        "ticks": 10000
+      }
+    },
+    {
+      "id": "tyr_progression:sexy_demon/lava_trial",
+      "title": "Hell's Gaze",
+      "strict_order": true,
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "observed_trial",
+          "target": "tyr_progression:sexy_demon/lava_trial",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "hud": {
+        "group": "demonic_journey",
+        "objectives": [
+          {
+            "text": "Remain with your eyes submerged in lava for one second in the Nether."
+          }
+        ]
+      },
+      "observed_trial": {
+        "kind": "lava_submerged",
+        "dimension": "minecraft:the_nether",
+        "ticks": 20
+      }
+    },
+    {
+      "id": "tyr_progression:sexy_demon/hover_trial",
+      "title": "Hot Stuff",
+      "strict_order": true,
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "observed_trial",
+          "target": "tyr_progression:sexy_demon/hover_trial",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "hud": {
+        "group": "demonic_journey",
+        "objectives": [
+          {
+            "text": "Travel twenty continuous horizontal blocks through lava in the Nether."
+          }
+        ]
+      },
+      "observed_trial": {
+        "kind": "lava_travel",
+        "dimension": "minecraft:the_nether",
+        "distance": 20
+      }
+    },
+    {
+      "id": "tyr_progression:sexy_demon/charm_trial",
+      "title": "Devilish Charm",
+      "strict_order": true,
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:charm_succeeded",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "hud": {
+        "group": "demonic_journey",
+        "objectives": [
+          {
+            "text": "Successfully Charm an eligible creature using trial access."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tyr_progression:sexy_demon/tame_trial",
+      "title": "Friends in Low Places",
+      "strict_order": true,
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:tame_succeeded",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "hud": {
+        "group": "demonic_journey",
+        "objectives": [
+          {
+            "text": "Successfully tame an eligible creature using trial access."
+          }
+        ]
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "tyr_progression:sexy_demon/infernal_nature",
+      "title": "Infernal Nature",
+      "description": "Fire and lava damage immunity without clearing burning.",
+      "lane": "Innate",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "damage_tag": "#minecraft:is_fire",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/unholy_physiology",
+      "title": "Unholy Physiology",
+      "description": "Water and rain cause periodic damage.",
+      "lane": "Innate",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "periodic_self_damage",
+          "per_rank": 1,
+          "params": {
+            "interval_ticks": 20
+          },
+          "when": {
+            "type": "player_state",
+            "state": "wet"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/hells_appetite",
+      "title": "Hell's Appetite",
+      "description": "Restricts ordinary food to Nether and charred foods; shared universal exceptions remain.",
+      "lane": "Innate",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "food_restriction",
+          "target": "#tyr_progression:sexy_demon_food",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/demonic_constitution",
+      "title": "Demonic Constitution",
+      "description": "Provisional innate armor, health and empty-hand attack damage.",
+      "lane": "Innate",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 4
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 4
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_value",
+          "per_rank": 1,
+          "empty_hand": true
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/demonic_visage",
+      "title": "Demonic Visage",
+      "description": "Horns in both forms. Toggle to switch between Incubus (off) and Succubus (on); no mechanical change. Your selection persists through death and relog.",
+      "lane": "Innate",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "activation": {
+        "mode": "toggle"
+      },
+      "effects": [
+        {
+          "type": "cosmetic_horns",
+          "per_rank": 1,
+          "params": {
+            "passive": true
+          }
+        },
+        {
+          "type": "cosmetic_torso",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/dark_vision",
+      "title": "Dark Vision",
+      "lane": "Demonic Journey",
+      "description": "See in darkness.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:sexy_demon/dark_trial"
+      ],
+      "effects": [
+        {
+          "type": "enhanced_night_vision",
+          "per_rank": 1,
+          "params": {
+            "default_enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/lava_vision",
+      "title": "Lava Vision",
+      "lane": "Demonic Journey",
+      "description": "See through lava.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:sexy_demon/lava_trial"
+      ],
+      "effects": [
+        {
+          "type": "lava_vision",
+          "per_rank": 16,
+          "params": {
+            "default_enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/charm",
+      "title": "Charm",
+      "lane": "Demonic Journey",
+      "description": "Temporarily pacify an eligible creature for 30 seconds, broken by damage.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:sexy_demon/charm_trial"
+      ],
+      "effects": [
+        {
+          "type": "charm",
+          "target": "#tyr_progression:sexy_demon_charm",
+          "params": {
+            "cooldown_ticks": 40,
+            "requires_sneaking": false,
+            "trial_milestone": "tyr_progression:sexy_demon/charm_trial"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/taming",
+      "title": "Permanent Taming",
+      "lane": "Demonic Journey",
+      "description": "Recruit an eligible creature permanently; same action toggles follow/wait.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:sexy_demon/tame_trial"
+      ],
+      "effects": [
+        {
+          "type": "tame",
+          "target": "#tyr_progression:sexy_demon_tame",
+          "params": {
+            "trial_milestone": "tyr_progression:sexy_demon/tame_trial"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/hover",
+      "title": "Hover",
+      "description": "Float just above the ground or water/lava. Toggle on after Hot Stuff; crouch to descend. Knockback temporarily interrupts it. No flight or damaging-fall immunity.",
+      "lane": "Demonic Journey",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:sexy_demon/hover_trial"
+      ],
+      "activation": {
+        "mode": "toggle"
+      },
+      "effects": [
+        {
+          "type": "surface_hover",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/hellforged_hide",
+      "title": "Hellforged Hide",
+      "lane": "Infernal Biology",
+      "description": "+1 natural armor per rank.",
+      "max_rank": 8,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/demonic_vitality",
+      "title": "Demonic Vitality",
+      "lane": "Infernal Biology",
+      "description": "+2 maximum HP per rank.",
+      "max_rank": 6,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/infernal_claws",
+      "title": "Infernal Claws",
+      "lane": "Infernal Biology",
+      "description": "+0.5 unarmed damage per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_value",
+          "per_rank": 0.5,
+          "empty_hand": true
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/obsidian_bones",
+      "title": "Obsidian Bones",
+      "lane": "Infernal Biology",
+      "description": "+1 armor toughness per rank.",
+      "max_rank": 4,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/born_of_flame",
+      "title": "Born of Flame",
+      "lane": "Infernal Biology",
+      "description": "Regenerate 0.2 HP/s per rank while burning.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "delayed_regeneration",
+          "per_rank": 0.2,
+          "params": {
+            "interval_ticks": 20,
+            "after_damage_ticks": 0
+          },
+          "when": {
+            "type": "player_state",
+            "state": "burning"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/feed_the_fire",
+      "title": "Feed the Fire",
+      "lane": "Infernal Biology",
+      "description": "Generate 0.25 saturation/s per rank while burning, subject to native cap.",
+      "max_rank": 4,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "saturation_regeneration",
+          "per_rank": 0.25,
+          "params": {
+            "interval_ticks": 20
+          },
+          "when": {
+            "type": "player_state",
+            "state": "burning"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/devils_grace",
+      "title": "Devil's Grace",
+      "lane": "Infernal Biology",
+      "description": "+10% base movement speed per rank while hovering.",
+      "max_rank": 3,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_milestones": [
+        "tyr_progression:sexy_demon/hover_trial"
+      ],
+      "effects": [
+        {
+          "type": "hover_speed",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/silver_tongue",
+      "title": "Silver Tongue",
+      "lane": "Supernatural Charisma",
+      "description": "+0.5 blocks Charm range per rank.",
+      "max_rank": 6,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_milestones": [
+        "tyr_progression:sexy_demon/charm_trial"
+      ],
+      "effects": [
+        {
+          "type": "charm_range_bonus",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/irresistible_presence",
+      "title": "Irresistible Presence",
+      "lane": "Supernatural Charisma",
+      "description": "Reduce Charm cooldown by five ticks per rank.",
+      "max_rank": 4,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_milestones": [
+        "tyr_progression:sexy_demon/charm_trial"
+      ],
+      "effects": [
+        {
+          "type": "charm_cooldown_reduction",
+          "per_rank": 5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/hells_legion",
+      "title": "Hell's Legion",
+      "lane": "Supernatural Charisma",
+      "description": "+10% companion damage per rank.",
+      "max_rank": 7,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_milestones": [
+        "tyr_progression:sexy_demon/tame_trial"
+      ],
+      "effects": [
+        {
+          "type": "companion_damage",
+          "target": "#tyr_progression:sexy_demon_tame",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/infernal_fortitude",
+      "title": "Infernal Fortitude",
+      "lane": "Supernatural Charisma",
+      "description": "+10% base companion health per rank.",
+      "max_rank": 6,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_milestones": [
+        "tyr_progression:sexy_demon/tame_trial"
+      ],
+      "effects": [
+        {
+          "type": "companion_health",
+          "target": "#tyr_progression:sexy_demon_tame",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/demonic_protection",
+      "title": "Demonic Protection",
+      "lane": "Supernatural Charisma",
+      "description": "+1 companion armor per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_milestones": [
+        "tyr_progression:sexy_demon/tame_trial"
+      ],
+      "effects": [
+        {
+          "type": "companion_armor",
+          "target": "#tyr_progression:sexy_demon_tame",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/loyal_until_death",
+      "title": "Loyal Until Death",
+      "lane": "Supernatural Charisma",
+      "description": "+0.2 HP/s companion regeneration per rank.",
+      "max_rank": 4,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_milestones": [
+        "tyr_progression:sexy_demon/tame_trial"
+      ],
+      "effects": [
+        {
+          "type": "companion_regeneration",
+          "target": "#tyr_progression:sexy_demon_tame",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sexy_demon/march_of_hell",
+      "title": "March of Hell",
+      "lane": "Supernatural Charisma",
+      "description": "+10% base companion movement speed per rank.",
+      "max_rank": 3,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_milestones": [
+        "tyr_progression:sexy_demon/tame_trial"
+      ],
+      "effects": [
+        {
+          "type": "companion_speed",
+          "target": "#tyr_progression:sexy_demon_tame",
+          "per_rank": 0.1
+        }
+      ]
+    }
+  ]
+}

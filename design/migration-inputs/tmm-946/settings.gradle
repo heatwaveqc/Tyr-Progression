@@ -1,0 +1,30 @@
+pluginManagement { repositories { gradlePluginPortal() } }
+plugins { id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0' }
+rootProject.name = 'tyr-progression'
+
+// Shared library is built from its exact reviewed source, never a moving branch.
+// Cache is local to this Gradle project; no repository files are vendored.
+def tyrLibraryRevision = 'fab267cef0167744530c105b99212f3007499efc'
+def tyrLibraryCheckout = new File(settingsDir, ".gradle/tyr-library/${tyrLibraryRevision}")
+def runGit = { File cwd, List<String> args ->
+    def command = ['git'] + args
+    def process = new ProcessBuilder(command).directory(cwd).redirectErrorStream(true).start()
+    def text = process.inputStream.getText('UTF-8').trim()
+    if (process.waitFor() != 0) throw new GradleException("Tyr Library git operation failed: ${args[0]}: ${text}")
+    text
+}
+if (!new File(tyrLibraryCheckout, '.git').isDirectory()) {
+    tyrLibraryCheckout.mkdirs()
+    runGit(tyrLibraryCheckout, ['init', '--quiet'])
+    runGit(tyrLibraryCheckout, ['fetch', '--quiet', '--depth=1', 'https://github.com/heatwaveqc/Tyr-Development-Standards.git', tyrLibraryRevision])
+    runGit(tyrLibraryCheckout, ['checkout', '--quiet', '--detach', 'FETCH_HEAD'])
+}
+if (runGit(tyrLibraryCheckout, ['rev-parse', 'HEAD']) != tyrLibraryRevision ||
+        !runGit(tyrLibraryCheckout, ['status', '--porcelain', '--untracked-files=normal']).isEmpty())
+    throw new GradleException('Tyr Library cache is not the clean pinned revision; remove this cache and retry explicitly')
+includeBuild(new File(tyrLibraryCheckout, 'libraries/tyr-library')) {
+    name = 'tyr-library'
+    dependencySubstitution {
+        substitute module('io.github.heatwaveqc.tyr:tyr-library') using project(':')
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bow",
+    "#c:tools/bow",
+    {
+      "id": "#c:tools/bows",
+      "required": false
+    },
+    {
+      "id": "#forge:tools/bows",
+      "required": false
+    }
+  ]
+}

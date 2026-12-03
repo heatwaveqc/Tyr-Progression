@@ -1,0 +1,335 @@
+{
+  "schema": 1,
+  "source": "heatwaveqc/Tyr-Economy",
+  "commit": "1532aef22968d7364503c6c1928b0b07f23c811b",
+  "tree": "397b29e773b5d2458de803ffc8ddd6f3c93d97ef",
+  "owner_ledger": "https://github.com/heatwaveqc/Tyr-Economy/issues/4",
+  "destination_issue": "https://github.com/heatwaveqc/Tyr-Progression/issues/1",
+  "activation": "none; non-executable migration inputs for existing modular engine writer",
+  "files": [
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/client/ArcaneDiscriminationScreen.java",
+      "blob": "40c7142b620dcc7989d9eed40fc8163486d44d88",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/client/ArcaneDiscriminationScreen.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/client/ArcaneDiscriminationScreens.java",
+      "blob": "a28b78d4102aad6c3c7a2d082545f87b154824f9",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/client/ArcaneDiscriminationScreens.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/client/PortableAnvilSetupScreen.java",
+      "blob": "61ec946c987a436e34adbbaab7d76774aabf5974",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/client/PortableAnvilSetupScreen.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/client/PortableApothicScreen.java",
+      "blob": "b7f9833f1d2400e26bc7785864ca0701fb5ff991",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/client/PortableApothicScreen.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/client/VirtualShelfScreen.java",
+      "blob": "68c5ca318ea6a7de533162387d16a901c6af07bf",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/client/VirtualShelfScreen.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/foundation/PersonalEnchantFilterPolicy.java",
+      "blob": "3ecfa60fabbde7bf8b657b5e27413c1582699835",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/foundation/PersonalEnchantFilterPolicy.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/mixin/ApothicPersonalFilterMixin.java",
+      "blob": "b30147e585829c00fa3449f12124fabb9a7c6ade",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/mixin/ApothicPersonalFilterMixin.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/mixin/EidolonPersonalFilterMixin.java",
+      "blob": "c9ee1c8e04af368c298ad8b7ce92f36042150d9b",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/mixin/EidolonPersonalFilterMixin.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/mixin/PortableAnvilOpenMixin.java",
+      "blob": "3657d58c1ffa7c2990672590396ea78176202182",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/mixin/PortableAnvilOpenMixin.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/mixin/PortableEnchantingLegacyBooksMixin.java",
+      "blob": "ba753918c98ce4795de68af297d38f3ab910e684",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/mixin/PortableEnchantingLegacyBooksMixin.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/mixin/PortableEnchantingLegacyMenuMixin.java",
+      "blob": "e1e8f86683740fc850084a47dbcabc8bff92f3d6",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/mixin/PortableEnchantingLegacyMenuMixin.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/mixin/PortableEnchantingOpenMixin.java",
+      "blob": "82e383bb3e86ba73574e89bc15bb7859d646809c",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/mixin/PortableEnchantingOpenMixin.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/PersonalEnchantFilterAbilityGate.java",
+      "blob": "c6bc5e16d3fd6cb5a149209f09102e0b25e88561",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/PersonalEnchantFilterAbilityGate.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/PersonalEnchantFilterService.java",
+      "blob": "f7f75c75676b4d823516a578ad92a43736c22bcb",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/PersonalEnchantFilterService.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/ApothicPersonalFilter.java",
+      "blob": "c04a0debb1a5bb9877e2c44ac81508525d7c7a00",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/ApothicPersonalFilter.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/ArcaneDiscriminationAbility.java",
+      "blob": "e4bf75bfc1d549728457cb9bb45ea4ac4fe72aed",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/ArcaneDiscriminationAbility.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/ArcaneDiscriminationMenu.java",
+      "blob": "c87fe31073c5d742ca0dd5e783da8cc60d54a657",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/ArcaneDiscriminationMenu.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/ArcaneDiscriminationRegistration.java",
+      "blob": "69b2619203fb9ed7fc771e868d57e1d53f96a6fa",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/ArcaneDiscriminationRegistration.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/EnchantPreviewStamp.java",
+      "blob": "aca20697d9b2d11907beda85a09246acd1a001c6",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/EnchantPreviewStamp.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/EnchantingFeatureGate.java",
+      "blob": "74e76513d1ad3cbd4a408aba8546f6c9fd53ecee",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/EnchantingFeatureGate.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PersonalEnchantFilter.java",
+      "blob": "7eeb63f2bb7173258bc3c0da1863d7c5d6fcaabd",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PersonalEnchantFilter.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableAnvilInstallPolicy.java",
+      "blob": "6ca3c3f0d64b0d6d6ec7ed992969e8f512be2f74",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableAnvilInstallPolicy.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableAnvilMenus.java",
+      "blob": "bad82255e75f8020aad9b1f1b3c3ce0978e93aca",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableAnvilMenus.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableAnvilSetupMenu.java",
+      "blob": "632192bc876f3bb4ea6128c5e47e3ae1a0133371",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableAnvilSetupMenu.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableApothicMenu.java",
+      "blob": "8f9e4af54cafc93f7dcda7213d52e08938f77c42",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableApothicMenu.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableEnchantingCutover.java",
+      "blob": "90341211b65d134f46ed626d0950980fc3344567",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableEnchantingCutover.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableIesniumAnvilMenu.java",
+      "blob": "32fe188203be51efedb7e862a7ac4e73a8b9c38c",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/PortableIesniumAnvilMenu.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualCandlePacking.java",
+      "blob": "3b0f380328c27392f26b19edccb838290c1b0e00",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualCandlePacking.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualEnchantingReloads.java",
+      "blob": "feaa5e24f45d0f7521389d0d51290df4d36848d9",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualEnchantingReloads.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfLayout.java",
+      "blob": "34fd8b60645ce1737b21fea1928d9b8f14c42225",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfLayout.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfMenu.java",
+      "blob": "1a1f2d090873a51c7e3050cee5427ae343db3c94",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfMenu.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfMenus.java",
+      "blob": "1ae4f39774c5e5c7f39d86b49e58a17c1faad046",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfMenus.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfProvider.java",
+      "blob": "eb4cb775dcd81f6faefac8b22cecf0e30c501846",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfProvider.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfService.java",
+      "blob": "9dd8ecb0e6144ec17d4d6b9e3e79dd53d28b69f7",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfService.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfStats.java",
+      "blob": "3e15a2289303f67165816710f0e22ca92d2e2c2c",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/runtime/enchanting/VirtualShelfStats.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/state/PersonalEnchantFilterState.java",
+      "blob": "d12ac4162905dfca78af6e940427ff68a35503e2",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/state/PersonalEnchantFilterState.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/state/VirtualShelfState.java",
+      "blob": "016493a0a165bf63cd12fb9ab77ad75eed616ecc",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/state/VirtualShelfState.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/test/java/io/github/heatwaveqc/tmm/economy/EnchantingFeatureGateTest.java",
+      "blob": "e99feb7b6340a83b73791015d304d4ac98efb4a4",
+      "target": "design/migration-inputs/economy-1532aef/src/test/java/io/github/heatwaveqc/tmm/economy/EnchantingFeatureGateTest.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/test/java/io/github/heatwaveqc/tmm/economy/PersonalEnchantFilterTest.java",
+      "blob": "7342e22acfe1e60f44d45308a0040326c97cf548",
+      "target": "design/migration-inputs/economy-1532aef/src/test/java/io/github/heatwaveqc/tmm/economy/PersonalEnchantFilterTest.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/test/java/io/github/heatwaveqc/tmm/economy/PortableAnvilInstallPolicyTest.java",
+      "blob": "5cf9dc83cc76f2077a188e4605a661063a67ed88",
+      "target": "design/migration-inputs/economy-1532aef/src/test/java/io/github/heatwaveqc/tmm/economy/PortableAnvilInstallPolicyTest.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/test/java/io/github/heatwaveqc/tmm/economy/VirtualCandlePackingTest.java",
+      "blob": "daee67c8933f396cd67d11d760d976635a3ca6d1",
+      "target": "design/migration-inputs/economy-1532aef/src/test/java/io/github/heatwaveqc/tmm/economy/VirtualCandlePackingTest.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/test/java/io/github/heatwaveqc/tmm/economy/VirtualShelfLayoutTest.java",
+      "blob": "8a3c6d9bf4eb28243c3c52adc0c3f5bb8d76ee78",
+      "target": "design/migration-inputs/economy-1532aef/src/test/java/io/github/heatwaveqc/tmm/economy/VirtualShelfLayoutTest.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/test/java/io/github/heatwaveqc/tmm/economy/foundation/PersonalEnchantFilterPolicyTest.java",
+      "blob": "cdac7474192bc9b6a4a28a6ac85726c05942a55b",
+      "target": "design/migration-inputs/economy-1532aef/src/test/java/io/github/heatwaveqc/tmm/economy/foundation/PersonalEnchantFilterPolicyTest.java",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/resources/data/tmm_economy/recipe/arcane_discrimination.json",
+      "blob": "aac5609884d6591110bf417b7740176a5d3dfeb5",
+      "target": "design/migration-inputs/economy-1532aef/src/main/resources/data/tmm_economy/recipe/arcane_discrimination.json",
+      "disposition": "transfer"
+    },
+    {
+      "path": "tools/audit_portable_anvil_abi.py",
+      "blob": "7a779a6f5409307e5792307e5b01f1a947caeba6",
+      "target": "design/migration-inputs/economy-1532aef/tools/audit_portable_anvil_abi.py",
+      "disposition": "transfer"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/EconomyMod.java",
+      "blob": "0c4f13fa631063adc4b397319c62bef2d64802ee",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/EconomyMod.java",
+      "disposition": "reference-only mixed boundary/history/license"
+    },
+    {
+      "path": "src/main/java/io/github/heatwaveqc/tmm/economy/mixin/EconomyEnchantingMixinPlugin.java",
+      "blob": "d6838938b28405b9e7351c8447418601c4e58c68",
+      "target": "design/migration-inputs/economy-1532aef/src/main/java/io/github/heatwaveqc/tmm/economy/mixin/EconomyEnchantingMixinPlugin.java",
+      "disposition": "reference-only mixed boundary/history/license"
+    },
+    {
+      "path": "src/main/resources/tmm_economy.mixins.json",
+      "blob": "160e5586b8b1c6699d5977b9c41ce169ac006c83",
+      "target": "design/migration-inputs/economy-1532aef/src/main/resources/tmm_economy.mixins.json",
+      "disposition": "reference-only mixed boundary/history/license"
+    },
+    {
+      "path": "src/main/resources/assets/tmm_economy/lang/en_us.json",
+      "blob": "973c43c2c6ef7b6cfd3dd097145f8f7b111cb6e5",
+      "target": "design/migration-inputs/economy-1532aef/src/main/resources/assets/tmm_economy/lang/en_us.json",
+      "disposition": "reference-only mixed boundary/history/license"
+    },
+    {
+      "path": "src/main/resources/META-INF/neoforge.mods.toml",
+      "blob": "daa794f0d08676e1314de419e0094364d4119898",
+      "target": "design/migration-inputs/economy-1532aef/src/main/resources/META-INF/neoforge.mods.toml",
+      "disposition": "reference-only mixed boundary/history/license"
+    },
+    {
+      "path": "design/ENCHANTING-328.md",
+      "blob": "24fa3a804b75d7badfa2662e490bd7504a3bb708",
+      "target": "design/migration-inputs/economy-1532aef/design/ENCHANTING-328.md",
+      "disposition": "reference-only mixed boundary/history/license"
+    },
+    {
+      "path": "design/PORTABLE-IESNIUM-ANVIL-328.md",
+      "blob": "0cdca3b43c1885891b5c2666c98e0fcd274a9c44",
+      "target": "design/migration-inputs/economy-1532aef/design/PORTABLE-IESNIUM-ANVIL-328.md",
+      "disposition": "reference-only mixed boundary/history/license"
+    },
+    {
+      "path": "LICENSE",
+      "blob": "b6266ded4f7fa777f510d8c9743f0cfdef106238",
+      "target": "design/migration-inputs/economy-1532aef/LICENSE",
+      "disposition": "reference-only mixed boundary/history/license"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "blob": "51da61b7ebe143188ff11408e14308efd9dad8be",
+      "target": "design/migration-inputs/economy-1532aef/THIRD_PARTY_NOTICES.md",
+      "disposition": "reference-only mixed boundary/history/license"
+    }
+  ]
+}

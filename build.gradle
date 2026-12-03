@@ -1,0 +1,194 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+version = project.mod_version
+group = project.mod_group_id
+base { archivesName = project.mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods { "${mod_id}" { sourceSet(sourceSets.main) } }
+    // Native Library helpers may link Minecraft classes even in otherwise pure regression tests.
+    unitTest {
+        enable()
+        testedMod = mods.getByName(project.mod_id)
+    }
+}
+// Source-only optional integration with the exact 1.21.1 Jade pin from
+// test/full-integration/mods/jade.pw.toml. Compile against the native API;
+// never bundle Jade or require it for Progression-only installs.
+repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+dependencies {
+    compileOnly('maven.modrinth:jade:15.10.6+neoforge') { transitive = false }
+    // Exact live EMI pin (5sIPA1To); discovered only by EMI, never bundled/required.
+    compileOnly('maven.modrinth:fRiHVvU7:5sIPA1To') { transitive = false }
+    // NeoForge-aware tests use Minecraft's strictly pinned Gson (2.10.1).
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    // The native launcher owns its working directory. Pass explicit fixture roots instead.
+    systemProperty 'tyr.progression.test.root', project.projectDir.absolutePath
+    systemProperty 'tyr.progression.test.resources', sourceSets.main.output.resourcesDir.absolutePath
+    testLogging { exceptionFormat = 'full' }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+def metadataLibraryLock = new groovy.json.JsonSlurper().parse(file('dependencies/tyr-library.json'))
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def properties = [
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
+        mod_license: mod_license, neo_version: neo_version,
+        minecraft_version_range: minecraft_version_range, loader_version_range: loader_version_range,
+        library_dependency: metadataLibraryLock.status == 'verified' ?
+            "[[dependencies.${mod_id}]]\nmodId=\"tyr_library\"\ntype=\"required\"\nversionRange=\"[${metadataLibraryLock.version}]\"\nordering=\"AFTER\"\nside=\"BOTH\"\n" : ""
+    ]
+    inputs.properties properties
+    expand properties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+// Distribute the complete module license and applicable third-party notices.
+tasks.withType(Jar).configureEach {
+    from('LICENSE')
+    from('THIRD_PARTY_NOTICES.md')
+    from('third_party_licenses') { into 'third_party_licenses' }
+}
+
+// Native key registrations must exist before Minecraft loads player options.
+// Generate a small catalog from actual shipped path data, never from design drafts.
+def pathResources = fileTree('src/main/resources/data') { include '*/tyr_progression/paths/**/*.json' }
+def keyCatalog = tasks.register('generateSkillKeyCatalog') {
+    inputs.files(pathResources).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(layout.buildDirectory.dir('generated/resources/skillKeys'))
+    doLast {
+        def out = layout.buildDirectory.dir('generated/resources/skillKeys').get().asFile
+        project.delete(out)
+        def rows = []
+        def lang = [:]
+        def seen = new HashSet<String>()
+        pathResources.files.sort { it.path }.each { file ->
+            def rel = project.file('src/main/resources/data').toPath().relativize(file.toPath()).toString().replace('\\','/')
+            def parts = rel.split('/',4)
+            def pathId = parts[0] + ':' + parts[3].substring(0,parts[3].length()-5)
+            def path = new groovy.json.JsonSlurper().parse(file)
+            def category = 'key.categories.tyr_progression.' + UUID.nameUUIDFromBytes(pathId.getBytes('UTF-8'))
+            def title = path.title ?: pathId.substring(pathId.indexOf(':')+1).replace('_',' ').capitalize()
+            (path.skills ?: []).findAll { it.activation != null }.each { skill ->
+                if (!(skill.activation.mode in ['toggle','timed'])) throw new GradleException("Invalid activation mode: ${pathId} / ${skill.id}")
+                def skillId = skill.id as String
+                if (!(pathId ==~ /[a-z0-9_.-]+:[a-z0-9_.\/-]+/) || !(skillId ==~ /[a-z0-9_.-]+:[a-z0-9_.\/-]+/) || pathId.length()>128 || skillId.length()>128)
+                    throw new GradleException("Invalid skill key identity: ${pathId} / ${skillId}")
+                def identity = pathId + '|' + skillId
+                if (!seen.add(identity)) throw new GradleException("Duplicate skill key identity: ${identity}")
+                def key = 'key.tyr_progression.activation.' + UUID.nameUUIDFromBytes(identity.getBytes('UTF-8'))
+                rows.add([path:pathId, skill:skillId, key:key, category:category,
+                          feign:(skill.effects ?: []).any { it.type == 'feign_death' }])
+                lang[category] = 'Tyr Progression — ' + title
+                lang[key] = skill.title ?: skillId.substring(skillId.lastIndexOf('/')+1).replace('_',' ').capitalize()
+            }
+        }
+        def catalog = new File(out,'tyr_progression/skill_key_catalog.json')
+        catalog.parentFile.mkdirs()
+        catalog.setText(groovy.json.JsonOutput.toJson(rows),'UTF-8')
+        // LanguageManager merges language resources across namespaces. Separate namespace
+        // avoids replacing the maintained Tyr Progression translations.
+        def translations = new File(out,'assets/tyr_progression_keys/lang/en_us.json')
+        translations.parentFile.mkdirs()
+        translations.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(lang)),'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir(keyCatalog)
+neoForge.ideSyncTask keyCatalog
+
+// Optional native enchanting compile dependencies: immutable hash-verified input only.
+// Classes remain dormant until a separately reviewed single-owner runtime cutover.
+def enchantingModsDir = providers.gradleProperty('enchantingCompileModsDir')
+def enchantingJars = ["Apotheosis-1.21.1-8.9.0.jar","ApothicEnchanting-1.21.1-1.6.4.jar","ApothicAttributes-1.21.1-2.11.0.jar","Placebo-1.21.1-9.9.4.jar","ImprovableSkills-1.21-21.0.2.jar","HammerLib-1.21-21.0.17.jar","occultism-1.21.1-neoforge-1.227.0.jar","eidolon_repraised-1.21.1-0.5.0.8.jar"]
+if (enchantingModsDir.isPresent()) {
+    def selected = enchantingJars.collect { file("${enchantingModsDir.get()}/${it}") }
+    selected.each { if (!it.isFile()) throw new GradleException("Missing pinned enchanting compile dependency: ${it.name}") }
+    dependencies {
+        compileOnly files(selected)
+        testCompileOnly files(selected)
+    }
+}
+tasks.named('compileJava') {
+    doFirst {
+        if (!enchantingModsDir.isPresent()) throw new GradleException('Supply -PenchantingCompileModsDir=<hash-verified exact dependencies>; see tools/fetch_enchanting_classpath.py')
+    }
+}
+
+
+// The lock is the sole authority for published Library inputs. Pending lock permits
+// only the previous isolated, exact development source reference and never a JAR.
+def libraryLock = new groovy.json.JsonSlurper().parse(file('dependencies/tyr-library.json'))
+def libraryPublished = libraryLock.status == 'verified'
+def libraryDevelopmentJar = providers.gradleProperty('tyrLibraryDevelopmentJar')
+def libraryDevelopmentSha = providers.gradleProperty('tyrLibraryDevelopmentSha256')
+def libraryArtifactJar = providers.gradleProperty('tyrLibraryArtifactJar')
+def libraryArtifactManifest = providers.gradleProperty('tyrLibraryArtifactManifest')
+if (!(libraryLock.status in ['pending','verified']) || libraryLock.repository != 'heatwaveqc/Tyr-Library' || libraryLock.mod_id != 'tyr_library')
+    throw new GradleException('Invalid Library dependency lock')
+if (libraryPublished && (libraryDevelopmentJar.isPresent() || libraryDevelopmentSha.isPresent()))
+    throw new GradleException('Published lock forbids development Library substitution')
+if (!libraryPublished && (libraryArtifactJar.isPresent() || libraryArtifactManifest.isPresent()))
+    throw new GradleException('Pending lock forbids artifact inputs')
+if (libraryDevelopmentJar.isPresent() != libraryDevelopmentSha.isPresent() || libraryArtifactJar.isPresent() != libraryArtifactManifest.isPresent())
+    throw new GradleException('Supply complete Library reference or artifact inputs')
+def verifyPublishedLibrary = tasks.register('verifyPublishedLibrary', Exec) {
+    onlyIf { libraryPublished }
+    doFirst {
+        if (!libraryArtifactJar.isPresent()) throw new GradleException('Supply verified Library JAR and manifest; see tools/library_artifact.py fetch')
+        commandLine 'python3', 'tools/library_artifact.py', 'verify',
+            file(libraryArtifactJar.get()).absolutePath, file(libraryArtifactManifest.get()).absolutePath
+    }
+}
+def verifyLibraryReference = tasks.register('verifyLibraryReference') {
+    if (libraryPublished) dependsOn verifyPublishedLibrary
+    doLast {
+        if (libraryPublished) {
+            // Verified by the dependency task before compilation or archive creation.
+        } else {
+            if (!libraryDevelopmentJar.isPresent()) throw new GradleException('Exact Library reference required')
+            def ref = file(libraryDevelopmentJar.get())
+            if (!ref.isFile()) throw new GradleException('Missing Library reference')
+            def digest = java.security.MessageDigest.getInstance('SHA-256').digest(ref.bytes).encodeHex().toString()
+            if (digest != libraryDevelopmentSha.get()) throw new GradleException('Library reference digest mismatch')
+            logger.lifecycle("Development-only Library reference ${libraryLock.development_source}, SHA-256 ${digest}")
+        }
+    }
+}
+def libraryJar = libraryPublished ? libraryArtifactJar : libraryDevelopmentJar
+if (libraryJar.isPresent()) {
+    dependencies {
+        compileOnly files(file(libraryJar.get()))
+        testImplementation files(file(libraryJar.get()))
+    }
+}
+tasks.named('compileJava') { dependsOn verifyLibraryReference }
+tasks.named('compileTestJava') { dependsOn verifyLibraryReference }
+tasks.named('jar') {
+    dependsOn verifyLibraryReference
+    doFirst {
+        if (!libraryPublished) throw new GradleException('Non-distributable source-reference candidate; adopt a published immutable Library artifact before creating a Progression mod JAR.')
+    }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+def verifyArtifact = tasks.register('verifyArtifact', Exec) {
+    dependsOn tasks.named('jar')
+    commandLine 'python3', 'tools/library_artifact.py', 'archive',
+        tasks.named('jar', Jar).get().archiveFile.get().asFile.absolutePath
+}
+if (libraryPublished) tasks.named('check') { dependsOn verifyArtifact }

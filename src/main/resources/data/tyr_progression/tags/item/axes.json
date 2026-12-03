@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:axes",
+    {
+      "id": "#c:tools/axe",
+      "required": false
+    },
+    {
+      "id": "#c:tools/axes",
+      "required": false
+    },
+    {
+      "id": "#forge:tools/axes",
+      "required": false
+    }
+  ]
+}

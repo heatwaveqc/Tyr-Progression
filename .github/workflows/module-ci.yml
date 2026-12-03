@@ -1,0 +1,154 @@
+name: Progression Module CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: progression
+      - name: Verify prospective merge identity
+        working-directory: progression
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -eu
+          git log -1 --format='candidate=%H tree=%T parents=%P'
+          if [ "$EVENT_NAME" = pull_request ]; then
+            test "$(git rev-parse HEAD^1)" = "$EXPECTED_BASE"
+            test "$(git rev-parse HEAD^2)" = "$EXPECTED_HEAD"
+          fi
+      - name: Checkout immutable reviewed Packwiz lock
+        uses: actions/checkout@v4
+        with:
+          repository: heatwaveqc/Too-Much-Magic-Modpack
+          ref: 7d2544a5d61ce0817010724b1926d1416ba81c11
+          path: donor-lock
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Determine locked Library dependency mode
+        working-directory: progression
+        run: echo "TYR_LIBRARY_MODE=$(python3 tools/library_artifact.py mode)" >> "$GITHUB_ENV"
+      - name: Fetch verified immutable Library release
+        if: env.TYR_LIBRARY_MODE == 'published'
+        working-directory: progression
+        run: python3 tools/library_artifact.py fetch "$RUNNER_TEMP/progression-library"
+      - name: Checkout exact Library API candidate (development only)
+        if: env.TYR_LIBRARY_MODE == 'development'
+        uses: actions/checkout@v4
+        with:
+          repository: heatwaveqc/Tyr-Library
+          ref: 94523bb9f181041bb30524a49e989ab29fda7b30
+          path: library-reference
+          persist-credentials: false
+      - name: Set up Library Gradle
+        if: env.TYR_LIBRARY_MODE == 'development'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+          cache-read-only: true
+      - name: Build isolated exact Library reference
+        if: env.TYR_LIBRARY_MODE == 'development'
+        working-directory: library-reference
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 94523bb9f181041bb30524a49e989ab29fda7b30
+          gradle --no-daemon clean check jar
+          ref="$PWD/build/libs/tyr_library-0.1.0.jar"
+          test -f "$ref"
+          echo "TYR_DEV_LIBRARY_JAR=$ref" >> "$GITHUB_ENV"
+          echo "TYR_DEV_LIBRARY_SHA256=$(sha256sum "$ref" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
+          sha256sum "$ref"
+      - name: Set up Progression Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+          cache-read-only: true
+      - name: Fetch only hash-verified enchanting classpath
+        run: |
+          set -eu
+          test "$(git -C donor-lock rev-parse HEAD)" = 7d2544a5d61ce0817010724b1926d1416ba81c11
+          python3 progression/tools/fetch_enchanting_classpath.py donor-lock "$RUNNER_TEMP/progression-enchanting-mods"
+      - name: Static namespace and pinned anvil ABI
+        working-directory: progression
+        run: |
+          python3 -m unittest discover -s tools -p 'test_library_artifact.py'
+          python3 tools/validate_runtime_namespace.py
+          python3 tools/verify_invisible_powers.py
+          python3 tools/audit_portable_anvil_abi.py ../donor-lock "$RUNNER_TEMP/progression-enchanting-mods"
+      - name: Compile and test against exact Library source reference (no consumer JAR)
+        if: env.TYR_LIBRARY_MODE == 'development'
+        working-directory: progression
+        run: gradle --no-daemon --console=plain "-PenchantingCompileModsDir=$RUNNER_TEMP/progression-enchanting-mods" "-PtyrLibraryDevelopmentJar=$TYR_DEV_LIBRARY_JAR" "-PtyrLibraryDevelopmentSha256=$TYR_DEV_LIBRARY_SHA256" clean check
+      - name: Compile, test and verify native artifact against published Library
+        if: env.TYR_LIBRARY_MODE == 'published'
+        working-directory: progression
+        run: |
+          set -eu
+          ref="$(find "$RUNNER_TEMP/progression-library" -maxdepth 1 -name 'tyr_library-*.jar' -type f)"
+          test -n "$ref"
+          gradle --no-daemon --console=plain "-PenchantingCompileModsDir=$RUNNER_TEMP/progression-enchanting-mods" "-PtyrLibraryArtifactJar=$ref" "-PtyrLibraryArtifactManifest=$RUNNER_TEMP/progression-library/release-manifest.json" clean check jar
+      - name: Verify regression evidence and artifact boundary
+        working-directory: progression
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, xml.etree.ElementTree as ET
+          root = pathlib.Path("src/main")
+          files = list(pathlib.Path("build/test-results/test").glob("TEST-*.xml"))
+          totals = {k: sum(int(ET.parse(p).getroot().get(k, "0")) for p in files) for k in ("tests", "failures", "errors", "skipped")}
+          assert totals["tests"] > 0 and not totals["skipped"] and not totals["failures"] and not totals["errors"], totals
+          assert any("ConfigurationPublicationTest" in p.name for p in files)
+          assert any("EnchantingProviderPolicyTest" in p.name for p in files)
+          assert any("EncounterProviderPolicyTest" in p.name for p in files)
+          jars = list(pathlib.Path("build/libs").glob("*.jar"))
+          if os.environ["TYR_LIBRARY_MODE"] == "development":
+              assert not jars, jars
+          else:
+              assert len(jars) == 1, jars
+          assert not (root / "java/io/github/heatwaveqc/tyr/library").exists()
+          assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ConfigurationPublication.java").exists()
+          assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ProtectionGuards.java").exists()
+          assert any("AreaMigrationTest" in p.name for p in files)
+          assert any("EquipmentProjectionMigrationTest" in p.name for p in files)
+          assert any("ConditionSpecTest" in p.name for p in files)
+          assert any("SharedConditionAdoptionTest" in p.name for p in files)
+          assert any("NativePhysiologyPolicyTest" in p.name for p in files)
+          assert any("CommittedDebitTest" in p.name for p in files)
+          assert any("ObservedPaymentTest" in p.name for p in files)
+          assert any("PaymentReceiptPolicyTest" in p.name for p in files)
+          assert any("NativeCompletionScopeTest" in p.name for p in files)
+          assert any("NativeAttackScopeTest" in p.name for p in files)
+          assert any("ScopedFellActorTest" in p.name for p in files)
+          assert not (root / "resources/tyr_progression_enchanting.mixins.json").exists()
+          assert not (root / "resources/tyr_progression_encounters.mixins.json").exists()
+          assert not (root / "resources/data/tmm_economy/recipe/arcane_discrimination.json").exists()
+          assert (root / "resources/assets/tyr_progression/dracolich/shared.mesh.json").is_file()
+          print("PASS Progression JUnit", totals, "mode", os.environ["TYR_LIBRARY_MODE"])
+          PY
+      - name: Preserve test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: progression-test-results
+          path: progression/build/test-results/test/
+          if-no-files-found: ignore
+          retention-days: 7
