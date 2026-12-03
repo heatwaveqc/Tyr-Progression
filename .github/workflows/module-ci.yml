@@ -82,6 +82,7 @@ jobs:
         working-directory: progression
         run: |
           python3 tools/validate_runtime_namespace.py
+          python3 tools/verify_invisible_powers.py
           python3 tools/audit_portable_anvil_abi.py ../donor-lock "$RUNNER_TEMP/progression-enchanting-mods"
       - name: Compile and test against exact Library source reference (no consumer JAR)
         working-directory: progression
