@@ -33,12 +33,6 @@ class DonorFoundationTest {
         assertTrue(TreeLayout.arrange(nodes,List.of(),20,10).lines().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> TreeLayout.arrange(nodes,List.of(new TreeLayout.Edge("c","a")),20,10));
     }
-    @Test void augmentTogglePreservesInstallation() {
-        assertEquals(AugmentState.DISABLED, AugmentState.ENABLED.toggle(true));
-        assertEquals(AugmentState.ENABLED, AugmentState.DISABLED.toggle(true));
-        assertEquals(AugmentState.NOT_INSTALLED, AugmentState.NOT_INSTALLED.toggle(true));
-        assertEquals(AugmentState.ENABLED, AugmentState.ENABLED.toggle(false));
-    }
     @Test void magnetAndAttributeCapMath() {
         assertEquals(new MagnetMotion.Velocity(-0.5, -0.0, -0.0), MagnetMotion.toward(8,0,0,false));
         assertEquals(new MagnetMotion.Velocity(0,0,0), MagnetMotion.toward(0,0,0,false));

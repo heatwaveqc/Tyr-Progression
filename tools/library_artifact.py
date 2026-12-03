@@ -97,6 +97,7 @@ def verify_archive(lock, archive):
         for n in ("LICENSE", "THIRD_PARTY_NOTICES.md", "tyr_progression/skill_key_catalog.json",
                   "assets/tyr_progression/dracolich/shared.mesh.json"):
             require(n in names and z.getinfo(n).file_size > 0, "Missing required archive content: " + n)
+        require(not any(n.endswith("/AugmentState.class") or n.endswith("/Oritech.txt") for n in names), "Retired Oritech material in Progression archive")
         for notice in (ROOT / "third_party_licenses").rglob("*"):
             if notice.is_file():
                 require("third_party_licenses/" + notice.relative_to(ROOT / "third_party_licenses").as_posix() in names, "Missing third-party notice")
