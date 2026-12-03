@@ -36,7 +36,7 @@ final class MonkPathParityCoverageTest {
 
     private static JsonObject coverage() throws Exception {
         return JsonParser.parseString(Files.readString(
-                Path.of("design", "monk-classic-coverage-v1.json"))).getAsJsonObject();
+                TestFiles.source("design/monk-classic-coverage-v1.json"))).getAsJsonObject();
     }
 
     @Test void installedPathParsesAndRemainsTwentyRanksWithoutTyz() throws Exception {

@@ -40,7 +40,7 @@ final class MonkClassicXpTrialTest {
 
     private static JsonObject original() throws Exception {
         return JsonParser.parseString(Files.readString(
-                Path.of("design","monk-original-21-gate-inventory-v1.json"))).getAsJsonObject();
+                TestFiles.source("design/monk-original-21-gate-inventory-v1.json"))).getAsJsonObject();
     }
 
     private static Definition.Activity activity(Definition.Path path,String event,String selector) {

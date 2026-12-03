@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * client visual acceptance remains a separate Type C check.
  */
 class ProgressionScreenLayerContractTest {
-    private static final Path SOURCE = Path.of(
+    private static final Path SOURCE = TestFiles.source(
             "src/main/java/io/github/heatwaveqc/tyr/progression/client/ProgressionScreen.java");
 
     private static String readSource() throws IOException {

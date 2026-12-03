@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class NativeSkillKeyCatalogTest {
     @Test void generatedCatalogMatchesShippedActivationNodesAndTranslations() throws Exception {
         var expected=new TreeSet<String>();
-        Path root=Path.of("src","main","resources","data");
+        Path root=TestFiles.source("src/main/resources/data");
         try(var files=Files.walk(root)){
             for(var file:files.filter(Files::isRegularFile).toList()){
                 String rel=root.relativize(file).toString().replace('\\','/');

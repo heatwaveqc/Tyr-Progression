@@ -27,7 +27,7 @@ class TransformationPackagingTest {
         String metadata;
         // The native test launcher also exposes dependency mod metadata; inspect ours specifically.
         try (InputStream input = java.nio.file.Files.newInputStream(
-                java.nio.file.Path.of("build/resources/main/META-INF/neoforge.mods.toml"))) {
+                io.github.heatwaveqc.tyr.progression.TestFiles.processed("META-INF/neoforge.mods.toml"))) {
             metadata = new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
         assertTrue(metadata.contains("modId=\"tyr_progression\""));

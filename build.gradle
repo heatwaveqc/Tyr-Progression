@@ -35,8 +35,9 @@ dependencies {
 }
 tasks.named('test', Test) {
     useJUnitPlatform()
-    // Preserve repository-relative source fixture paths under ModDevGradle's launcher.
-    workingDir = project.projectDir
+    // The native launcher owns its working directory. Pass explicit fixture roots instead.
+    systemProperty 'tyr.progression.test.root', project.projectDir.absolutePath
+    systemProperty 'tyr.progression.test.resources', sourceSets.main.output.resourcesDir.absolutePath
     testLogging { exceptionFormat = 'full' }
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
