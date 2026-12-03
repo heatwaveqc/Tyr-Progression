@@ -41,11 +41,14 @@ tasks.named('test', Test) {
     testLogging { exceptionFormat = 'full' }
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+def metadataLibraryLock = new groovy.json.JsonSlurper().parse(file('dependencies/tyr-library.json'))
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     def properties = [
         mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
         mod_license: mod_license, neo_version: neo_version,
-        minecraft_version_range: minecraft_version_range, loader_version_range: loader_version_range
+        minecraft_version_range: minecraft_version_range, loader_version_range: loader_version_range,
+        library_dependency: metadataLibraryLock.status == 'verified' ?
+            "[[dependencies.${mod_id}]]\nmodId=\"tyr_library\"\ntype=\"required\"\nversionRange=\"[${metadataLibraryLock.version}]\"\nordering=\"AFTER\"\nside=\"BOTH\"\n" : ""
     ]
     inputs.properties properties
     expand properties
@@ -127,29 +130,65 @@ tasks.named('compileJava') {
 }
 
 
-// Provisional source-reference mode, not a distributable dependency.
+// The lock is the sole authority for published Library inputs. Pending lock permits
+// only the previous isolated, exact development source reference and never a JAR.
+def libraryLock = new groovy.json.JsonSlurper().parse(file('dependencies/tyr-library.json'))
+def libraryPublished = libraryLock.status == 'verified'
 def libraryDevelopmentJar = providers.gradleProperty('tyrLibraryDevelopmentJar')
 def libraryDevelopmentSha = providers.gradleProperty('tyrLibraryDevelopmentSha256')
-if (libraryDevelopmentJar.isPresent() != libraryDevelopmentSha.isPresent())
-    throw new GradleException('Supply both Library reference JAR and SHA-256')
-def verifyLibraryReference = tasks.register('verifyLibraryReference') {
-    doLast {
-        if (!libraryDevelopmentJar.isPresent()) throw new GradleException('Exact Library reference required')
-        def ref = file(libraryDevelopmentJar.get())
-        if (!ref.isFile()) throw new GradleException('Missing Library reference')
-        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(ref.bytes).encodeHex().toString()
-        if (digest != libraryDevelopmentSha.get()) throw new GradleException('Library reference digest mismatch')
-        logger.lifecycle("Development-only Library reference 94523bb9f181041bb30524a49e989ab29fda7b30, SHA-256 ${digest}")
+def libraryArtifactJar = providers.gradleProperty('tyrLibraryArtifactJar')
+def libraryArtifactManifest = providers.gradleProperty('tyrLibraryArtifactManifest')
+if (!(libraryLock.status in ['pending','verified']) || libraryLock.repository != 'heatwaveqc/Tyr-Library' || libraryLock.mod_id != 'tyr_library')
+    throw new GradleException('Invalid Library dependency lock')
+if (libraryPublished && (libraryDevelopmentJar.isPresent() || libraryDevelopmentSha.isPresent()))
+    throw new GradleException('Published lock forbids development Library substitution')
+if (!libraryPublished && (libraryArtifactJar.isPresent() || libraryArtifactManifest.isPresent()))
+    throw new GradleException('Pending lock forbids artifact inputs')
+if (libraryDevelopmentJar.isPresent() != libraryDevelopmentSha.isPresent() || libraryArtifactJar.isPresent() != libraryArtifactManifest.isPresent())
+    throw new GradleException('Supply complete Library reference or artifact inputs')
+def verifyPublishedLibrary = tasks.register('verifyPublishedLibrary', Exec) {
+    onlyIf { libraryPublished }
+    doFirst {
+        if (!libraryArtifactJar.isPresent()) throw new GradleException('Supply verified Library JAR and manifest; see tools/library_artifact.py fetch')
+        commandLine 'python3', 'tools/library_artifact.py', 'verify',
+            file(libraryArtifactJar.get()).absolutePath, file(libraryArtifactManifest.get()).absolutePath
     }
 }
-if (libraryDevelopmentJar.isPresent()) {
+def verifyLibraryReference = tasks.register('verifyLibraryReference') {
+    if (libraryPublished) dependsOn verifyPublishedLibrary
+    doLast {
+        if (libraryPublished) {
+            // Verified by the dependency task before compilation or archive creation.
+        } else {
+            if (!libraryDevelopmentJar.isPresent()) throw new GradleException('Exact Library reference required')
+            def ref = file(libraryDevelopmentJar.get())
+            if (!ref.isFile()) throw new GradleException('Missing Library reference')
+            def digest = java.security.MessageDigest.getInstance('SHA-256').digest(ref.bytes).encodeHex().toString()
+            if (digest != libraryDevelopmentSha.get()) throw new GradleException('Library reference digest mismatch')
+            logger.lifecycle("Development-only Library reference ${libraryLock.development_source}, SHA-256 ${digest}")
+        }
+    }
+}
+def libraryJar = libraryPublished ? libraryArtifactJar : libraryDevelopmentJar
+if (libraryJar.isPresent()) {
     dependencies {
-        compileOnly files(file(libraryDevelopmentJar.get()))
-        testImplementation files(file(libraryDevelopmentJar.get()))
+        compileOnly files(file(libraryJar.get()))
+        testImplementation files(file(libraryJar.get()))
     }
 }
 tasks.named('compileJava') { dependsOn verifyLibraryReference }
 tasks.named('compileTestJava') { dependsOn verifyLibraryReference }
 tasks.named('jar') {
-    doFirst { throw new GradleException('Non-distributable source-reference candidate; adopt a published immutable Library artifact before creating a Progression mod JAR.') }
+    dependsOn verifyLibraryReference
+    doFirst {
+        if (!libraryPublished) throw new GradleException('Non-distributable source-reference candidate; adopt a published immutable Library artifact before creating a Progression mod JAR.')
+    }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
 }
+def verifyArtifact = tasks.register('verifyArtifact', Exec) {
+    dependsOn tasks.named('jar')
+    commandLine 'python3', 'tools/library_artifact.py', 'archive',
+        tasks.named('jar', Jar).get().archiveFile.get().asFile.absolutePath
+}
+if (libraryPublished) tasks.named('check') { dependsOn verifyArtifact }

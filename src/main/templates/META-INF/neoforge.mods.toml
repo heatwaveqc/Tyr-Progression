@@ -25,6 +25,7 @@ versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
+${library_dependency}
 # Client-only controls policy; leave unrelated experimental progression mixins unchanged.
 [[mixins]]
 config="tyr_controls_defaults.mixins.json"
