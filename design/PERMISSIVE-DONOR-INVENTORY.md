@@ -4,11 +4,11 @@ Owner decision: **Epiphany primary UI and architectural donor**, existing Progre
 
 ## Current scope (supersedes historical donor inventory)
 
-Owner decision 2026-11-18: only innate/automatic/form-granted powers and player-owned skill-tree unlocks/ranks. Installation/research is a flavor of skill acquisition, never an independent removable augment. Keep configured respec and activation toggles; no equipment-owned effects, gem/perk sockets, random item affixes, removable augments, transferable tokens, trading or PvP loss. Equipment may condition a player-owned skill; other installed mods' equipment systems are unaffected. Supersedes full donor ownership parity. Retain donor licenses and useful effect algorithms; unused AugmentState foundation remains inactive and is not an obligation to implement augmentation ownership.
+Owner decision 2026-11-18: only innate/automatic/form-granted powers and player-owned skill-tree unlocks/ranks. Installation/research is a flavor of skill acquisition, never an independent removable augment. Keep configured respec and activation toggles; no equipment-owned effects, gem/perk sockets, random item affixes, removable augments, transferable tokens, trading or PvP loss. Equipment may condition a player-owned skill; other installed mods' equipment systems are unaffected. Supersedes full donor ownership parity. Retain applicable donor licenses and useful effect algorithms. Owner decision 2026-12-03 (#10): remove the unused AugmentState foundation and its test from the product; preserve its historical CC0 attribution and license in [retired donor provenance](RETIRED-ORITECH-DONOR.md). No augmentation ownership is implemented or required.
 
 | Original donor work | Revised status |
 |---|---|
-| Oritech install/uninstall lifecycle | Only research/prerequisite and one-time unlock patterns in scope; independent augment state unused |
+| Oritech install/uninstall lifecycle | Only first-party research/prerequisite and one-time unlock patterns in scope; independent augment state removed |
 | Everlasting transfer/token storage | CANCELED; retain magnet, passive/ranked and proc algorithms |
 | Apotheosis item affixes, rarity, sockets, facets | CANCELED; retain attribute caps and relevant player effects |
 | Astral perk sockets | CANCELED; retain graph/attunement as player progression reference |
