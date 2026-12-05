@@ -24,7 +24,7 @@ public final class AnsThriftQuotes {
     private AnsThriftQuotes(){}
 
     private static boolean supported(){
-        return ModList.get().getModContainerById("ars_n_spells")
+        return AnsProviderCompatibility.targetGroupInstalled() || ModList.get().getModContainerById("ars_n_spells")
             .map(c->"3.3.5".equals(c.getModInfo().getVersion().toString())).orElse(false);
     }
 

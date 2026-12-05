@@ -81,6 +81,63 @@ def relevant_code(lines):
             result.append(method + " | " + re.sub(r"^\s*\d+:\s*", "", CP.sub("#", line.strip())))
     return result
 
+
+# Exact injection anchors: one native quote constructor per managed site.
+QUOTE_CALLS = {
+    "ArsCastPayments": ("quoteEvent", "QuoteService.quote:(Lnet/minecraft/world/entity/player/Player;Lcom/otectus/arsnspells/contract/ResourceUnit;DLcom/otectus/arsnspells/contract/CostRules;Lcom/otectus/arsnspells/contract/CarrierPolicy;)Lcom/otectus/arsnspells/contract/CostQuote;"),
+    "IronsCastPayments": ("quote", "StandardQuotePolicy.quote:(Lcom/otectus/arsnspells/contract/ResourceAmount;Lcom/otectus/arsnspells/contract/CostRules;Lcom/otectus/arsnspells/contract/CarrierPolicy;DD)Lcom/otectus/arsnspells/contract/CostQuote;"),
+}
+FOCUS = {
+    "ArsCastPayments": ("quoteEvent", "commit", "prepare"),
+    "IronsCastPayments": ("quote", "price"),
+    "IronsCastLifecycle": ("finishEffect", "startEffect", "commitTraining", "stageTraining"),
+    "IronsBridge": ("transactionDebit", "subtractExactly", "transactionMana", "transactionMax"),
+    "BridgeManager": ("getRoutingSnapshot", "getNativeBridge"),
+    "ResourceAccess": ("expectedAfterDebit", "acceptsDebit"),
+    "ManaUtil": ("calcMaxMana",),
+}
+
+def method_sections(lines):
+    sections = {}
+    current = None
+    for line in lines:
+        if line.startswith("  ") and not line.startswith("   "):
+            match = re.search(r"([\w$]+)\(", line)
+            current = match.group(1) if match else None
+            if current:
+                sections.setdefault(current, []).append([])
+        if current:
+            sections[current][-1].append(line)
+    return sections
+
+def focused(jar, clazz, side):
+    name = clazz.rsplit(".", 1)[-1]
+    if name not in FOCUS:
+        return
+    sections = method_sections(javap(jar, clazz, code=True))
+    for method in FOCUS[name]:
+        bodies = sections.get(method, [])
+        print("FOCUSED_NATIVE", side, clazz, method, "overloads", len(bodies), flush=True)
+        for body in bodies:
+            print("\n".join(body), flush=True)
+    checks = []
+    if name in QUOTE_CALLS:
+        checks.append(QUOTE_CALLS[name])
+    if name == "IronsCastPayments":
+        checks.append(("price", QUOTE_CALLS[name][1]))
+    for method, target in checks:
+        bodies = sections.get(method, [])
+        matches = sum(target in line for body in bodies for line in body)
+        if matches != 1 or len(bodies) != 1:
+            raise ValueError(f"{side} {clazz}.{method} expected unique quote invocation, got {matches} in {len(bodies)} methods")
+        print("PASS_NATIVE_QUOTE_ANCHOR", side, clazz, method, matches, flush=True)
+    if name in ("ArsCastPayments", "IronsCastLifecycle"):
+        method = "commit" if name == "ArsCastPayments" else "finishEffect"
+        if len(sections.get(method, [])) != 1:
+            raise ValueError(f"{side} {clazz}.{method}: missing or ambiguous receipt seam")
+        print("PASS_NATIVE_RECEIPT_ANCHOR", side, clazz, method, flush=True)
+
+
 def main():
     refs = set()
     for path in (ROOT / "src/main/java").rglob("*.java"):
@@ -102,6 +159,8 @@ def main():
                 if clazz not in before or clazz not in after:
                     print("ANS_CLASS_CHANGED", clazz, "old", clazz in before, "new", clazz in after, flush=True)
                     continue
+                focused(old, clazz, 'baseline')
+                focused(new, clazz, 'candidate')
                 a, b = javap(old, clazz), javap(new, clazz)
                 print("ANS_CLASS_ABI", clazz, "same" if a == b else "changed", flush=True)
                 if a != b:
