@@ -33,7 +33,11 @@ public final class ArsAffinityPower {
            MxpReflect.field(context,"castingTile")!=null||
            !"player".equals(MxpReflect.field(MxpReflect.call(context,"getType"),"id")))return base;
         Object glyphId=MxpReflect.call(glyph,"getRegistryName");
-        if(!(glyphId instanceof ResourceLocation id)||!NativeProviderVersions.arsAffinity(version,id.getNamespace()))return base;
+        if(!(glyphId instanceof ResourceLocation id))return base;
+        String elemental="ars_elemental".equals(id.getNamespace())
+            ?ModList.get().getModContainerById("ars_elemental")
+                .map(c->c.getModInfo().getVersion().toString()).orElse(""):"";
+        if(!NativeProviderVersions.arsAffinity(version,id.getNamespace(),elemental))return base;
         var actions=new ArrayList<MagicAffinityCatalog.Action>();
         actions.add(new MagicAffinityCatalog.Action("glyph",id.toString()));
         // AbstractSpellPart constructor populates this public registered list from

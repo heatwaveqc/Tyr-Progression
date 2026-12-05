@@ -29,12 +29,23 @@ def main():
             print("ADDON_TARGET_CENSUS",name,len(targets),sorted(targets),flush=True)
             prefixes={"alexthw.ars_elemental." if name=="Ars Elemental" else "velrondevs.extrabotany."}
             for prefix in sorted(prefixes):
-                report(jar,jar,prefix)
+                checked,holds=report(jar,jar,prefix)
+                if not checked or holds:
+                    raise ValueError("retained addon literal hook regression: "+name)
             pins=ANS_PINS["ars"] if name=="Ars Elemental" else OTHER_PINS["botania"]
             old,new=(Path(tmp)/(name.replace(" ","-")+side+".jar") for side in ("-base-old","-base-new"))
             fetch(pins[0],old)
             fetch(pins[1],new)
-            compare_linkage(jar,old,new,base)
+            holds=compare_linkage(jar,old,new,base)
+            # The independent client model field is a known upstream risk,
+            # not a server potency hook; do not suppress any other new hold.
+            known={("alexthw/ars_elemental/client/phalanx/CPStyledProjectileModel","field",
+                    "alexthw/ars_elemental/client/phalanx/CPStyledProjectileModel",
+                    "ANIMATIONS","Lnet/minecraft/resources/ResourceLocation;",())} if name=="Ars Elemental" else set()
+            if holds-known:
+                raise ValueError("new addon linkage regression: "+repr(sorted(holds-known)))
+            if holds:
+                print("ADDON_CLIENT_QA_HOLD",name,sorted(holds),flush=True)
             with zipfile.ZipFile(jar) as z:
                 refs=[p for p in z.namelist() if p.endswith(".class") and base.encode() in z.read(p)]
                 print("ADDON_BASE_LINKAGE_CENSUS",name,len(refs),flush=True)

@@ -12,6 +12,7 @@ from pathlib import Path
 from audit_jawr_target_abi import ROOT, classes, javap
 from audit_ans_target_abi import fetch, MR, CF
 from audit_mixin_anchors import report, sections
+from addon_linkage import compare_linkage
 
 PINS = {
     "neo": (
@@ -126,6 +127,15 @@ def main():
             compare_stable(key,prefix,old,new)
             if key=="dragon":
                 dragon_model_anchor(old,new)
+                gecko_old,gecko_new=(Path(tmp)/("gecko-"+side+".jar") for side in ("old","new"))
+                fetch(("software.bernie.geckolib.",CF+"8893/490/geckolib-neoforge-1.21.1-4.9.3.jar","sha1","5cfe835472a5c5457ae9ac192d9d7b317454d5ac"),gecko_old)
+                fetch(("software.bernie.geckolib.",CF+"9939/003/geckolib-neoforge-1.21.1-4.9.6.jar","sha512","71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33"),gecko_new)
+                compare_linkage(new,gecko_old,gecko_new,"software/bernie/geckolib/")
+                # Report directly referenced Progression GeckoLib class declarations.
+                source="\n".join(p.read_text(encoding="utf-8") for p in (ROOT/"src/main/java").rglob("*.java")).replace("/",".")
+                before_gecko,after_gecko=classes(gecko_old),classes(gecko_new)
+                for clazz in sorted(c for c in before_gecko|after_gecko if c.startswith("software.bernie.geckolib.") and c in source):
+                    print("GECKO_DIRECT_ABI",clazz,"same" if clazz in before_gecko and clazz in after_gecko and javap(gecko_old,clazz)==javap(gecko_new,clazz) else "changed/missing",flush=True)
             if key=="neo":
                 historical_neo(old,new,prefix,tmp)
             before, after = classes(old), classes(new)

@@ -30,12 +30,16 @@ class NativeProviderVersionsTest {
         assertFalse(NativeProviderVersions.dragon("2.0.760"));
         assertFalse(NativeProviderVersions.dragon(null));
     }
-    @Test void upgradedArsDoesNotAssumeAddonCompatibility(){
-        assertTrue(NativeProviderVersions.arsAffinity("5.13.5","ars_elemental"));
-        assertTrue(NativeProviderVersions.arsAffinity("5.14.0","ars_nouveau"));
-        assertFalse(NativeProviderVersions.arsAffinity("5.14.0","ars_elemental"));
-        assertFalse(NativeProviderVersions.arsAffinity("5.14.1","ars_nouveau"));
-        assertFalse(NativeProviderVersions.arsAffinity(null,"ars_nouveau"));
+    @Test void exactElementalPotencyPairsRemainActive(){
+        assertTrue(NativeProviderVersions.arsAffinity("5.13.5","ars_elemental","0.7.11.3"));
+        assertTrue(NativeProviderVersions.arsAffinity("5.14.0","ars_elemental","0.7.11.3"));
+        assertTrue(NativeProviderVersions.arsAffinity("5.14.0","ars_nouveau",null));
+        assertFalse(NativeProviderVersions.arsAffinity("5.14.0","ars_elemental",null));
+        assertFalse(NativeProviderVersions.arsAffinity("5.14.0","ars_elemental","0.7.11.4"));
+        assertFalse(NativeProviderVersions.arsAffinity("5.13.5","ars_elemental","0.7.11.4"));
+        assertFalse(NativeProviderVersions.arsAffinity("5.14.0","unknown_addon","0.7.11.3"));
+        assertFalse(NativeProviderVersions.arsAffinity("5.14.1","ars_nouveau",null));
+        assertFalse(NativeProviderVersions.arsAffinity(null,"ars_elemental","0.7.11.3"));
     }
     @Test void neoRetainsReviewedVersionsOnly(){
         assertFalse(NativeProviderVersions.neoActions("1.1.53"));
@@ -53,7 +57,10 @@ class NativeProviderVersionsTest {
         assertFalse(NativeProviderVersions.botania("3.0.2"));
         assertFalse(NativeProviderVersions.botania(null));
         assertTrue(NativeProviderVersions.extraBotaniaActions("2.0.2","1.0.4"));
-        assertFalse(NativeProviderVersions.extraBotaniaActions("3.0.1","1.0.4"));
+        assertTrue(NativeProviderVersions.extraBotaniaActions("3.0.1","1.0.4"));
+        assertFalse(NativeProviderVersions.extraBotaniaActions("3.0.1","1.0.5"));
+        assertFalse(NativeProviderVersions.extraBotaniaActions("3.0.2","1.0.4"));
+        assertFalse(NativeProviderVersions.extraBotaniaActions("3.0.1",null));
         assertFalse(NativeProviderVersions.extraBotaniaActions("2.0.2","1.0.5"));
     }
 }

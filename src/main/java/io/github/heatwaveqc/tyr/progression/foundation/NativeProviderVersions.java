@@ -32,12 +32,14 @@ public final class NativeProviderVersions {
     public static boolean dragon(String version){
         return "2.0.74".equals(version)||"2.0.76".equals(version);
     }
-    /** Native glyphs only for the new Ars candidate; addon linkage is separate. */
-    public static boolean arsAffinity(String version,String namespace){
+    /** Server-side potency only. Addon client rendering is separately validated. */
+    public static boolean arsAffinity(String version,String namespace,String elemental){
+        if("ars_elemental".equals(namespace))
+            return ("5.13.5".equals(version)||"5.14.0".equals(version))&&"0.7.11.3".equals(elemental);
         return "5.13.5".equals(version)||("5.14.0".equals(version)&&"ars_nouveau".equals(namespace));
     }
-    // Addon reverse linkage has not been accepted for Botania 3.0.1.
+    /** Exact retained addon; native completion selectors and bounded linkage reviewed. */
     public static boolean extraBotaniaActions(String botania,String extra){
-        return "2.0.2".equals(botania)&&"1.0.4".equals(extra);
+        return botania(botania)&&"1.0.4".equals(extra);
     }
 }
