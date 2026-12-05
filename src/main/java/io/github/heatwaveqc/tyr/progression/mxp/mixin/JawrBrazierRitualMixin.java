@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mxp.mixin;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -49,7 +50,7 @@ public abstract class JawrBrazierRitualMixin {
     @Unique private boolean tmm$outcome,tmm$paid;
     @Unique private static final String TMM_BRAZIER="tyr_progression_brazier_ritual";
     @Unique private boolean tmm$supported(){
-        return ModList.get().getModContainerById("witchery").map(c->"0.5.39+mc1.21.1".equals(c.getModInfo().getVersion().toString())).orElse(false);
+        return ModList.get().getModContainerById("witchery").map(c->NativeProviderVersions.witchery(c.getModInfo().getVersion().toString())).orElse(false);
     }
     @Unique private boolean tmm$active(){return Boolean.TRUE.equals(MxpReflect.field(this,"active"));}
     @Unique private ServerLevel tmm$level(){

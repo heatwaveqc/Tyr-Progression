@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mxp.mixin;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -36,7 +37,7 @@ public abstract class JawrRitualChalkMixin implements JawrRitualOutput.Observer 
     @Unique private String tmm$recipe;
     @Unique private boolean tmm$actual;
     @Unique private static final String TMM_JAWR="tyr_progression_circle_ritual";
-    @Unique private static boolean tmm$supported(){return ModList.get().getModContainerById("witchery").map(c->"0.5.39+mc1.21.1".equals(c.getModInfo().getVersion().toString())).orElse(false);}
+    @Unique private static boolean tmm$supported(){return ModList.get().getModContainerById("witchery").map(c->NativeProviderVersions.witchery(c.getModInfo().getVersion().toString())).orElse(false);}
     @Unique private boolean tmm$active(){return Boolean.TRUE.equals(MxpReflect.field(this,"active"));}
     @Unique private boolean tmm$matches(String id){
         Object stored=MxpReflect.field(this,"storedRitualId"),pending=MxpReflect.field(this,"pendingRitualId");

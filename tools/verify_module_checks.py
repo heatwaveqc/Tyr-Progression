@@ -12,6 +12,12 @@ def static(inputs):
         [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_prepare_module_inputs.py"],
         [sys.executable, "tools/validate_runtime_namespace.py"],
         [sys.executable, "tools/verify_invisible_powers.py"],
+        [sys.executable, "tools/audit_jawr_target_abi.py"],
+        [sys.executable, "tools/audit_ans_target_abi.py"],
+        [sys.executable, "tools/audit_additional_target_abi.py"],
+        [sys.executable, "tools/audit_historical_target_abi.py"],
+        [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_addon_linkage.py"],
+        [sys.executable, "tools/audit_retained_addons.py"],
         [sys.executable, "tools/audit_portable_anvil_abi.py", str(ROOT / "dependencies/enchanting-source"), str(inputs / "enchanting")],
     ]
     for command in commands:
@@ -43,9 +49,9 @@ def evidence(build):
     assert any("NativeCompletionScopeTest" in p.name for p in files)
     assert any("NativeAttackScopeTest" in p.name for p in files)
     assert any("ScopedFellActorTest" in p.name for p in files)
-    assert not (root / "resources/tyr_progression_enchanting.mixins.json").exists()
+    assert (root / "resources/tyr_progression_enchanting.mixins.json").is_file()
     assert not (root / "resources/tyr_progression_encounters.mixins.json").exists()
-    assert not (root / "resources/data/tmm_economy/recipe/arcane_discrimination.json").exists()
+    assert (root / "resources/data/tmm_economy/recipe/arcane_discrimination.json").is_file()
     assert (root / "resources/assets/tyr_progression/dracolich/shared.mesh.json").is_file()
     print("PASS Progression JUnit", totals, "mode published")
 

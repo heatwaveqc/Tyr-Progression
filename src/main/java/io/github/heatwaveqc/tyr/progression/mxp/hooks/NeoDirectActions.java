@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence;
 import io.github.heatwaveqc.tyr.progression.data.MagicAffinityCatalog.Action;
@@ -26,7 +27,7 @@ public final class NeoDirectActions {
     private static final ResourceKey<Registry<Object>> SIGILS=ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("neovitae","sigil_type"));
     private static boolean eligible(Player player,Level level){
         return player instanceof ServerPlayer p&&level==p.level()&&MxpPlayerPolicy.eligible(p)
-            &&ModList.get().getModContainerById("neovitae").map(m->m.getModInfo().getVersion().toString().equals("1.1.54")).orElse(false);
+            &&ModList.get().getModContainerById("neovitae").map(m->NativeProviderVersions.neoActions(m.getModInfo().getVersion().toString())).orElse(false);
     }
     private static void emit(Player actor,String kind,String id,Evidence evidence){
         if(actor instanceof ServerPlayer p&&id!=null)

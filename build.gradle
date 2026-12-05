@@ -130,7 +130,7 @@ def prepareModuleInputs = tasks.register('prepareModuleInputs', Exec) {
     outputs.upToDateWhen { false }
     commandLine 'python3', 'tools/prepare_module_inputs.py', inputsRoot.absolutePath
 }
-def enchantingJars = ["Apotheosis-1.21.1-8.9.0.jar","ApothicEnchanting-1.21.1-1.6.4.jar","ApothicAttributes-1.21.1-2.11.0.jar","Placebo-1.21.1-9.9.4.jar","ImprovableSkills-1.21-21.0.2.jar","HammerLib-1.21-21.0.17.jar","occultism-1.21.1-neoforge-1.227.0.jar","eidolon_repraised-1.21.1-0.5.0.8.jar"]
+def enchantingJars = ["Apotheosis-1.21.1-8.9.0.jar","ApothicEnchanting-1.21.1-1.6.4.jar","ApothicAttributes-1.21.1-2.11.0.jar","Placebo-1.21.1-9.9.4.jar","ImprovableSkills-1.21-21.0.2.jar","HammerLib-1.21.1-21.1.32.jar","occultism-1.21.1-neoforge-1.227.0.jar","eidolon_repraised-1.21.1-0.5.0.8.jar"]
 def nativeProviders = files(enchantingJars.collect { new File(enchantingDir, it) }).builtBy(prepareModuleInputs)
 def libraryBinary = files(new File(libraryDir, "tyr_library-${libraryLock.version}.jar")).builtBy(prepareModuleInputs)
 dependencies {

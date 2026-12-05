@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tmm.transformations.lich;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
@@ -23,7 +24,7 @@ public final class ArchlichDiagnostics {
         String forbiddenVersion = ModList.get().getModContainerById("witchery_forbidden_magic")
                 .map(mod -> mod.getModInfo().getVersion().toString()).orElse("unknown");
         boolean versionsMatch = goetyVersion.startsWith("3.2.3")
-                && forbiddenVersion.startsWith("0.5.37");
+                && NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime());
         try {
             Class<?> goetyType = Class.forName("com.Polarice3.Goety.utils.LichdomHelper");
             boolean goety = (Boolean) goetyType.getMethod("isLich", Player.class)

@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,7 +15,7 @@ public final class HunterNativePreyOwnership {
 
     private static boolean pinned(String mod, String version) {
         return ModList.get().getModContainerById(mod)
-            .filter(c -> c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
+            .filter(c -> "witchery_forbidden_magic".equals(mod)?NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime()):"goety".equals(mod)?NativeProviderVersions.goety(c.getModInfo().getVersion().toString()):c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
     }
 
     public static boolean excluded(LivingEntity victim) {
