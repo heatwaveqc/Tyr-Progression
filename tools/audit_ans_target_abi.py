@@ -149,6 +149,7 @@ def focused(jar, clazz, side):
 
 
 def main():
+    from focused_native_review import methods
     refs = set()
     for path in (ROOT / "src/main/java").rglob("*.java"):
         refs.update(x.replace("/", ".") for x in REF.findall(path.read_text(encoding="utf-8")))
@@ -179,6 +180,8 @@ def main():
                     with zipfile.ZipFile(old) as z1, zipfile.ZipFile(new) as z2:
                         member=clazz.replace(".","/")+".class"
                         print("ARS_CLASS_BYTES",clazz,"same" if z1.read(member)==z2.read(member) else "changed",flush=True)
+                if provider=="ars" and clazz.startswith("com.hollingsworth.arsnouveau.common.spell.effect."):
+                    methods(old,new,clazz,{"onResolve","onResolveEntity","onResolveBlock","damage","spawnFangs","spawnCinders","spawnFireworkOnEntity","spawnFireworkOnBlock"} & {m for m,_,_ in __import__("audit_mixin_anchors").sections(javap(old,clazz,code=True),clazz)})
                 focused(old, clazz, 'baseline')
                 focused(new, clazz, 'candidate')
                 a, b = javap(old, clazz), javap(new, clazz)

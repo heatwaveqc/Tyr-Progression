@@ -102,6 +102,7 @@ def core_anchor(jar, clazz):
 
 def main():
     from audit_mixin_anchors import report
+    from focused_native_review import methods
     refs = referenced_classes()
     corpus = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "src/main/java").rglob("*.java")).replace("/", ".")
     with tempfile.TemporaryDirectory() as d:
@@ -143,6 +144,11 @@ def main():
                     core_anchor(old,clazz)
                     core_anchor(new,clazz)
                     print("CORE_TARGET_DISASSEMBLY", clazz, "\n" + "\n".join(javap(new, clazz, code=True)), flush=True)
+            if key=="witchery":
+                methods(old,new,prefix+"content.block.ritual.GoldenRitualChalkBlockEntity",
+                        {"beginRitual","tickCurrentEvent","finishRitual","resetRitual","saveAdditional","loadAdditional"})
+            else:
+                methods(old,new,prefix+"feature.affliction.lich.LichdomEvents",{"onDeath"})
             report(old,new,prefix)
             unresolved = {r for r in refs if r.startswith(prefix)
                           and not any(r == c or r.startswith(c + ".") for c in selected)}
