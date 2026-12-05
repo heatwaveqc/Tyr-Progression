@@ -24,7 +24,7 @@ public final class ArchlichDiagnostics {
         String forbiddenVersion = ModList.get().getModContainerById("witchery_forbidden_magic")
                 .map(mod -> mod.getModInfo().getVersion().toString()).orElse("unknown");
         boolean versionsMatch = goetyVersion.startsWith("3.2.3")
-                && NativeProviderVersions.forbiddenMagic(forbiddenVersion);
+                && NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime());
         try {
             Class<?> goetyType = Class.forName("com.Polarice3.Goety.utils.LichdomHelper");
             boolean goety = (Boolean) goetyType.getMethod("isLich", Player.class)

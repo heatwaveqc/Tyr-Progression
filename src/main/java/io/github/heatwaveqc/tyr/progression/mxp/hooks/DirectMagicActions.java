@@ -71,7 +71,7 @@ public final class DirectMagicActions {
         }catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
     }
     public static boolean forbiddenPinned(){
-        try{return reviewed("witchery",NativeProviderVersions::witchery)&&reviewed("witchery_forbidden_magic",NativeProviderVersions::forbiddenMagic);}
+        try{return NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime());}
         catch(RuntimeException|LinkageError unavailable){return false;}
     }
     public static void forbiddenEffect(Player player,String action,Evidence evidence){

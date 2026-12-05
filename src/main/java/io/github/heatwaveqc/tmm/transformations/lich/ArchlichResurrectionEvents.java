@@ -58,7 +58,7 @@ public final class ArchlichResurrectionEvents {
                 || !ModList.get().isLoaded("goety")
                 || !ModList.get().isLoaded("witchery_forbidden_magic")
                 || !pinnedVersion("goety", "3.2.3")
-                || !ModList.get().getModContainerById("witchery_forbidden_magic").map(m->NativeProviderVersions.forbiddenMagic(m.getModInfo().getVersion().toString())).orElse(false)) {
+                || !NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime())) {
             return;
         }
 

@@ -17,7 +17,7 @@ public final class NativeFormConditions {
     private static boolean pin(String mod,String version){
         return ModList.get().getModContainerById(mod).filter(c->{String actual=c.getModInfo().getVersion().toString();return switch(mod){
             case "witchery" -> NativeProviderVersions.witchery(actual);
-            case "witchery_forbidden_magic" -> NativeProviderVersions.forbiddenMagic(actual);
+            case "witchery_forbidden_magic" -> NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime());
             case "dragonsurvival" -> NativeProviderVersions.dragon(actual);
             default -> actual.startsWith(version);
         };}).isPresent();

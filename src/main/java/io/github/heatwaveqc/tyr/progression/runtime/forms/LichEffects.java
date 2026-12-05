@@ -18,7 +18,7 @@ public final class LichEffects {
     private static final String FM="dev.sterner.witchery_forbidden_magic.feature.affliction.lich.";
     private LichEffects(){}
     static boolean pinned(String mod,String version){
-        return ModList.get().getModContainerById(mod).filter(c->"witchery_forbidden_magic".equals(mod)?NativeProviderVersions.forbiddenMagic(c.getModInfo().getVersion().toString()):c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
+        return ModList.get().getModContainerById(mod).filter(c->"witchery_forbidden_magic".equals(mod)?NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime()):c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
     }
     public static boolean goety(Player p){
         return pinned("goety","3.2.2")&&Boolean.TRUE.equals(MxpReflect.staticCall("com.Polarice3.Goety.utils.LichdomHelper","isLich",p));

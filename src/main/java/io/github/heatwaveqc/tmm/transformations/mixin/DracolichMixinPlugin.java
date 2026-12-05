@@ -21,7 +21,7 @@ public final class DracolichMixinPlugin implements IMixinConfigPlugin {
             case "GoetyDracolichAcquisitionMixin" ->
                 pinned(list, "goety", "3.2.3");
             case "ForbiddenMagicDracolichAcquisitionMixin" ->
-                reviewed(list,"witchery_forbidden_magic",NativeProviderVersions::forbiddenMagic);
+                NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.early());
             case "DragonSurvivalDeathRepeatMixin", "NewbieDragonAcquisitionMixin" ->
                 reviewed(list,"dragonsurvival",NativeProviderVersions::dragon);
             case "NewbieVampireAcquisitionMixin", "NewbieWerewolfAcquisitionMixin",

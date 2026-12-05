@@ -19,6 +19,13 @@ public final class NativeProviderVersions {
     public static boolean forbiddenMagic(String version){
         return exactMc1211(version,"0.5.37")||exactMc1211(version,"0.5.42");
     }
+    public static boolean forbiddenPair(String witchery,String forbidden){
+        return (exactMc1211(witchery,"0.5.39")&&exactMc1211(forbidden,"0.5.37"))
+            ||(exactMc1211(witchery,"0.5.42")&&exactMc1211(forbidden,"0.5.42"));
+    }
+    public static boolean forbiddenPair(java.util.function.Function<String,String> versions){
+        return forbiddenPair(versions.apply("witchery"),versions.apply("witchery_forbidden_magic"));
+    }
     private static boolean exactMc1211(String value,String release){
         return release.equals(value)||(release+"+mc1.21.1").equals(value);
     }

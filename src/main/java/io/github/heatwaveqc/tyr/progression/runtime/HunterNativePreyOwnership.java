@@ -15,7 +15,7 @@ public final class HunterNativePreyOwnership {
 
     private static boolean pinned(String mod, String version) {
         return ModList.get().getModContainerById(mod)
-            .filter(c -> "witchery_forbidden_magic".equals(mod)?NativeProviderVersions.forbiddenMagic(c.getModInfo().getVersion().toString()):c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
+            .filter(c -> "witchery_forbidden_magic".equals(mod)?NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime()):c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
     }
 
     public static boolean excluded(LivingEntity victim) {

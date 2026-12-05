@@ -26,7 +26,7 @@ public final class DracolichDiagnostics {
         String forbiddenVersion = version("witchery_forbidden_magic");
         if (!NativeProviderVersions.dragon(dragonVersion)
                 || !goetyVersion.startsWith("3.2.3")
-                || !NativeProviderVersions.forbiddenMagic(forbiddenVersion)) {
+                || !NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime())) {
             return "Dracolich: unverified mod version; Dragon Survival " + dragonVersion
                     + ", Goety " + goetyVersion
                     + ", Forbidden Magic " + forbiddenVersion

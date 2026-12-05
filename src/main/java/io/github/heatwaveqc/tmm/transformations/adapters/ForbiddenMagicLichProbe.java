@@ -15,9 +15,7 @@ public final class ForbiddenMagicLichProbe implements TransformationProbe {
     }
 
     @Override public Observation observe(ServerPlayer player) {
-        if (ModList.get().getModContainerById("witchery_forbidden_magic")
-                .filter(mod -> NativeProviderVersions.forbiddenMagic(mod.getModInfo().getVersion().toString()))
-                .isEmpty()) return Observation.UNKNOWN;
+        if (!NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime())) return Observation.UNKNOWN;
         try {
             Class<?> attachment = Class.forName(
                     "dev.sterner.witchery_forbidden_magic.feature.affliction.lich.LichPlayerAttachment");

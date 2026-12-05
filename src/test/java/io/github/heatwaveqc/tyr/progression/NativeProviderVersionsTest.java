@@ -5,6 +5,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NativeProviderVersionsTest {
+    @Test void forbiddenMagicRequiresAReviewedPair(){
+        assertTrue(NativeProviderVersions.forbiddenPair("0.5.39+mc1.21.1","0.5.37+mc1.21.1"));
+        assertTrue(NativeProviderVersions.forbiddenPair("0.5.42","0.5.42+mc1.21.1"));
+        assertFalse(NativeProviderVersions.forbiddenPair("0.5.39","0.5.42"));
+        assertFalse(NativeProviderVersions.forbiddenPair("0.5.42","0.5.37"));
+        assertFalse(NativeProviderVersions.forbiddenPair(null,"0.5.42"));
+        assertFalse(NativeProviderVersions.forbiddenPair("0.5.42",null));
+        assertFalse(NativeProviderVersions.forbiddenPair("0.5.42","0.5.42+mc1.21.4"));
+    }
     @Test void witcheryAndDragonUseExactCandidateVersions(){
         assertTrue(NativeProviderVersions.witchery("0.5.39+mc1.21.1"));
         assertTrue(NativeProviderVersions.witchery("0.5.42+mc1.21.1"));
