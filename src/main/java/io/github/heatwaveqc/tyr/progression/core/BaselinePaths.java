@@ -3,6 +3,9 @@ package io.github.heatwaveqc.tyr.progression.core;
 import io.github.heatwaveqc.tyr.progression.state.Ledger;
 import io.github.heatwaveqc.tyr.progression.state.Track;
 import java.util.Map;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * First-class, mutually exclusive player baseline Paths.
@@ -27,6 +30,14 @@ public final class BaselinePaths {
     }
     public static boolean isSpecialist(String id) {
         return !isBaseline(id) && !isCore(id);
+    }
+
+    /** Menu projection only: baseline stage tracks are not skill trees.
+     * Do not change enrollment, eligibility, ownership or purchase policy. */
+    public static List<String> visibleSkillTrees(Collection<String> registered,
+            Predicate<String> joined, Predicate<String> eligible) {
+        return registered.stream().filter(id -> !isBaseline(id))
+                .filter(joined).filter(eligible).sorted().toList();
     }
 
     public static boolean hasSpecialist(Ledger ledger) {

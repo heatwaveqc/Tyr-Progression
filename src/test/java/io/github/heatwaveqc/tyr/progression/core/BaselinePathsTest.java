@@ -67,6 +67,30 @@ class BaselinePathsTest {
         assertEquals(10,rejoined.get(path.id()).criterionCount("test:trial_completed/0"));
     }
 
+    @Test void skillMenuExcludesStageTracksAndUnenrolledOrIneligibleTrees() {
+        var registered=List.of("test:monk",BaselinePaths.NORMIE,"test:hunter",
+                BaselinePaths.CORE,BaselinePaths.NEWBIE,"test:dragon","test:missing_provider");
+        var allEligible=Set.copyOf(registered);
+        var newbie=Set.of(BaselinePaths.NEWBIE);
+        assertEquals(List.of(),BaselinePaths.visibleSkillTrees(registered,newbie::contains,allEligible::contains));
+        var graduate=Set.of(BaselinePaths.NORMIE,BaselinePaths.CORE);
+        assertEquals(List.of(BaselinePaths.CORE),
+                BaselinePaths.visibleSkillTrees(registered,graduate::contains,allEligible::contains));
+        var specialist=Set.of(BaselinePaths.CORE,"test:monk","test:dragon","test:missing_provider");
+        var eligible=Set.of(BaselinePaths.CORE,"test:monk","test:hunter");
+        var visible=BaselinePaths.visibleSkillTrees(registered,specialist::contains,eligible::contains);
+        assertEquals(List.of("test:monk",BaselinePaths.CORE),visible);
+        assertFalse(visible.contains(BaselinePaths.NEWBIE));
+        assertFalse(visible.contains(BaselinePaths.NORMIE));
+        assertFalse(visible.contains("test:hunter"));
+        assertFalse(visible.contains("test:dragon"));
+        assertFalse(visible.contains("test:missing_provider"));
+        for (String hidden:List.of(BaselinePaths.NEWBIE,BaselinePaths.NORMIE,"test:hunter","test:dragon"))
+            assertEquals(visible.getFirst(),
+                io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.activePath(visible,hidden));
+        assertEquals("",io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.activePath(List.of(),BaselinePaths.NEWBIE));
+    }
+
     @Test void baselineJsonIsRegisteredAsDataOnlyAndHasNoPurchasableSkills() {
         for (String id:List.of("newbie","normie")) {
             var resource="/data/tyr_progression/tyr_progression/paths/"+id+".json";
