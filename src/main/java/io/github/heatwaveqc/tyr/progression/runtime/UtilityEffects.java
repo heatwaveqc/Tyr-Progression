@@ -121,6 +121,24 @@ public final class UtilityEffects {
         int count=Math.min(stack.getMaxStackSize(),stack.getCount()+extra);
         return count==stack.getCount()?stack:stack.copyWithCount(count);
     }
+    /** The optional harvesting provider has already performed its native maturity,
+     * permission, seed deduction and loot calculation. Append only configured
+     * produce bonuses, preserving the provider's single delivery. */
+    public static void harvestedProduce(ServerPlayer p,BlockState state,ItemStack tool,List<ItemStack> drops){
+        if(!usable(p)||!io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy.eligible(p))return;
+        var extra=new ArrayList<ItemStack>();
+        for(var stack:List.copyOf(drops)){
+            if(stack.isEmpty())continue;
+            double rate=produceRate(p,state,tool,stack);
+            if(rate<=0)continue;
+            int count=LootBonusMath.harvestExtra(stack.getCount(),rate,p.getRandom().nextDouble());
+            while(count>0){
+                int size=Math.min(Math.max(1,stack.getMaxStackSize()),count);
+                extra.add(stack.copyWithCount(size));count-=size;
+            }
+        }
+        if(!extra.isEmpty())drops.addAll(extra);
+    }
     public static void crops(ServerPlayer p,BlockDropsEvent event){
         if(!usable(p)||event.isCanceled()||event.getBlockEntity()!=null||!matureProduce(event.getState()))return;
         // Snapshot native drops: additive configured yield never sees its own output or the legacy bonus.

@@ -25,6 +25,9 @@ class DragonV2TreeCandidateTest {
     }
     @Test void sharedFoundationAndThreeSpeciesParseWithExactPaidAndFreeBudgets() throws Exception {
         var raw=read();
+        // Packaged definition must remain the exact reviewed candidate.
+        assertEquals(raw,JsonParser.parseString(Files.readString(TestFiles.source(
+            "src/main/resources/data/tyr_progression/tyr_progression/paths/dragon.json"))).getAsJsonObject());
         var tree=PathJson.read(PATH,TestPaths.project(raw));
         assertEquals(36,tree.skills().size());
         assertDoesNotThrow(()->Eligibility.parse(raw.get("eligibility")));
@@ -119,7 +122,7 @@ class DragonV2TreeCandidateTest {
         assertEquals("aquamirae:captain_cornelia",cornelia.getAsJsonArray("criteria").get(0).getAsJsonObject().get("target").getAsString());
         var bounty=tree.skill(NS+"forest/natures_bounty");
         assertEquals(Set.of("minecraft:wheat","minecraft:carrots","minecraft:potatoes","minecraft:beetroots",
-            "minecraft:sweet_berry_bush","minecraft:cave_vines","minecraft:cave_vines_plant"),
+            "minecraft:sweet_berry_bush","minecraft:cave_vines","minecraft:cave_vines_plant","#tyr_progression:dragon_supported_modded_crops"),
             bounty.effects().stream().filter(e->e.type().equals("harvest_yield")).map(e->e.selector()).collect(java.util.stream.Collectors.toSet()));
         for(var id:List.of("cave/mountain_bastion","sea/brine_scales","forest/living_bark"))
             assertEquals("#tyr_progression:dragon_physical",tree.skill(NS+id).effects().getFirst().damageTag());

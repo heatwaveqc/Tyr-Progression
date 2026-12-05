@@ -2652,6 +2652,15 @@
             "produce": "minecraft:glow_berries",
             "max_bonus": 5
           }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "#tyr_progression:dragon_supported_modded_crops",
+          "params": {
+            "produce": "#tyr_progression:dragon_supported_modded_produce",
+            "max_bonus": 5
+          }
         }
       ],
       "eligibility": {
