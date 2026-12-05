@@ -29,6 +29,10 @@ public final class NativeProviderVersions {
     private static boolean exactMc1211(String value,String release){
         return release.equals(value)||(release+"+mc1.21.1").equals(value);
     }
+    /** Exact GeckoLib releases; reflective client seams checked in native ABI audit. */
+    public static boolean dracolichGeckoLib(String version){
+        return "4.9.3".equals(version)||"4.9.6".equals(version);
+    }
     public static boolean dragon(String version){
         return "2.0.74".equals(version)||"2.0.76".equals(version);
     }

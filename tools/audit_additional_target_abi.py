@@ -114,6 +114,34 @@ def dragon_model_anchor(old,new):
         if bodies[0]!=bodies[1]:
             print("\n".join(difflib.unified_diff(*bodies,lineterm="")),flush=True)
 
+
+def gecko_client_contract(jar):
+    """Assert exactly the reflective and injection seams our renderer uses.
+    javap declarations verify public access, exact names/parameters and types;
+    actual rendering, reload, mesh and pose behavior belong to client QA."""
+    prefix="software.bernie.geckolib."
+    specs={
+        "cache.GeckoLibCache": (r"public static .* getBakedModels\(\);",),
+        "loading.json.typeadapter.KeyFramesAdapter": (r"public static (?:final )?com\.google\.gson\.Gson GEO_GSON;",),
+        "loading.FileLoader": (r"(?:public|protected|private)?\s*static .* loadModelFile\(net\.minecraft\.resources\.ResourceLocation, net\.minecraft\.server\.packs\.resources\.ResourceManager\);",),
+        "cache.object.BakedGeoModel": (r"public .* getBone\(java\.lang\.String\);",r"public .* topLevelBones\(\);"),
+        "cache.object.GeoBone": (
+            r"public java\.lang\.String getName\(\);",r"public .* getChildBones\(\);",
+            r"public (?:boolean|java\.lang\.Boolean) isHidden\(\);",r"public (?:boolean|java\.lang\.Boolean) isHidingChildren\(\);",
+            r"public void setHidden\(boolean\);",r"public void setChildrenHidden\(boolean\);",
+            *tuple(pattern for channel in ("Rot","Pos","Scale") for axis in "XYZ"
+                   for pattern in (rf"public float get{channel}{axis}\(\);",rf"public void set{channel}{axis}\(float\);"))),
+    }
+    for clazz,patterns in specs.items():
+        out="\n".join(javap(jar,prefix+clazz))
+        for pattern in patterns:
+            if not re.search(pattern,out):
+                raise ValueError("Dracolich client ABI missing: "+clazz+" "+pattern+"\n"+out)
+    checked,holds=report(jar,jar,prefix)
+    if checked!=1 or holds:
+        raise ValueError("Dracolich model loader selector requires review")
+    print("PASS_DRACOLICH_GECKO_CLIENT_CONTRACT",jar.name,flush=True)
+
 def main():
     refs = set()
     for path in (ROOT / "src/main/java").rglob("*.java"):
@@ -130,7 +158,10 @@ def main():
                 gecko_old,gecko_new=(Path(tmp)/("gecko-"+side+".jar") for side in ("old","new"))
                 fetch(("software.bernie.geckolib.",CF+"8893/490/geckolib-neoforge-1.21.1-4.9.3.jar","sha1","5cfe835472a5c5457ae9ac192d9d7b317454d5ac"),gecko_old)
                 fetch(("software.bernie.geckolib.",CF+"9939/003/geckolib-neoforge-1.21.1-4.9.6.jar","sha512","71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33"),gecko_new)
-                compare_linkage(new,gecko_old,gecko_new,"software/bernie/geckolib/")
+                if compare_linkage(new,gecko_old,gecko_new,"software/bernie/geckolib/"):
+                    raise ValueError("Dragon Survival GeckoLib linkage regression")
+                gecko_client_contract(gecko_old)
+                gecko_client_contract(gecko_new)
                 # Report directly referenced Progression GeckoLib class declarations.
                 source="\n".join(p.read_text(encoding="utf-8") for p in (ROOT/"src/main/java").rglob("*.java")).replace("/",".")
                 before_gecko,after_gecko=classes(gecko_old),classes(gecko_new)

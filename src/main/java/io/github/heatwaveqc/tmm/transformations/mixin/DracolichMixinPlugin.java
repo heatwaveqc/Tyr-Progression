@@ -16,7 +16,7 @@ public final class DracolichMixinPlugin implements IMixinConfigPlugin {
         String hook = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         if (hook.startsWith("Dracolich"))
             return reviewed(list,"dragonsurvival",NativeProviderVersions::dragon)
-                && pinned(list, "geckolib", "4.9.3");
+                && reviewed(list,"geckolib",NativeProviderVersions::dracolichGeckoLib);
         return switch (hook) {
             case "GoetyDracolichAcquisitionMixin" ->
                 pinned(list, "goety", "3.2.3");

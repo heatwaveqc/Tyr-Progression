@@ -5,6 +5,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NativeProviderVersionsTest {
+    @Test void dracolichGeckoLibAdmitsOnlyAuditedReleases(){
+        assertTrue(NativeProviderVersions.dracolichGeckoLib("4.9.3"));
+        assertTrue(NativeProviderVersions.dracolichGeckoLib("4.9.6"));
+        assertFalse(NativeProviderVersions.dracolichGeckoLib("4.9.5"));
+        assertFalse(NativeProviderVersions.dracolichGeckoLib("4.9.7"));
+        assertFalse(NativeProviderVersions.dracolichGeckoLib(null));
+    }
     @Test void forbiddenMagicRequiresAReviewedPair(){
         assertTrue(NativeProviderVersions.forbiddenPair("0.5.39+mc1.21.1","0.5.37+mc1.21.1"));
         assertTrue(NativeProviderVersions.forbiddenPair("0.5.42","0.5.42+mc1.21.1"));
