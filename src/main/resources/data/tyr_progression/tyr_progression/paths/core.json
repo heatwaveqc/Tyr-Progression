@@ -559,7 +559,7 @@
     {
       "id": "tyr_progression:core_health_boost",
       "title": "Health Boost",
-      "description": "Gain 1 maximum HP per rank.",
+      "description": "Gain 4 maximum HP per rank; +100% of ordinary 20 HP at mastery.",
       "lane": "Survival",
       "max_rank": 5,
       "required_rank": 1,
@@ -576,14 +576,14 @@
           "type": "attribute",
           "attribute": "minecraft:generic.max_health",
           "operation": "add_value",
-          "per_rank": 1
+          "per_rank": 4
         }
       ]
     },
     {
       "id": "tyr_progression:core_block_reach",
       "title": "Block Reach",
-      "description": "Gain 5% of ordinary 4.5-block reach per rank; normal interaction permissions remain.",
+      "description": "Gain 1.125 blocks of ordinary block interaction range per rank; +50% at mastery. Normal interaction permissions remain.",
       "lane": "Utility",
       "max_rank": 2,
       "required_rank": 1,
@@ -597,14 +597,14 @@
           "type": "attribute",
           "attribute": "minecraft:player.block_interaction_range",
           "operation": "add_value",
-          "per_rank": 0.225
+          "per_rank": 1.125
         }
       ]
     },
     {
       "id": "tyr_progression:core_attack_damage",
       "title": "Attack Damage",
-      "description": "Increase native base attack damage by 5% per rank.",
+      "description": "Increase native attack damage by one third of its base per rank; +100% at mastery.",
       "lane": "Combat",
       "max_rank": 3,
       "required_rank": 1,
@@ -619,14 +619,14 @@
           "type": "attribute",
           "attribute": "minecraft:generic.attack_damage",
           "operation": "add_multiplied_base",
-          "per_rank": 0.05
+          "per_rank": 0.3333333333333333
         }
       ]
     },
     {
       "id": "tyr_progression:core_sneaking_speed",
       "title": "Sneaking Speed",
-      "description": "Gain 5% of ordinary sneaking speed per rank.",
+      "description": "Gain +150% of ordinary sneaking speed at mastery, using the native sneaking-speed attribute.",
       "lane": "Movement",
       "max_rank": 7,
       "required_rank": 1,
@@ -645,14 +645,14 @@
           "type": "attribute",
           "attribute": "minecraft:player.sneaking_speed",
           "operation": "add_value",
-          "per_rank": 0.015
+          "per_rank": 0.06428571428571428
         }
       ]
     },
     {
       "id": "tyr_progression:core_speed_boost",
       "title": "Movement Speed",
-      "description": "Gain 5% of ordinary movement speed per rank.",
+      "description": "Gain +100% of ordinary movement speed at mastery.",
       "lane": "Movement",
       "max_rank": 3,
       "required_rank": 1,
@@ -667,14 +667,14 @@
           "type": "attribute",
           "attribute": "minecraft:generic.movement_speed",
           "operation": "add_value",
-          "per_rank": 0.005
+          "per_rank": 0.03333333333333333
         }
       ]
     },
     {
       "id": "tyr_progression:core_swim_speed",
       "title": "Swim Speed",
-      "description": "Increase native swim speed by 5% per rank.",
+      "description": "Increase native swim speed by 20% of its ordinary base per rank; +100% at mastery.",
       "lane": "Movement",
       "max_rank": 5,
       "required_rank": 1,
@@ -691,14 +691,14 @@
           "type": "attribute",
           "attribute": "neoforge:swim_speed",
           "operation": "add_multiplied_base",
-          "per_rank": 0.05
+          "per_rank": 0.2
         }
       ]
     },
     {
       "id": "tyr_progression:core_excavation",
       "title": "Excavation",
-      "description": "Increase native block break speed by 5% per rank; harvest tiers are unchanged.",
+      "description": "Increase native block break speed by 25% of its base per rank; +150% at mastery. Harvest tiers are unchanged.",
       "lane": "Utility",
       "max_rank": 6,
       "required_rank": 1,
@@ -716,14 +716,14 @@
           "type": "attribute",
           "attribute": "minecraft:player.block_break_speed",
           "operation": "add_multiplied_base",
-          "per_rank": 0.05
+          "per_rank": 0.25
         }
       ]
     },
     {
       "id": "tyr_progression:core_metabolism",
       "title": "Metabolism",
-      "description": "Gain 5% more actual nutrition and saturation from permitted consumed food per rank.",
+      "description": "Gain one third more actual nutrition and saturation from permitted consumed food per rank; +100% at mastery, within native hunger and saturation caps.",
       "lane": "Survival",
       "max_rank": 3,
       "required_rank": 1,
@@ -737,14 +737,14 @@
         {
           "type": "food_efficiency",
           "target": "*",
-          "per_rank": 0.05
+          "per_rank": 0.3333333333333333
         }
       ]
     },
     {
       "id": "tyr_progression:core_wisdom",
       "title": "Wisdom",
-      "description": "Gain 10% more positive vanilla experience per rank; MXP is unchanged.",
+      "description": "Gain one third more positive vanilla experience per rank; +100% at mastery. MXP is unchanged.",
       "lane": "Utility",
       "max_rank": 3,
       "required_rank": 1,
@@ -758,51 +758,7 @@
         {
           "type": "vanilla_xp_bonus",
           "target": "*",
-          "per_rank": 0.1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_conjuration",
-      "title": "Conjuration",
-      "description": "Increase supported Iron's Spells 'n Spellbooks summoned ally damage by 20 percentage points per rank.",
-      "lane": "Universal Magic",
-      "max_rank": 3,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "irons_spellbooks:summon_damage",
-          "operation": "add_value",
-          "per_rank": 0.2
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:core_warding",
-      "title": "Warding",
-      "description": "Gain 0.1 native spell resistance per rank in Iron's Spells 'n Spellbooks; not universal damage immunity.",
-      "lane": "Universal Magic",
-      "max_rank": 3,
-      "required_rank": 1,
-      "rank_costs": [
-        1,
-        1,
-        1
-      ],
-      "xp_channel": "tyr_progression:mxp",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "irons_spellbooks:spell_resist",
-          "operation": "add_value",
-          "per_rank": 0.1
+          "per_rank": 0.3333333333333333
         }
       ]
     }
