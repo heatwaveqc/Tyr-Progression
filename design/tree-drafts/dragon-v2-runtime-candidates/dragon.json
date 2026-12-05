@@ -381,7 +381,7 @@
         {
           "type": "post_armor_damage_reduction",
           "per_rank": 0.05,
-          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "damage_tag": "#tyr_progression:dragon_physical",
           "when": {
             "type": "or",
             "conditions": [
@@ -1395,7 +1395,7 @@
         {
           "type": "post_armor_damage_reduction",
           "per_rank": 0.05,
-          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "damage_tag": "#tyr_progression:dragon_physical",
           "when": {
             "type": "player_state",
             "state": "underwater"
@@ -2203,7 +2203,7 @@
         {
           "type": "post_armor_damage_reduction",
           "per_rank": 0.05,
-          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "damage_tag": "#tyr_progression:dragon_physical",
           "when": {
             "type": "standing_on",
             "target": "#dragonsurvival:speeds_up_forest_dragon"
@@ -2826,6 +2826,33 @@
             "all_living": true,
             "max_total": 10
           }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:sweet_berry_bush",
+          "params": {
+            "produce": "minecraft:sweet_berries",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:cave_vines",
+          "params": {
+            "produce": "minecraft:glow_berries",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:cave_vines_plant",
+          "params": {
+            "produce": "minecraft:glow_berries",
+            "max_bonus": 5
+          }
         }
       ],
       "eligibility": {
@@ -3146,7 +3173,7 @@
       "criteria": [
         {
           "event": "kill",
-          "target": "aquamirae:maze_captain",
+          "target": "aquamirae:captain_cornelia",
           "count": 1
         }
       ],

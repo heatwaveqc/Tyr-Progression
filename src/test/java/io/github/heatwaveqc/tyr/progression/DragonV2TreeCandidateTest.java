@@ -114,6 +114,15 @@ class DragonV2TreeCandidateTest {
         assertEquals(Map.of("cave",3,"sea",3,"forest",3),free);
         assertEquals(Map.of("cave",3,"sea",5,"forest",3),entitlements);
         assertEquals(Set.of(NS+"cave/elemental_specialization",NS+"sea/elemental_specialization",NS+"forest/elemental_specialization"),groups);
+        var cornelia=raw.getAsJsonArray("milestones").asList().stream()
+            .map(e->e.getAsJsonObject()).filter(m->m.get("id").getAsString().equals(NS+"sea/cornelia")).findFirst().orElseThrow();
+        assertEquals("aquamirae:captain_cornelia",cornelia.getAsJsonArray("criteria").get(0).getAsJsonObject().get("target").getAsString());
+        var bounty=tree.skill(NS+"forest/natures_bounty");
+        assertEquals(Set.of("minecraft:wheat","minecraft:carrots","minecraft:potatoes","minecraft:beetroots",
+            "minecraft:sweet_berry_bush","minecraft:cave_vines","minecraft:cave_vines_plant"),
+            bounty.effects().stream().filter(e->e.type().equals("harvest_yield")).map(e->e.selector()).collect(java.util.stream.Collectors.toSet()));
+        for(var id:List.of("cave/mountain_bastion","sea/brine_scales","forest/living_bark"))
+            assertEquals("#tyr_progression:dragon_physical",tree.skill(NS+id).effects().getFirst().damageTag());
         var reservoir=tree.skill(NS+"foundation/draconic_reservoir");
         var nativeMana=reservoir.effects().stream().filter(e->e.selector().equals("dragonsurvival:personal_mana")).toList();
         assertEquals(1,nativeMana.size());
