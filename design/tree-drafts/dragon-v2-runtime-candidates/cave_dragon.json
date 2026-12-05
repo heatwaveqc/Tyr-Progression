@@ -1,0 +1,462 @@
+{
+  "schema": 1,
+  "title": "Cave Dragon",
+  "description": "Native cave Dragon V2 development candidate.",
+  "xp_channel": "tyr_progression:mxp",
+  "enrollment": "manual",
+  "eligibility": {
+    "type": "dragon_species",
+    "id": "dragonsurvival:cave_dragon"
+  },
+  "native_compatible_forms": [
+    "cave_dragon",
+    "goety_lich",
+    "forbidden_magic_lich"
+  ],
+  "exclusive_group": "tyr_progression:dragon_species",
+  "lane_order": [
+    "Draconic Foundation",
+    "Mountain Physiology",
+    "Infernal Sorcery",
+    "Earth's Bounty",
+    "Free Challenges"
+  ],
+  "skills": [
+    {
+      "id": "tyr_progression:cave/draconic_reservoir",
+      "title": "Draconic Reservoir",
+      "lane": "Draconic Foundation",
+      "description": "Increase eligible personal base magic capacity by 100% per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:max_mana",
+          "operation": "add_value",
+          "per_rank": 100
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:total_psi",
+          "operation": "add_value",
+          "per_rank": 5000
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "ars_nouveau:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "mahoutsukai:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "rootsclassic:terra"
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/draconic_potency",
+      "title": "Draconic Potency",
+      "lane": "Draconic Foundation",
+      "description": "Increase eligible external personal spell potency by 20% per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "irons_spellbooks"
+        },
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "ars_nouveau"
+        },
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "goety"
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/ancient_power",
+      "title": "Ancient Power",
+      "lane": "Draconic Foundation",
+      "description": "Increase native offensive ability damage by 20% of base per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "dragonsurvival:dragon_ability_damage",
+          "operation": "add_value",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/draconic_vitality",
+      "title": "Draconic Vitality",
+      "lane": "Draconic Foundation",
+      "description": "Gain 92 maximum health per growth-eligible purchased rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 92
+        }
+      ],
+      "live_rank_when": [
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 10
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 25
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 40
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 50
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/draconic_scales",
+      "title": "Draconic Scales",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 armor per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/draconic_claws",
+      "title": "Draconic Claws",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 natural melee damage per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "melee_bonus",
+          "per_rank": 2,
+          "damage_tag": "minecraft:player_attack",
+          "params": {
+            "native_attack": "dragon_form_melee"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/draconic_talons",
+      "title": "Draconic Talons",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 legal native specialty harvesting speed per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "break_speed_flat",
+          "per_rank": 2,
+          "target": "#minecraft:mineable/pickaxe",
+          "params": {
+            "native_mining": "dragon_claw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/stonehide",
+      "title": "Stonehide",
+      "lane": "Mountain Physiology",
+      "description": "Gain 6 armor toughness per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "operation": "add_value",
+          "per_rank": 6
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/mountain_bastion",
+      "title": "Mountain Bastion",
+      "lane": "Mountain Physiology",
+      "description": "Reduce eligible remaining physical damage by 5% per rank while on native stone or in lava.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "post_armor_damage_reduction",
+          "per_rank": 0.05,
+          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "when": {
+            "type": "or",
+            "conditions": [
+              {
+                "type": "standing_on",
+                "target": "#dragonsurvival:speeds_up_cave_dragon"
+              },
+              {
+                "type": "player_state",
+                "state": "in_lava"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/magma_heart",
+      "title": "Magma Heart",
+      "lane": "Mountain Physiology",
+      "description": "Recover 0.4 health per second per rank while immersed in lava.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "delayed_regeneration",
+          "per_rank": 0.4,
+          "params": {
+            "interval_ticks": 20,
+            "after_damage_ticks": 0
+          },
+          "when": {
+            "type": "player_state",
+            "state": "in_lava"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/crushing_bite",
+      "title": "Crushing Bite",
+      "lane": "Mountain Physiology",
+      "description": "Gain 4 armor pierce per rank on natural melee.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "scoped_armor_pierce",
+          "per_rank": 4,
+          "damage_tag": "minecraft:player_attack",
+          "params": {
+            "native_attack": "dragon_form_melee"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/pyromancy",
+      "title": "Pyromancy",
+      "lane": "Infernal Sorcery",
+      "description": "Gain 10% external fire spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:cave/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/fire",
+            "maximum_group": "tyr_progression:cave/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/infernal_dominion",
+      "title": "Infernal Dominion",
+      "lane": "Infernal Sorcery",
+      "description": "Gain 10% external infernal spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:cave/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/demonic",
+            "maximum_group": "tyr_progression:cave/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/earths_bounty",
+      "title": "Earth's Bounty",
+      "lane": "Earth's Bounty",
+      "description": "Gain 1 effective Fortune level per rank on eligible native claw ore breaks.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "virtual_fortune",
+          "per_rank": 1,
+          "target": "#c:ores",
+          "params": {
+            "native_mining": "dragon_claw",
+            "max_total": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/infernal_communion",
+      "title": "Infernal Communion",
+      "lane": "Free Challenges",
+      "description": "Defeat the Wither as a Cave Dragon to gain eligible Demon neutrality.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "faction_neutrality",
+          "target": "#tyr_progression:demon"
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:cave/wither"
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/understone_sight",
+      "title": "Understone Sight",
+      "lane": "Free Challenges",
+      "description": "Defeat the Warden as a Cave Dragon to gain Darkness immunity.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "status_immunity",
+          "params": {
+            "effect": "minecraft:darkness",
+            "harmful_only": true
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:cave/warden"
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/lava_lung",
+      "title": "Lava Lung",
+      "lane": "Free Challenges",
+      "description": "Legally harvest Ancient Debris as a Cave Dragon; breathe in lava and route legal mining drops to inventory while eyes are submerged.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "fluid_breathing",
+          "target": "#minecraft:lava"
+        },
+        {
+          "type": "harvest_to_inventory",
+          "target": "*",
+          "when": {
+            "type": "player_state",
+            "state": "submerged_lava"
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:cave/ancient_debris"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "tyr_progression:cave/wither",
+      "title": "Defeat the Wither",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "minecraft:wither",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:cave/warden",
+      "title": "Defeat the Warden",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "minecraft:warden",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:cave/ancient_debris",
+      "title": "Harvest Ancient Debris",
+      "criteria": [
+        {
+          "event": "native_harvest_success",
+          "target": "minecraft:ancient_debris",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    }
+  ]
+}

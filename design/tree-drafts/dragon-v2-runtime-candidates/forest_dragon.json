@@ -1,0 +1,514 @@
+{
+  "schema": 1,
+  "title": "Forest Dragon",
+  "description": "Native forest Dragon V2 development candidate.",
+  "xp_channel": "tyr_progression:mxp",
+  "enrollment": "manual",
+  "eligibility": {
+    "type": "dragon_species",
+    "id": "dragonsurvival:forest_dragon"
+  },
+  "native_compatible_forms": [
+    "forest_dragon",
+    "goety_lich",
+    "forbidden_magic_lich"
+  ],
+  "exclusive_group": "tyr_progression:dragon_species",
+  "lane_order": [
+    "Draconic Foundation",
+    "Verdant Physiology & Fellowship",
+    "Nature & Fae Sorcery",
+    "Nature's Bounty",
+    "Free Challenges"
+  ],
+  "skills": [
+    {
+      "id": "tyr_progression:forest/draconic_reservoir",
+      "title": "Draconic Reservoir",
+      "lane": "Draconic Foundation",
+      "description": "Increase eligible personal base magic capacity by 100% per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:max_mana",
+          "operation": "add_value",
+          "per_rank": 100
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:total_psi",
+          "operation": "add_value",
+          "per_rank": 5000
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "ars_nouveau:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "mahoutsukai:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "rootsclassic:terra"
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/draconic_potency",
+      "title": "Draconic Potency",
+      "lane": "Draconic Foundation",
+      "description": "Increase eligible external personal spell potency by 20% per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "irons_spellbooks"
+        },
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "ars_nouveau"
+        },
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "goety"
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/ancient_power",
+      "title": "Ancient Power",
+      "lane": "Draconic Foundation",
+      "description": "Increase native offensive ability damage by 20% of base per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "dragonsurvival:dragon_ability_damage",
+          "operation": "add_value",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/draconic_vitality",
+      "title": "Draconic Vitality",
+      "lane": "Draconic Foundation",
+      "description": "Gain 92 maximum health per growth-eligible purchased rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 92
+        }
+      ],
+      "live_rank_when": [
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 10
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 25
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 40
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 50
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/draconic_scales",
+      "title": "Draconic Scales",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 armor per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/draconic_claws",
+      "title": "Draconic Claws",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 natural melee damage per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "melee_bonus",
+          "per_rank": 2,
+          "damage_tag": "minecraft:player_attack",
+          "params": {
+            "native_attack": "dragon_form_melee"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/draconic_talons",
+      "title": "Draconic Talons",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 legal native specialty harvesting speed per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "break_speed_flat",
+          "per_rank": 2,
+          "target": "#minecraft:mineable/axe",
+          "params": {
+            "native_mining": "dragon_claw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/green_recovery",
+      "title": "Green Recovery",
+      "lane": "Verdant Physiology & Fellowship",
+      "description": "Recover 0.4 health per second per rank on grassy ground or in direct daylight.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "delayed_regeneration",
+          "per_rank": 0.4,
+          "params": {
+            "interval_ticks": 20,
+            "after_damage_ticks": 0
+          },
+          "when": {
+            "type": "or",
+            "conditions": [
+              {
+                "type": "standing_on",
+                "target": "#dragonsurvival:is_grassy"
+              },
+              {
+                "type": "sunlight",
+                "comparison": ">=",
+                "value": 10
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/living_bark",
+      "title": "Living Bark",
+      "lane": "Verdant Physiology & Fellowship",
+      "description": "Reduce eligible remaining physical damage by 5% per rank on native forest ground.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "post_armor_damage_reduction",
+          "per_rank": 0.05,
+          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "when": {
+            "type": "standing_on",
+            "target": "#dragonsurvival:speeds_up_forest_dragon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/woodland_accord",
+      "title": "Woodland Accord",
+      "lane": "Verdant Physiology & Fellowship",
+      "description": "Grant eligible owned Beast or Fae companions 20% base maximum health per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "companion_health",
+          "per_rank": 0.2,
+          "target": "#tyr_progression:woodland_companions",
+          "params": {
+            "ownership": "native_or_progression"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/fae_champion",
+      "title": "Fae Champion",
+      "lane": "Verdant Physiology & Fellowship",
+      "description": "Grant eligible owned Beast or Fae companions 20% base attack damage per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "companion_damage",
+          "per_rank": 0.2,
+          "target": "#tyr_progression:woodland_companions",
+          "params": {
+            "ownership": "native_or_progression",
+            "basis": "native_base"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/verdant_sorcery",
+      "title": "Verdant Sorcery",
+      "lane": "Nature & Fae Sorcery",
+      "description": "Gain 10% external Nature spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:forest/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/nature",
+            "maximum_group": "tyr_progression:forest/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/fey_conduit",
+      "title": "Fey Conduit",
+      "lane": "Nature & Fae Sorcery",
+      "description": "Gain 10% external Fae spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:forest/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/fae",
+            "maximum_group": "tyr_progression:forest/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/natures_bounty",
+      "title": "Nature's Bounty",
+      "lane": "Nature's Bounty",
+      "description": "Gain 50% additional eligible mature produce and 1 effective Looting level per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:wheat",
+          "params": {
+            "produce": "minecraft:wheat",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:carrots",
+          "params": {
+            "produce": "minecraft:carrot",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:potatoes",
+          "params": {
+            "produce": "minecraft:potato",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:beetroots",
+          "params": {
+            "produce": "minecraft:beetroot",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "virtual_looting",
+          "per_rank": 1,
+          "target": "*",
+          "weapon": "*",
+          "params": {
+            "all_living": true,
+            "max_total": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/fae_communion",
+      "title": "Fae Communion",
+      "lane": "Free Challenges",
+      "description": "Defeat Oberon, Titania, Ashen Lord, or Mab as a Forest Dragon to gain eligible Fae neutrality.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "faction_neutrality",
+          "target": "#tyr_progression:fae"
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:forest/sovereign"
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/shepherds_blessing",
+      "title": "Shepherd's Blessing",
+      "lane": "Free Challenges",
+      "description": "Complete 50 actual breeding events as a Forest Dragon; halve subsequent parent cooldown and baby maturation.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "breeding_cooldown",
+          "per_rank": 1,
+          "target": "*",
+          "params": {
+            "all_animals": true
+          }
+        },
+        {
+          "type": "baby_growth",
+          "per_rank": 1,
+          "target": "*",
+          "params": {
+            "all_animals": true
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:forest/breed_animals"
+      ]
+    },
+    {
+      "id": "tyr_progression:forest/bramble_breath",
+      "title": "Bramble Breath",
+      "lane": "Free Challenges",
+      "description": "Defeat the Wilden Chimera as a Forest Dragon; native Forest Breath hits apply Slowness II for 60 ticks.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "status_on_hit",
+          "per_rank": 1,
+          "damage_tag": "dragonsurvival:forest_breath",
+          "params": {
+            "native_attack": "dragon_breath",
+            "delivery": "any",
+            "effect": "minecraft:slowness",
+            "amplifier": 1,
+            "duration_ticks": 60,
+            "chance": 1,
+            "cooldown_ticks": 0
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:forest/wilden_boss"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "tyr_progression:forest/sovereign",
+      "title": "Defeat a Feywild Sovereign",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "#tyr_progression:dragon_fae_sovereigns",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:forest/breed_animals",
+      "title": "Successfully Breed 50 Animals",
+      "criteria": [
+        {
+          "event": "animal_bred",
+          "target": "*",
+          "count": 50
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:forest/wilden_boss",
+      "title": "Defeat the Wilden Chimera",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "ars_nouveau:wilden_boss",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    }
+  ]
+}

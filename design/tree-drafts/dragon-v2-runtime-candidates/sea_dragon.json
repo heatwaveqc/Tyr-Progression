@@ -1,0 +1,528 @@
+{
+  "schema": 1,
+  "title": "Sea Dragon",
+  "description": "Native sea Dragon V2 development candidate.",
+  "xp_channel": "tyr_progression:mxp",
+  "enrollment": "manual",
+  "eligibility": {
+    "type": "dragon_species",
+    "id": "dragonsurvival:sea_dragon"
+  },
+  "native_compatible_forms": [
+    "sea_dragon",
+    "goety_lich",
+    "forbidden_magic_lich"
+  ],
+  "exclusive_group": "tyr_progression:dragon_species",
+  "lane_order": [
+    "Draconic Foundation",
+    "Oceanic Physiology",
+    "Tidal & Storm Sorcery",
+    "Abyssal Fortune",
+    "Free Challenges"
+  ],
+  "skills": [
+    {
+      "id": "tyr_progression:sea/draconic_reservoir",
+      "title": "Draconic Reservoir",
+      "lane": "Draconic Foundation",
+      "description": "Increase eligible personal base magic capacity by 100% per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:max_mana",
+          "operation": "add_value",
+          "per_rank": 100
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:total_psi",
+          "operation": "add_value",
+          "per_rank": 5000
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "ars_nouveau:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "mahoutsukai:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "rootsclassic:terra"
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/draconic_potency",
+      "title": "Draconic Potency",
+      "lane": "Draconic Foundation",
+      "description": "Increase eligible external personal spell potency by 20% per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "irons_spellbooks"
+        },
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "ars_nouveau"
+        },
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "goety"
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/ancient_power",
+      "title": "Ancient Power",
+      "lane": "Draconic Foundation",
+      "description": "Increase native offensive ability damage by 20% of base per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "dragonsurvival:dragon_ability_damage",
+          "operation": "add_value",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/draconic_vitality",
+      "title": "Draconic Vitality",
+      "lane": "Draconic Foundation",
+      "description": "Gain 92 maximum health per growth-eligible purchased rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 92
+        }
+      ],
+      "live_rank_when": [
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 10
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 25
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 40
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 50
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/draconic_scales",
+      "title": "Draconic Scales",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 armor per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/draconic_claws",
+      "title": "Draconic Claws",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 natural melee damage per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "melee_bonus",
+          "per_rank": 2,
+          "damage_tag": "minecraft:player_attack",
+          "params": {
+            "native_attack": "dragon_form_melee"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/draconic_talons",
+      "title": "Draconic Talons",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 legal native specialty harvesting speed per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "break_speed_flat",
+          "per_rank": 2,
+          "target": "#minecraft:mineable/shovel",
+          "params": {
+            "native_mining": "dragon_claw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/sleek_form",
+      "title": "Sleek Form",
+      "lane": "Oceanic Physiology",
+      "description": "Gain 0.5 swim speed per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "neoforge:swim_speed",
+          "operation": "add_value",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/slipstream",
+      "title": "Slipstream",
+      "lane": "Oceanic Physiology",
+      "description": "Gain 2 percentage points of underwater direct-hit evasion per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "direct_dodge",
+          "per_rank": 0.02,
+          "when": {
+            "type": "player_state",
+            "state": "underwater"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/brine_scales",
+      "title": "Brine Scales",
+      "lane": "Oceanic Physiology",
+      "description": "Reduce eligible remaining physical damage by 5% per rank while submerged.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "post_armor_damage_reduction",
+          "per_rank": 0.05,
+          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "when": {
+            "type": "player_state",
+            "state": "underwater"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/deepwater_refuge",
+      "title": "Deepwater Refuge",
+      "lane": "Oceanic Physiology",
+      "description": "Recover 0.4 health per second per rank while submerged.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "delayed_regeneration",
+          "per_rank": 0.4,
+          "params": {
+            "interval_ticks": 20,
+            "after_damage_ticks": 0
+          },
+          "when": {
+            "type": "player_state",
+            "state": "underwater"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/tidal_attunement",
+      "title": "Tidal Attunement",
+      "lane": "Tidal & Storm Sorcery",
+      "description": "Gain 10% external water or ice spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:sea/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/water,tyr_progression:magic/frost",
+            "maximum_group": "tyr_progression:sea/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/stormcalling",
+      "title": "Stormcalling",
+      "lane": "Tidal & Storm Sorcery",
+      "description": "Gain 10% external storm spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:sea/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/storm",
+            "maximum_group": "tyr_progression:sea/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/abyssal_fortune",
+      "title": "Abyssal Fortune",
+      "lane": "Abyssal Fortune",
+      "description": "Gain 10 Luck per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.luck",
+          "operation": "add_value",
+          "per_rank": 10
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/aquatic_communion",
+      "title": "Aquatic Communion",
+      "lane": "Free Challenges",
+      "description": "Defeat an Elder Guardian as a Sea Dragon to gain eligible aquatic neutrality.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "faction_neutrality",
+          "target": "#tyr_progression:aquatic"
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:sea/elder_guardian"
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/ocean_leap",
+      "title": "Ocean Leap",
+      "lane": "Free Challenges",
+      "description": "Intentional surface jump; breach targets 2, 4, and 8 blocks. Native blessing is required for the final height.",
+      "max_rank": 3,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "surface_leap",
+          "rank_values": [
+            2,
+            4,
+            4
+          ]
+        },
+        {
+          "type": "surface_leap",
+          "rank_values": [
+            2,
+            4,
+            8
+          ],
+          "when": {
+            "type": "dragon_blessed"
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:sea/nether",
+        "tyr_progression:sea/end",
+        "tyr_progression:sea/blessing"
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/undertow",
+      "title": "Undertow",
+      "lane": "Free Challenges",
+      "description": "Defeat Cornelia as a Sea Dragon; natural melee while swimming applies Slowness II for 60 ticks.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "status_on_hit",
+          "per_rank": 1,
+          "damage_tag": "minecraft:player_attack",
+          "params": {
+            "native_attack": "dragon_form_melee",
+            "delivery": "melee",
+            "effect": "minecraft:slowness",
+            "amplifier": 1,
+            "duration_ticks": 60,
+            "chance": 1,
+            "cooldown_ticks": 0
+          },
+          "when": {
+            "type": "player_state",
+            "state": "swimming"
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:sea/cornelia"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "tyr_progression:sea/elder_guardian",
+      "title": "Defeat an Elder Guardian",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "minecraft:elder_guardian",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:sea/nether",
+      "title": "Enter the Nether",
+      "criteria": [
+        {
+          "event": "dimension_entered",
+          "target": "minecraft:the_nether",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:sea/end",
+      "title": "Enter the End",
+      "criteria": [
+        {
+          "event": "dimension_entered",
+          "target": "minecraft:the_end",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "after": [
+        "tyr_progression:sea/nether"
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/blessing",
+      "title": "Native Dragon Blessing",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:sea/blessing_observed",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "after": [
+        "tyr_progression:sea/end"
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/cornelia",
+      "title": "Defeat Ghost of Captain Cornelia",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "aquamirae:maze_captain",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    }
+  ],
+  "mastery_completion": {
+    "milestone": "tyr_progression:sea/blessing",
+    "event": "tyr_progression:sea/blessing_observed",
+    "when": {
+      "type": "and",
+      "conditions": [
+        {
+          "type": "dragon_species",
+          "id": "dragonsurvival:sea_dragon"
+        },
+        {
+          "type": "milestone",
+          "path": "tyr_progression:sea_dragon",
+          "id": "tyr_progression:sea/nether"
+        },
+        {
+          "type": "milestone",
+          "path": "tyr_progression:sea_dragon",
+          "id": "tyr_progression:sea/end"
+        },
+        {
+          "type": "dragon_blessed"
+        }
+      ]
+    }
+  }
+}

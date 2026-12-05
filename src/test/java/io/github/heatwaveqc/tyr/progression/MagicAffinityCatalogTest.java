@@ -109,6 +109,16 @@ class MagicAffinityCatalogTest {
         assertEquals(Set.of("tyr_progression:magic/nature"),MagicAffinityCatalog.tagsForProvider(catalog,"feywild",java.util.List.of()));
         assertNull(MagicAffinityCatalogTest.class.getResource("/data/tyr_progression/tyr_progression/magic_affinities/magic/light.json"));
     }
+    @Test void strictSpecializationUsesExactActionsNotProviderRows(){
+        var provider=new Action("provider","occultism:magic");
+        var unrelated=new Action("spell","occultism:unclassified");
+        var explicit=new Action("ritual","occultism:verified_ritual");
+        var demonic="tyr_progression:magic/demonic";
+        var catalog=Map.of(provider,Set.of(demonic),explicit,Set.of(demonic));
+        assertEquals(Set.of(demonic),MagicAffinityCatalog.tagsForProvider(catalog,"occultism",java.util.List.of(unrelated)));
+        assertTrue(MagicAffinityCatalog.tagsForExactActions(catalog,java.util.List.of(provider,unrelated)).isEmpty());
+        assertEquals(Set.of(demonic),MagicAffinityCatalog.tagsForExactActions(catalog,java.util.List.of(provider,explicit)));
+    }
     @Test void badKindsWildcardsAndDuplicateMembersRejected(){
         assertThrows(IllegalArgumentException.class,()->new Action("mod","goety:all"));
         assertThrows(IllegalArgumentException.class,()->new Action("spell","goety:*"));
