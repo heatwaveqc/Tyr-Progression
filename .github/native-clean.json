@@ -1,28 +1,5 @@
 {
   "allow_clean_advance": false,
-  "allowed_paths": [
-    "docs/native-integration-acceptance.md",
-    "src/main/resources/assets/tyr_progression/lang/en_us.json",
-    "src/main/resources/data/tyr_progression/tyr_progression/paths/cave_dragon.json",
-    "src/main/resources/data/tyr_progression/tyr_progression/paths/core.json",
-    "src/main/resources/data/tyr_progression/tyr_progression/paths/forest_dragon.json",
-    "src/main/resources/data/tyr_progression/tyr_progression/paths/hunter.json",
-    "src/main/resources/data/tyr_progression/tyr_progression/paths/lich.json",
-    "src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json",
-    "src/main/resources/data/tyr_progression/tyr_progression/paths/sea_dragon.json",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/DragonAdvancementRewardTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/DragonLootCapabilityTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/HunterAttackerPolicyTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/HunterMutationPolicyTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/HunterMutationStateTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/HunterPreyPolicyTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/HunterXpMathTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/HunterXpPolicyTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/LichSkillMathTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/MonkPathParityCoverageTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/UnlimitedMonkRecoveryTest.java",
-    "src/test/java/io/github/heatwaveqc/tyr/progression/core/CoreMagicPilotTest.java"
-  ],
   "authorization": {
     "allowed_app_ids": [
       null,
@@ -33,7 +10,7 @@
     "mode": "issue-comment"
   },
   "baseline": {
-    "evidence": "https://github.com/heatwaveqc/Tyr-Progression/issues/5#issuecomment-7426286802",
+    "evidence": "https://github.com/heatwaveqc/Tyr-Progression/issues/5#issuecomment-7443669269",
     "no_bypass": true,
     "rules": [
       {
@@ -74,7 +51,7 @@
       }
     ],
     "ruleset_id": 28624398,
-    "verified_at": "2026-12-04T22:44:32Z"
+    "verified_at": "2026-12-05T19:03:35Z"
   },
   "caller": "native-clean.yml",
   "candidate_workflow_blob": "d9a85b710bb24a99df49a546c61c36c0e0bc5af3",
@@ -123,8 +100,13 @@
     ],
     "repository_id": 1479767572
   },
+  "production_policy": {
+    "excluded_paths": [],
+    "kind": "module",
+    "schema": 1
+  },
   "repository": "heatwaveqc/Tyr-Progression",
-  "schema": 1,
+  "schema": 2,
   "target": "main",
-  "tooling_sha": "8bb1dd32d811a08f7dab5d691236b83c6893436d"
+  "tooling_sha": "2e9ff86b9e02b745abffb5deb353436cb49c40ba"
 }
