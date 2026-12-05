@@ -26,7 +26,7 @@ class DragonV2TreeCandidateTest {
     @Test void sharedFoundationAndThreeSpeciesParseWithExactPaidAndFreeBudgets() throws Exception {
         var raw=read();
         var tree=PathJson.read(PATH,TestPaths.project(raw));
-        assertEquals(37,tree.skills().size());
+        assertEquals(36,tree.skills().size());
         assertDoesNotThrow(()->Eligibility.parse(raw.get("eligibility")));
         var forms=raw.getAsJsonObject("eligibility").getAsJsonArray("conditions");
         assertEquals(3,forms.size());
@@ -78,7 +78,7 @@ class DragonV2TreeCandidateTest {
                     assertDoesNotThrow(()->Eligibility.parse(gate));
                     assertEquals("not",gate.get("type").getAsString());
                     var other=gate.getAsJsonObject("condition").getAsJsonArray("conditions");
-                    assertEquals(14,other.size());
+                    assertEquals(branch.equals("forest")?14:13,other.size());
                     var blocked=new HashSet<String>();
                     for(var c:other){
                         var g=c.getAsJsonObject();
@@ -109,7 +109,7 @@ class DragonV2TreeCandidateTest {
                 }
             }
         }
-        assertEquals(Map.of("foundation",7,"cave",7,"sea",7,"forest",7),paid);
+        assertEquals(Map.of("foundation",7,"cave",7,"sea",7,"forest",6),paid);
         assertEquals(Map.of("foundation",50,"cave",50,"sea",50,"forest",50),points);
         assertEquals(Map.of("cave",3,"sea",3,"forest",3),free);
         assertEquals(Map.of("cave",3,"sea",5,"forest",3),entitlements);
@@ -123,6 +123,20 @@ class DragonV2TreeCandidateTest {
             bounty.effects().stream().filter(e->e.type().equals("harvest_yield")).map(e->e.selector()).collect(java.util.stream.Collectors.toSet()));
         for(var id:List.of("cave/mountain_bastion","sea/brine_scales","forest/living_bark"))
             assertEquals("#tyr_progression:dragon_physical",tree.skill(NS+id).effects().getFirst().damageTag());
+        var verdant=tree.skill(NS+"forest/verdant_sorcery");
+        assertNotNull(verdant);
+        assertEquals(20,verdant.maxRank());
+        assertNull(tree.skill(NS+"forest/fey_conduit"));
+        var nature=MagicAffinityEffect.read(verdant.effects().getFirst());
+        assertEquals(Set.of(NS+"magic/nature"),nature.favorable());
+        assertTrue(nature.exactActionsOnly());
+        var general=tree.skill(NS+"foundation/draconic_potency");
+        var iron=general.effects().stream().filter(e->e.type().equals("magic_personal_spell_potency")&&e.selector().equals("irons_spellbooks")).findFirst().orElseThrow();
+        var math=io.github.heatwaveqc.tyr.progression.foundation.MagicAffinityMath.combine(List.of(
+            new io.github.heatwaveqc.tyr.progression.foundation.MagicAffinityMath.Contribution("",general.maxRank()*iron.amountPerRank()),
+            new io.github.heatwaveqc.tyr.progression.foundation.MagicAffinityMath.Contribution(nature.maximumGroup(),verdant.maxRank()*nature.favoredRate())));
+        assertEquals(4,math,1e-9);
+        assertEquals(50,io.github.heatwaveqc.tyr.progression.foundation.MagicAffinityMath.apply(10,math),1e-9);
         var reservoir=tree.skill(NS+"foundation/draconic_reservoir");
         var nativeMana=reservoir.effects().stream().filter(e->e.selector().equals("dragonsurvival:personal_mana")).toList();
         assertEquals(1,nativeMana.size());

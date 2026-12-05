@@ -38,7 +38,7 @@
     "Tidal & Storm Sorcery",
     "Abyssal Fortune",
     "Verdant Physiology & Fellowship",
-    "Nature & Fae Sorcery",
+    "Nature Sorcery",
     "Nature's Bounty",
     "Free Challenges"
   ],
@@ -356,12 +356,6 @@
             {
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/natures_bounty",
               "minimum": 1
             }
@@ -481,12 +475,6 @@
             {
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/natures_bounty",
               "minimum": 1
             }
@@ -600,12 +588,6 @@
             {
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/natures_bounty",
               "minimum": 1
             }
@@ -710,12 +692,6 @@
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/verdant_sorcery",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
               "minimum": 1
             },
             {
@@ -832,12 +808,6 @@
             {
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/natures_bounty",
               "minimum": 1
             }
@@ -949,12 +919,6 @@
             {
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/natures_bounty",
               "minimum": 1
             }
@@ -1060,12 +1024,6 @@
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/verdant_sorcery",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
               "minimum": 1
             },
             {
@@ -1255,12 +1213,6 @@
             {
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/natures_bounty",
               "minimum": 1
             }
@@ -1365,12 +1317,6 @@
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/verdant_sorcery",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
               "minimum": 1
             },
             {
@@ -1481,12 +1427,6 @@
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/verdant_sorcery",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
               "minimum": 1
             },
             {
@@ -1605,12 +1545,6 @@
             {
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/natures_bounty",
               "minimum": 1
             }
@@ -1717,12 +1651,6 @@
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/verdant_sorcery",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
               "minimum": 1
             },
             {
@@ -1839,12 +1767,6 @@
             {
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/natures_bounty",
               "minimum": 1
             }
@@ -1947,12 +1869,6 @@
               "type": "skill_rank",
               "path": "tyr_progression:dragon",
               "id": "tyr_progression:forest/verdant_sorcery",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:forest/fey_conduit",
               "minimum": 1
             },
             {
@@ -2541,9 +2457,9 @@
     {
       "id": "tyr_progression:forest/verdant_sorcery",
       "title": "Verdant Sorcery",
-      "lane": "Nature & Fae Sorcery",
-      "description": "Gain 10% external Nature spell potency per rank.",
-      "max_rank": 10,
+      "lane": "Nature Sorcery",
+      "description": "Gain 10% external Nature spell potency per rank, up to 200%.",
+      "max_rank": 20,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -2553,123 +2469,6 @@
           "target": "tyr_progression:forest/external_personal_magic",
           "params": {
             "favorable_tags": "tyr_progression:magic/nature",
-            "maximum_group": "tyr_progression:forest/elemental_specialization",
-            "exact_actions_only": true
-          }
-        }
-      ],
-      "eligibility": {
-        "type": "dragon_species",
-        "id": "dragonsurvival:forest_dragon"
-      },
-      "purchase_when": {
-        "type": "not",
-        "condition": {
-          "type": "or",
-          "conditions": [
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:cave/stonehide",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:cave/mountain_bastion",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:cave/magma_heart",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:cave/crushing_bite",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:cave/pyromancy",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:cave/infernal_dominion",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:cave/earths_bounty",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:sea/sleek_form",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:sea/slipstream",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:sea/brine_scales",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:sea/deepwater_refuge",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:sea/tidal_attunement",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:sea/stormcalling",
-              "minimum": 1
-            },
-            {
-              "type": "skill_rank",
-              "path": "tyr_progression:dragon",
-              "id": "tyr_progression:sea/abyssal_fortune",
-              "minimum": 1
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "tyr_progression:forest/fey_conduit",
-      "title": "Fey Conduit",
-      "lane": "Nature & Fae Sorcery",
-      "description": "Gain 10% external Fae spell potency per rank.",
-      "max_rank": 10,
-      "base_cost": 1,
-      "step_cost": 0,
-      "effects": [
-        {
-          "type": "magic_affinity_potency",
-          "per_rank": 0.1,
-          "target": "tyr_progression:forest/external_personal_magic",
-          "params": {
-            "favorable_tags": "tyr_progression:magic/fae",
             "maximum_group": "tyr_progression:forest/elemental_specialization",
             "exact_actions_only": true
           }
