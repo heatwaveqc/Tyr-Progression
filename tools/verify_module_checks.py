@@ -13,6 +13,7 @@ def static(inputs):
         [sys.executable, "tools/validate_runtime_namespace.py"],
         [sys.executable, "tools/verify_invisible_powers.py"],
         [sys.executable, "tools/audit_jawr_target_abi.py"],
+        [sys.executable, "tools/audit_ans_target_abi.py"],
         [sys.executable, "tools/audit_portable_anvil_abi.py", str(ROOT / "dependencies/enchanting-source"), str(inputs / "enchanting")],
     ]
     for command in commands:
