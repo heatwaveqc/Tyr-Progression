@@ -14,6 +14,7 @@ import urllib.request
 import zipfile
 
 from audit_jawr_target_abi import ROOT, classes, javap
+from audit_mixin_anchors import report
 
 MR = "https://cdn.modrinth.com/data/"
 CF = "https://edge.forgecdn.net/files/"
@@ -131,6 +132,15 @@ def focused(jar, clazz, side):
         if matches != 1 or len(bodies) != 1:
             raise ValueError(f"{side} {clazz}.{method} expected unique quote invocation, got {matches} in {len(bodies)} methods")
         print("PASS_NATIVE_QUOTE_ANCHOR", side, clazz, method, matches, flush=True)
+    if name == "ManaUtil":
+        bodies = sections.get("calcMaxMana", [])
+        call = "AttributeInstance.getValue:()D"
+        if len(bodies) != 1 or sum(call in line for body in bodies for line in body) != 1:
+            raise ValueError(f"{side} {clazz}: personal capacity anchor changed")
+        for token in ("MAX_MANA_MODIFIER", "AttributeModifier$Operation.ADD_VALUE", "MaxManaCalcEvent"):
+            if not any(token in line for line in bodies[0]):
+                raise ValueError(f"{side} {clazz}: capacity semantics require review: {token}")
+        print("PASS_NATIVE_ARS_CAPACITY_ANCHOR", side, clazz, flush=True)
     if name in ("ArsCastPayments", "IronsCastLifecycle"):
         method = "commit" if name == "ArsCastPayments" else "finishEffect"
         if len(sections.get(method, [])) != 1:
@@ -153,6 +163,8 @@ def main():
                         (any(r == c or r.startswith(c+".") or c.startswith(r+"$") for r in refs)
                          or provider == "ans" and c.startswith(ANS_PACKAGES))}
             print("ANS_GROUP_CENSUS", provider, len(selected), flush=True)
+            if provider in ("ars", "iron"):
+                report(old, new, base[0])
             if provider != "ironlib" and not selected:
                 raise ValueError("empty native class census: " + provider)
             for clazz in sorted(selected):
