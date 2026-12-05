@@ -7,17 +7,17 @@ import re
 from audit_jawr_target_abi import ROOT, classes, javap
 
 MIXIN = re.compile(r'@Mixin\s*\(\s*targets\s*=\s*"([^"]+)"')
-INJECT = re.compile(r'@(Inject|Redirect|WrapOperation|ModifyExpressionValue|ModifyArg|ModifyArgs|ModifyVariable|ModifyConstant|WrapWithCondition)\s*\(')
+INJECT = re.compile(r'@(Inject|Redirect|WrapOperation|ModifyExpressionValue|ModifyArg|ModifyArgs|ModifyVariable|ModifyConstant|WrapWithCondition|WrapMethod)\s*\(')
 SELECTOR = re.compile(r'\bmethod\s*=\s*"([^"]+)"')
 TARGET = re.compile(r'\btarget\s*=\s*"([^"]+)"')
 
-def sections(lines):
+def sections(lines, owner):
     current = None
     result = []
     for line in lines:
         if line.startswith("  ") and not line.startswith("   "):
-            match = re.search(r"([\w$<>]+)\(", line)
-            current = [match.group(1), "", []] if match else None
+            match = re.search(r"([\w.$<>]+)\(", line)
+            current = [("<init>" if match.group(1)==owner else match.group(1)), "", []] if match else None
             if current:
                 result.append(current)
         elif current and line.strip().startswith("descriptor:"):
@@ -59,7 +59,7 @@ def report(old, new, prefix):
             return []
         key = (jar, name)
         if key not in cache:
-            cache[key] = sections(javap(jar, name, code=True))
+            cache[key] = sections(javap(jar, name, code=True), name)
         return cache[key]
     checked = holds = 0
     for path in sorted((ROOT / "src/main/java").rglob("*.java")):

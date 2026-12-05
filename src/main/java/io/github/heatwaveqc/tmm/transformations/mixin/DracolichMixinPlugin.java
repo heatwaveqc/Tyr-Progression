@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tmm.transformations.mixin;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import java.util.List;
 import java.util.Set;
 import net.neoforged.fml.loading.LoadingModList;
@@ -27,7 +28,8 @@ public final class DracolichMixinPlugin implements IMixinConfigPlugin {
                  "JawrVampireFoodPenaltyMixin" ->
                 pinned(list, "witchery", "0.5.39");
             case "BotaniaThermalilyNoCooldownMixin", "BotaniaThermalilyFiftyEndoflamesMixin" ->
-                pinned(list, "botania", "2.0.2");
+                list.getMods().stream().anyMatch(mod -> mod.getModId().equals("botania")
+                    && NativeProviderVersions.botania(mod.getVersion().toString()));
             case "MahouCatalystExchangeMixin" ->
                 pinned(list, "mahoutsukai", "1.36.31");
             default -> false; // Explicitly review every future optional target

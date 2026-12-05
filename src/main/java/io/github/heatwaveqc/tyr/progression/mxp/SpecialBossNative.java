@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mxp;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.foundation.BossRewardPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy;
@@ -29,7 +30,7 @@ public final class SpecialBossNative {
     }
     private static boolean exact(Object obj,String name){return obj!=null&&obj.getClass().getName().equals(name);}
     public static String variantKey(LivingEntity victim,String id){
-        if("neovitae:daemonium_doloris".equals(id)&&pinned("neovitae","1.1.53")&&exact(victim,NEO))
+        if("neovitae:daemonium_doloris".equals(id)&&ModList.get().getModContainerById("neovitae").map(c->NativeProviderVersions.neoBossAndWell(c.getModInfo().getVersion().toString())).orElse(false)&&exact(victim,NEO))
             return BossRewardPolicy.foremanKey(Boolean.TRUE.equals(MxpReflect.call(victim,"isForeman")));
         if("voidscape:null_servant".equals(id)&&pinned("voidscape","1.21.1-1.9.588")&&exact(victim,NULL)
             &&MxpReflect.call(victim,"getAugment") instanceof Integer augment)

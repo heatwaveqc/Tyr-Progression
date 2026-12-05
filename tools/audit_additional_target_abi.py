@@ -6,6 +6,8 @@ Diagnostic only; an observed ABI difference is not a license to widen gates.
 import difflib
 import re
 import tempfile
+import zipfile
+import hashlib
 from pathlib import Path
 from audit_jawr_target_abi import ROOT, classes, javap
 from audit_ans_target_abi import fetch, MR, CF
@@ -33,6 +35,70 @@ PINS = {
 }
 REF = re.compile(r"(?:com[./]breakinblocks[./]neovitae|velrondevs[./]botania|by[./]dragonsurvivalteam[./]dragonsurvival)(?:[./][A-Za-z_$][A-Za-z0-9_$]*)+")
 
+# Explicitly protected unchanged native implementation boundaries. Compare
+# decompressed class bytes rather than declarations alone.
+STABLE = {
+    "neo": ("common.entity.mob.DaemoniumDolorisEntity",
+            "common.blockentity.MasterRitualStoneBlockEntity",
+            "ritual.types.RitualWellOfSuffering", "ritual.types.RitualDeusWellOfSuffering",
+            "api.event.AnimaEvent$PostSyphon"),
+    "botania": ("common.impl.mana.ManaItemHandlerImpl",
+                "common.block.flower.generating.FluidGeneratorBlockEntity",
+                "common.block.flower.generating.ThermalilyBlockEntity"),
+}
+
+def native_bytes(jar, name):
+    with zipfile.ZipFile(jar) as z:
+        return z.read(name.replace(".","/")+".class")
+
+def compare_stable(key, prefix, old, new):
+    for suffix in STABLE.get(key, ()):
+        name = prefix+suffix
+        if native_bytes(old,name)!=native_bytes(new,name):
+            raise ValueError("reviewed native boundary changed: "+name)
+        print("PASS_NATIVE_BYTE_IDENTITY",name,flush=True)
+
+def historical_neo(old, new, prefix, tmp):
+    historical = Path(tmp)/"neo-1.1.53.jar"
+    fetch((prefix,MR+"rvaW4C93/versions/FR26bWPa/neovitae-1.21.1-1.1.53.jar",
+           "sha256","a3ad9be2f28abd1eeafe6cdc5a3961d04439f54ddcd2c57d25f0793e951c0dd9"), historical)
+    for suffix in ("common.entity.mob.DaemoniumDolorisEntity",
+                   "common.blockentity.MasterRitualStoneBlockEntity",
+                   "ritual.types.RitualWellOfSuffering","ritual.types.RitualDeusWellOfSuffering"):
+        name=prefix+suffix
+        a,b,c=(native_bytes(jar,name) for jar in (historical,old,new))
+        print("HISTORICAL_NEO_BYTE_PARITY",name,a==b,b==c,flush=True)
+        if a!=b:
+            print("HISTORICAL_NEO_SIGNATURE_DIFF",name,"\n"+"\n".join(difflib.unified_diff(
+                javap(historical,name),javap(new,name),lineterm="")),flush=True)
+        if suffix.endswith("DaemoniumDolorisEntity"):
+            for jar in (historical,old,new):
+                out="\n".join(javap(jar,name,code=True))
+                for token in ("isForeman()","()Z","IsForeman"):
+                    if token not in out:
+                        raise ValueError("Foreman discriminator changed: "+token)
+        if suffix.endswith(".RitualWellOfSuffering"):
+            for jar in (historical,old,new):
+                out="\n".join(javap(jar,name,code=True))
+                if out.count("LivingEntity.hurt:(Lnet/minecraft/world/damagesource/DamageSource;F)Z")!=1:
+                    raise ValueError("Well terminal changed")
+                if "NVDamageSources.RITUAL:Lnet/minecraft/resources/ResourceKey;" not in out:
+                    raise ValueError("Well damage source changed")
+        if suffix.endswith(".RitualDeusWellOfSuffering"):
+            for jar in (historical,old,new):
+                out="\n".join(javap(jar,name))
+                if "extends com.breakinblocks.neovitae.ritual.types.RitualWellOfSuffering" not in out or "performRitual(" in out:
+                    raise ValueError("Deus Well inheritance changed")
+        if suffix.endswith("MasterRitualStoneBlockEntity"):
+            for jar in (historical,old,new):
+                out="\n".join(javap(jar,name,code=True))
+                for token in ("public java.util.UUID getOwner();","public boolean isActive();",
+                              "public com.breakinblocks.neovitae.ritual.Ritual getCurrentRitual();",
+                              "Ritual.performRitual:(Lcom/breakinblocks/neovitae/ritual/IMasterRitualStone;)V"):
+                    if token not in out:
+                        raise ValueError("Well master ownership changed: "+token)
+    print("PASS_HISTORICAL_NEO_CONTRACTS",flush=True)
+
 def main():
     refs = set()
     for path in (ROOT / "src/main/java").rglob("*.java"):
@@ -43,6 +109,9 @@ def main():
             fetch(baseline, old)
             fetch(target, new)
             prefix = baseline[0]
+            compare_stable(key,prefix,old,new)
+            if key=="neo":
+                historical_neo(old,new,prefix,tmp)
             before, after = classes(old), classes(new)
             selected = {c for c in before | after if c.startswith(prefix)
                         and any(r == c or r.startswith(c+".") or c.startswith(r+"$") for r in refs)}
@@ -53,6 +122,7 @@ def main():
                 if name not in before or name not in after:
                     print("ADDITIONAL_CLASS_CHANGED",name,"old",name in before,"new",name in after,flush=True)
                     continue
+                print("ADDITIONAL_CLASS_BYTES",name,"same" if native_bytes(old,name)==native_bytes(new,name) else "changed",flush=True)
                 a,b = javap(old,name),javap(new,name)
                 print("ADDITIONAL_CLASS_ABI",name,"same" if a==b else "changed",flush=True)
                 if a!=b:
