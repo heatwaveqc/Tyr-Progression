@@ -12,10 +12,16 @@ import java.util.Set;
  */
 public record PotionEnrollmentTrigger(String item, List<String> potions, String requiredEffect,
                                      String requiredAdvancement, List<String> clearEffects,
-                                     String completionEvent) {
+                                     String completionEvent, String requiredDimension) {
     public PotionEnrollmentTrigger {
         potions = List.copyOf(potions);
         clearEffects = List.copyOf(clearEffects);
+    }
+
+    /** Preserve the original constructor for effect-and-advancement rites. */
+    public PotionEnrollmentTrigger(String item, List<String> potions, String requiredEffect,
+                                   String requiredAdvancement, List<String> clearEffects, String completionEvent) {
+        this(item, potions, requiredEffect, requiredAdvancement, clearEffects, completionEvent, "");
     }
 
     private static String id(String text) {
@@ -49,24 +55,39 @@ public record PotionEnrollmentTrigger(String item, List<String> potions, String 
             throw new IllegalArgumentException("Potion enrollment requires enrollment_trigger object");
         JsonObject trigger = path.getAsJsonObject("enrollment_trigger");
         Set<String> allowed = Set.of("item", "potions", "required_effect", "required_advancement",
-                                     "clear_effects", "completion_event");
+                                     "clear_effects", "completion_event", "required_dimension");
         for (String key : trigger.keySet())
             if (!allowed.contains(key)) throw new IllegalArgumentException("Unknown enrollment field: " + key);
-        for (String required : List.of("item", "potions", "required_effect", "required_advancement",
-                                      "clear_effects", "completion_event"))
+        for (String required : List.of("item", "potions", "clear_effects", "completion_event"))
             if (!trigger.has(required)) throw new IllegalArgumentException("Missing enrollment field: " + required);
+        // Keep the original effect+advancement pair mandatory unless an explicit
+        // dimension gate is provided. A half-configured legacy rite remains invalid.
+        boolean effect = trigger.has("required_effect");
+        boolean advancement = trigger.has("required_advancement");
+        String dimension = trigger.has("required_dimension")
+            ? id(trigger.get("required_dimension").getAsString()) : "";
+        if (effect != advancement || (!effect && dimension.isEmpty()))
+            throw new IllegalArgumentException("Potion enrollment requires effect and advancement, or an explicit dimension");
         List<String> potions = list(trigger,"potions");
         List<String> clear = list(trigger,"clear_effects");
         if (potions.isEmpty()) throw new IllegalArgumentException("Potion enrollment requires at least one potion");
         return new PotionEnrollmentTrigger(
             id(trigger.get("item").getAsString()),potions,
-            id(trigger.get("required_effect").getAsString()),
-            id(trigger.get("required_advancement").getAsString()),
-            clear,id(trigger.get("completion_event").getAsString()));
+            effect ? id(trigger.get("required_effect").getAsString()) : "",
+            advancement ? id(trigger.get("required_advancement").getAsString()) : "",
+            clear,id(trigger.get("completion_event").getAsString()),dimension);
     }
 
-    /** Pure check: the live server will supply the three trusted, independently verified facts. */
+    /** Pure check against independently verified server facts; unknown dimension fails a dimension gate. */
+    public boolean matches(String itemId, String potionId, boolean effectActive, boolean advancementEarned,
+                           String dimensionId) {
+        return item.equals(itemId) && potions.contains(potionId)
+            && (requiredEffect.isEmpty() || effectActive)
+            && (requiredAdvancement.isEmpty() || advancementEarned)
+            && (requiredDimension.isEmpty() || requiredDimension.equals(dimensionId));
+    }
+
     public boolean matches(String itemId, String potionId, boolean effectActive, boolean advancementEarned) {
-        return item.equals(itemId) && potions.contains(potionId) && effectActive && advancementEarned;
+        return matches(itemId,potionId,effectActive,advancementEarned,"");
     }
 }

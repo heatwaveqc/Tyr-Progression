@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "title": "Sexy Demon",
-  "description": "Demonic physiology, trials, companionship and magic affinity. Initiate by offering Lilith a genuine Iron's Jewelry diamond ring.",
+  "description": "Demonic physiology, trials, companionship and magic affinity. Initiate by drinking a Potion of Infestation in the Nether.",
   "xp_channel": "tyr_progression:mxp",
-  "enrollment": "entity_offering",
+  "enrollment": "potion",
   "exclusive_group": "tyr_progression:human_disciplines",
   "native_compatible_forms": [
     "cave_dragon"
@@ -986,10 +986,13 @@
       ]
     }
   ],
-  "entity_offering": {
-    "entity": "witchery:lilith",
-    "item": "irons_jewelry:ring",
-    "jewelry_material": "irons_jewelry:diamond",
+  "enrollment_trigger": {
+    "item": "minecraft:potion",
+    "potions": [
+      "minecraft:infested"
+    ],
+    "required_dimension": "minecraft:the_nether",
+    "clear_effects": [],
     "completion_event": "tyr_progression:sexy_demon_initiation"
   }
 }

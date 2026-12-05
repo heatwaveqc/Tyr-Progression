@@ -3,7 +3,7 @@ package io.github.heatwaveqc.tyr.progression;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.data.ChallengeHudSpec;
-import io.github.heatwaveqc.tyr.progression.data.EntityOfferingSpec;
+import io.github.heatwaveqc.tyr.progression.data.PotionEnrollmentTrigger;
 import io.github.heatwaveqc.tyr.progression.data.ObservedTrialSpec;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativeCompatibilityDeclarations;
 import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
@@ -49,16 +49,23 @@ final class SexyDemonPathTest {
         assertEquals(Set.of(Form.CAVE_DRAGON), NativeCompatibilityDeclarations.read(raw));
     }
 
-    @Test void initiationRequiresExactNativeDiamondRingAndLilith() throws Exception {
+    @Test void initiationRequiresCompletedInfestationDrinkInNetherOnly() throws Exception {
         var raw = load("tyr_progression/paths/sexy_demon.json");
-        var spec = EntityOfferingSpec.parse(raw);
+        var spec = PotionEnrollmentTrigger.parse(raw);
         assertNotNull(spec);
+        assertFalse(raw.has("entity_offering"));
         assertEquals("tyr_progression:sexy_demon_initiation", spec.completionEvent());
-        assertTrue(spec.matches("witchery:lilith", "irons_jewelry:ring", Set.of("irons_jewelry:diamond")));
-        assertFalse(spec.matches("witchery:lilith", "irons_jewelry:ring", Set.of()));
-        assertFalse(spec.matches("witchery:lilith", "irons_jewelry:ring", Set.of("irons_jewelry:ruby")));
-        assertFalse(spec.matches("witchery:lilith", "irons_jewelry:necklace", Set.of("irons_jewelry:diamond")));
-        assertFalse(spec.matches("minecraft:villager", "irons_jewelry:ring", Set.of("irons_jewelry:diamond")));
+        assertEquals("minecraft:the_nether", spec.requiredDimension());
+        assertTrue(spec.requiredEffect().isEmpty());
+        assertTrue(spec.requiredAdvancement().isEmpty());
+        assertTrue(spec.clearEffects().isEmpty(), "Preserve native Infested effect");
+        assertTrue(spec.matches("minecraft:potion", "minecraft:infested", false, false, "minecraft:the_nether"));
+        assertFalse(spec.matches("minecraft:potion", "minecraft:infested", true, true, "minecraft:overworld"));
+        assertFalse(spec.matches("minecraft:potion", "minecraft:infested", true, true, "minecraft:the_end"));
+        assertFalse(spec.matches("minecraft:potion", "minecraft:infested", true, true));
+        assertFalse(spec.matches("minecraft:splash_potion", "minecraft:infested", true, true, "minecraft:the_nether"));
+        assertFalse(spec.matches("minecraft:lingering_potion", "minecraft:infested", true, true, "minecraft:the_nether"));
+        assertFalse(spec.matches("minecraft:potion", "minecraft:poison", true, true, "minecraft:the_nether"));
     }
 
     @Test void affinityBudgetMatchesApprovedEndpointsWithoutDuplicateAffinities() throws Exception {
