@@ -118,7 +118,7 @@ class CoreMagicPilotTest {
             assertNotNull(raw);
             var parsed = JsonParser.parseReader(new InputStreamReader(raw, StandardCharsets.UTF_8)).getAsJsonObject();
             var definition = io.github.heatwaveqc.tyr.progression.data.PathJson.read("tyr_progression:core", parsed);
-            assertEquals(17, definition.skills().size());
+            assertEquals(15, definition.skills().size());
             var expected = java.util.Map.ofEntries(
                 java.util.Map.entry("core_health_boost", 5),
                 java.util.Map.entry("core_block_reach", 2),
@@ -128,9 +128,17 @@ class CoreMagicPilotTest {
                 java.util.Map.entry("core_swim_speed", 5),
                 java.util.Map.entry("core_excavation", 6),
                 java.util.Map.entry("core_metabolism", 3),
-                java.util.Map.entry("core_wisdom", 3),
-                java.util.Map.entry("core_conjuration", 3),
-                java.util.Map.entry("core_warding", 3));
+                java.util.Map.entry("core_wisdom", 3));
+            var reference = java.util.Map.of(
+                "core_health_boost", 20d, "core_block_reach", 4.5d,
+                "core_attack_damage", 1d, "core_sneaking_speed", .3d,
+                "core_speed_boost", .1d, "core_swim_speed", 1d,
+                "core_excavation", 1d, "core_metabolism", 1d, "core_wisdom", 1d);
+            var mastery = java.util.Map.of(
+                "core_health_boost", 1d, "core_block_reach", .5d,
+                "core_attack_damage", 1d, "core_sneaking_speed", 1.5d,
+                "core_speed_boost", 1d, "core_swim_speed", 1d,
+                "core_excavation", 1.5d, "core_metabolism", 1d, "core_wisdom", 1d);
             int points = 0;
             var seen = new HashSet<String>();
             for (var entry : parsed.getAsJsonArray("skills")) {
@@ -147,10 +155,13 @@ class CoreMagicPilotTest {
                 if (!id.startsWith("core_")) continue;
                 assertEquals(expected.get(id).intValue(), ranks, id);
                 assertEquals(1, skill.getAsJsonArray("effects").size(), id);
-                assertTrue(skill.getAsJsonArray("effects").get(0).getAsJsonObject().get("per_rank").getAsDouble() > 0, id);
+                double perRank = skill.getAsJsonArray("effects").get(0).getAsJsonObject().get("per_rank").getAsDouble();
+                double fraction = perRank / reference.get(id);
+                assertTrue(fraction >= .2 - 1e-9, id + " must give at least 20% of reference per rank");
+                assertEquals(mastery.get(id).doubleValue(), fraction * ranks, 1e-9, id);
             }
             assertTrue(seen.containsAll(expected.keySet()));
-            assertEquals(75, points, "Do not silently advertise a completed 100-point tree");
+            assertEquals(69, points, "Do not silently advertise a completed 100-point tree");
         }
     }
 }
