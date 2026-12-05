@@ -1,0 +1,1257 @@
+{
+  "schema": 1,
+  "title": "Dragon",
+  "description": "Shared draconic mastery and native species specializations.",
+  "xp_channel": "tyr_progression:mxp",
+  "enrollment": "manual",
+  "eligibility": {
+    "type": "or",
+    "conditions": [
+      {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      },
+      {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      },
+      {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    ]
+  },
+  "native_compatible_forms": [
+    "cave_dragon",
+    "sea_dragon",
+    "forest_dragon",
+    "goety_lich",
+    "forbidden_magic_lich"
+  ],
+  "exclusive_group": "tyr_progression:dragon_species",
+  "lane_order": [
+    "Draconic Foundation",
+    "Mountain Physiology",
+    "Infernal Sorcery",
+    "Earth's Bounty",
+    "Oceanic Physiology",
+    "Tidal & Storm Sorcery",
+    "Abyssal Fortune",
+    "Verdant Physiology & Fellowship",
+    "Nature & Fae Sorcery",
+    "Nature's Bounty",
+    "Free Challenges"
+  ],
+  "skills": [
+    {
+      "id": "tyr_progression:foundation/draconic_reservoir",
+      "title": "Draconic Reservoir",
+      "lane": "Draconic Foundation",
+      "description": "Increase eligible personal base magic capacity by 100% per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:max_mana",
+          "operation": "add_value",
+          "per_rank": 100
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:total_psi",
+          "operation": "add_value",
+          "per_rank": 5000
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "ars_nouveau:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "mahoutsukai:personal_mana"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "rootsclassic:terra"
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:foundation/draconic_potency",
+      "title": "Draconic Potency",
+      "lane": "Draconic Foundation",
+      "description": "Increase eligible external personal spell potency by 20% per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "irons_spellbooks"
+        },
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "ars_nouveau"
+        },
+        {
+          "type": "magic_personal_spell_potency",
+          "per_rank": 0.2,
+          "target": "goety"
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:foundation/ancient_power",
+      "title": "Ancient Power",
+      "lane": "Draconic Foundation",
+      "description": "Increase native offensive ability damage by 20% of base per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "dragonsurvival:dragon_ability_damage",
+          "operation": "add_value",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:foundation/draconic_vitality",
+      "title": "Draconic Vitality",
+      "lane": "Draconic Foundation",
+      "description": "Gain 92 maximum health per growth-eligible purchased rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 92
+        }
+      ],
+      "live_rank_when": [
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 10
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 25
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 40
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 50
+        },
+        {
+          "type": "dragon_growth",
+          "comparison": ">=",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:foundation/draconic_scales",
+      "title": "Draconic Scales",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 armor per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:foundation/draconic_claws",
+      "title": "Draconic Claws",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 natural melee damage per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "melee_bonus",
+          "per_rank": 2,
+          "damage_tag": "minecraft:player_attack",
+          "params": {
+            "native_attack": "dragon_form_melee"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:foundation/draconic_talons",
+      "title": "Draconic Talons",
+      "lane": "Draconic Foundation",
+      "description": "Gain 2 legal native specialty harvesting speed per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "break_speed_flat",
+          "per_rank": 2,
+          "target": "#minecraft:mineable/pickaxe",
+          "params": {
+            "native_mining": "dragon_claw"
+          },
+          "when": {
+            "type": "dragon_species",
+            "id": "dragonsurvival:cave_dragon"
+          }
+        },
+        {
+          "type": "break_speed_flat",
+          "per_rank": 2,
+          "target": "#minecraft:mineable/shovel",
+          "params": {
+            "native_mining": "dragon_claw"
+          },
+          "when": {
+            "type": "dragon_species",
+            "id": "dragonsurvival:sea_dragon"
+          }
+        },
+        {
+          "type": "break_speed_flat",
+          "per_rank": 2,
+          "target": "#minecraft:mineable/axe",
+          "params": {
+            "native_mining": "dragon_claw"
+          },
+          "when": {
+            "type": "dragon_species",
+            "id": "dragonsurvival:forest_dragon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:cave/stonehide",
+      "title": "Stonehide",
+      "lane": "Mountain Physiology",
+      "description": "Gain 6 armor toughness per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "operation": "add_value",
+          "per_rank": 6
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/mountain_bastion",
+      "title": "Mountain Bastion",
+      "lane": "Mountain Physiology",
+      "description": "Reduce eligible remaining physical damage by 5% per rank while on native stone or in lava.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "post_armor_damage_reduction",
+          "per_rank": 0.05,
+          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "when": {
+            "type": "or",
+            "conditions": [
+              {
+                "type": "standing_on",
+                "target": "#dragonsurvival:speeds_up_cave_dragon"
+              },
+              {
+                "type": "player_state",
+                "state": "in_lava"
+              }
+            ]
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/magma_heart",
+      "title": "Magma Heart",
+      "lane": "Mountain Physiology",
+      "description": "Recover 0.4 health per second per rank while immersed in lava.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "delayed_regeneration",
+          "per_rank": 0.4,
+          "params": {
+            "interval_ticks": 20,
+            "after_damage_ticks": 0
+          },
+          "when": {
+            "type": "player_state",
+            "state": "in_lava"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/crushing_bite",
+      "title": "Crushing Bite",
+      "lane": "Mountain Physiology",
+      "description": "Gain 4 armor pierce per rank on natural melee.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "scoped_armor_pierce",
+          "per_rank": 4,
+          "damage_tag": "minecraft:player_attack",
+          "params": {
+            "native_attack": "dragon_form_melee"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/pyromancy",
+      "title": "Pyromancy",
+      "lane": "Infernal Sorcery",
+      "description": "Gain 10% external fire spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:cave/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/fire",
+            "maximum_group": "tyr_progression:cave/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/infernal_dominion",
+      "title": "Infernal Dominion",
+      "lane": "Infernal Sorcery",
+      "description": "Gain 10% external infernal spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:cave/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/demonic",
+            "maximum_group": "tyr_progression:cave/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/earths_bounty",
+      "title": "Earth's Bounty",
+      "lane": "Earth's Bounty",
+      "description": "Gain 1 effective Fortune level per rank on eligible native claw ore breaks.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "virtual_fortune",
+          "per_rank": 1,
+          "target": "#c:ores",
+          "params": {
+            "native_mining": "dragon_claw",
+            "max_total": 10
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/infernal_communion",
+      "title": "Infernal Communion",
+      "lane": "Free Challenges",
+      "description": "Defeat the Wither as a Cave Dragon to gain eligible Demon neutrality.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "faction_neutrality",
+          "target": "#tyr_progression:demon"
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:cave/wither"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/understone_sight",
+      "title": "Understone Sight",
+      "lane": "Free Challenges",
+      "description": "Defeat the Warden as a Cave Dragon to gain Darkness immunity.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "status_immunity",
+          "params": {
+            "effect": "minecraft:darkness",
+            "harmful_only": true
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:cave/warden"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:cave/lava_lung",
+      "title": "Lava Lung",
+      "lane": "Free Challenges",
+      "description": "Legally harvest Ancient Debris as a Cave Dragon; breathe in lava and route legal mining drops to inventory while eyes are submerged.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "fluid_breathing",
+          "target": "#minecraft:lava"
+        },
+        {
+          "type": "harvest_to_inventory",
+          "target": "*",
+          "when": {
+            "type": "player_state",
+            "state": "submerged_lava"
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:cave/ancient_debris"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/sleek_form",
+      "title": "Sleek Form",
+      "lane": "Oceanic Physiology",
+      "description": "Gain 0.5 swim speed per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "neoforge:swim_speed",
+          "operation": "add_value",
+          "per_rank": 0.5
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/slipstream",
+      "title": "Slipstream",
+      "lane": "Oceanic Physiology",
+      "description": "Gain 2 percentage points of underwater direct-hit evasion per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "direct_dodge",
+          "per_rank": 0.02,
+          "when": {
+            "type": "player_state",
+            "state": "underwater"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/brine_scales",
+      "title": "Brine Scales",
+      "lane": "Oceanic Physiology",
+      "description": "Reduce eligible remaining physical damage by 5% per rank while submerged.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "post_armor_damage_reduction",
+          "per_rank": 0.05,
+          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "when": {
+            "type": "player_state",
+            "state": "underwater"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/deepwater_refuge",
+      "title": "Deepwater Refuge",
+      "lane": "Oceanic Physiology",
+      "description": "Recover 0.4 health per second per rank while submerged.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "delayed_regeneration",
+          "per_rank": 0.4,
+          "params": {
+            "interval_ticks": 20,
+            "after_damage_ticks": 0
+          },
+          "when": {
+            "type": "player_state",
+            "state": "underwater"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/tidal_attunement",
+      "title": "Tidal Attunement",
+      "lane": "Tidal & Storm Sorcery",
+      "description": "Gain 10% external water or ice spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:sea/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/water,tyr_progression:magic/frost",
+            "maximum_group": "tyr_progression:sea/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/stormcalling",
+      "title": "Stormcalling",
+      "lane": "Tidal & Storm Sorcery",
+      "description": "Gain 10% external storm spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:sea/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/storm",
+            "maximum_group": "tyr_progression:sea/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/abyssal_fortune",
+      "title": "Abyssal Fortune",
+      "lane": "Abyssal Fortune",
+      "description": "Gain 10 Luck per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.luck",
+          "operation": "add_value",
+          "per_rank": 10
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/aquatic_communion",
+      "title": "Aquatic Communion",
+      "lane": "Free Challenges",
+      "description": "Defeat an Elder Guardian as a Sea Dragon to gain eligible aquatic neutrality.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "faction_neutrality",
+          "target": "#tyr_progression:aquatic"
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:sea/elder_guardian"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/ocean_leap",
+      "title": "Ocean Leap",
+      "lane": "Free Challenges",
+      "description": "Intentional surface jump; breach targets 2, 4, and 8 blocks. Native blessing is required for the final height.",
+      "max_rank": 3,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "surface_leap",
+          "rank_values": [
+            2,
+            4,
+            4
+          ]
+        },
+        {
+          "type": "surface_leap",
+          "rank_values": [
+            2,
+            4,
+            8
+          ],
+          "when": {
+            "type": "dragon_blessed"
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:sea/nether",
+        "tyr_progression:sea/end",
+        "tyr_progression:sea/blessing"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:sea/undertow",
+      "title": "Undertow",
+      "lane": "Free Challenges",
+      "description": "Defeat Cornelia as a Sea Dragon; natural melee while swimming applies Slowness II for 60 ticks.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "status_on_hit",
+          "per_rank": 1,
+          "damage_tag": "minecraft:player_attack",
+          "params": {
+            "native_attack": "dragon_form_melee",
+            "delivery": "melee",
+            "effect": "minecraft:slowness",
+            "amplifier": 1,
+            "duration_ticks": 60,
+            "chance": 1,
+            "cooldown_ticks": 0
+          },
+          "when": {
+            "type": "player_state",
+            "state": "swimming"
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:sea/cornelia"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/green_recovery",
+      "title": "Green Recovery",
+      "lane": "Verdant Physiology & Fellowship",
+      "description": "Recover 0.4 health per second per rank on grassy ground or in direct daylight.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "delayed_regeneration",
+          "per_rank": 0.4,
+          "params": {
+            "interval_ticks": 20,
+            "after_damage_ticks": 0
+          },
+          "when": {
+            "type": "or",
+            "conditions": [
+              {
+                "type": "standing_on",
+                "target": "#dragonsurvival:is_grassy"
+              },
+              {
+                "type": "sunlight",
+                "comparison": ">=",
+                "value": 10
+              }
+            ]
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/living_bark",
+      "title": "Living Bark",
+      "lane": "Verdant Physiology & Fellowship",
+      "description": "Reduce eligible remaining physical damage by 5% per rank on native forest ground.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "post_armor_damage_reduction",
+          "per_rank": 0.05,
+          "damage_tag": "#tyr_progression:dragon_physical_candidate",
+          "when": {
+            "type": "standing_on",
+            "target": "#dragonsurvival:speeds_up_forest_dragon"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/woodland_accord",
+      "title": "Woodland Accord",
+      "lane": "Verdant Physiology & Fellowship",
+      "description": "Grant eligible owned Beast or Fae companions 20% base maximum health per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "companion_health",
+          "per_rank": 0.2,
+          "target": "#tyr_progression:woodland_companions",
+          "params": {
+            "ownership": "native_or_progression"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/fae_champion",
+      "title": "Fae Champion",
+      "lane": "Verdant Physiology & Fellowship",
+      "description": "Grant eligible owned Beast or Fae companions 20% base attack damage per rank.",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "companion_damage",
+          "per_rank": 0.2,
+          "target": "#tyr_progression:woodland_companions",
+          "params": {
+            "ownership": "native_or_progression",
+            "basis": "native_base"
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/verdant_sorcery",
+      "title": "Verdant Sorcery",
+      "lane": "Nature & Fae Sorcery",
+      "description": "Gain 10% external Nature spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:forest/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/nature",
+            "maximum_group": "tyr_progression:forest/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/fey_conduit",
+      "title": "Fey Conduit",
+      "lane": "Nature & Fae Sorcery",
+      "description": "Gain 10% external Fae spell potency per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "per_rank": 0.1,
+          "target": "tyr_progression:forest/external_personal_magic",
+          "params": {
+            "favorable_tags": "tyr_progression:magic/fae",
+            "maximum_group": "tyr_progression:forest/elemental_specialization",
+            "exact_actions_only": true
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/natures_bounty",
+      "title": "Nature's Bounty",
+      "lane": "Nature's Bounty",
+      "description": "Gain 50% additional eligible mature produce and 1 effective Looting level per rank.",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:wheat",
+          "params": {
+            "produce": "minecraft:wheat",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:carrots",
+          "params": {
+            "produce": "minecraft:carrot",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:potatoes",
+          "params": {
+            "produce": "minecraft:potato",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "harvest_yield",
+          "per_rank": 0.5,
+          "target": "minecraft:beetroots",
+          "params": {
+            "produce": "minecraft:beetroot",
+            "max_bonus": 5
+          }
+        },
+        {
+          "type": "virtual_looting",
+          "per_rank": 1,
+          "target": "*",
+          "weapon": "*",
+          "params": {
+            "all_living": true,
+            "max_total": 10
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/fae_communion",
+      "title": "Fae Communion",
+      "lane": "Free Challenges",
+      "description": "Defeat Oberon, Titania, Ashen Lord, or Mab as a Forest Dragon to gain eligible Fae neutrality.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "faction_neutrality",
+          "target": "#tyr_progression:fae"
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:forest/sovereign"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/shepherds_blessing",
+      "title": "Shepherd's Blessing",
+      "lane": "Free Challenges",
+      "description": "Complete 50 actual breeding events as a Forest Dragon; halve subsequent parent cooldown and baby maturation.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "breeding_cooldown",
+          "per_rank": 1,
+          "target": "*",
+          "params": {
+            "all_animals": true
+          }
+        },
+        {
+          "type": "baby_growth",
+          "per_rank": 1,
+          "target": "*",
+          "params": {
+            "all_animals": true
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:forest/breed_animals"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    },
+    {
+      "id": "tyr_progression:forest/bramble_breath",
+      "title": "Bramble Breath",
+      "lane": "Free Challenges",
+      "description": "Defeat the Wilden Chimera as a Forest Dragon; native Forest Breath hits apply Slowness II for 60 ticks.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "status_on_hit",
+          "per_rank": 1,
+          "damage_tag": "dragonsurvival:forest_breath",
+          "params": {
+            "native_attack": "dragon_breath",
+            "delivery": "any",
+            "effect": "minecraft:slowness",
+            "amplifier": 1,
+            "duration_ticks": 60,
+            "chance": 1,
+            "cooldown_ticks": 0
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:forest/wilden_boss"
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "tyr_progression:cave/wither",
+      "title": "Defeat the Wither",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "minecraft:wither",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:cave/warden",
+      "title": "Defeat the Warden",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "minecraft:warden",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:cave/ancient_debris",
+      "title": "Harvest Ancient Debris",
+      "criteria": [
+        {
+          "event": "native_harvest_success",
+          "target": "minecraft:ancient_debris",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:sea/elder_guardian",
+      "title": "Defeat an Elder Guardian",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "minecraft:elder_guardian",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:sea/nether",
+      "title": "Enter the Nether",
+      "criteria": [
+        {
+          "event": "dimension_entered",
+          "target": "minecraft:the_nether",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:sea/end",
+      "title": "Enter the End",
+      "criteria": [
+        {
+          "event": "dimension_entered",
+          "target": "minecraft:the_end",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "after": [
+        "tyr_progression:sea/nether"
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/blessing",
+      "title": "Native Dragon Blessing",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:sea/blessing_observed",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "after": [
+        "tyr_progression:sea/end"
+      ]
+    },
+    {
+      "id": "tyr_progression:sea/cornelia",
+      "title": "Defeat Ghost of Captain Cornelia",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "aquamirae:maze_captain",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:forest/sovereign",
+      "title": "Defeat a Feywild Sovereign",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "#tyr_progression:dragon_fae_sovereigns",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:forest/breed_animals",
+      "title": "Successfully Breed 50 Animals",
+      "criteria": [
+        {
+          "event": "animal_bred",
+          "target": "*",
+          "count": 50
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:forest/wilden_boss",
+      "title": "Defeat the Wilden Chimera",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "ars_nouveau:wilden_boss",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    }
+  ],
+  "mastery_completion": {
+    "milestone": "tyr_progression:sea/blessing",
+    "event": "tyr_progression:sea/blessing_observed",
+    "when": {
+      "type": "and",
+      "conditions": [
+        {
+          "type": "dragon_species",
+          "id": "dragonsurvival:sea_dragon"
+        },
+        {
+          "type": "milestone",
+          "path": "tyr_progression:dragon",
+          "id": "tyr_progression:sea/nether"
+        },
+        {
+          "type": "milestone",
+          "path": "tyr_progression:dragon",
+          "id": "tyr_progression:sea/end"
+        },
+        {
+          "type": "dragon_blessed"
+        }
+      ]
+    }
+  }
+}
