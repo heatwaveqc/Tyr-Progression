@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.foundation.BloodSkillMath;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
@@ -21,7 +22,7 @@ public final class VampireEffects {
     public record Balance(int current,int max){}
     public static boolean eligible(ServerPlayer p){
         return MxpPlayerPolicy.eligible(p)&&p.isAlive()&&!NewbieMode.isNewbie(p)&&
-            ModList.get().getModContainerById("witchery").filter(c->c.getModInfo().getVersion().toString().startsWith("0.5.39")).isPresent()&&JawrFormState.present(p,"vampire");
+            ModList.get().getModContainerById("witchery").filter(c->NativeProviderVersions.witchery(c.getModInfo().getVersion().toString())).isPresent()&&JawrFormState.present(p,"vampire");
     }
     public static Balance read(LivingEntity p){
         Object d=MxpReflect.staticCall(ATTACHMENT,"getData",p);

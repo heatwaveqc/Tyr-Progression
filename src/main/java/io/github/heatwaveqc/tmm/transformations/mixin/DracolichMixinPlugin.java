@@ -15,18 +15,18 @@ public final class DracolichMixinPlugin implements IMixinConfigPlugin {
         if (list == null) return false;
         String hook = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         if (hook.startsWith("Dracolich"))
-            return pinned(list, "dragonsurvival", "2.0.74")
+            return reviewed(list,"dragonsurvival",NativeProviderVersions::dragon)
                 && pinned(list, "geckolib", "4.9.3");
         return switch (hook) {
             case "GoetyDracolichAcquisitionMixin" ->
                 pinned(list, "goety", "3.2.3");
             case "ForbiddenMagicDracolichAcquisitionMixin" ->
-                pinned(list, "witchery_forbidden_magic", "0.5.37");
+                reviewed(list,"witchery_forbidden_magic",NativeProviderVersions::forbiddenMagic);
             case "DragonSurvivalDeathRepeatMixin", "NewbieDragonAcquisitionMixin" ->
-                pinned(list, "dragonsurvival", "2.0.74");
+                reviewed(list,"dragonsurvival",NativeProviderVersions::dragon);
             case "NewbieVampireAcquisitionMixin", "NewbieWerewolfAcquisitionMixin",
                  "JawrVampireFoodPenaltyMixin" ->
-                pinned(list, "witchery", "0.5.39");
+                reviewed(list,"witchery",NativeProviderVersions::witchery);
             case "BotaniaThermalilyNoCooldownMixin", "BotaniaThermalilyFiftyEndoflamesMixin" ->
                 list.getMods().stream().anyMatch(mod -> mod.getModId().equals("botania")
                     && NativeProviderVersions.botania(mod.getVersion().toString()));
@@ -36,6 +36,9 @@ public final class DracolichMixinPlugin implements IMixinConfigPlugin {
         };
     }
 
+    private static boolean reviewed(LoadingModList list,String modId,java.util.function.Predicate<String> version){
+        return list.getMods().stream().anyMatch(mod -> mod.getModId().equals(modId)&&version.test(mod.getVersion().toString()));
+    }
     private static boolean pinned(LoadingModList list, String modId, String version) {
         return list.getMods().stream().anyMatch(mod ->
             mod.getModId().equals(modId) && mod.getVersion().toString().equals(version));

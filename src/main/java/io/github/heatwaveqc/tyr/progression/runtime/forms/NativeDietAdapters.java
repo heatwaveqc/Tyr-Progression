@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.data.FoodDecisionResolver;
 import io.github.heatwaveqc.tyr.progression.data.FoodPolicyRegistry;
 import io.github.heatwaveqc.tyr.progression.data.NativeDietPolicy;
@@ -38,7 +39,7 @@ public final class NativeDietAdapters {
         if (!server(player)) return Set.of();
         Set<String> profiles = new TreeSet<>(FoodPolicyRegistry.activeStrictProfiles(player));
         if (ModList.get().getModContainerById("dragonsurvival")
-                .filter(c -> c.getModInfo().getVersion().toString().equals("2.0.74"))
+                .filter(c -> NativeProviderVersions.dragon(c.getModInfo().getVersion().toString()))
                 .isPresent()) {
             String dragon = DragonDietHook.dragonProfile(player);
             if (dragon != null) profiles.add(dragon);

@@ -11,7 +11,7 @@ import hashlib
 from pathlib import Path
 from audit_jawr_target_abi import ROOT, classes, javap
 from audit_ans_target_abi import fetch, MR, CF
-from audit_mixin_anchors import report
+from audit_mixin_anchors import report, sections
 
 PINS = {
     "neo": (
@@ -99,6 +99,20 @@ def historical_neo(old, new, prefix, tmp):
                         raise ValueError("Well master ownership changed: "+token)
     print("PASS_HISTORICAL_NEO_CONTRACTS",flush=True)
 
+def dragon_model_anchor(old,new):
+    clazz="by.dragonsurvivalteam.dragonsurvival.client.models.DragonModel"
+    for method in ("getModelResource","getTextureResource"):
+        desc="(Lby/dragonsurvivalteam/dragonsurvival/common/entity/DragonEntity;)Lnet/minecraft/resources/ResourceLocation;"
+        bodies=[]
+        for jar in (old,new):
+            matches=[x for x in sections(javap(jar,clazz,code=True),clazz) if x[0]==method and x[1]==desc]
+            if len(matches)!=1:
+                raise ValueError("DragonModel selector changed: "+method)
+            bodies.append([re.sub(r"#\d+(?=[,\s])","#",line) for line in matches[0][2]])
+        print("DRAGON_MODEL_BODY_PARITY",method,bodies[0]==bodies[1],flush=True)
+        if bodies[0]!=bodies[1]:
+            print("\n".join(difflib.unified_diff(*bodies,lineterm="")),flush=True)
+
 def main():
     refs = set()
     for path in (ROOT / "src/main/java").rglob("*.java"):
@@ -110,6 +124,8 @@ def main():
             fetch(target, new)
             prefix = baseline[0]
             compare_stable(key,prefix,old,new)
+            if key=="dragon":
+                dragon_model_anchor(old,new)
             if key=="neo":
                 historical_neo(old,new,prefix,tmp)
             before, after = classes(old), classes(new)

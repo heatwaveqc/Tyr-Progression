@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tmm.transformations.lich;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tmm.transformations.TransformationsMod;
 import io.github.heatwaveqc.tmm.transformations.adapters.DragonSurvivalProbe;
 import io.github.heatwaveqc.tmm.transformations.core.Observation;
@@ -57,7 +58,7 @@ public final class ArchlichResurrectionEvents {
                 || !ModList.get().isLoaded("goety")
                 || !ModList.get().isLoaded("witchery_forbidden_magic")
                 || !pinnedVersion("goety", "3.2.3")
-                || !pinnedVersion("witchery_forbidden_magic", "0.5.37")) {
+                || !ModList.get().getModContainerById("witchery_forbidden_magic").map(m->NativeProviderVersions.forbiddenMagic(m.getModInfo().getVersion().toString())).orElse(false)) {
             return;
         }
 

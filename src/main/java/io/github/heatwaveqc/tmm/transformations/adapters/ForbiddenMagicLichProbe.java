@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tmm.transformations.adapters;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tmm.transformations.TransformationsMod;
 import io.github.heatwaveqc.tmm.transformations.core.Observation;
 import io.github.heatwaveqc.tmm.transformations.core.ProviderState;
@@ -15,7 +16,7 @@ public final class ForbiddenMagicLichProbe implements TransformationProbe {
 
     @Override public Observation observe(ServerPlayer player) {
         if (ModList.get().getModContainerById("witchery_forbidden_magic")
-                .filter(mod -> mod.getModInfo().getVersion().toString().startsWith("0.5.37"))
+                .filter(mod -> NativeProviderVersions.forbiddenMagic(mod.getModInfo().getVersion().toString()))
                 .isEmpty()) return Observation.UNKNOWN;
         try {
             Class<?> attachment = Class.forName(

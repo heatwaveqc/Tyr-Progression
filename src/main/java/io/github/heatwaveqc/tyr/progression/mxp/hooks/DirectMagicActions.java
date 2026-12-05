@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence;
 import io.github.heatwaveqc.tyr.progression.data.MagicAffinityCatalog.Action;
@@ -14,6 +15,9 @@ import java.util.List;
 /** No provider class linkage, native mutations, or dependency on MXP awards. */
 public final class DirectMagicActions {
     private DirectMagicActions(){}
+    private static boolean reviewed(String provider,java.util.function.Predicate<String> version){
+        return ModList.get().getModContainerById(provider).map(m->version.test(m.getModInfo().getVersion().toString())).orElse(false);
+    }
     private static boolean pinned(String provider,String version){
         return ModList.get().getModContainerById(provider)
             .map(m->m.getModInfo().getVersion().toString().equals(version)).orElse(false);
@@ -52,7 +56,7 @@ public final class DirectMagicActions {
     public static void jawrActivation(Player player,Object ability,boolean result){
         if(!result||!(player instanceof ServerPlayer p))return;
         try{
-            if(!pinned("witchery","0.5.39+mc1.21.1"))return;
+            if(!reviewed("witchery",NativeProviderVersions::witchery))return;
             String key=id(ability,"getId","witchery");
             if(DirectMagicPolicy.jawrActivation(key,result))
                 emit(p,"witchery","ability",key,Evidence.NATIVE_EFFECT_ACCEPTED);
@@ -62,12 +66,12 @@ public final class DirectMagicActions {
     public static void jawrEffect(Player player,String action,Evidence evidence){
         if(!(player instanceof ServerPlayer p))return;
         try{
-            if(!pinned("witchery","0.5.39+mc1.21.1"))return;
+            if(!reviewed("witchery",NativeProviderVersions::witchery))return;
             emit(p,"witchery","ability","witchery:"+action,evidence);
         }catch(RuntimeException|LinkageError unavailable){/* classification fails closed */}
     }
     public static boolean forbiddenPinned(){
-        try{return pinned("witchery","0.5.39+mc1.21.1")&&pinned("witchery_forbidden_magic","0.5.37+mc1.21.1");}
+        try{return reviewed("witchery",NativeProviderVersions::witchery)&&reviewed("witchery_forbidden_magic",NativeProviderVersions::forbiddenMagic);}
         catch(RuntimeException|LinkageError unavailable){return false;}
     }
     public static void forbiddenEffect(Player player,String action,Evidence evidence){
@@ -91,7 +95,7 @@ public final class DirectMagicActions {
     }
     public static void symbology(ServerPlayer player,Object spell){
         try{
-            if(!pinned("witchery","0.5.39+mc1.21.1"))return;
+            if(!reviewed("witchery",NativeProviderVersions::witchery))return;
             String key=id(spell,"getId","witchery");
             if(key!=null)emit(player,"witchery","spell",key,Evidence.NATIVE_EFFECT_RETURN);
             else if(forbiddenPinned())

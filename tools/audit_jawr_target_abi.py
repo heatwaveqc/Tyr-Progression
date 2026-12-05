@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import tomllib
 import urllib.request
 import zipfile
 
@@ -67,17 +68,55 @@ def referenced_classes():
             refs.add(ref.replace("/", "."))
     return refs
 
+def native_version(jar, mod):
+    with zipfile.ZipFile(jar) as z:
+        metadata = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode())
+        version = next(m["version"] for m in metadata["mods"] if m["modId"] == mod)
+        if version == "$"+"{file.jarVersion}":
+            version = next(line.partition(": ")[2].strip() for line in
+                           z.read("META-INF/MANIFEST.MF").decode().splitlines()
+                           if line.startswith("Implementation-Version: "))
+        print("JAWR_LOADER_VERSION",mod,version,flush=True)
+        return version
+
+def native_bytes(jar, clazz):
+    with zipfile.ZipFile(jar) as z:
+        return z.read(clazz.replace(".","/")+".class")
+
+def normalized(lines):
+    return [re.sub(r"#\d+(?=[,\s])", "#", line) for line in lines]
+
+def core_anchor(jar, clazz):
+    from audit_mixin_anchors import sections
+    bodies = sections(javap(jar,clazz,code=True),clazz)
+    if clazz.endswith(".VampireEvents"):
+        matches=[x for x in bodies if x[0]=="onItemUseFinish"]
+        target="isSolidFood:(Lnet/minecraft/world/item/ItemStack;)Z"
+        if len(matches)!=1 or sum(target in line for line in matches[0][2])!=1:
+            raise ValueError("native vampire food anchor changed")
+    else:
+        matches=[x for x in bodies if x[0]=="setLevel" and x[1]=="(Lnet/minecraft/server/level/ServerPlayer;I)V"]
+        if len(matches)!=1:
+            raise ValueError("native acquisition selector changed: "+clazz)
+    print("PASS_JAWR_CORE_ANCHOR",jar.name,clazz,flush=True)
+
 def main():
+    from audit_mixin_anchors import report
     refs = referenced_classes()
+    corpus = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "src/main/java").rglob("*.java")).replace("/", ".")
     with tempfile.TemporaryDirectory() as d:
         for key, pins in PINS.items():
             old, new = (Path(d) / (key + suffix + ".jar") for suffix in ("-old", "-new"))
             fetch(pins[0], old)
             fetch(pins[1], new)
+            for jar,release in ((old,"0.5.39" if key=="witchery" else "0.5.37"),(new,"0.5.42")):
+                if native_version(jar,key) not in (release,release+"+mc1.21.1"):
+                    raise ValueError("unexpected native loader version: "+key)
             before, after = classes(old), classes(new)
             prefix = "dev.sterner." + key + "."
             selected = {c for c in before | after if c.startswith(prefix)
-                        and any(r == c or r.startswith(c + ".") for r in refs)}
+                        and (any(r == c or r.startswith(c + ".") or c.startswith(r+"$") for r in refs)
+                             or c[len(prefix):] in corpus)}
             missing_core = {c for c in CORE if c.startswith(prefix)} - selected
             if missing_core:
                 raise ValueError("core class absent from both binaries: " + str(sorted(missing_core)))
@@ -85,13 +124,26 @@ def main():
             for clazz in sorted(selected):
                 if clazz not in before or clazz not in after:
                     print("CLASS_CHANGED", clazz, "old", clazz in before, "new", clazz in after, flush=True)
+                    if clazz in CORE:
+                        raise ValueError("core class missing on one side: "+clazz)
                     continue
+                identical = native_bytes(old,clazz)==native_bytes(new,clazz)
+                print("JAWR_CLASS_BYTES",clazz,"same" if identical else "changed",flush=True)
                 a, b = javap(old, clazz), javap(new, clazz)
+                if not identical:
+                    x,y=(normalized(javap(jar,clazz,code=True)) for jar in (old,new))
+                    diff=list(difflib.unified_diff(x,y,fromfile="old",tofile="candidate",lineterm=""))
+                    print("JAWR_BYTECODE_DIFF",clazz,len(diff),"\n"+"\n".join(diff[:220]),flush=True)
+                    if len(diff)>220:
+                        print("JAWR_BYTECODE_DIFF_TRUNCATED",clazz,flush=True)
                 print("CLASS_ABI", clazz, "same" if a == b else "changed", flush=True)
                 if a != b:
                     print("\n".join(difflib.unified_diff(a, b, fromfile="old", tofile="candidate", lineterm="")), flush=True)
                 if clazz in CORE:
+                    core_anchor(old,clazz)
+                    core_anchor(new,clazz)
                     print("CORE_TARGET_DISASSEMBLY", clazz, "\n" + "\n".join(javap(new, clazz, code=True)), flush=True)
+            report(old,new,prefix)
             unresolved = {r for r in refs if r.startswith(prefix)
                           and not any(r == c or r.startswith(c + ".") for c in selected)}
             for r in sorted(unresolved):

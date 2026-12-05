@@ -5,6 +5,29 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NativeProviderVersionsTest {
+    @Test void witcheryAndDragonUseExactCandidateVersions(){
+        assertTrue(NativeProviderVersions.witchery("0.5.39+mc1.21.1"));
+        assertTrue(NativeProviderVersions.witchery("0.5.42+mc1.21.1"));
+        assertTrue(NativeProviderVersions.witchery("0.5.42"));
+        assertFalse(NativeProviderVersions.witchery("0.5.42+mc1.21.4"));
+        assertFalse(NativeProviderVersions.witchery("0.5.420"));
+        assertFalse(NativeProviderVersions.witchery(null));
+        assertTrue(NativeProviderVersions.forbiddenMagic("0.5.37+mc1.21.1"));
+        assertTrue(NativeProviderVersions.forbiddenMagic("0.5.42+mc1.21.1"));
+        assertFalse(NativeProviderVersions.forbiddenMagic("0.5.39"));
+        assertFalse(NativeProviderVersions.forbiddenMagic("0.5.43"));
+        assertTrue(NativeProviderVersions.dragon("2.0.74"));
+        assertTrue(NativeProviderVersions.dragon("2.0.76"));
+        assertFalse(NativeProviderVersions.dragon("2.0.760"));
+        assertFalse(NativeProviderVersions.dragon(null));
+    }
+    @Test void upgradedArsDoesNotAssumeAddonCompatibility(){
+        assertTrue(NativeProviderVersions.arsAffinity("5.13.5","ars_elemental"));
+        assertTrue(NativeProviderVersions.arsAffinity("5.14.0","ars_nouveau"));
+        assertFalse(NativeProviderVersions.arsAffinity("5.14.0","ars_elemental"));
+        assertFalse(NativeProviderVersions.arsAffinity("5.14.1","ars_nouveau"));
+        assertFalse(NativeProviderVersions.arsAffinity(null,"ars_nouveau"));
+    }
     @Test void neoRetainsReviewedVersionsOnly(){
         assertFalse(NativeProviderVersions.neoActions("1.1.53"));
         assertTrue(NativeProviderVersions.neoActions("1.1.54"));

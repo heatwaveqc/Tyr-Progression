@@ -12,6 +12,23 @@ public final class NativeProviderVersions {
     public static boolean botania(String version){
         return "2.0.2".equals(version)||"3.0.1".equals(version);
     }
+    /** Candidate native-version aliases are restricted to the audited MC release. */
+    public static boolean witchery(String version){
+        return exactMc1211(version,"0.5.39")||exactMc1211(version,"0.5.42");
+    }
+    public static boolean forbiddenMagic(String version){
+        return exactMc1211(version,"0.5.37")||exactMc1211(version,"0.5.42");
+    }
+    private static boolean exactMc1211(String value,String release){
+        return release.equals(value)||(release+"+mc1.21.1").equals(value);
+    }
+    public static boolean dragon(String version){
+        return "2.0.74".equals(version)||"2.0.76".equals(version);
+    }
+    /** Native glyphs only for the new Ars candidate; addon linkage is separate. */
+    public static boolean arsAffinity(String version,String namespace){
+        return "5.13.5".equals(version)||("5.14.0".equals(version)&&"ars_nouveau".equals(namespace));
+    }
     // Addon reverse linkage has not been accepted for Botania 3.0.1.
     public static boolean extraBotaniaActions(String botania,String extra){
         return "2.0.2".equals(botania)&&"1.0.4".equals(extra);

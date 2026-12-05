@@ -165,12 +165,20 @@ def main():
             print("ANS_GROUP_CENSUS", provider, len(selected), flush=True)
             if provider in ("ars", "iron"):
                 report(old, new, base[0])
+            if provider=="ars":
+                selected.update({"com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart",
+                                 "com.hollingsworth.arsnouveau.api.spell.SpellContext",
+                                 "com.hollingsworth.arsnouveau.common.entity.EnchantedFallingBlock"})
             if provider != "ironlib" and not selected:
                 raise ValueError("empty native class census: " + provider)
             for clazz in sorted(selected):
                 if clazz not in before or clazz not in after:
                     print("ANS_CLASS_CHANGED", clazz, "old", clazz in before, "new", clazz in after, flush=True)
                     continue
+                if provider=="ars":
+                    with zipfile.ZipFile(old) as z1, zipfile.ZipFile(new) as z2:
+                        member=clazz.replace(".","/")+".class"
+                        print("ARS_CLASS_BYTES",clazz,"same" if z1.read(member)==z2.read(member) else "changed",flush=True)
                 focused(old, clazz, 'baseline')
                 focused(new, clazz, 'candidate')
                 a, b = javap(old, clazz), javap(new, clazz)

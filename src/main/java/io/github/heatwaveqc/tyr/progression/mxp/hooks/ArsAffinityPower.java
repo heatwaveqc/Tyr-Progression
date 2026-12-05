@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.data.MagicAffinityCatalog;
 import io.github.heatwaveqc.tyr.progression.runtime.MagicAffinityRuntime;
 import java.util.ArrayList;
@@ -25,14 +26,14 @@ public final class ArsAffinityPower {
         return apply(glyph,caster,context,base);
     }
     public static float apply(Object glyph,LivingEntity caster,Object context,float base){
-        if(!(caster instanceof ServerPlayer p)||!Float.isFinite(base)||base<=0||
-            !ModList.get().getModContainerById("ars_nouveau")
-                .filter(c->c.getModInfo().getVersion().toString().equals("5.13.5")).isPresent())return base;
+        if(!(caster instanceof ServerPlayer p)||!Float.isFinite(base)||base<=0)return base;
+        String version=ModList.get().getModContainerById("ars_nouveau")
+            .map(c->c.getModInfo().getVersion().toString()).orElse("");
         if(MxpReflect.call(context,"getUnwrappedCaster")!=p||
            MxpReflect.field(context,"castingTile")!=null||
            !"player".equals(MxpReflect.field(MxpReflect.call(context,"getType"),"id")))return base;
         Object glyphId=MxpReflect.call(glyph,"getRegistryName");
-        if(!(glyphId instanceof ResourceLocation id))return base;
+        if(!(glyphId instanceof ResourceLocation id)||!NativeProviderVersions.arsAffinity(version,id.getNamespace()))return base;
         var actions=new ArrayList<MagicAffinityCatalog.Action>();
         actions.add(new MagicAffinityCatalog.Action("glyph",id.toString()));
         // AbstractSpellPart constructor populates this public registered list from
