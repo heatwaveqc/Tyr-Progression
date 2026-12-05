@@ -112,56 +112,117 @@ class CoreMagicPilotTest {
         }
     }
 
-    @Test void expandedCoreCandidateUsesRealSchemaAndOnePointRanks() throws Exception {
-        String path = "/data/tyr_progression/tyr_progression/paths/core.json";
-        try (var raw = CoreMagicPilotTest.class.getResourceAsStream(path)) {
+    @Test void completeCoreCandidateMatchesApprovedBindingsAndBudget() throws Exception {
+        try (var raw = CoreMagicPilotTest.class.getResourceAsStream("/data/tyr_progression/tyr_progression/paths/core.json")) {
             assertNotNull(raw);
-            var parsed = JsonParser.parseReader(new InputStreamReader(raw, StandardCharsets.UTF_8)).getAsJsonObject();
-            var definition = io.github.heatwaveqc.tyr.progression.data.PathJson.read("tyr_progression:core", parsed);
-            assertEquals(15, definition.skills().size());
-            var expected = java.util.Map.ofEntries(
+            var parsed=JsonParser.parseReader(new InputStreamReader(raw,StandardCharsets.UTF_8)).getAsJsonObject();
+            var definition=io.github.heatwaveqc.tyr.progression.data.PathJson.read("tyr_progression:core",parsed);
+            assertEquals(27,definition.skills().size());
+            var expected=java.util.Map.ofEntries(
                 java.util.Map.entry("core_health_boost", 5),
                 java.util.Map.entry("core_block_reach", 2),
                 java.util.Map.entry("core_attack_damage", 3),
-                java.util.Map.entry("core_sneaking_speed", 7),
-                java.util.Map.entry("core_speed_boost", 3),
-                java.util.Map.entry("core_swim_speed", 5),
-                java.util.Map.entry("core_excavation", 6),
-                java.util.Map.entry("core_metabolism", 3),
-                java.util.Map.entry("core_wisdom", 3));
-            var reference = java.util.Map.of(
-                "core_health_boost", 20d, "core_block_reach", 4.5d,
-                "core_attack_damage", 1d, "core_sneaking_speed", .3d,
-                "core_speed_boost", .1d, "core_swim_speed", 1d,
-                "core_excavation", 1d, "core_metabolism", 1d, "core_wisdom", 1d);
-            var mastery = java.util.Map.of(
-                "core_health_boost", 1d, "core_block_reach", .5d,
-                "core_attack_damage", 1d, "core_sneaking_speed", 1.5d,
-                "core_speed_boost", 1d, "core_swim_speed", 1d,
-                "core_excavation", 1.5d, "core_metabolism", 1d, "core_wisdom", 1d);
-            int points = 0;
-            var seen = new HashSet<String>();
-            for (var entry : parsed.getAsJsonArray("skills")) {
-                var skill = entry.getAsJsonObject();
-                String id = skill.get("id").getAsString().substring("tyr_progression:".length());
-                assertTrue(seen.add(id), id);
-                int ranks = skill.get("max_rank").getAsInt();
-                assertEquals(ranks, skill.getAsJsonArray("rank_costs").size());
-                for (var cost : skill.getAsJsonArray("rank_costs")) {
-                    assertEquals(1, cost.getAsInt(), id);
-                    points += cost.getAsInt();
-                }
-                assertEquals("tyr_progression:mxp", skill.get("xp_channel").getAsString());
-                if (!id.startsWith("core_")) continue;
-                assertEquals(expected.get(id).intValue(), ranks, id);
-                assertEquals(1, skill.getAsJsonArray("effects").size(), id);
-                double perRank = skill.getAsJsonArray("effects").get(0).getAsJsonObject().get("per_rank").getAsDouble();
-                double fraction = perRank / reference.get(id);
-                assertTrue(fraction >= .2 - 1e-9, id + " must give at least 20% of reference per rank");
-                assertEquals(mastery.get(id).doubleValue(), fraction * ranks, 1e-9, id);
+                java.util.Map.entry("core_sneaking_speed", 2),
+                java.util.Map.entry("core_speed_boost", 4),
+                java.util.Map.entry("core_swim_speed", 2),
+                java.util.Map.entry("core_excavation", 2),
+                java.util.Map.entry("core_metabolism", 5),
+                java.util.Map.entry("core_wisdom", 4),
+                java.util.Map.entry("core_warding", 5),
+                java.util.Map.entry("core_attack_speed", 2),
+                java.util.Map.entry("core_ranged_damage", 3),
+                java.util.Map.entry("core_projectile_speed", 2),
+                java.util.Map.entry("core_jump_strength", 2),
+                java.util.Map.entry("core_knockback_resistance", 5),
+                java.util.Map.entry("core_fall_resistance", 5),
+                java.util.Map.entry("core_breath_holding", 4),
+                java.util.Map.entry("core_armor_penetration", 4),
+                java.util.Map.entry("core_luck", 2),
+                java.util.Map.entry("core_critical_strike", 3),
+                java.util.Map.entry("core_critical_damage", 2));
+            var amounts=java.util.Map.ofEntries(
+                java.util.Map.entry("core_health_boost", 4.0),
+                java.util.Map.entry("core_block_reach", 1.125),
+                java.util.Map.entry("core_attack_damage", 0.5),
+                java.util.Map.entry("core_sneaking_speed", 0.15),
+                java.util.Map.entry("core_speed_boost", 0.05),
+                java.util.Map.entry("core_swim_speed", 0.5),
+                java.util.Map.entry("core_excavation", 0.25),
+                java.util.Map.entry("core_metabolism", 0.1),
+                java.util.Map.entry("core_wisdom", 0.5),
+                java.util.Map.entry("core_warding", 0.1),
+                java.util.Map.entry("core_attack_speed", 0.5),
+                java.util.Map.entry("core_ranged_damage", 0.5),
+                java.util.Map.entry("core_projectile_speed", 0.5),
+                java.util.Map.entry("core_jump_strength", 0.5),
+                java.util.Map.entry("core_knockback_resistance", 0.1),
+                java.util.Map.entry("core_fall_resistance", 0.1),
+                java.util.Map.entry("core_breath_holding", 0.5),
+                java.util.Map.entry("core_armor_penetration", 0.1),
+                java.util.Map.entry("core_luck", 1.0),
+                java.util.Map.entry("core_critical_strike", 0.1),
+                java.util.Map.entry("core_critical_damage", 0.5));
+            var bindings=java.util.Map.ofEntries(
+                java.util.Map.entry("core_health_boost", "attribute/minecraft:generic.max_health/add_value"),
+                java.util.Map.entry("core_block_reach", "attribute/minecraft:player.block_interaction_range/add_value"),
+                java.util.Map.entry("core_attack_damage", "attribute/minecraft:generic.attack_damage/add_multiplied_total"),
+                java.util.Map.entry("core_sneaking_speed", "attribute/minecraft:player.sneaking_speed/add_value"),
+                java.util.Map.entry("core_speed_boost", "attribute/minecraft:generic.movement_speed/add_value"),
+                java.util.Map.entry("core_swim_speed", "attribute/neoforge:swim_speed/add_multiplied_base"),
+                java.util.Map.entry("core_excavation", "attribute/minecraft:player.block_break_speed/add_multiplied_base"),
+                java.util.Map.entry("core_metabolism", "hunger_consumption_prevention//"),
+                java.util.Map.entry("core_wisdom", "vanilla_xp_bonus//"),
+                java.util.Map.entry("core_warding", "damage_multiplier/#tyr_progression:core_warding/"),
+                java.util.Map.entry("core_attack_speed", "attribute/minecraft:generic.attack_speed/add_multiplied_base"),
+                java.util.Map.entry("core_ranged_damage", "attribute/apothic_attributes:arrow_damage/add_value"),
+                java.util.Map.entry("core_projectile_speed", "attribute/apothic_attributes:arrow_velocity/add_value"),
+                java.util.Map.entry("core_jump_strength", "attribute/minecraft:generic.jump_strength/add_multiplied_base"),
+                java.util.Map.entry("core_knockback_resistance", "attribute/minecraft:generic.knockback_resistance/add_value"),
+                java.util.Map.entry("core_fall_resistance", "damage_multiplier/minecraft:fall/"),
+                java.util.Map.entry("core_breath_holding", "attribute/minecraft:generic.oxygen_bonus/add_value"),
+                java.util.Map.entry("core_armor_penetration", "attribute/apothic_attributes:armor_shred/add_value"),
+                java.util.Map.entry("core_luck", "attribute/minecraft:generic.luck/add_value"),
+                java.util.Map.entry("core_critical_strike", "attribute/apothic_attributes:crit_chance/add_value"),
+                java.util.Map.entry("core_critical_damage", "attribute/apothic_attributes:crit_damage/add_value"));
+            var seen=new HashSet<String>();
+            int points=0;
+            for(var entry:parsed.getAsJsonArray("skills")){
+                var skill=entry.getAsJsonObject();
+                String id=skill.get("id").getAsString().substring("tyr_progression:".length());
+                assertTrue(seen.add(id),id);
+                int ranks=skill.get("max_rank").getAsInt();
+                assertEquals(ranks,skill.getAsJsonArray("rank_costs").size(),id);
+                for(var cost:skill.getAsJsonArray("rank_costs")){assertEquals(1,cost.getAsInt(),id);points++;}
+                assertEquals("tyr_progression:mxp",skill.get("xp_channel").getAsString());
+                if(!id.startsWith("core_"))continue;
+                assertEquals(expected.get(id).intValue(),ranks,id);
+                assertEquals(1,skill.getAsJsonArray("effects").size(),id);
+                var fx=skill.getAsJsonArray("effects").get(0).getAsJsonObject();
+                assertEquals(amounts.get(id).doubleValue(),fx.get("per_rank").getAsDouble(),1e-12,id);
+                String binding=fx.get("type").getAsString()+"/"+(fx.has("attribute")?fx.get("attribute").getAsString():fx.has("damage_tag")?fx.get("damage_tag").getAsString():"")+"/"+(fx.has("operation")?fx.get("operation").getAsString():"");
+                assertEquals(bindings.get(id),binding,id);
             }
             assertTrue(seen.containsAll(expected.keySet()));
-            assertEquals(69, points, "Do not silently advertise a completed 100-point tree");
+            assertEquals(100,points);
         }
+    }
+
+    @Test void wardingUsesOneAggregateTagAndMetabolismHasOneBoundedRoll() throws Exception {
+        try(var raw=CoreMagicPilotTest.class.getResourceAsStream("/data/tyr_progression/tags/damage_type/core_warding.json")){
+            assertNotNull(raw);
+            var tag=JsonParser.parseReader(new InputStreamReader(raw,StandardCharsets.UTF_8)).getAsJsonObject();
+            var values=tag.getAsJsonArray("values");
+            assertTrue(values.contains(new com.google.gson.JsonPrimitive("minecraft:magic")));
+            assertTrue(values.contains(new com.google.gson.JsonPrimitive("#minecraft:is_fire")));
+            assertTrue(values.contains(new com.google.gson.JsonPrimitive("#tyr_progression:magic/fire")));
+        }
+        for(int rank=0;rank<=5;rank++){
+            double chance=rank*.1;
+            assertEquals(1-chance,DamageMultiplierPolicy.factor(.1,rank),1e-12);
+            assertFalse(io.github.heatwaveqc.tyr.progression.foundation.HungerExhaustion.preventsConsumption(chance,chance));
+            if(rank>0)assertTrue(io.github.heatwaveqc.tyr.progression.foundation.HungerExhaustion.preventsConsumption(chance,chance-.001));
+        }
+        assertFalse(io.github.heatwaveqc.tyr.progression.foundation.HungerExhaustion.preventsConsumption(1,.5));
+        assertFalse(io.github.heatwaveqc.tyr.progression.foundation.HungerExhaustion.preventsConsumption(Double.NaN,0));
     }
 }

@@ -559,7 +559,7 @@
     {
       "id": "tyr_progression:core_health_boost",
       "title": "Health Boost",
-      "description": "Gain 4 maximum HP per rank; +100% of ordinary 20 HP at mastery.",
+      "description": "Gain 4 maximum HP per rank; +20 HP at mastery.",
       "lane": "Survival",
       "max_rank": 5,
       "required_rank": 1,
@@ -583,7 +583,7 @@
     {
       "id": "tyr_progression:core_block_reach",
       "title": "Block Reach",
-      "description": "Gain 1.125 blocks of ordinary block interaction range per rank; +50% at mastery. Normal interaction permissions remain.",
+      "description": "Gain 1.125 blocks of ordinary block interaction range per rank; normal interaction permissions remain.",
       "lane": "Utility",
       "max_rank": 2,
       "required_rank": 1,
@@ -604,7 +604,7 @@
     {
       "id": "tyr_progression:core_attack_damage",
       "title": "Attack Damage",
-      "description": "Increase native attack damage by one third of its base per rank; +100% at mastery.",
+      "description": "Increase melee attack damage by 50% per rank, including weapon attack attributes; +150% at mastery.",
       "lane": "Combat",
       "max_rank": 3,
       "required_rank": 1,
@@ -618,24 +618,19 @@
         {
           "type": "attribute",
           "attribute": "minecraft:generic.attack_damage",
-          "operation": "add_multiplied_base",
-          "per_rank": 0.3333333333333333
+          "operation": "add_multiplied_total",
+          "per_rank": 0.5
         }
       ]
     },
     {
       "id": "tyr_progression:core_sneaking_speed",
-      "title": "Sneaking Speed",
-      "description": "Gain +150% of ordinary sneaking speed at mastery, using the native sneaking-speed attribute.",
+      "title": "Sneak Speed",
+      "description": "Gain 50% of ordinary sneaking speed per rank.",
       "lane": "Movement",
-      "max_rank": 7,
+      "max_rank": 2,
       "required_rank": 1,
       "rank_costs": [
-        1,
-        1,
-        1,
-        1,
-        1,
         1,
         1
       ],
@@ -645,18 +640,19 @@
           "type": "attribute",
           "attribute": "minecraft:player.sneaking_speed",
           "operation": "add_value",
-          "per_rank": 0.06428571428571428
+          "per_rank": 0.15
         }
       ]
     },
     {
       "id": "tyr_progression:core_speed_boost",
       "title": "Movement Speed",
-      "description": "Gain +100% of ordinary movement speed at mastery.",
+      "description": "Gain 50% of ordinary ground movement speed per rank; +200% at mastery.",
       "lane": "Movement",
-      "max_rank": 3,
+      "max_rank": 4,
       "required_rank": 1,
       "rank_costs": [
+        1,
         1,
         1,
         1
@@ -667,21 +663,18 @@
           "type": "attribute",
           "attribute": "minecraft:generic.movement_speed",
           "operation": "add_value",
-          "per_rank": 0.03333333333333333
+          "per_rank": 0.05
         }
       ]
     },
     {
       "id": "tyr_progression:core_swim_speed",
       "title": "Swim Speed",
-      "description": "Increase native swim speed by 20% of its ordinary base per rank; +100% at mastery.",
+      "description": "Gain 50% of native base swim speed per rank.",
       "lane": "Movement",
-      "max_rank": 5,
+      "max_rank": 2,
       "required_rank": 1,
       "rank_costs": [
-        1,
-        1,
-        1,
         1,
         1
       ],
@@ -691,22 +684,18 @@
           "type": "attribute",
           "attribute": "neoforge:swim_speed",
           "operation": "add_multiplied_base",
-          "per_rank": 0.2
+          "per_rank": 0.5
         }
       ]
     },
     {
       "id": "tyr_progression:core_excavation",
-      "title": "Excavation",
-      "description": "Increase native block break speed by 25% of its base per rank; +150% at mastery. Harvest tiers are unchanged.",
+      "title": "Mining Speed",
+      "description": "Increase native block break speed by 25% per rank; harvest tiers are unchanged.",
       "lane": "Utility",
-      "max_rank": 6,
+      "max_rank": 2,
       "required_rank": 1,
       "rank_costs": [
-        1,
-        1,
-        1,
-        1,
         1,
         1
       ],
@@ -723,11 +712,13 @@
     {
       "id": "tyr_progression:core_metabolism",
       "title": "Metabolism",
-      "description": "Gain one third more actual nutrition and saturation from permitted consumed food per rank; +100% at mastery, within native hunger and saturation caps.",
+      "description": "Each ordinary exhaustion debit has a 10% per rank chance to spare its saturation or hunger point. Exhaustion is still spent.",
       "lane": "Survival",
-      "max_rank": 3,
+      "max_rank": 5,
       "required_rank": 1,
       "rank_costs": [
+        1,
+        1,
         1,
         1,
         1
@@ -735,20 +726,20 @@
       "xp_channel": "tyr_progression:mxp",
       "effects": [
         {
-          "type": "food_efficiency",
-          "target": "*",
-          "per_rank": 0.3333333333333333
+          "type": "hunger_consumption_prevention",
+          "per_rank": 0.1
         }
       ]
     },
     {
       "id": "tyr_progression:core_wisdom",
       "title": "Wisdom",
-      "description": "Gain one third more positive vanilla experience per rank; +100% at mastery. MXP is unchanged.",
+      "description": "Gain 50% more positive vanilla experience per rank, up to +200%; MXP is unchanged.",
       "lane": "Utility",
-      "max_rank": 3,
+      "max_rank": 4,
       "required_rank": 1,
       "rank_costs": [
+        1,
         1,
         1,
         1
@@ -758,7 +749,272 @@
         {
           "type": "vanilla_xp_bonus",
           "target": "*",
-          "per_rank": 0.3333333333333333
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_warding",
+      "title": "Warding",
+      "description": "Reduce classified elemental and direct magic damage by 10% per rank, once per hit.",
+      "lane": "Survival",
+      "max_rank": 5,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "damage_tag": "#tyr_progression:core_warding",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_attack_speed",
+      "title": "Attack Speed",
+      "description": "Gain 50% of native base attack speed per rank.",
+      "lane": "Combat",
+      "max_rank": 2,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_speed",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_ranged_damage",
+      "title": "Ranged Damage",
+      "description": "Gain 50% arrow damage per rank (including thrown tridents); stacks with Projectile Speed. Requires Apothic Attributes.",
+      "lane": "Combat",
+      "max_rank": 3,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "apothic_attributes:arrow_damage",
+          "operation": "add_value",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_projectile_speed",
+      "title": "Projectile Speed",
+      "description": "Gain 50% arrow and thrown-trident velocity per rank. Velocity also increases arrow impact damage. Requires Apothic Attributes.",
+      "lane": "Combat",
+      "max_rank": 2,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "apothic_attributes:arrow_velocity",
+          "operation": "add_value",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_jump_strength",
+      "title": "Jump Strength",
+      "description": "Gain 50% of native base jump strength per rank.",
+      "lane": "Movement",
+      "max_rank": 2,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.jump_strength",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_knockback_resistance",
+      "title": "Knockback Resistance",
+      "description": "Gain 10 percentage points of native knockback resistance per rank.",
+      "lane": "Survival",
+      "max_rank": 5,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.knockback_resistance",
+          "operation": "add_value",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_fall_resistance",
+      "title": "Fall Resistance",
+      "description": "Reduce fall damage by 10% per rank.",
+      "lane": "Survival",
+      "max_rank": 5,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "damage_tag": "minecraft:fall",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_breath_holding",
+      "title": "Breath Holding",
+      "description": "Increase expected underwater breath duration by 50% per rank; not permanent water breathing.",
+      "lane": "Survival",
+      "max_rank": 4,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.oxygen_bonus",
+          "operation": "add_value",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_armor_penetration",
+      "title": "Armor Penetration",
+      "description": "Ignore 10 percentage points of enemy armor per rank using Apothic Attributes armor shred.",
+      "lane": "Combat",
+      "max_rank": 4,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "apothic_attributes:armor_shred",
+          "operation": "add_value",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_luck",
+      "title": "Luck",
+      "description": "Gain one native Luck point per rank.",
+      "lane": "Utility",
+      "max_rank": 2,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.luck",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_critical_strike",
+      "title": "Critical Strike",
+      "description": "Gain 10 percentage points of critical chance per rank using Apothic Attributes.",
+      "lane": "Combat",
+      "max_rank": 3,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "apothic_attributes:crit_chance",
+          "operation": "add_value",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_critical_damage",
+      "title": "Critical Damage",
+      "description": "Gain 0.5 critical damage multiplier per rank using Apothic Attributes; ordinary 1.5 becomes 2.5 at mastery.",
+      "lane": "Combat",
+      "max_rank": 2,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "apothic_attributes:crit_damage",
+          "operation": "add_value",
+          "per_rank": 0.5
         }
       ]
     }
