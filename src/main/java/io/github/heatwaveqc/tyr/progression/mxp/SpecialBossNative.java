@@ -63,7 +63,7 @@ public final class SpecialBossNative {
     }
     public static void whiteVictory(ServerLevel level,Object controller,boolean won,Runnable nativeEnd){
         // Refuse reentrant or inactive events, preserve every native invocation.
-        if(!won||WHITE.get()!=null||!MxpMod.active()||!pinned("the_bumblezone","7.17.3+1.21.1-neoforge")
+        if(!won||WHITE.get()!=null||!MxpMod.active()||!ModList.get().getModContainerById("the_bumblezone").map(c->NativeProviderVersions.bumblezoneWhite(c.getModInfo().getVersion().toString())).orElse(false)
             ||!level.getServer().isSameThread()||!(MxpReflect.call(controller,"getEventTimer") instanceof Number timer)
             ||timer.longValue()<=0){nativeEnd.run();return;}
         var arena=new Arena(level,"boss:cosmic_crystal:"+UUID.randomUUID(),whiteHealth(),new LinkedHashMap<>());

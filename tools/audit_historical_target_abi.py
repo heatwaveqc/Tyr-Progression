@@ -72,7 +72,19 @@ def recipe_delta(old, new):
     if not a or not b:
         raise ValueError("empty Goety ritual census")
     print("GOETY_RITUAL_DELTA", "old", len(a), "new", len(b), "added", added, "removed", removed, "changed", changed, flush=True)
+    expected_changed={"goety:convert_black_wolf_to_black_beast"} | {"goety:plinth_"+name for name in ("blackstone","crypt_stone","dark","deepslate","end_stone","highrock","marble","nether_brick","ominous_stone","prismarine","stone")}
+    if len(a)!=360 or len(b)!=361 or added!=["goety:monstrous_core"] or removed or set(changed)!=expected_changed:
+        raise ValueError("unexpected Goety ritual recipe delta")
     for k in changed:
+        import copy
+        expected=copy.deepcopy(a[k])
+        if k=="goety:convert_black_wolf_to_black_beast":
+            if expected["soulCost"]!=5: raise ValueError(k)
+            expected["soulCost"]=500
+        else:
+            if expected["result"].get("count",1)!=1: raise ValueError(k)
+            expected["result"]["count"]=3
+        if expected!=b[k]: raise ValueError("unexpected ritual shape: "+k)
         print("GOETY_RITUAL_CHANGED", k, json.dumps(a[k], sort_keys=True), json.dumps(b[k], sort_keys=True), flush=True)
 
 def main():
@@ -109,12 +121,13 @@ def main():
                                     if METHOD.search(name):
                                         print("HISTORICAL_FOCUS", side, clazz, name, desc, "\n" + "\n".join(body), flush=True)
             checked, holds = report(old, new, prefix)
-            if not checked:
-                raise ValueError("no literal mixin anchors for " + mod)
+            expected_anchors={"goety":27,"the_bumblezone":2}[mod]
+            if checked!=expected_anchors or holds:
+                raise ValueError(f"{mod}: expected {expected_anchors} native anchors, got {checked}, holds={holds}")
             print("HISTORICAL_TARGET_ANCHORS", mod, checked, holds, flush=True)
             if mod == "goety":
                 recipe_delta(old, new)
-    print("HISTORICAL_TARGET_REPORT_COMPLETE; holds and native behavior need explicit review before admission", flush=True)
+    print("HISTORICAL_TARGET_REPORT_COMPLETE; native behavior still requires runtime QA", flush=True)
 
 if __name__ == "__main__":
     main()

@@ -3,6 +3,14 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 /** Exact compatibility groups for audited native behavior. No range matching. */
 public final class NativeProviderVersions {
     private NativeProviderVersions(){}
+    /** Exact native Goety releases: historical and TMM target. */
+    public static boolean goety(String version){
+        return "3.2.2".equals(version)||"3.2.3".equals(version);
+    }
+    /** Exact native White arena providers; retain the original baseline. */
+    public static boolean bumblezoneWhite(String version){
+        return "7.17.3+1.21.1-neoforge".equals(version)||"7.20.2+1.21.1-neoforge".equals(version);
+    }
     public static boolean neoActions(String version){
         return "1.1.54".equals(version)||"1.1.55".equals(version);
     }

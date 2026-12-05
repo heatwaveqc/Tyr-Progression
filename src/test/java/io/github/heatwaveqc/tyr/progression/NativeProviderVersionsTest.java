@@ -5,6 +5,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NativeProviderVersionsTest {
+    @Test void goetyAndWhiteArenaAdmitOnlyExactAuditedVersions(){
+        assertTrue(NativeProviderVersions.goety("3.2.2"));
+        assertTrue(NativeProviderVersions.goety("3.2.3"));
+        assertFalse(NativeProviderVersions.goety("3.2.30"));
+        assertFalse(NativeProviderVersions.goety("3.2.3+other"));
+        assertFalse(NativeProviderVersions.goety(null));
+        assertTrue(NativeProviderVersions.bumblezoneWhite("7.17.3+1.21.1-neoforge"));
+        assertTrue(NativeProviderVersions.bumblezoneWhite("7.20.2+1.21.1-neoforge"));
+        assertFalse(NativeProviderVersions.bumblezoneWhite("7.20.2"));
+        assertFalse(NativeProviderVersions.bumblezoneWhite("7.20.3+1.21.1-neoforge"));
+        assertFalse(NativeProviderVersions.bumblezoneWhite(null));
+    }
     @Test void dracolichGeckoLibAdmitsOnlyAuditedReleases(){
         assertTrue(NativeProviderVersions.dracolichGeckoLib("4.9.3"));
         assertTrue(NativeProviderVersions.dracolichGeckoLib("4.9.6"));
