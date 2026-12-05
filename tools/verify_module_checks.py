@@ -46,9 +46,9 @@ def evidence(build):
     assert any("NativeCompletionScopeTest" in p.name for p in files)
     assert any("NativeAttackScopeTest" in p.name for p in files)
     assert any("ScopedFellActorTest" in p.name for p in files)
-    assert not (root / "resources/tyr_progression_enchanting.mixins.json").exists()
+    assert (root / "resources/tyr_progression_enchanting.mixins.json").is_file()
     assert not (root / "resources/tyr_progression_encounters.mixins.json").exists()
-    assert not (root / "resources/data/tmm_economy/recipe/arcane_discrimination.json").exists()
+    assert (root / "resources/data/tmm_economy/recipe/arcane_discrimination.json").is_file()
     assert (root / "resources/assets/tyr_progression/dracolich/shared.mesh.json").is_file()
     print("PASS Progression JUnit", totals, "mode published")
 
