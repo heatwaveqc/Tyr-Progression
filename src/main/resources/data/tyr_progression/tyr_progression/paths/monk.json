@@ -4412,6 +4412,7 @@
     },
     {
       "id": "tyr_progression:unlimited/grand_master_of_flowers",
+      "presentation_role": "capstone",
       "title": "Grand Master of Flowers",
       "lane": "Spiritual Journey",
       "phase": "unlimited",

@@ -1,0 +1,72 @@
+{
+  "candidate_targets": [
+    "main"
+  ],
+  "candidate_workflow": "module-ci.yml",
+  "dashboard_issue": 5,
+  "default_branch": "main",
+  "ledger_issue": 15,
+  "ordinary_policy": {
+    "main": {
+      "paths": [
+        "docs/native-integration-acceptance.md",
+        "src/main/resources/assets/tyr_progression/lang/en_us.json",
+        "src/main/resources/data/tyr_progression/tyr_progression/paths/cave_dragon.json",
+        "src/main/resources/data/tyr_progression/tyr_progression/paths/core.json",
+        "src/main/resources/data/tyr_progression/tyr_progression/paths/forest_dragon.json",
+        "src/main/resources/data/tyr_progression/tyr_progression/paths/hunter.json",
+        "src/main/resources/data/tyr_progression/tyr_progression/paths/lich.json",
+        "src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json",
+        "src/main/resources/data/tyr_progression/tyr_progression/paths/sea_dragon.json",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/DragonAdvancementRewardTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/DragonLootCapabilityTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/HunterAttackerPolicyTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/HunterMutationPolicyTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/HunterMutationStateTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/HunterPreyPolicyTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/HunterXpMathTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/HunterXpPolicyTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/LichSkillMathTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/MonkPathParityCoverageTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/UnlimitedMonkRecoveryTest.java",
+        "src/test/java/io/github/heatwaveqc/tyr/progression/core/CoreMagicPilotTest.java"
+      ],
+      "workflows": {
+        "module-ci.yml": {
+          "allowed_skipped": [],
+          "blob": "d9a85b710bb24a99df49a546c61c36c0e0bc5af3",
+          "jobs": [
+            "module / verify",
+            "compile-and-test"
+          ]
+        }
+      }
+    }
+  },
+  "packwiz_targets": [],
+  "publishers": [
+    "heatwaveqc"
+  ],
+  "queue_workflow": "integration-inventory.yml",
+  "receipt_policy": {
+    "main": {
+      "fields": [
+        "identity",
+        "freshness"
+      ],
+      "job": "module / verify",
+      "steps": [
+        "Checkout exact candidate",
+        "Verify checkout and toolchain selection",
+        "Compile, run module checks, build local JAR",
+        "Verify tests, JAR metadata and record artifact provenance",
+        "Retain verification evidence"
+      ]
+    }
+  },
+  "repository": "heatwaveqc/Tyr-Progression",
+  "schema": 1,
+  "targets": [
+    "main"
+  ]
+}
