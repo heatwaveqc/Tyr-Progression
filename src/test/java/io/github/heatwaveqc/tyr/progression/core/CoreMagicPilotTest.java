@@ -116,7 +116,11 @@ class CoreMagicPilotTest {
         try (var raw = CoreMagicPilotTest.class.getResourceAsStream("/data/tyr_progression/tyr_progression/paths/core.json")) {
             assertNotNull(raw);
             var parsed=JsonParser.parseReader(new InputStreamReader(raw,StandardCharsets.UTF_8)).getAsJsonObject();
-            var definition=io.github.heatwaveqc.tyr.progression.data.PathJson.read("tyr_progression:core",parsed);
+            var systems=io.github.heatwaveqc.tyr.progression.data.ChannelConfig.definitions(java.util.Map.of(),1.02);
+            var definition=io.github.heatwaveqc.tyr.progression.data.PathJson.read("tyr_progression:core",
+                io.github.heatwaveqc.tyr.progression.data.ChannelConfig.treeInput(parsed,systems));
+            io.github.heatwaveqc.tyr.progression.data.ChannelConfig.bind(systems,
+                java.util.Map.of(definition.id(),definition),java.util.Map.of(definition.id(),parsed));
             assertEquals(27,definition.skills().size());
             var expected=java.util.Map.ofEntries(
                 java.util.Map.entry("core_health_boost", 5),
