@@ -18,8 +18,14 @@ class CoreMagicPilotTest {
                     new InputStreamReader(raw, StandardCharsets.UTF_8)).getAsJsonObject();
             assertEquals("automatic", parsed.get("enrollment").getAsString());
             assertEquals("tyr_progression:mxp", parsed.get("xp_channel").getAsString());
-            var skills = parsed.getAsJsonArray("skills");
-            assertEquals(6, skills.size(), "Five magic fundamentals plus Expanded Library");
+            var allSkills = parsed.getAsJsonArray("skills");
+            var skills = new com.google.gson.JsonArray();
+            for (var entry : allSkills) {
+                var id = entry.getAsJsonObject().get("id").getAsString();
+                if (id.startsWith("tyr_progression:tmm_magic_") || id.equals("tyr_progression:expanded_library"))
+                    skills.add(entry);
+            }
+            assertEquals(6, skills.size(), "Five existing magic fundamentals plus Expanded Library");
             var ids = new HashSet<String>();
             for (var el : skills) {
                 JsonObject skill = el.getAsJsonObject();
@@ -103,6 +109,48 @@ class CoreMagicPilotTest {
             }
             assertEquals(expected.keySet(),seen);
             assertTrue(ids.contains("tyr_progression:tmm_magic_quickening"));
+        }
+    }
+
+    @Test void expandedCoreCandidateUsesRealSchemaAndOnePointRanks() throws Exception {
+        String path = "/data/tyr_progression/tyr_progression/paths/core.json";
+        try (var raw = CoreMagicPilotTest.class.getResourceAsStream(path)) {
+            assertNotNull(raw);
+            var parsed = JsonParser.parseReader(new InputStreamReader(raw, StandardCharsets.UTF_8)).getAsJsonObject();
+            var definition = io.github.heatwaveqc.tyr.progression.data.PathJson.read("tyr_progression:core", parsed);
+            assertEquals(17, definition.skills().size());
+            var expected = java.util.Map.ofEntries(
+                java.util.Map.entry("core_health_boost", 5),
+                java.util.Map.entry("core_block_reach", 2),
+                java.util.Map.entry("core_attack_damage", 3),
+                java.util.Map.entry("core_sneaking_speed", 7),
+                java.util.Map.entry("core_speed_boost", 3),
+                java.util.Map.entry("core_swim_speed", 5),
+                java.util.Map.entry("core_excavation", 6),
+                java.util.Map.entry("core_metabolism", 3),
+                java.util.Map.entry("core_wisdom", 3),
+                java.util.Map.entry("core_conjuration", 3),
+                java.util.Map.entry("core_warding", 3));
+            int points = 0;
+            var seen = new HashSet<String>();
+            for (var entry : parsed.getAsJsonArray("skills")) {
+                var skill = entry.getAsJsonObject();
+                String id = skill.get("id").getAsString().substring("tyr_progression:".length());
+                assertTrue(seen.add(id), id);
+                int ranks = skill.get("max_rank").getAsInt();
+                assertEquals(ranks, skill.getAsJsonArray("rank_costs").size());
+                for (var cost : skill.getAsJsonArray("rank_costs")) {
+                    assertEquals(1, cost.getAsInt(), id);
+                    points += cost.getAsInt();
+                }
+                assertEquals("tyr_progression:mxp", skill.get("xp_channel").getAsString());
+                if (!id.startsWith("core_")) continue;
+                assertEquals(expected.get(id).intValue(), ranks, id);
+                assertEquals(1, skill.getAsJsonArray("effects").size(), id);
+                assertTrue(skill.getAsJsonArray("effects").get(0).getAsJsonObject().get("per_rank").getAsDouble() > 0, id);
+            }
+            assertTrue(seen.containsAll(expected.keySet()));
+            assertEquals(75, points, "Do not silently advertise a completed 100-point tree");
         }
     }
 }
