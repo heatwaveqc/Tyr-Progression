@@ -4,7 +4,9 @@ No automatic gate widening: native runtime/linkage and pack closure remain separ
 from pathlib import Path
 import tempfile
 import zipfile
-from audit_ans_target_abi import fetch
+from audit_ans_target_abi import fetch, PINS as ANS_PINS
+from audit_additional_target_abi import PINS as OTHER_PINS
+from addon_linkage import compare_linkage
 from audit_mixin_anchors import report, ROOT, MIXIN
 from audit_jawr_target_abi import classes,javap
 PINS = [
@@ -25,9 +27,14 @@ def main():
                 if match and match.group(1) in inventory:
                     targets.add(match.group(1))
             print("ADDON_TARGET_CENSUS",name,len(targets),sorted(targets),flush=True)
-            prefixes={x.split(".")[0]+"." for x in targets}
+            prefixes={"alexthw.ars_elemental." if name=="Ars Elemental" else "velrondevs.extrabotany."}
             for prefix in sorted(prefixes):
                 report(jar,jar,prefix)
+            pins=ANS_PINS["ars"] if name=="Ars Elemental" else OTHER_PINS["botania"]
+            old,new=(Path(tmp)/(name.replace(" ","-")+side+".jar") for side in ("-base-old","-base-new"))
+            fetch(pins[0],old)
+            fetch(pins[1],new)
+            compare_linkage(jar,old,new,base)
             with zipfile.ZipFile(jar) as z:
                 refs=[p for p in z.namelist() if p.endswith(".class") and base.encode() in z.read(p)]
                 print("ADDON_BASE_LINKAGE_CENSUS",name,len(refs),flush=True)
