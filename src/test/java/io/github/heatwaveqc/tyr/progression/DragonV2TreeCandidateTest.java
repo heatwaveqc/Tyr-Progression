@@ -37,7 +37,11 @@ class DragonV2TreeCandidateTest {
             var j=m.getAsJsonObject();
             assertEquals(0,j.get("xp").getAsInt());
             assertEquals(0,j.get("points").getAsInt());
-            assertTrue(milestones.add(j.get("id").getAsString()));
+            String id=j.get("id").getAsString();
+            assertTrue(milestones.add(id));
+            String branch=id.substring(NS.length(),id.indexOf('/'));
+            assertEquals("dragonsurvival:"+branch+"_dragon",j.getAsJsonObject("eligibility").get("id").getAsString());
+            assertDoesNotThrow(()->Eligibility.parse(j.get("eligibility")));
         }
         var paid=new java.util.HashMap<String,Integer>();
         var points=new java.util.HashMap<String,Integer>();
@@ -68,6 +72,24 @@ class DragonV2TreeCandidateTest {
                 for(int n=0;n<parsed.maxRank();n++)assertEquals(0,parsed.price(n));
             }else{
                 paid.merge(branch,1,Integer::sum);
+                if(branch.equals("foundation"))assertFalse(skill.has("purchase_when"));
+                else{
+                    var gate=skill.getAsJsonObject("purchase_when");
+                    assertDoesNotThrow(()->Eligibility.parse(gate));
+                    assertEquals("not",gate.get("type").getAsString());
+                    var other=gate.getAsJsonObject("condition").getAsJsonArray("conditions");
+                    assertEquals(14,other.size());
+                    var blocked=new HashSet<String>();
+                    for(var c:other){
+                        var g=c.getAsJsonObject();
+                        String blockedId=g.get("id").getAsString();
+                        assertTrue(blocked.add(blockedId));
+                        assertFalse(blockedId.startsWith(NS+branch+"/"));
+                        assertFalse(blockedId.startsWith(NS+"foundation/"));
+                        assertEquals(PATH,g.get("path").getAsString());
+                        assertEquals(1,g.get("minimum").getAsInt());
+                    }
+                }
                 for(int n=0;n<parsed.maxRank();n++){
                     assertEquals(1,parsed.price(n));
                     points.merge(branch,parsed.price(n),Integer::sum);

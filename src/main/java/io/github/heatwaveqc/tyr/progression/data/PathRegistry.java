@@ -48,6 +48,10 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
             var condition=gates.get(key);return condition!=null&&condition.test(player);
         }
         public boolean eligible(ServerPlayer player,String path){return test(player,new GateKey(path,"",-1));}
+        /** Milestone keys occupy a separate negative index from skill and effect gates. */
+        public boolean milestoneEligible(ServerPlayer player,String path,String milestone){
+            return eligible(player,path)&&test(player,new GateKey(path,milestone,-2));
+        }
         public boolean skillEligible(ServerPlayer player,String path,String skill){
             return eligible(player,path)&&test(player,new GateKey(path,skill,-1));
         }
@@ -168,6 +172,9 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
     }
     public static ActivationSpec activation(String path,String skill){return snapshot().access().activation(path,skill);}
     public static boolean eligible(ServerPlayer p,String path){return snapshot().access().eligible(p,path);}
+    public static boolean milestoneEligible(ServerPlayer p,String path,String milestone){
+        return snapshot().access().milestoneEligible(p,path,milestone);
+    }
     public static boolean skillEligible(ServerPlayer p,String path,String skill){return snapshot().access().skillEligible(p,path,skill);}
     public static boolean effectEligible(ServerPlayer p,String path,String skill,int index){return snapshot().access().effectEligible(p,path,skill,index);}
     public static Map<String,MasteryCompletion> masteryCompletions(){return snapshot().content().masteryCompletions();}
@@ -327,6 +334,11 @@ public final class PathRegistry extends SimpleJsonResourceReloadListener {
                 if(timer!=null)timed.put(path.id(),timer);
                 Map<GateKey,Condition<ServerPlayer>> localGates=new HashMap<>();
                 localGates.put(new GateKey(path.id(),"",-1),Eligibility.parse(raw.get("eligibility")));
+                if(raw.has("milestones"))for(var milestoneElement:raw.getAsJsonArray("milestones")){
+                    var milestone=milestoneElement.getAsJsonObject();
+                    String milestoneId=milestone.get("id").getAsString();
+                    localGates.put(new GateKey(path.id(),milestoneId,-2),Eligibility.parse(milestone.get("eligibility")));
+                }
                 if(raw.has("skills")) for(var skillElement:raw.getAsJsonArray("skills")) {
                     var skill=skillElement.getAsJsonObject();
                     String skillId=skill.get("id").getAsString();

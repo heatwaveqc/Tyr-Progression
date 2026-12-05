@@ -270,6 +270,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:cave_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -303,6 +395,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:cave_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -330,6 +514,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:cave_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -353,6 +629,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:cave_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -378,6 +746,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:cave_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -403,6 +863,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:cave_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -427,6 +979,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:cave_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -525,6 +1169,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:sea_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -548,6 +1284,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:sea_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -572,6 +1400,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:sea_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -599,6 +1519,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:sea_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -624,6 +1636,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:sea_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -649,6 +1753,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:sea_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -670,6 +1866,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:sea_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/green_recovery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/living_bark",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/woodland_accord",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fae_champion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/verdant_sorcery",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/fey_conduit",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:forest/natures_bounty",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -804,6 +2092,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:forest_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -828,6 +2208,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:forest_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -851,6 +2323,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:forest_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -875,6 +2439,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:forest_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -900,6 +2556,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:forest_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -925,6 +2673,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:forest_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -986,6 +2826,98 @@
       "eligibility": {
         "type": "dragon_species",
         "id": "dragonsurvival:forest_dragon"
+      },
+      "purchase_when": {
+        "type": "not",
+        "condition": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/stonehide",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/mountain_bastion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/magma_heart",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/crushing_bite",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/pyromancy",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/infernal_dominion",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:cave/earths_bounty",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/sleek_form",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/slipstream",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/brine_scales",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/deepwater_refuge",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/tidal_attunement",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/stormcalling",
+              "minimum": 1
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:dragon",
+              "id": "tyr_progression:sea/abyssal_fortune",
+              "minimum": 1
+            }
+          ]
+        }
       }
     },
     {
@@ -1089,7 +3021,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
     },
     {
       "id": "tyr_progression:cave/warden",
@@ -1102,7 +3038,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
     },
     {
       "id": "tyr_progression:cave/ancient_debris",
@@ -1115,7 +3055,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:cave_dragon"
+      }
     },
     {
       "id": "tyr_progression:sea/elder_guardian",
@@ -1128,7 +3072,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
     },
     {
       "id": "tyr_progression:sea/nether",
@@ -1141,7 +3089,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
     },
     {
       "id": "tyr_progression:sea/end",
@@ -1157,7 +3109,11 @@
       "points": 0,
       "after": [
         "tyr_progression:sea/nether"
-      ]
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
     },
     {
       "id": "tyr_progression:sea/blessing",
@@ -1173,7 +3129,11 @@
       "points": 0,
       "after": [
         "tyr_progression:sea/end"
-      ]
+      ],
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
     },
     {
       "id": "tyr_progression:sea/cornelia",
@@ -1186,7 +3146,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:sea_dragon"
+      }
     },
     {
       "id": "tyr_progression:forest/sovereign",
@@ -1199,7 +3163,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
     },
     {
       "id": "tyr_progression:forest/breed_animals",
@@ -1212,7 +3180,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
     },
     {
       "id": "tyr_progression:forest/wilden_boss",
@@ -1225,7 +3197,11 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "eligibility": {
+        "type": "dragon_species",
+        "id": "dragonsurvival:forest_dragon"
+      }
     }
   ],
   "mastery_completion": {
