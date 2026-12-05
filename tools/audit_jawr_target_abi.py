@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Compare exact TMM #1035 Witchery candidate ABI against the installed baseline.
+Read-only provider downloads, static javap; no provider code is executed.
+A successful report is evidence for review, not compatibility approval.
+"""
+import difflib
+import hashlib
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import urllib.request
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+# Exact SHA256 values from historical audits and TMM run 47465070833.
+PINS = {
+    "witchery": (
+        ("LCO8KZvC", "TWcJbsjg", "witchery-0.5.39%2Bmc1.21.1.jar",
+         "81557ceb1b878d2aa8df5fcbcc468b82479d1e38d38097873a6ffb225324e256"),
+        ("LCO8KZvC", "CiFDLZF3", "witchery-0.5.42%2Bmc1.21.1.jar",
+         "9846513b24196a811e8230226fbbe54e922c480f101e557bee4a66d2f74415db"),
+    ),
+    "witchery_forbidden_magic": (
+        ("pitZv4pV", "YgPMe2M7", "witchery_forbidden_magic-0.5.37%2Bmc1.21.1.jar",
+         "e1f8a919946bc7997106fce1163dcfb5e436ae0f4482bbe7f4b0a81d35028fc0"),
+        ("pitZv4pV", "CE3XBUXp", "witchery_forbidden_magic-0.5.42%2Bmc1.21.1.jar",
+         "171d79df08abd6fd71d14ffd1dc24f851a070492506b2d15825da5297cfbe411"),
+    ),
+}
+REFERENCE = re.compile(r"dev[./]sterner[./]witchery(?:_forbidden_magic)?(?:[./][A-Za-z_$][A-Za-z0-9_$]*)+")
+CORE = {
+    "dev.sterner.witchery.feature.affliction.vampire.VampireEvents",
+    "dev.sterner.witchery.feature.affliction.vampire.VampireLeveling",
+    "dev.sterner.witchery.feature.affliction.werewolf.WerewolfLeveling",
+    "dev.sterner.witchery_forbidden_magic.feature.affliction.lich.LichdomLeveling",
+}
+
+def fetch(pin, dest):
+    project, version, name, expected = pin
+    url = f"https://cdn.modrinth.com/data/{project}/versions/{version}/{name}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Tyr-Progression-static-ABI/1.0"})
+    with urllib.request.urlopen(req, timeout=90) as stream:
+        data = stream.read(80_000_001)
+    if len(data) > 80_000_000 or hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError("provider digest or size mismatch: " + name)
+    dest.write_bytes(data)
+    if not zipfile.is_zipfile(dest):
+        raise ValueError("not a JAR: " + name)
+    print("VERIFIED", project, version, expected, flush=True)
+
+def classes(jar):
+    with zipfile.ZipFile(jar) as z:
+        return {x[:-6].replace("/", ".") for x in z.namelist() if x.endswith(".class")}
+
+def javap(jar, clazz, *, code=False):
+    args = ["javap", "-classpath", str(jar), "-p", "-s"]
+    if code:
+        args.append("-c")
+    return subprocess.run(args + [clazz], capture_output=True, text=True,
+                          check=True, timeout=30).stdout.splitlines()
+
+def referenced_classes():
+    refs = set(CORE)
+    for p in (ROOT / "src/main/java").rglob("*.java"):
+        for ref in REFERENCE.findall(p.read_text(encoding="utf-8")):
+            refs.add(ref.replace("/", "."))
+    return refs
+
+def main():
+    refs = referenced_classes()
+    with tempfile.TemporaryDirectory() as d:
+        for key, pins in PINS.items():
+            old, new = (Path(d) / (key + suffix + ".jar") for suffix in ("-old", "-new"))
+            fetch(pins[0], old)
+            fetch(pins[1], new)
+            before, after = classes(old), classes(new)
+            prefix = "dev.sterner." + key + "."
+            selected = {c for c in before | after if c.startswith(prefix)
+                        and any(r == c or r.startswith(c + ".") for r in refs)}
+            missing_core = {c for c in CORE if c.startswith(prefix)} - selected
+            if missing_core:
+                raise ValueError("core class absent from both binaries: " + str(sorted(missing_core)))
+            print("REFERENCED_CLASSES", key, len(selected), flush=True)
+            for clazz in sorted(selected):
+                if clazz not in before or clazz not in after:
+                    print("CLASS_CHANGED", clazz, "old", clazz in before, "new", clazz in after, flush=True)
+                    continue
+                a, b = javap(old, clazz), javap(new, clazz)
+                print("CLASS_ABI", clazz, "same" if a == b else "changed", flush=True)
+                if a != b:
+                    print("\n".join(difflib.unified_diff(a, b, fromfile="old", tofile="candidate", lineterm="")), flush=True)
+                if clazz in CORE:
+                    print("CORE_TARGET_DISASSEMBLY", clazz, "\n" + "\n".join(javap(new, clazz, code=True)), flush=True)
+            unresolved = {r for r in refs if r.startswith(prefix)
+                          and not any(r == c or r.startswith(c + ".") for c in selected)}
+            for r in sorted(unresolved):
+                print("UNRESOLVED_SOURCE_REFERENCE", r, flush=True)
+    print("ABI_REPORT_COMPLETE: review all changes before allowing 0.5.42", flush=True)
+
+if __name__ == "__main__":
+    main()
