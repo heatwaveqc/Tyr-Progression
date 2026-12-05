@@ -555,6 +555,256 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tyr_progression:core_health_boost",
+      "title": "Health Boost",
+      "description": "Gain 1 maximum HP per rank.",
+      "lane": "Survival",
+      "max_rank": 5,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_block_reach",
+      "title": "Block Reach",
+      "description": "Gain 5% of ordinary 4.5-block reach per rank; normal interaction permissions remain.",
+      "lane": "Utility",
+      "max_rank": 2,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:player.block_interaction_range",
+          "operation": "add_value",
+          "per_rank": 0.225
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_attack_damage",
+      "title": "Attack Damage",
+      "description": "Increase native base attack damage by 5% per rank.",
+      "lane": "Combat",
+      "max_rank": 3,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.05
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_sneaking_speed",
+      "title": "Sneaking Speed",
+      "description": "Gain 5% of ordinary sneaking speed per rank.",
+      "lane": "Movement",
+      "max_rank": 7,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:player.sneaking_speed",
+          "operation": "add_value",
+          "per_rank": 0.015
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_speed_boost",
+      "title": "Movement Speed",
+      "description": "Gain 5% of ordinary movement speed per rank.",
+      "lane": "Movement",
+      "max_rank": 3,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "operation": "add_value",
+          "per_rank": 0.005
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_swim_speed",
+      "title": "Swim Speed",
+      "description": "Increase native swim speed by 5% per rank.",
+      "lane": "Movement",
+      "max_rank": 5,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "neoforge:swim_speed",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.05
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_excavation",
+      "title": "Excavation",
+      "description": "Increase native block break speed by 5% per rank; harvest tiers are unchanged.",
+      "lane": "Utility",
+      "max_rank": 6,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:player.block_break_speed",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.05
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_metabolism",
+      "title": "Metabolism",
+      "description": "Gain 5% more actual nutrition and saturation from permitted consumed food per rank.",
+      "lane": "Survival",
+      "max_rank": 3,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "food_efficiency",
+          "target": "*",
+          "per_rank": 0.05
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_wisdom",
+      "title": "Wisdom",
+      "description": "Gain 10% more positive vanilla experience per rank; MXP is unchanged.",
+      "lane": "Utility",
+      "max_rank": 3,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "vanilla_xp_bonus",
+          "target": "*",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_conjuration",
+      "title": "Conjuration",
+      "description": "Increase supported Iron's Spells 'n Spellbooks summoned ally damage by 20 percentage points per rank.",
+      "lane": "Universal Magic",
+      "max_rank": 3,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:summon_damage",
+          "operation": "add_value",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:core_warding",
+      "title": "Warding",
+      "description": "Gain 0.1 native spell resistance per rank in Iron's Spells 'n Spellbooks; not universal damage immunity.",
+      "lane": "Universal Magic",
+      "max_rank": 3,
+      "required_rank": 1,
+      "rank_costs": [
+        1,
+        1,
+        1
+      ],
+      "xp_channel": "tyr_progression:mxp",
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:spell_resist",
+          "operation": "add_value",
+          "per_rank": 0.1
+        }
+      ]
     }
   ],
   "title": "Core Magic",
