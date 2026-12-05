@@ -23,4 +23,10 @@ public abstract class NewbieDragonAcquisitionMixin {
             ci.cancel();
         }
     }
+    @Inject(method = "setSpecies(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/Holder;Z)V",
+            at = @At("RETURN"), remap = false)
+    private void tyr$observeDragonChange(Player player, Holder<?> species, boolean savedForSoul, CallbackInfo ci) {
+        if(player instanceof ServerPlayer server)
+            io.github.heatwaveqc.tyr.progression.runtime.Enrollment.dragonSpeciesChanged(server);
+    }
 }

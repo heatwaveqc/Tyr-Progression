@@ -78,6 +78,11 @@
           "type": "magic_resource_capacity",
           "per_rank": 1,
           "target": "rootsclassic:terra"
+        },
+        {
+          "type": "magic_resource_capacity",
+          "per_rank": 1,
+          "target": "dragonsurvival:personal_mana"
         }
       ]
     },

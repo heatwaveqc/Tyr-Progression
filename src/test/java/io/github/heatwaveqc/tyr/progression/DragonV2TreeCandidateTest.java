@@ -114,6 +114,11 @@ class DragonV2TreeCandidateTest {
         assertEquals(Map.of("cave",3,"sea",3,"forest",3),free);
         assertEquals(Map.of("cave",3,"sea",5,"forest",3),entitlements);
         assertEquals(Set.of(NS+"cave/elemental_specialization",NS+"sea/elemental_specialization",NS+"forest/elemental_specialization"),groups);
+        var reservoir=tree.skill(NS+"foundation/draconic_reservoir");
+        var nativeMana=reservoir.effects().stream().filter(e->e.selector().equals("dragonsurvival:personal_mana")).toList();
+        assertEquals(1,nativeMana.size());
+        assertEquals("magic_resource_capacity",nativeMana.getFirst().type());
+        assertEquals(1,nativeMana.getFirst().amountPerRank(),1e-9);
         var vitality=tree.skill(NS+"foundation/draconic_vitality");
         assertEquals(500,40+vitality.maxRank()*vitality.effects().getFirst().amountPerRank(),1e-9);
         var talons=tree.skill(NS+"foundation/draconic_talons");
