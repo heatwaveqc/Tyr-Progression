@@ -26,6 +26,18 @@ public final class Enrollment {
         return ProgressionApi.join(player,path);
     }
 
+    /** Native transformation has completed; invalidate cached species immediately.
+     * Enrollment remains an explicit ordinary Path change, never an implicit MXP debit. */
+    public static void dragonSpeciesChanged(ServerPlayer player){
+        if(player.getServer()==null||!player.getServer().isSameThread())return;
+        io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags.forget(player.getUUID());
+        String path="tyr_progression:dragon";
+        if(!"manual".equals(PathRegistry.enrollment(path))||
+            ProgressionApi.track(player,path).joined()||!NewbieMode.mayInitiate(player)||
+            !ProgressionApi.joinBlocker(player,path).isEmpty())return;
+        player.sendSystemMessage(Component.literal("Dragon Path available: /tyrprogress enroll tyr_progression:dragon (normal Path enrollment costs apply)."));
+    }
+
     /**
      * Trusted server callback after a drink has fully finished. The supplied ItemStack is
      * the pre-consumption item from LivingEntityUseItemEvent.Finish, not the empty bottle.

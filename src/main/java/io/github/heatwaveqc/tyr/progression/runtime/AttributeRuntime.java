@@ -61,6 +61,19 @@ public final class AttributeRuntime {
             OwnedAttributeModifiers.reconcileTransient(instance,id,amount,op);
             desired.put(id,contribution.attribute());
         });
+        // Dynamic native reference: one syncable DS attribute contribution, so
+        // the native HUD, reserve checks and storage clamp see the same capacity.
+        double dragonMana=io.github.heatwaveqc.tyr.progression.runtime.forms.DragonManaCapacity.bonus(player);
+        if(dragonMana>0){
+            String name=io.github.heatwaveqc.tyr.progression.runtime.forms.DragonManaCapacity.ATTRIBUTE;
+            Holder<Attribute> holder=attribute(name);
+            AttributeInstance instance=holder==null?null:player.getAttribute(holder);
+            if(instance!=null){
+                ResourceLocation id=ResourceLocation.fromNamespaceAndPath("tyr_progression","dragon_personal_mana_capacity");
+                OwnedAttributeModifiers.reconcileTransient(instance,id,dragonMana,AttributeModifier.Operation.ADD_VALUE);
+                desired.put(id,name);
+            }
+        }
         Map<ResourceLocation,String> previous = previousAttributes.getOrDefault(player.getUUID(),Map.of());
         OwnedAttributeModifiers.stale(previous,desired).forEach((id,attrName) -> {
             Holder<Attribute> holder = attribute(attrName);
