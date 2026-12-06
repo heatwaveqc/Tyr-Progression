@@ -17,6 +17,12 @@ public final class HungerExhaustion {
         public double scale(){return (discipline?0.5:1)*Math.max(.05,1-efficiency);}
     }
 
+    /** One roll for an actual ordinary exhaustion debit; never restore or re-credit exhaustion. */
+    public static boolean preventsConsumption(double chance,double sample){
+        return Double.isFinite(chance)&&Double.isFinite(sample)&&sample>=0&&sample<1
+            &&sample<Math.min(.5,Math.max(0,chance));
+    }
+
     private final Map<UUID,Float> previous=new HashMap<>();
 
     /** Observe even without a skill; enabling one later must not reset the baseline. */
