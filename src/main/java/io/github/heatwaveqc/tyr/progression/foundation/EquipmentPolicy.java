@@ -33,8 +33,16 @@ public final class EquipmentPolicy {
         }
         public int repairedDamage(int damage,int amount){return Math.max(0,damage-amount);}
     }
-    public record MiningSpeed(String selector,double perRank){
-        public static MiningSpeed decode(Definition.Effect e){return new MiningSpeed(e.selector(),e.amountPerRank());}
+    public record MiningSpeed(String selector,double perRank,String heldTool,String representative){
+        public MiningSpeed(String selector,double perRank){this(selector,perRank,"","");}
+        public static MiningSpeed decode(Definition.Effect e){
+            String representative=e.params().getOrDefault("representative_tool","");
+            if(e.params().containsKey("representative_tool")&&
+                (!representative.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||!e.weapon().matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||
+                 !e.selector().matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")||e.emptyHand()||e.params().containsKey("native_mining")))
+                throw new IllegalArgumentException("Representative mining speed needs exact held and representative tools and block selector");
+            return new MiningSpeed(e.selector(),e.amountPerRank(),representative.isEmpty()?"":e.weapon(),representative);
+        }
         public double contribution(int rank){return perRank*rank;}
     }
     public record HarvestTier(String selector,int tier){
