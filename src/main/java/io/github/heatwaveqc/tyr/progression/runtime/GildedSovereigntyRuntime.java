@@ -49,6 +49,14 @@ public final class GildedSovereigntyRuntime {
             source.getDirectEntity() instanceof AbstractArrow&&source.is(DamageTypes.ARROW)?
             GildedSovereigntyPolicy.bonus(event.getAmount(),rate(p,"gilded_sovereign_damage")):0;
     }
+    /** Change only the native effective armor input; preserve toughness, native penetration and stored attributes. */
+    public static float armor(net.minecraft.world.damagesource.DamageSource source,LivingEntity target,float original){
+        if(!(source.getEntity() instanceof ServerPlayer p)||source.getDirectEntity()!=p||
+           !source.is(DamageTypes.PLAYER_ATTACK)||!(target instanceof Enemy)||!fullGold(p)||
+           p.level().dimension()!=Level.NETHER||
+           !(p.getMainHandItem().is(Items.GOLDEN_SWORD)||p.getMainHandItem().is(Items.GOLDEN_AXE)))return original;
+        return (float)(original*GildedSovereigntyPolicy.factor(rate(p,"golden_penetration")));
+    }
     public static double resistance(ServerPlayer p,LivingIncomingDamageEvent event){
         var source=event.getSource();
         if(source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return 1;

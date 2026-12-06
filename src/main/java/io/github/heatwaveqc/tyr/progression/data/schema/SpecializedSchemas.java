@@ -39,9 +39,9 @@ public final class SpecializedSchemas {
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.PiglinBarterPolicy::validate,
             "piglin_barter_speed","piglin_barter_common_bonus","piglin_barter_exploding","piglin_warband");
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.GildedLivelihoodPolicy::validate,
-            "gold_food_heal","nether_food_saturation","lava_bite_speed","lava_rod_conservation");
+            "gold_food_heal","nether_food_saturation","lava_bite_speed","lava_rod_conservation","lava_treasure_bonus");
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.GildedSovereigntyPolicy::validate,
-            "gilded_sovereign_damage","gilded_sovereign_resistance","royal_authority","ashen_healing","nether_landing_resistance","nether_projectile_evasion");
+            "gilded_sovereign_damage","gilded_sovereign_resistance","royal_authority","ashen_healing","nether_landing_resistance","nether_projectile_evasion","golden_penetration");
         CombatStatusSchemas.register(catalog);
         return Map.copyOf(catalog.entries);
     }

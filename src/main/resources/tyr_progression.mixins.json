@@ -42,7 +42,10 @@
     "ElixirFoodDataMixin",
     "OwnedCurioExclusionMixin",
     "HungerConsumptionMixin",
-    "FishingWaitAccess"
+    "FishingWaitAccess",
+    "GoldenPenetrationMixin",
+    "LavaTreasureTableMixin",
+    "LavaTreasurePoolMixin"
   ],
   "client": [
     "ThreatOutlineMixin",
