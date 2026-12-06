@@ -58,6 +58,28 @@ public final class NativeSpellTiming {
             NativeTimingMath.LIMIT,NativeMagicIdentity.arsSpell(spell,MagicActionIdentity.Evidence.NATIVE_EFFECT_ACCEPTED));
         return NativeTimingMath.cooldown(ticks,rate);
     }
+    /** Result-specific cooldown only, while Conflux exposes the actual native Ars context.
+     * Never infer a spell from the actor, a cooldown key or an earlier active attempt. */
+    public static long confluxResultCooldown(Entity actor,long ticks){
+        if(!(actor instanceof ServerPlayer p)||ticks<=0||
+            !ModList.get().getModContainerById("ars_conflux")
+                .filter(c->c.getModInfo().getVersion().toString().equals("0.1.56")).isPresent())return ticks;
+        try{
+            String contexts="dev.arsconflux.api.context.CastContexts";
+            Object frame=MxpReflect.staticCall(contexts,"current");
+            if(frame==null||MxpReflect.call(frame,"caster")!=p||MxpReflect.call(frame,"executor")!=p||
+                MxpReflect.call(frame,"damageOwner")!=p)return ticks;
+            Object ars=MxpReflect.call(frame,"ars");
+            if(ars==null||MxpReflect.staticCall("dev.arsconflux.api.glyph.ArsSpellAccess","caster",ars)!=p||
+                !Boolean.FALSE.equals(MxpReflect.staticCall(contexts,"isReflected",ars)))return ticks;
+            var identity=NativeMagicIdentity.arsSpell(MxpReflect.call(ars,"getSpell"),
+                MagicActionIdentity.Evidence.NATIVE_EFFECT_ACCEPTED);
+            if(identity==null||identity.actions().isEmpty())return ticks;
+            double rate=MagicSkillRuntime.contribution(p,"magic_cooldown_reduction","ars_nouveau:spell",
+                NativeTimingMath.LIMIT,identity);
+            return NativeTimingMath.cooldown(ticks,rate);
+        }catch(RuntimeException|LinkageError unavailable){return ticks;}
+    }
     private static final ThreadLocal<ServerPlayer> SCRIPTOR=new ThreadLocal<>();
     public static <T> T scriptorScope(Object actor,Supplier<T> action){
         ServerPlayer previous=SCRIPTOR.get();

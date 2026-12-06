@@ -11,6 +11,10 @@ public final class NativeTimingMath {
     public static int cooldown(int ticks,double rate){
         return (int)MagicSkillMath.reduce(ticks,rate,LIMIT);
     }
+    /** Persistent deadline duration; retain native long units and zero/positive floors. */
+    public static long cooldown(long ticks,double rate){
+        return MagicSkillMath.reduce(ticks,rate,LIMIT);
+    }
     /** A native comparison elapsed > threshold admits first cast at threshold+1. */
     public static int strictThreshold(int threshold,double rate){
         if(threshold<0||threshold==Integer.MAX_VALUE)return threshold;

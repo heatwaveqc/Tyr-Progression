@@ -58,6 +58,7 @@
     "GoetySchoolStatsMixin",
     "GoetyNativeCooldownMixin",
     "ConfluxNativeChantMixin",
+    "ConfluxResultCooldownMixin",
     "GoetyPersonalSpellScopeMixin",
     "GoetyDirectBasePotencyMixin",
     "PrimalWandPaymentMixin",

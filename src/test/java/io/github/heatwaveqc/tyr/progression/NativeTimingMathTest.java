@@ -56,4 +56,11 @@ class NativeTimingMathTest {
         assertEquals(100,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(100,.60,Float.NaN));
         assertEquals(100,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(100,0,.5f));
     }
+    @Test void confluxPersistentCooldownKeepsLongPrecisionAndNativeFloors(){
+        assertEquals(25L,NativeTimingMath.cooldown(100L,.75));
+        assertEquals(1L,NativeTimingMath.cooldown(1L,.75));
+        assertEquals(0L,NativeTimingMath.cooldown(0L,.75));
+        assertEquals(Long.MAX_VALUE,NativeTimingMath.cooldown(Long.MAX_VALUE,0));
+        assertEquals(2305843009213693952L,NativeTimingMath.cooldown(Long.MAX_VALUE,.75));
+    }
 }
