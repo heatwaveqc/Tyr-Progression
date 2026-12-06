@@ -44,6 +44,7 @@ final class UtilitySchemas {
             if(amount!=Math.rint(amount)||!fx.params().getOrDefault("slot","").matches("[a-z0-9_]{1,64}"))
                 throw new IllegalArgumentException("Curios capacity requires an integer increment and exact slot ID");
         },"curio_slot_capacity");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.EquippedManaRepairPolicy::validate,"equipped_mana_repair");
         catalog.add(false,false,fx->{
             PermanentBuffSpec.validate(fx);
         },"permanent_buff");
