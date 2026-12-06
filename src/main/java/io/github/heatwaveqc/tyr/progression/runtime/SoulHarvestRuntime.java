@@ -59,7 +59,7 @@ public final class SoulHarvestRuntime {
         if(def==null)return false;
         var track=ProgressionApi.track(p,path);
         return def.milestones().stream().anyMatch(m->!track.completed(m.id())&&
-            m.criteria().stream().anyMatch(c->"external".equals(c.event())&&signal.equals(c.target())));
+            m.criteria().stream().anyMatch(c->"external".equals(c.event())&&signal.equals(c.selector())));
     }
     private static void deed(ServerPlayer p,String signal){
         if(actor(p))ProgressionApi.recordFiltered(p,Signal.external(signal),path->pending(p,path.id(),signal));
