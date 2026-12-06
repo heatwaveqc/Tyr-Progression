@@ -22,7 +22,8 @@ public final class MiningPrediction {
                 switch(fx.type()){
                     case "break_speed" -> {
                         // Provider-specific form predicates are not represented by this projection.
-                        if(!fx.params().containsKey("native_mining"))
+                        // Scoped representative-tool speed needs a dedicated client rule; never project it as unconditional.
+                        if(!fx.params().containsKey("native_mining")&&!fx.params().containsKey("representative_tool"))
                             rules.add(new Rule("speed",fx.selector(),"",fx.amountPerRank()*a.rank(),fx.emptyHand(),fx.unarmored()));
                     }
                     case "break_speed_flat" -> {
