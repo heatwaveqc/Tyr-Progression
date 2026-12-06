@@ -40,6 +40,7 @@
     "ArsFallingCarrierPotencyMixin",
     "MxpNeoNetworkMixin",
     "MxpBotaniaManaMixin",
+    "BotaniaEquippedManaRepairMixin",
     "PsiItemCadMixin",
     "PsiSpellCastEventMixin",
     "PsiLoopcastMixin",
@@ -280,7 +281,10 @@
     "BotaniaTruncatorObservationMixin",
     "FeySummoningObservationMixin",
     "FeyDustObservationMixin",
-    "HexereiWhistleObservationMixin"
+    "HexereiWhistleObservationMixin",
+    "MalumSoulHarvestMixin",
+    "EidolonSoulHarvestMixin",
+    "GoetySoulHarvestAttackMixin"
   ],
   "injectors": {
     "defaultRequire": 0

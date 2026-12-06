@@ -22,12 +22,17 @@ public final class E6bSpawnScope {
         void tmm$spawned(Object ritual,ServerLevel level,Entity entity);
         default void tmm$timeChanged(Object ritual,ServerLevel level){}
         default void tmm$effect(Object ritual,ServerLevel level){}
+        default void tmm$crystalDeaths(Object ritual,ServerLevel level,int count){}
     }
     public static void timeChanged(Object ritual,ServerLevel level,long before){
         Observer observer=ACTIVE.get();
         if(observer!=null&&level.getDayTime()!=before)observer.tmm$timeChanged(ritual,level);
     }
     public static boolean observing(){return ACTIVE.get()!=null;}
+    public static void crystalDeaths(Object ritual,net.minecraft.world.level.Level world,int count){
+        Observer observer=ACTIVE.get();
+        if(observer!=null&&world instanceof ServerLevel level&&count>=5)observer.tmm$crystalDeaths(ritual,level,count);
+    }
     public static void effect(Object ritual,net.minecraft.world.level.Level world){
         Observer observer=ACTIVE.get();
         if(observer!=null&&world instanceof ServerLevel level)observer.tmm$effect(ritual,level);
