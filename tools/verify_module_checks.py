@@ -17,7 +17,7 @@ def bounded_tail(path, limit=6144):
     safe = "".join(c if c.isprintable() or c in "\n\t" else "?" for c in decoded)
     # Bound encoded output, including prefixes, and prevent workflow commands.
     excerpt = "\n".join("| " + line for line in safe.split("\n"))
-    return "| " + excerpt.encode("utf-8")[-6000:].decode("utf-8", errors="ignore").replace("\n", "\n| ")
+    return "| " + excerpt.encode("utf-8")[-6144:].decode("utf-8", errors="ignore")
 
 
 def run_checks(commands, output_dir, cwd=ROOT):
