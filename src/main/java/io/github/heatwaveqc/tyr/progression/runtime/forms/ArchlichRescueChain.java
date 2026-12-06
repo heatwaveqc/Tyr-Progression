@@ -113,6 +113,12 @@ public final class ArchlichRescueChain {
             s.player.getUUID(),s.anchor.charge(),s.anchor.dimension(),s.pos(),s.debitAttempted,s.spent,reason);
     }
     public static Scope scope(){return ACTIVE.get();}
+    /** True only inside the exact native dispatch whose debit was confirmed. */
+    public static boolean confirmedGreater(LivingDeathEvent event,ServerPlayer player){
+        var s=ACTIVE.get();
+        return s!=null&&s.event==event&&s.player==player&&s.entered&&s.spent
+            &&s.anchor.charge()==GREATER&&event.isCanceled()&&player.isAlive();
+    }
     public static ServerLevel selectedLevel(ServerPlayer p,ServerLevel original){
         var s=ACTIVE.get();return s!=null&&s.player==p&&s.draining?s.level:original;
     }

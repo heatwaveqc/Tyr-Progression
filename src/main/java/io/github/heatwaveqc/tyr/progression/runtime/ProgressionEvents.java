@@ -271,6 +271,7 @@ public final class ProgressionEvents {
         if (!event.isCanceled()) EffectHandlers.incoming(event);
         if (!event.isCanceled()) MechanicalCombatRuntime.incoming(event);
         if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.incoming(event);
+        if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.DeathRetribution.outgoing(event);
     }
     private static void breakSpeed(PlayerEvent.BreakSpeed event) {
         HarvestRuntime.breakSpeed(event);
@@ -293,6 +294,7 @@ public final class ProgressionEvents {
             io.github.heatwaveqc.tyr.progression.runtime.forms.JawrBloodCapacity.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.LichSoulCapacity.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.ArchlichRescueChain.observeDeed(player);
+            io.github.heatwaveqc.tyr.progression.runtime.forms.DeathRetribution.reconcile(player);
             GildedMechanics.tick(player);
             EffectHandlers.tickRoute(player,EffectHandlers.GEAR_DURABILITY);
             EffectHandlers.tick(player);
@@ -311,6 +313,7 @@ public final class ProgressionEvents {
     }
     private static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if(!event.isEndConquered()) io.github.heatwaveqc.tyr.progression.runtime.forms.DeathRetribution.clear(player);
             Enrollment.clear(player);
             ObservedTrials.forget(player);
             BedrockRest.forget(player);

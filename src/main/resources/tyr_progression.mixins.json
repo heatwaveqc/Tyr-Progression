@@ -47,7 +47,8 @@
     "LavaTreasureTableMixin",
     "LavaTreasurePoolMixin",
     "CrossbowRocketOriginMixin",
-    "LichPotionInversionMixin"
+    "LichPotionInversionMixin",
+    "DeathRetributionDamageMixin"
   ],
   "client": [
     "ThreatOutlineMixin",
