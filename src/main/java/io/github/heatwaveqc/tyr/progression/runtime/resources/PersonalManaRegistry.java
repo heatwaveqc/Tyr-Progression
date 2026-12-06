@@ -91,6 +91,17 @@ public final class PersonalManaRegistry {
         }
         return ResourceShieldPolicy.select(pools,keys,priority).map(p->selected.get(p.provider()));
     }
+    /** Explicit configured provider, without shield capacity discovery or fallback. */
+    public static Optional<Selected> selectExact(ServerPlayer player,String provider){
+        if(!MxpPlayerPolicy.eligible(player))return Optional.empty();
+        var adapter=ADAPTERS.get(provider);
+        if(adapter==null)return Optional.empty();
+        return read(adapter,player).flatMap(s->{
+            var pool=new ResourceShieldPolicy.Pool(provider,s.identity(),adapter.bindings(),true,
+                s.maximum(),s.reference(),s.priorityProvider());
+            return pool.valid()?Optional.of(new Selected(adapter,s,pool)):Optional.empty();
+        });
+    }
     private static Optional<Snapshot> read(Adapter adapter,ServerPlayer player){
         try{return adapter.snapshot(player).filter(Snapshot::valid);}
         catch(RuntimeException|LinkageError unavailable){return Optional.empty();}
@@ -104,14 +115,13 @@ public final class PersonalManaRegistry {
             &&Double.compare(s.reference(),expected.reference())==0);
     }
     public static boolean debiting(ServerPlayer player){return DEBITING.get()==player;}
-    /** Actual before/after movement from one confirmed native operation. Award
-     * once using ordinary MXP routing with nominal=actual, not a cast quote. */
-    public static Optional<Paid> pay(ServerPlayer player,Selected selected,double requested){
+    /** Verified native debit without a shield or spell MXP receipt. Shared by
+     * personal-resource consumers; no provider fallback, refund or second debit. */
+    public static Optional<ResourceShieldPolicy.Settlement> debitUncredited(ServerPlayer player,Selected selected,double requested){
         if(DEBITING.get()!=null||!Double.isFinite(requested)||requested<=0)return Optional.empty();
         var before=current(player,selected);
         if(before.isEmpty()||before.get().current()<requested)return Optional.empty();
         var s=before.get();
-        String tx="shield:"+UUID.randomUUID();
         boolean committed;
         DEBITING.set(player);
         try{committed=selected.adapter().debit(player,s,requested);}
@@ -121,11 +131,18 @@ public final class PersonalManaRegistry {
         var after=current(player,selected);
         if(after.isEmpty())return Optional.empty();
         var result=ResourceShieldPolicy.settle(requested,s.current()-after.get().current(),s.reference());
-        if(result.nativeDebit()<=0)return Optional.empty();
+        return result.nativeDebit()>0?Optional.of(result):Optional.empty();
+    }
+    /** Shield-specific award; other resource consumers must not mint this receipt. */
+    public static Optional<Paid> pay(ServerPlayer player,Selected selected,double requested){
+        String tx="shield:"+UUID.randomUUID();
+        var payment=debitUncredited(player,selected,requested);
+        if(payment.isEmpty())return Optional.empty();
+        var result=payment.get();
         // Shield credit must not be withheld just because the ledger has a
         // configured earning gate. Payment and XP have distinct result fields.
         MxpService.AwardStatus award=null;
-        try{award=MxpService.resource(player,XP_SOURCE,tx,result.nativeDebit(),s.reference(),result.nativeDebit());}
+        try{award=MxpService.resource(player,XP_SOURCE,tx,result.nativeDebit(),selected.snapshot().reference(),result.nativeDebit());}
         catch(RuntimeException failure){
             io.github.heatwaveqc.tyr.progression.ProgressionMod.LOGGER.error("Verified shield debit MXP settlement failed",failure);
         }
