@@ -1,27 +1,68 @@
 #!/usr/bin/env python3
 """Preserve the exact product checks in the Gradle check contract, for CI and release."""
 from pathlib import Path
+import json
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def bounded_tail(path, limit=6144):
+    """Read only the end of a diagnostic file, never the whole file."""
+    with path.open("rb") as stream:
+        size = stream.seek(0, 2)
+        stream.seek(max(0, size - limit))
+        raw = stream.read(limit)
+    decoded = raw.decode("utf-8", errors="replace")
+    safe = "".join(c if c.isprintable() or c in "\n\t" else "?" for c in decoded)
+    # Bound encoded output, including prefixes, and prevent workflow commands.
+    excerpt = "\n".join("| " + line for line in safe.split("\n"))
+    return "| " + excerpt.encode("utf-8")[-6144:].decode("utf-8", errors="ignore")
+
+
+def run_checks(commands, output_dir, cwd=ROOT):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summary = output_dir / "summary.json"
+    records = []
+    def write_summary():
+        summary.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+
+    # Remove only this runner's known generated files from previous local runs.
+    for name, _ in commands:
+        (output_dir / (name + ".log")).unlink(missing_ok=True)
+    write_summary()
+    for name, command in commands:
+        log = output_dir / (name + ".log")
+        with log.open("wb") as stream:
+            result = subprocess.run(command, cwd=cwd, stdout=stream,
+                                    stderr=subprocess.STDOUT, check=False)
+        record = {"check": name, "exit": result.returncode,
+                  "bytes": log.stat().st_size, "log": log.name}
+        records.append(record)
+        write_summary()
+        print(f"{name}: exit={result.returncode}; diagnostic bytes={record['bytes']}; file={log.name}", flush=True)
+        if result.returncode:
+            print("Bounded failure excerpt (tail; may be truncated):", flush=True)
+            print(bounded_tail(log), flush=True)
+            result.check_returncode()
+
+
 def static(inputs):
     commands = [
-        [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_library_artifact.py"],
-        [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_prepare_module_inputs.py"],
-        [sys.executable, "tools/validate_runtime_namespace.py"],
-        [sys.executable, "tools/verify_invisible_powers.py"],
-        [sys.executable, "tools/audit_jawr_target_abi.py"],
-        [sys.executable, "tools/audit_ans_target_abi.py"],
-        [sys.executable, "tools/audit_additional_target_abi.py"],
-        [sys.executable, "tools/audit_historical_target_abi.py"],
-        [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_addon_linkage.py"],
-        [sys.executable, "tools/audit_retained_addons.py"],
-        [sys.executable, "tools/audit_portable_anvil_abi.py", str(ROOT / "dependencies/enchanting-source"), str(inputs / "enchanting")],
+        ("bounded-diagnostics-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_verify_module_checks.py"]),
+        ("library-artifact-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_library_artifact.py"]),
+        ("prepare-inputs-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_prepare_module_inputs.py"]),
+        ("runtime-namespace", [sys.executable, "tools/validate_runtime_namespace.py"]),
+        ("invisible-powers", [sys.executable, "tools/verify_invisible_powers.py"]),
+        ("jawr-abi", [sys.executable, "tools/audit_jawr_target_abi.py"]),
+        ("ans-abi", [sys.executable, "tools/audit_ans_target_abi.py"]),
+        ("additional-abi", [sys.executable, "tools/audit_additional_target_abi.py"]),
+        ("historical-abi", [sys.executable, "tools/audit_historical_target_abi.py"]),
+        ("addon-linkage-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_addon_linkage.py"]),
+        ("retained-addons", [sys.executable, "tools/audit_retained_addons.py"]),
+        ("portable-anvil-abi", [sys.executable, "tools/audit_portable_anvil_abi.py", str(ROOT / "dependencies/enchanting-source"), str(inputs / "enchanting")]),
     ]
-    for command in commands:
-        subprocess.run(command, cwd=ROOT, check=True)
+    run_checks(commands, inputs.parent / "diagnostics" / "static")
 
 def evidence(build):
     import xml.etree.ElementTree as ET
