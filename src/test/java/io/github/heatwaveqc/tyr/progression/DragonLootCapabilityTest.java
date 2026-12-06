@@ -32,6 +32,24 @@ class DragonLootCapabilityTest {
         assertThrows(IllegalArgumentException.class,()->parse(fx.replace("virtual_looting","virtual_fortune")));
         assertThrows(IllegalArgumentException.class,()->parse(fx.replace("\"target\":\"*\"","\"target\":\"minecraft:cow\"")));
     }
+    @Test void heldMiningFortuneAndDirectMeleeLootingRequireScopedWeapons(){
+        String fortune="""
+            {"type":"virtual_fortune","target":"#c:ores","weapon":"#test:gold_tools","per_rank":3,
+             "params":{"held_mining":true,"max_total":10}}
+            """;
+        String looting="""
+            {"type":"virtual_looting","target":"#test:prey","weapon":"#test:gold_weapons","per_rank":3,
+             "params":{"direct_melee":true,"max_total":10}}
+            """;
+        assertDoesNotThrow(()->parse(fortune));
+        assertDoesNotThrow(()->parse(looting));
+        assertThrows(IllegalArgumentException.class,()->parse(fortune.replace("virtual_fortune","virtual_looting")));
+        assertThrows(IllegalArgumentException.class,()->parse(looting.replace("virtual_looting","virtual_fortune")));
+        assertThrows(IllegalArgumentException.class,()->parse(fortune.replace("#test:gold_tools","*")));
+        assertThrows(IllegalArgumentException.class,()->parse(looting.replace("#test:gold_weapons","*")));
+        assertThrows(IllegalArgumentException.class,()->parse(fortune.replace("\"held_mining\":true","\"held_mining\":true,\"native_mining\":\"dragon_claw\"")));
+        assertThrows(IllegalArgumentException.class,()->parse(looting.replace("\"per_rank\":3","\"per_rank\":3,\"empty_hand\":true")));
+    }
     @Test void harvestYieldHasExplicitCropAndProduceAndBounds(){
         String fx="""
             {"type":"harvest_yield","target":"minecraft:wheat","per_rank":0.5,
