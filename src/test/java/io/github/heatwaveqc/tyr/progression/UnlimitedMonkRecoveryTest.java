@@ -1,0 +1,181 @@
+package io.github.heatwaveqc.tyr.progression;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import io.github.heatwaveqc.tyr.progression.data.*;
+import java.nio.file.Files;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The shipping tree must extend, rather than regress, the accepted Classic baseline. */
+class UnlimitedMonkRecoveryTest {
+    private static final String CAPSTONE="tyr_progression:unlimited/grand_master_of_flowers";
+    private static final String MONK="tyr_progression:monk";
+    private static final String GRADUATION="tyr_progression:classic/unlimited_unlocked";
+    private static JsonObject read(String path) throws Exception {
+        return JsonParser.parseString(Files.readString(TestFiles.source(path))).getAsJsonObject();
+    }
+    @Test void recoveredRuntimeTreeParsesWithoutReplacingClassicOrInventingRanks() throws Exception {
+        var live=read("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
+        var classic=read("design/tree-drafts/classic-monk-v1/monk.json");
+        var donor=read("design/migration-inputs/tmm-874/design/tree-drafts/unlimited-monk-v1/martial-candidate.json");
+        var projection=live.deepCopy();
+        var liveSkills=live.getAsJsonArray("skills");
+        var liveMilestones=live.getAsJsonArray("milestones");
+        assertEquals(116,liveSkills.size());
+        assertEquals(24,liveMilestones.size());
+        for(int i=0;i<classic.getAsJsonArray("skills").size();i++)
+            assertEquals(classic.getAsJsonArray("skills").get(i),liveSkills.get(i));
+        for(int i=0;i<classic.getAsJsonArray("milestones").size();i++)
+            assertEquals(classic.getAsJsonArray("milestones").get(i),liveMilestones.get(i));
+        projection.add("skills",classic.get("skills"));
+        projection.add("milestones",classic.get("milestones"));
+        projection.remove("advancement_criterion_grants");
+        assertEquals(classic,projection);
+        assertEquals(donor.get("advancement_criterion_grants"),live.get("advancement_criterion_grants"));
+        var authored=new HashMap<String,JsonObject>();
+        for(var e:donor.getAsJsonArray("skills")){
+            var s=e.getAsJsonObject();
+            authored.put(s.get("id").getAsString(),s);
+        }
+        var expanded=HarvestGeneration.expand(MONK,live,(i,b)->ClassicMonkCandidateTest.vanillaSurvey());
+        var path=PathJson.read(MONK,TestPaths.project(expanded.path()));
+        ChallengeHudSpec.parse(expanded.path(),path);
+        ObservedTrialSpec.parse(expanded.path(),path);
+        TimedEnrollment.parse(expanded.path());
+        assertEquals(4,RankPurchaseSpec.grants(live).size());
+        int purchased=0;
+        var choices=new HashMap<String,Integer>();
+        var ids=new HashSet<String>();
+        for(var e:liveSkills){
+            var s=e.getAsJsonObject();
+            String id=s.get("id").getAsString();
+            assertTrue(ids.add(id));
+            assertNotNull(path.skill(id));
+            PresentationSpec.parse(s);
+            if(s.get("phase").getAsString().equals("unlimited")){
+                var mechanical=s.deepCopy();
+                if(id.equals(CAPSTONE)){
+                    assertEquals("capstone",PresentationSpec.parse(s).role());
+                    mechanical.remove("presentation_role");
+                }
+                assertEquals(authored.get(id),mechanical,"Do not silently change donor balance or gates");
+                if(s.get("base_cost").getAsInt()>0){
+                    assertTrue(s.getAsJsonArray("requires_milestones").asList().stream()
+                        .anyMatch(m->m.getAsString().equals(GRADUATION)));
+                    assertEquals(s.get("max_rank").getAsInt(),RankPurchaseSpec.gates(s,s.get("max_rank").getAsInt()).size());
+                }
+            }
+            if(s.get("base_cost").getAsInt()==0)continue;
+            assertEquals(1,s.get("base_cost").getAsInt());
+            assertEquals(0,s.get("step_cost").getAsInt());
+            int ranks=s.get("max_rank").getAsInt();
+            if(s.has("choice_group"))choices.merge(s.get("choice_group").getAsString(),ranks,Math::max);
+            else purchased+=ranks;
+        }
+        assertEquals(1,choices.size());
+        assertEquals(1001,purchased+choices.values().stream().mapToInt(Integer::intValue).sum());
+    }
+    /** Source-level reachability, conditional on earned Classic mastery, free deeds and
+     * genuine native tier combat criteria. This is not a runtime advancement test. */
+    @Test void allElementalChoicesReachEveryRealmAndCapstoneWithoutCircularGates() throws Exception {
+        var live=read("src/main/resources/data/tyr_progression/tyr_progression/paths/monk.json");
+        var skills=live.getAsJsonArray("skills").asList().stream().map(JsonElement::getAsJsonObject).toList();
+        var choices=skills.stream().filter(s->s.has("choice_group")).toList();
+        assertEquals(3,choices.size());
+        var grants=RankPurchaseSpec.grants(live);
+        var tiers=List.of("frontier","ascent","summit","pinnacle");
+        var expected=List.of(396,623,831,1000);
+        for(var choice:choices){
+            var ranks=new HashMap<String,Integer>();
+            int invested=0;
+            for(var s:skills){
+                if(s.get("phase").getAsString().equals("classic")||s.get("base_cost").getAsInt()==0){
+                    int max=s.get("max_rank").getAsInt();
+                    ranks.put(s.get("id").getAsString(),max);
+                    if(s.get("base_cost").getAsInt()>0)invested+=max;
+                }
+            }
+            assertEquals(125,invested);
+            var unlocked=new HashSet<String>();
+            String selected=choice.get("id").getAsString();
+            for(int i=0;i<tiers.size();i++){
+                String tier="apotheosis:progression/"+tiers.get(i);
+                var grant=grants.stream().filter(g->g.advancement().equals(tier)).findFirst().orElseThrow();
+                assertTrue(satisfied(grant.when().getAsJsonObject(),ranks,unlocked,invested,false),
+                    "Mastery alternative must be reachable before unlocking "+tier);
+                unlocked.add(tier); // assumes the separate native combat requirements are met
+                invested=buyReachable(skills,ranks,unlocked,invested,selected,false);
+                assertEquals(expected.get(i).intValue(),invested,tier+" / "+selected);
+                assertEquals(0,ranks.getOrDefault(CAPSTONE,0).intValue());
+            }
+            assertEquals(1001,buyReachable(skills,ranks,unlocked,invested,selected,true));
+            assertEquals(1,ranks.get(CAPSTONE).intValue());
+            for(var other:choices){
+                String id=other.get("id").getAsString();
+                assertEquals(id.equals(selected)?10:0,ranks.getOrDefault(id,0).intValue());
+            }
+        }
+    }
+
+    private static int buyReachable(List<JsonObject> skills,Map<String,Integer> ranks,
+            Set<String> unlocked,int invested,String selected,boolean boss){
+        boolean changed;
+        do {
+            changed=false;
+            for(var s:skills){
+                String id=s.get("id").getAsString();
+                int rank=ranks.getOrDefault(id,0);
+                if(!s.get("phase").getAsString().equals("unlimited")||s.get("base_cost").getAsInt()==0
+                        ||rank>=s.get("max_rank").getAsInt()||(s.has("choice_group")&&!id.equals(selected)))continue;
+                if(s.has("requires_skills")&&s.getAsJsonArray("requires_skills").asList().stream()
+                        .anyMatch(x->ranks.getOrDefault(x.getAsString(),0)==0))continue;
+                if(s.has("requires_milestones"))assertTrue(s.getAsJsonArray("requires_milestones").asList()
+                        .stream().allMatch(x->x.getAsString().equals(GRADUATION)));
+                if(invested<s.getAsJsonArray("rank_invested_requirements").get(rank).getAsInt())continue;
+                if(!satisfied(s.getAsJsonArray("rank_purchase_when").get(rank).getAsJsonObject()
+                        .getAsJsonObject("when"),ranks,unlocked,invested,boss))continue;
+                ranks.put(id,rank+1);
+                invested++;
+                changed=true;
+            }
+        }while(changed);
+        return invested;
+    }
+
+    private static boolean satisfied(JsonObject c,Map<String,Integer> ranks,Set<String> unlocked,
+            int invested,boolean boss){
+        return switch(c.get("type").getAsString()){
+            case "and" -> c.getAsJsonArray("conditions").asList().stream().allMatch(
+                    x->satisfied(x.getAsJsonObject(),ranks,unlocked,invested,boss));
+            case "milestone" -> {
+                assertEquals(MONK,c.get("path").getAsString());
+                assertEquals(GRADUATION,c.get("id").getAsString());
+                yield true;
+            }
+            case "advancement" -> unlocked.contains(c.get("id").getAsString());
+            case "invested_ranks" -> {
+                assertEquals(MONK,c.get("path").getAsString());
+                yield invested>=c.get("minimum").getAsInt();
+            }
+            case "skill_rank" -> {
+                assertEquals(MONK,c.get("path").getAsString());
+                yield ranks.getOrDefault(c.get("id").getAsString(),0)>=c.get("minimum").getAsInt();
+            }
+            case "reward_receipt" -> {
+                assertEquals("tyr_progression:mxp",c.get("system").getAsString());
+                assertEquals("tyr_progression:boss",c.get("source").getAsString());
+                assertEquals("boss:draconicevolution:draconic_guardian",c.get("completion").getAsString());
+                yield boss;
+            }
+            default -> throw new AssertionError("Unmodeled purchase gate: "+c);
+        };
+    }
+
+}
