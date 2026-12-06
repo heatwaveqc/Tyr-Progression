@@ -13,6 +13,9 @@ final class CoreDamageRuntime {
     /** HIGHEST priority: true immunity must cancel before ordinary hurt observers. */
     static void cancelImmuneDamage(LivingIncomingDamageEvent event){
         if(event.isCanceled()||!(event.getEntity() instanceof ServerPlayer defender))return;
+        if(io.github.heatwaveqc.tyr.progression.runtime.forms.DeathRetribution.invulnerable(defender)){
+            event.setCanceled(true);return;
+        }
         EffectHandlers.dispatch(defender,EffectHandlers.CORE_RESISTANCE,(h,e,r)->{
             if(!event.isCanceled()&&DamageMultiplierPolicy.immune(h.resistanceFactor(event,r)))event.setCanceled(true);
         });

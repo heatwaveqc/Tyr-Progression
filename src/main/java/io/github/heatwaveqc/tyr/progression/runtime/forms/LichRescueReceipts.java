@@ -31,6 +31,9 @@ public final class LichRescueReceipts {
             original.run();
             if(r.valid&&LichSkillMath.rescue(false,e.isCanceled(),r.nativeRescue,r.paid,p.getHealth())&&p.isAlive()){
                 synchronized(SEEN){if(!SEEN.add(e))return;}
+                ArchlichRescueHealth.apply(p);
+                if(forbidden&&ArchlichRescueChain.confirmedGreater(e,p))
+                    DeathRetribution.start(p);
                 LichEffects.rescued(p);
             }
         }finally{ACTIVE.remove();}

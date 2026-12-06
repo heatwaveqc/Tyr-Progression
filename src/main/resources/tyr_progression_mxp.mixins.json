@@ -98,6 +98,8 @@
     "GoetyArcaCapacityMixin",
     "GoetyLichRescueMixin",
     "ForbiddenLichRescueMixin",
+    "ForbiddenPhylacteryPlacementMixin",
+    "ForbiddenPhylacteryCapacityMixin",
     "GoetyLichSummonLimitMixin",
     "JawrLichRaisedLifetimeMixin",
     "GoetyLichRitualLimitMixin",

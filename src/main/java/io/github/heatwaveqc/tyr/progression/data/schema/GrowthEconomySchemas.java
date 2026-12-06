@@ -82,6 +82,8 @@ final class GrowthEconomySchemas {
                 !fx.weapon().isEmpty()||!fx.damageTag().isEmpty())
                 throw new IllegalArgumentException("Personal spell potency needs exact provider mod ID");
         },"magic_personal_spell_potency");
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.ResourceHealingPolicy::read,
+            "resource_funded_healing");
         catalog.add(false,false,fx->{
             var p=fx.params();
             bounded(fx.amountPerRank(),0,1);number(p,"recharge_fraction",.05,.000001,1);

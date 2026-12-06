@@ -48,6 +48,8 @@ public final class ArchlichResurrectionEvents {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,
                 ArchlichResurrectionEvents::onLivingDeath);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,
+                io.github.heatwaveqc.tyr.progression.runtime.forms.ArchlichRescueChain::lesser);
     }
 
     private static void onLivingDeath(LivingDeathEvent event) {
@@ -60,6 +62,13 @@ public final class ArchlichResurrectionEvents {
                 || !pinnedVersion("goety", "3.2.3")
                 || !NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime())) {
             return;
+        }
+
+        var versions=io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime();
+        if (io.github.heatwaveqc.tyr.progression.foundation.PhylacteryCapacityPolicy.supported(
+                versions.apply("witchery"),versions.apply("witchery_forbidden_magic"))) {
+            io.github.heatwaveqc.tyr.progression.runtime.forms.ArchlichRescueChain.begin(event, player);
+            return; // never fall through to legacy any-charge dispatch on the audited pair
         }
 
         // A dragon with both lich providers is an invalid combination,

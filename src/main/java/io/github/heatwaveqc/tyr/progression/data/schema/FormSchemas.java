@@ -11,6 +11,11 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class FormSchemas {
     private FormSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,5),"archlich_phylactery_capacity");
+        catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_remote_phylactery");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_rescue_missing_health");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.DeathRetributionPolicy::validate,"archlich_death_retribution");
         catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_absorber_speed","archlich_item_soul_yield");
         catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),
             "archlich_soul_gain","archlich_soul_capacity");
