@@ -32,6 +32,16 @@ class CoreDamageMigrationTest {
         assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"damage_bonus\",\"params\":{\"delivery\":\"projectile\"}}"));
         assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"melee_bonus\",\"params\":{\"native_attack\":\"invalid\"}}"));
     }
+    @Test void fractionalMeleeUsesOriginalHitAndExactWeaponSource(){
+        var m=CoreDamagePolicy.Melee.decode(parse("{\"type\":\"melee_bonus\",\"weapon\":\"#test:gold\",\"damage_tag\":\"minecraft:player_attack\",\"per_rank\":0.04,\"params\":{\"basis\":\"hit_fraction\",\"hostile_only\":true}}"));
+        assertTrue(m.hostileOnly());assertEquals(1.6,m.contribution(4,10),1e-9);
+        assertEquals(0,m.contribution(4,0));assertEquals(0,m.contribution(4,Float.NaN));
+        var settlement=new CoreDamagePolicy.MeleeSettlement();
+        settlement.contribute(m.contribution(4,10));settlement.contribute(m.contribution(4,10));
+        assertEquals(13.2f,settlement.amount(10),1e-5f);
+        assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"melee_bonus\",\"params\":{\"basis\":\"hit_fraction\"}}"));
+        assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"melee_bonus\",\"weapon\":\"*\",\"damage_tag\":\"minecraft:player_attack\",\"per_rank\":0.1,\"params\":{\"basis\":\"hit_fraction\"}}"));
+    }
     @Test void meleeSumAndSourceWritesRemainDifferent(){
         var s=new CoreDamagePolicy.MeleeSettlement();
         assertFalse(s.changes());assertEquals(2000000f,s.amount(2000000));

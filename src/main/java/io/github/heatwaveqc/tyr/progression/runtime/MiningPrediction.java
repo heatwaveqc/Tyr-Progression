@@ -22,7 +22,10 @@ public final class MiningPrediction {
                 switch(fx.type()){
                     case "break_speed" -> {
                         // Provider-specific form predicates are not represented by this projection.
-                        if(!fx.params().containsKey("native_mining"))
+                        // Scoped representative-tool speed needs a dedicated client rule; never project it as unconditional.
+                        if(fx.params().containsKey("representative_tool"))
+                            rules.add(new Rule("held_speed",fx.selector(),fx.weapon()+","+fx.params().get("representative_tool"),fx.amountPerRank()*a.rank(),false,fx.unarmored()));
+                        else if(!fx.params().containsKey("native_mining"))
                             rules.add(new Rule("speed",fx.selector(),"",fx.amountPerRank()*a.rank(),fx.emptyHand(),fx.unarmored()));
                     }
                     case "break_speed_flat" -> {
@@ -35,6 +38,16 @@ public final class MiningPrediction {
                     }
                     case "native_speed_floor" -> {
                         if(ToolForms.usable(player))rules.add(speedRule(fx));
+                    }
+                    case "held_harvest_tier" -> {
+                        String tool=switch(fx.weapon()){
+                            case "minecraft:golden_pickaxe"->"minecraft:diamond_pickaxe";
+                            case "minecraft:golden_axe"->"minecraft:diamond_axe";
+                            case "minecraft:golden_shovel"->"minecraft:diamond_shovel";
+                            case "minecraft:golden_hoe"->"minecraft:diamond_hoe";
+                            default->"";
+                        };
+                        if(!tool.isEmpty())rules.add(new Rule("held_tier",fx.selector(),fx.weapon()+","+tool,fx.tier(),false,fx.unarmored()));
                     }
                     case "harvest_tier" -> rules.add(new Rule("tier",fx.selector(),"",Math.min(fx.tier(),a.rank()),fx.emptyHand(),fx.unarmored()));
                 }
@@ -72,12 +85,22 @@ public final class MiningPrediction {
         for(ItemStack stack:player.getArmorSlots())if(!stack.isEmpty())return false;
         return true;
     }
+    private static boolean heldMatches(Player player,BlockState state,Rule rule){
+        if(!player.getAbilities().mayBuild||player.isCreative()||player.isSpectator()||!player.isAlive()||
+           !rule.eligible(player.getMainHandItem().isEmpty(),unarmored(player))||!Selectors.block(rule.selector(),state))return false;
+        String[] tools=rule.tool().split(",",-1);
+        if(tools.length!=2||!Selectors.item(tools[0],player.getMainHandItem()))return false;
+        var representative=NativeHarvest.representative(tools[1]);
+        return !representative.isEmpty()&&representative.isCorrectToolForDrops(state);
+    }
     public static void breakSpeed(PlayerEvent.BreakSpeed event){
         Player player=event.getEntity();
         if(!player.level().isClientSide())return;
         List<Rule> rules=ClientPowerSnapshot.mining(player);
         double scale=MiningPredictionRules.scale(rules,s->Selectors.block(s,event.getState()),
             player.getMainHandItem().isEmpty(),unarmored(player));
+        if(!event.isCanceled()&&event.getNewSpeed()>0)
+            for(var rule:rules)if(rule.kind().equals("held_speed")&&heldMatches(player,event.getState(),rule))scale+=rule.amount();
         double flat=0;
         for(var rule:rules){
             if(!rule.kind().equals("flat")||!rule.eligible(player.getMainHandItem().isEmpty(),unarmored(player))||
@@ -99,6 +122,7 @@ public final class MiningPrediction {
             if(!rule.eligible(empty,bare)||!Selectors.block(rule.selector(),state))continue;
             if(rule.kind().equals("native")&&player.getAbilities().mayBuild&&NativeHarvest.correct(rule.tool(),state,rule.exclusions()))return true;
             if(rule.kind().equals("tier")&&rule.amount()>=EffectRuntime.requiredTier(state))return true;
+            if(rule.kind().equals("held_tier")&&rule.amount()>=EffectRuntime.requiredTier(state)&&heldMatches(player,state,rule))return true;
         }
         return false;
     }
