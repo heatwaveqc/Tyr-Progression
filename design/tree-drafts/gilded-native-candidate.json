@@ -15,7 +15,8 @@
     "Owner approval 2026-12-05 supersedes November draft numerical balance: 100 ordinary ranks + 1 Gilded Sovereign (single purchase after all ordinary ranks; full four-piece gold armor, no legacy level20/Nether/weapon restriction for capstone). Exploding barter per original native reward, 12.5 pp/rank up to 50%, native full table; cap 64 total bonus rolls per accepted payment batch, no extra Mask metrics/XP. Gold Nourishment 8 HP/10 s maximum, server restart reset approved. Nether Mastery and Luck partially implemented; capstone source present but not purchasable until remaining 14 ordinary ranks authored. Pending: Ember Salvage 4 (+40pp original treasure probability), Prospector's Practice 4 (+200% original eligible gold mining MXP), Golden Penetration 6 (60% effective armor penetration scoped gold sword/axe, full gold and Nether proposed for ordinary skill); no no-op filler. NDU exact binary now retrieved but adapter pending. Legacy free Undying Ember rank18 still requires separate migration decision, and Molten Reflex gates on that actual free entitlement. All data inactive; final gate must verify every ordinary rank, full candidate parser and provider compatibility before activation.",
     "Sixth pass continued: full 100 ordinary purchased ranks and 1 capstone represented, all 23 paid nodes. Prospector uses existing source-specific economy modifier candidate (merge into actual economy.json upon activation), proposed initial MXP base 10/5 ported from native XP nominal values, not independently balance-tested. Capstone purchase and live effect explicitly require every ordinary max rank; never only total count. Golden Penetration scales native armor argument, keeps toughness and original vanilla enchanting/absorption. NDU 3.3 exact JAR SHA1 0b6f05e55b516588364d0710a326904c267759a5 verified; private own fields timeUntilLured/timeUntilHooked/nibble/hookedEntity, event reads modified getRodDamage; use cached reflective exact ABI and fail closed. AQ and Lava Fishing exact JAR SHA1 972b0ab7f0f07f4dbcb00af80c1addf5325d0683/d3d7db677c6c4c669455de577bd258c791415df6 verified; actual native tables in both providers contain one pool, three named nested categories with weights 10/5/85 and quality -2/+2/-1. Ember Salvage scopes native table raw generation to original provider root ID and genuine catch; checks loaded pool's encoded shape and exact categories, uses current native effective weights and exactly one selected original entry with treasure probability +pp and others proportional. Unsupported overrides unchanged. No extra loot rolls, general Luck or global table mutations. Candidate inactive; runtime mixin composition and exact parser/economy integration still outstanding.",
     "Owner clarification 2026-12-05: Royal Authority must recruit against non-Gilded player attackers as well as hostile mobs. All joined Gilded exempt, including initiates and those not wearing gold. Preserve real positive damage, native PvP and ally attack permission, no self/creative/spectator targets, no anger override. This is an exemption from new royal recruitment, not a blanket cancellation of independent native hostility. Added pure regression policy test; actual multiplayer gameplay acceptance remains required.",
-    "Owner 2026-12-05: Undying Ember is a free Gilded Lich challenge, not native level18 or purchased; live confirmed lichdom required for native lava damage immunity only; no blanket fire immunity, no cost or MXP award. Molten Reflex independent of lichdom. Native-compatible forms Goety/JAWR lich and existing intended Cave Dragon coexistence. All paid ranks use MXP; old native curve retained in design provenance only, old free Unbreaking stages 8/12 projected at 35/55 paid points using 5-point mastery stages (migration interpretation, owner review). Old 50/250 milestone rewards migrated to fixed MXP; 10/5 base activity defaults unchanged. Direct native melee Looting now accepts explicit all nonplayer living targets under direct_melee schema, not simulated or projectile contexts; Fortune covers standard mineable tags with real scoped tool; alcohol aliases canonical tag. Bundled path and tags, Prospector modifier and full tree regression. Client held-tool speed/tier prediction, exact genuine fishing catch, actual Lava Fishing root IDs. Runtime crossbow fireworks still pending."
+    "Owner 2026-12-05: Undying Ember is a free Gilded Lich challenge, not native level18 or purchased; live confirmed lichdom required for native lava damage immunity only; no blanket fire immunity, no cost or MXP award. Molten Reflex independent of lichdom. Native-compatible forms Goety/JAWR lich and existing intended Cave Dragon coexistence. All paid ranks use MXP; old native curve retained in design provenance only, old free Unbreaking stages 8/12 projected at 35/55 paid points using 5-point mastery stages (migration interpretation, owner review). Old 50/250 milestone rewards migrated to fixed MXP; 10/5 base activity defaults unchanged. Direct native melee Looting now accepts explicit all nonplayer living targets under direct_melee schema, not simulated or projectile contexts; Fortune covers standard mineable tags with real scoped tool; alcohol aliases canonical tag. Bundled path and tags, Prospector modifier and full tree regression. Client held-tool speed/tier prediction, exact genuine fishing catch, actual Lava Fishing root IDs. Runtime crossbow fireworks still pending.",
+    "Owner correction 2026-12-05: convert all three previously free/staged Unbreaking ranks to paid one-point Unbreaking (gold and Netherite +1 virtual level per rank, 3 ranks); Golden Penetration 3 ranks/30% instead of 6/60%; remove obsolete mastery stage projection; capstone requires new rank maxima. Existing separate five-rank Lasting Gilt also affects virtual Unbreaking: retained to avoid silently redesigning five previously approved points; overlapping trait requires owner resolution before final handoff. 100 ordinary + 1 capstone, 24 paid nodes."
   ],
   "experience_system": {
     "schema": 1,
@@ -861,13 +862,8 @@
         "id": "tyr_progression:gilded_last_gilt",
         "max_rank": 3,
         "required_rank": 1,
-        "base_cost": 0,
+        "base_cost": 1,
         "step_cost": 0,
-        "auto_ranks": [
-          1,
-          8,
-          12
-        ],
         "effects": [
           {
             "type": "virtual_unbreaking",
@@ -885,7 +881,10 @@
               "slot": "armor"
             }
           }
-        ]
+        ],
+        "title": "Unbreaking",
+        "lane": "Goldcraft & Enchantment",
+        "description": "+1 virtual Unbreaking per purchased rank on equipped gold and Netherite gear (3 ranks). Stacks with stored enchantments."
       },
       {
         "id": "tyr_progression:gilded_looting",
@@ -997,7 +996,7 @@
       {
         "id": "tyr_progression:gilded_lasting_gilt",
         "title": "Lasting Gilt",
-        "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear, above the innate bonus.",
+        "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear, in addition to Unbreaking mastery. Existing five ranks retained pending owner review of overlap.",
         "max_rank": 5,
         "required_rank": 1,
         "base_cost": 1,
@@ -1426,9 +1425,9 @@
       {
         "id": "tyr_progression:gilded_golden_penetration",
         "title": "Golden Penetration",
-        "description": "Ignore 10% effective enemy armor per rank with golden sword/axe and full gold armor in the Nether (60% maximum).",
+        "description": "Ignore 10% effective enemy armor per rank with golden sword/axe and full gold armor in the Nether (30% maximum).",
         "lane": "Sovereignty",
-        "max_rank": 6,
+        "max_rank": 3,
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
@@ -1489,6 +1488,7 @@
         "base_cost": 1,
         "step_cost": 0,
         "requires_skills": [
+          "tyr_progression:gilded_last_gilt",
           "tyr_progression:tmm_gilded_fortune_mastery",
           "tyr_progression:tmm_gilded_looting_mastery",
           "tyr_progression:gilded_lasting_gilt",
@@ -1674,7 +1674,13 @@
                   "type": "skill_rank",
                   "path": "tyr_progression:gilded",
                   "id": "tyr_progression:gilded_golden_penetration",
-                  "minimum": 6
+                  "minimum": 3
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_last_gilt",
+                  "minimum": 3
                 }
               ]
             }
@@ -1840,7 +1846,13 @@
                   "type": "skill_rank",
                   "path": "tyr_progression:gilded",
                   "id": "tyr_progression:gilded_golden_penetration",
-                  "minimum": 6
+                  "minimum": 3
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_last_gilt",
+                  "minimum": 3
                 }
               ]
             }
@@ -2006,7 +2018,13 @@
                   "type": "skill_rank",
                   "path": "tyr_progression:gilded",
                   "id": "tyr_progression:gilded_golden_penetration",
-                  "minimum": 6
+                  "minimum": 3
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_last_gilt",
+                  "minimum": 3
                 }
               ]
             }
@@ -2157,7 +2175,13 @@
                   "type": "skill_rank",
                   "path": "tyr_progression:gilded",
                   "id": "tyr_progression:gilded_golden_penetration",
-                  "minimum": 6
+                  "minimum": 3
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_last_gilt",
+                  "minimum": 3
                 }
               ]
             }
@@ -2188,11 +2212,6 @@
       "forbidden_magic_lich",
       "cave_dragon"
     ],
-    "mastery_stages": {
-      "system": "tyr_progression:mxp",
-      "points_per_stage": 5,
-      "max_stage": 20
-    },
     "challenge_hud": [
       {
         "id": "golden_journey",

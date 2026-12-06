@@ -798,13 +798,8 @@
       "id": "tyr_progression:gilded_last_gilt",
       "max_rank": 3,
       "required_rank": 1,
-      "base_cost": 0,
+      "base_cost": 1,
       "step_cost": 0,
-      "auto_ranks": [
-        1,
-        8,
-        12
-      ],
       "effects": [
         {
           "type": "virtual_unbreaking",
@@ -822,7 +817,10 @@
             "slot": "armor"
           }
         }
-      ]
+      ],
+      "title": "Unbreaking",
+      "lane": "Goldcraft & Enchantment",
+      "description": "+1 virtual Unbreaking per purchased rank on equipped gold and Netherite gear (3 ranks). Stacks with stored enchantments."
     },
     {
       "id": "tyr_progression:gilded_looting",
@@ -934,7 +932,7 @@
     {
       "id": "tyr_progression:gilded_lasting_gilt",
       "title": "Lasting Gilt",
-      "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear, above the innate bonus.",
+      "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear, in addition to Unbreaking mastery. Existing five ranks retained pending owner review of overlap.",
       "max_rank": 5,
       "required_rank": 1,
       "base_cost": 1,
@@ -1363,9 +1361,9 @@
     {
       "id": "tyr_progression:gilded_golden_penetration",
       "title": "Golden Penetration",
-      "description": "Ignore 10% effective enemy armor per rank with golden sword/axe and full gold armor in the Nether (60% maximum).",
+      "description": "Ignore 10% effective enemy armor per rank with golden sword/axe and full gold armor in the Nether (30% maximum).",
       "lane": "Sovereignty",
-      "max_rank": 6,
+      "max_rank": 3,
       "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
@@ -1426,6 +1424,7 @@
       "base_cost": 1,
       "step_cost": 0,
       "requires_skills": [
+        "tyr_progression:gilded_last_gilt",
         "tyr_progression:tmm_gilded_fortune_mastery",
         "tyr_progression:tmm_gilded_looting_mastery",
         "tyr_progression:gilded_lasting_gilt",
@@ -1611,7 +1610,13 @@
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
                 "id": "tyr_progression:gilded_golden_penetration",
-                "minimum": 6
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_last_gilt",
+                "minimum": 3
               }
             ]
           }
@@ -1777,7 +1782,13 @@
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
                 "id": "tyr_progression:gilded_golden_penetration",
-                "minimum": 6
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_last_gilt",
+                "minimum": 3
               }
             ]
           }
@@ -1943,7 +1954,13 @@
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
                 "id": "tyr_progression:gilded_golden_penetration",
-                "minimum": 6
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_last_gilt",
+                "minimum": 3
               }
             ]
           }
@@ -2094,7 +2111,13 @@
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
                 "id": "tyr_progression:gilded_golden_penetration",
-                "minimum": 6
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_last_gilt",
+                "minimum": 3
               }
             ]
           }
@@ -2125,11 +2148,6 @@
     "forbidden_magic_lich",
     "cave_dragon"
   ],
-  "mastery_stages": {
-    "system": "tyr_progression:mxp",
-    "points_per_stage": 5,
-    "max_stage": 20
-  },
   "challenge_hud": [
     {
       "id": "golden_journey",

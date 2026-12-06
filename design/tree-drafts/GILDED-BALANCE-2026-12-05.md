@@ -6,7 +6,8 @@ Supersedes the November 22 ordinary balance and six-rank sovereign proposal. **1
 |---|---:|---|
 | Fortune Mastery | 7 | +7 virtual Fortune, +10 including free +3 |
 | Looting Mastery | 7 | +7 virtual Looting, +10 including free +3 |
-| Lasting Gilt | 5 | +5 virtual Unbreaking |
+| Unbreaking | 3 | +3 virtual Unbreaking on gold and Netherite |
+| Lasting Gilt | 5 | +5 virtual Unbreaking (existing overlap, pending design resolution) |
 | Golden Renewal | 5 | 50% shorter repair interval |
 | Gilded Grip Mastery | 4 | +100% scoped mining speed |
 | Metallurgist | 4 | +100% gold melee damage vs hostile mobs |
@@ -25,7 +26,7 @@ Supersedes the November 22 ordinary balance and six-rank sovereign proposal. **1
 | Prospector's Practice | 4 | +200% original eligible gold mining MXP (handler pending) |
 | Ashen Resolve | 3 | +150% healing received below half HP in Nether |
 | Glittering Luck | 4 | +4 Luck |
-| Golden Penetration | 6 | 60% enemy armor penetration with golden sword/axe, full gold and Nether (handler pending) |
+| Golden Penetration | 3 | 30% enemy armor penetration with golden sword/axe, full gold and Nether |
 | **Ordinary** | **100** | |
 | **Gilded Sovereign** | **1** | **50% damage reduction, +150% melee and crossbow damage, Royal Authority, only while wearing four genuine golden armor pieces** |
 
@@ -38,3 +39,7 @@ All 100 ordinary and one capstone ranks now represented in inactive candidate. G
 ## Final challenge and bundling correction (owner 2026-12-05)
 
 Undying Ember is a zero-point challenge for becoming a genuine Gilded Lich (Goety or JAWR); only active lichdom receives native lava damage immunity. No legacy level18, no universal fire immunity. Molten Reflex is a normal Nether skill without lich gate. Use shared MXP for all paid ranks; retain free Unbreaking stage8/12 as 35/55 invested points via five-point mastery stage projection, pending owner verification of this migration choice. Native curve no longer installed; old 50/250 ore milestones preserved as fixed MXP; activity base 10/5 remains proposed default. Bundled path/test and all referenced tags; no pack cutover. Source compatibility and gameplay remain separate.
+
+## Owner Unbreaking correction
+
+Convert the old three automatic Unbreaking ranks into a three-rank paid skill (+1 virtual enchantment level per rank, gold and Netherite). Fund them by reducing Golden Penetration from six ranks to three, still 10% per rank. No automatic Unbreaking or mastery-stage projection. Existing Lasting Gilt five paid Unbreaking ranks overlap the new skill; preserve those approved ranks until owner resolves the duplication rather than inventing a replacement trait. Total ordinary budget remains 100; capstone requires all 23 ordinary skills at their new maxima.
