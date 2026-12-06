@@ -11,6 +11,10 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class FormSchemas {
     private FormSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.ServantAreaPolicy::validateResistance,"lich_servant_area_resistance");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.ServantAreaPolicy::validateImmunity,"lich_servant_own_area_immunity");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,1);
