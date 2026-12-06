@@ -61,6 +61,20 @@ public final class LichServantEffects {
         }
         return Double.isFinite(result)?Math.max(0,result):0;
     }
+    /** Native loot evaluation only: require the actual fatal actor and existing live owner proof. */
+    public static int looting(LivingEntity attacker,net.minecraft.world.level.storage.loot.LootContext context){
+        if(!(attacker instanceof Mob servant))return 0;
+        var source=context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE);
+        if(source==null||source.getEntity()!=servant||
+            !(context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY) instanceof LivingEntity victim)||
+            victim.isAlive()||victim==servant||victim instanceof net.minecraft.world.entity.player.Player||
+            victim.level()!=servant.level())return 0;
+        ServerPlayer master=owner(servant);
+        if(master==null||!LichEffects.goety(master)||!LichEffects.forbidden(master)||master.isAlliedTo(victim))return 0;
+        // Dead victims cannot pass owner(); check native underlying allegiance instead.
+        if(victim instanceof Mob mob&&(goetyOwner(mob)==master||etherealOwner(mob,master.serverLevel())==master))return 0;
+        return io.github.heatwaveqc.tyr.progression.foundation.UndeadDominionPolicy.looting(rate(master,"lich_servant_looting",servant));
+    }
     public static void incoming(LivingIncomingDamageEvent e){
         if(e.isCanceled()||e.getAmount()<=0||e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
         Entity attacker=e.getSource().getEntity();LivingEntity target=e.getEntity();
