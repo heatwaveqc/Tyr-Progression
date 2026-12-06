@@ -2,7 +2,7 @@
 
 Refs Progression #1 / TMM #994. Governance c4c1e7a7026f5e1a959e38566e799edd667f3fd8. Source-only independent branch during owner no-CI/no-merge hold, based on d9f028b89ca0df73ea56391bff3104feb1040c2a. Existing PersonalManaRegistry and exact pinned native adapters are reused; no new dependency or wallet. Explicit resource selector is not shield discovery, does not fall back to another pool, and preserves existing ANS authoritative physical routing. Shared native debit does not award shield MXP, fake cast receipts, or item payment. Shield path retains original MXP behavior.
 
-Inactive example skill for the future single Lich tree (not installed):
+Inactive provider-neutral product example (not installed). Owner decision 2026-12-06: TMM overrides the target to `mahoutsukai:personal_mana`; the shipped TMM default must use Mahou's actual personal reservoir, not Iron or ANS. Keep the same cost and rank schedule. Pack-owned override/cutover is pending the complete reviewed tree and installed Progression artifact. The generic example below illustrates the original Iron configuration, not the TMM default.
 ```json
 {
   "id": "tyr_progression:lich/arcane_reconstruction",
