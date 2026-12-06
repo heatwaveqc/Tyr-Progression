@@ -19,6 +19,7 @@ final class UtilitySchemas {
             throw new IllegalArgumentException("Invalid companion damage basis");
     }
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.EquippedManaRepairPolicy::validate,"equipped_mana_repair");
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
             io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy::validate,"malum_soul_harvest");
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.STANDALONE_TOGGLE,
