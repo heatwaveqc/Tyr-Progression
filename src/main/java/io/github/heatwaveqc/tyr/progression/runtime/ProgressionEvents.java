@@ -83,6 +83,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::advancement);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,HeightFallTrial::protectLanding);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,CoreDamageRuntime::cancelImmuneDamage);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects::cancelOwnAreaSpell);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::incoming);
         NeoForge.EVENT_BUS.addListener(MagicSkillRuntime::damage);
         NeoForge.EVENT_BUS.addListener(PostDamageRuntime::postDamage);
@@ -271,6 +272,7 @@ public final class ProgressionEvents {
         if (!event.isCanceled()) EffectHandlers.incoming(event);
         if (!event.isCanceled()) MechanicalCombatRuntime.incoming(event);
         if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.incoming(event);
+        if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.areaResistance(event);
     }
     private static void breakSpeed(PlayerEvent.BreakSpeed event) {
         HarvestRuntime.breakSpeed(event);

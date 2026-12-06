@@ -61,6 +61,28 @@ public final class LichServantEffects {
         }
         return Double.isFinite(result)?Math.max(0,result):0;
     }
+    /** Early cancellation of the master's verified offensive area spell, not ordinary friendly fire. */
+    public static void cancelOwnAreaSpell(LivingIncomingDamageEvent e){
+        if(e.isCanceled()||!(e.getEntity() instanceof Mob servant)||e.getAmount()<=0||
+            e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
+        var kind=ServantAreaDamage.kind(e.getSource());
+        if(!kind.spell())return;
+        ServerPlayer master=owner(servant);
+        if(master==null||master instanceof net.neoforged.neoforge.common.util.FakePlayer||
+            !LichEffects.goety(master)||!LichEffects.forbidden(master))return;
+        if(e.getSource().getEntity()==master&&rate(master,"lich_servant_own_area_immunity",servant)>0)
+            e.setCanceled(true);
+    }
+    /** Ranked area resistance stacks multiplicatively with ordinary servant protection. */
+    public static void areaResistance(LivingIncomingDamageEvent e){
+        if(e.isCanceled()||!(e.getEntity() instanceof Mob servant)||e.getAmount()<=0||
+            e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)||!ServantAreaDamage.kind(e.getSource()).area())return;
+        ServerPlayer master=owner(servant);
+        if(master==null||master instanceof net.neoforged.neoforge.common.util.FakePlayer||
+            !LichEffects.goety(master)||!LichEffects.forbidden(master))return;
+        double resistance=rate(master,"lich_servant_area_resistance",servant);
+        if(resistance>0)e.setAmount(io.github.heatwaveqc.tyr.progression.foundation.ServantAreaPolicy.reduce(e.getAmount(),resistance));
+    }
     public static void incoming(LivingIncomingDamageEvent e){
         if(e.isCanceled()||e.getAmount()<=0||e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
         Entity attacker=e.getSource().getEntity();LivingEntity target=e.getEntity();
