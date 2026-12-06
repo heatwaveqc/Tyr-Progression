@@ -1,5 +1,5 @@
 {
-  "status": "INACTIVE_ENGINEERING_CANDIDATE_DO_NOT_LOAD",
+  "status": "bundled candidate; exact source CI and integration pending",
   "source_revision": "2fd6df6de1e21cdd8f07750a63e76261124a0fc4",
   "notes": [
     "Preserves historical eight native nodes, innate ranks, native XP curve and two seven-rank paid pilot values; no new prices. Names are presentation placeholders.",
@@ -14,7 +14,8 @@
     "Fifth pass: 66/100 paid ranks represented, 14/22 nodes. Food receipt consumes exact before/finish stack once and requires changed serving, canonical golden vs Nether disjoint, strict diet, excludes permission-only drinks; 600-tick personal heal cooldown retained within server lifecycle, theoretical saturation clamp. Lava Fishing 1.2.13 release source 8ec782dcc1b74197764f976fa38a71fc06c60753 uses Aquaculture; exact version-associated Aquaculture 2.7.22 source c2121328e0a2c5463aafca477b4f922d0878ad1f. Optional provider guard checks exact versions, hook identity, actual lava + supported hook fluid; native timing accessor shortens new timer only; one rod wear avoided via real initial ItemFishedEvent after existing hook UUID dedup, no water/admin/debug/noncatch or double-wear roll. NDU 3.3 pinned but public branch reports 3.2, so new paid adapters fail closed for it until exact ABI; existing baseline provenance unchanged. Ember Salvage held until original category odds can be modified without reroll or luck approximation. No active tree.",
     "Owner approval 2026-12-05 supersedes November draft numerical balance: 100 ordinary ranks + 1 Gilded Sovereign (single purchase after all ordinary ranks; full four-piece gold armor, no legacy level20/Nether/weapon restriction for capstone). Exploding barter per original native reward, 12.5 pp/rank up to 50%, native full table; cap 64 total bonus rolls per accepted payment batch, no extra Mask metrics/XP. Gold Nourishment 8 HP/10 s maximum, server restart reset approved. Nether Mastery and Luck partially implemented; capstone source present but not purchasable until remaining 14 ordinary ranks authored. Pending: Ember Salvage 4 (+40pp original treasure probability), Prospector's Practice 4 (+200% original eligible gold mining MXP), Golden Penetration 6 (60% effective armor penetration scoped gold sword/axe, full gold and Nether proposed for ordinary skill); no no-op filler. NDU exact binary now retrieved but adapter pending. Legacy free Undying Ember rank18 still requires separate migration decision, and Molten Reflex gates on that actual free entitlement. All data inactive; final gate must verify every ordinary rank, full candidate parser and provider compatibility before activation.",
     "Sixth pass continued: full 100 ordinary purchased ranks and 1 capstone represented, all 23 paid nodes. Prospector uses existing source-specific economy modifier candidate (merge into actual economy.json upon activation), proposed initial MXP base 10/5 ported from native XP nominal values, not independently balance-tested. Capstone purchase and live effect explicitly require every ordinary max rank; never only total count. Golden Penetration scales native armor argument, keeps toughness and original vanilla enchanting/absorption. NDU 3.3 exact JAR SHA1 0b6f05e55b516588364d0710a326904c267759a5 verified; private own fields timeUntilLured/timeUntilHooked/nibble/hookedEntity, event reads modified getRodDamage; use cached reflective exact ABI and fail closed. AQ and Lava Fishing exact JAR SHA1 972b0ab7f0f07f4dbcb00af80c1addf5325d0683/d3d7db677c6c4c669455de577bd258c791415df6 verified; actual native tables in both providers contain one pool, three named nested categories with weights 10/5/85 and quality -2/+2/-1. Ember Salvage scopes native table raw generation to original provider root ID and genuine catch; checks loaded pool's encoded shape and exact categories, uses current native effective weights and exactly one selected original entry with treasure probability +pp and others proportional. Unsupported overrides unchanged. No extra loot rolls, general Luck or global table mutations. Candidate inactive; runtime mixin composition and exact parser/economy integration still outstanding.",
-    "Owner clarification 2026-12-05: Royal Authority must recruit against non-Gilded player attackers as well as hostile mobs. All joined Gilded exempt, including initiates and those not wearing gold. Preserve real positive damage, native PvP and ally attack permission, no self/creative/spectator targets, no anger override. This is an exemption from new royal recruitment, not a blanket cancellation of independent native hostility. Added pure regression policy test; actual multiplayer gameplay acceptance remains required."
+    "Owner clarification 2026-12-05: Royal Authority must recruit against non-Gilded player attackers as well as hostile mobs. All joined Gilded exempt, including initiates and those not wearing gold. Preserve real positive damage, native PvP and ally attack permission, no self/creative/spectator targets, no anger override. This is an exemption from new royal recruitment, not a blanket cancellation of independent native hostility. Added pure regression policy test; actual multiplayer gameplay acceptance remains required.",
+    "Owner 2026-12-05: Undying Ember is a free Gilded Lich challenge, not native level18 or purchased; live confirmed lichdom required for native lava damage immunity only; no blanket fire immunity, no cost or MXP award. Molten Reflex independent of lichdom. Native-compatible forms Goety/JAWR lich and existing intended Cave Dragon coexistence. All paid ranks use MXP; old native curve retained in design provenance only, old free Unbreaking stages 8/12 projected at 35/55 paid points using 5-point mastery stages (migration interpretation, owner review). Old 50/250 milestone rewards migrated to fixed MXP; 10/5 base activity defaults unchanged. Direct native melee Looting now accepts explicit all nonplayer living targets under direct_melee schema, not simulated or projectile contexts; Fortune covers standard mineable tags with real scoped tool; alcohol aliases canonical tag. Bundled path and tags, Prospector modifier and full tree regression. Client held-tool speed/tier prediction, exact genuine fishing catch, actual Lava Fishing root IDs. Runtime crossbow fireworks still pending."
   ],
   "experience_system": {
     "schema": 1,
@@ -62,7 +63,7 @@
   },
   "path": {
     "schema": 1,
-    "xp_channel": "tyr_progression:gilded",
+    "xp_channel": "tyr_progression:mxp",
     "exclusive_group": "",
     "enrollment": "food",
     "food_rite": {
@@ -107,8 +108,12 @@
             "count": 32
           }
         ],
-        "xp": 50,
-        "points": 0
+        "xp": 0,
+        "points": 0,
+        "fixed_reward": {
+          "system": "tyr_progression:mxp",
+          "xp": 50
+        }
       },
       {
         "id": "tyr_progression:gilded_gold_mastery",
@@ -122,8 +127,37 @@
         "after": [
           "tyr_progression:gilded_gold_prospecting"
         ],
-        "xp": 250,
-        "points": 0
+        "xp": 0,
+        "points": 0,
+        "fixed_reward": {
+          "system": "tyr_progression:mxp",
+          "xp": 250
+        }
+      },
+      {
+        "id": "tyr_progression:gilded_lich_challenge",
+        "title": "Undying Ember",
+        "criteria": [
+          {
+            "event": "external",
+            "target": "tyr_progression:gilded_lich_observed",
+            "count": 1
+          }
+        ],
+        "eligibility": {
+          "type": "flag",
+          "id": "tyr_progression:lich"
+        },
+        "xp": 0,
+        "points": 0,
+        "hud": {
+          "group": "golden_journey",
+          "objectives": [
+            {
+              "text": "Become a Lich while enrolled in Gilded."
+            }
+          ]
+        }
       }
     ],
     "skills": [
@@ -806,7 +840,7 @@
         "effects": [
           {
             "type": "virtual_fortune",
-            "target": "#tyr_progression:gilded_fortune_blocks_pending",
+            "target": "#tyr_progression:gilded_fortune_blocks",
             "weapon": "#tyr_progression:gilded_fortune_tools",
             "per_rank": 3,
             "params": {
@@ -865,7 +899,7 @@
         "effects": [
           {
             "type": "virtual_looting",
-            "target": "#tyr_progression:gilded_looting_targets_pending",
+            "target": "*",
             "weapon": "#tyr_progression:gilded_gold_weapons",
             "per_rank": 3,
             "params": {
@@ -888,14 +922,23 @@
         "required_rank": 18,
         "base_cost": 0,
         "step_cost": 0,
-        "auto_ranks": [
-          18
-        ],
         "effects": [
           {
-            "type": "fire_immunity"
+            "type": "damage_multiplier",
+            "damage_tag": "minecraft:lava",
+            "per_rank": 1,
+            "when": {
+              "type": "flag",
+              "id": "tyr_progression:lich"
+            }
           }
-        ]
+        ],
+        "auto_achievements": [
+          "tyr_progression:gilded_lich_challenge"
+        ],
+        "title": "Undying Ember",
+        "lane": "Golden Journey",
+        "description": "Free challenge reward for becoming a Gilded Lich. Immune to direct lava damage while genuinely a Lich."
       },
       {
         "id": "tyr_progression:tmm_gilded_fortune_mastery",
@@ -911,12 +954,10 @@
           1,
           1
         ],
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "effects": [
           {
             "type": "virtual_fortune",
-            "target": "#tyr_progression:gilded_fortune_blocks_pending",
+            "target": "#tyr_progression:gilded_fortune_blocks",
             "weapon": "#tyr_progression:gilded_fortune_tools",
             "per_rank": 1,
             "params": {
@@ -947,12 +988,10 @@
           1,
           1
         ],
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "effects": [
           {
             "type": "virtual_looting",
-            "target": "#tyr_progression:gilded_looting_targets_pending",
+            "target": "*",
             "weapon": "#tyr_progression:gilded_gold_weapons",
             "per_rank": 1,
             "params": {
@@ -977,8 +1016,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "effects": [
           {
             "type": "virtual_unbreaking",
@@ -1006,8 +1043,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_lasting_gilt"
         ],
@@ -1022,8 +1057,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1073,8 +1106,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_gilded_grip_mastery"
         ],
@@ -1101,8 +1132,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1127,8 +1156,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1146,8 +1173,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_piglin_diplomacy"
         ],
@@ -1167,8 +1192,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_piglin_diplomacy"
         ],
@@ -1188,8 +1211,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1207,8 +1228,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_lava_angler"
         ],
@@ -1228,8 +1247,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1247,8 +1264,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1266,8 +1281,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1304,8 +1317,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1321,14 +1332,12 @@
       {
         "id": "tyr_progression:gilded_molten_reflex",
         "title": "Molten Reflex",
-        "description": "10 percentage points per rank projectile evasion in the Nether after Undying Ember (40% maximum).",
+        "description": "10 percentage points per rank projectile evasion in the Nether (40% maximum).",
         "lane": "Nether Mastery",
         "max_rank": 4,
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_nether_affinity"
         ],
@@ -1337,19 +1346,8 @@
             "type": "nether_projectile_evasion",
             "per_rank": 0.1,
             "when": {
-              "type": "and",
-              "conditions": [
-                {
-                  "type": "dimension",
-                  "id": "minecraft:the_nether"
-                },
-                {
-                  "type": "skill_rank",
-                  "path": "tyr_progression:gilded",
-                  "id": "tyr_progression:gilded_undying_ember",
-                  "minimum": 1
-                }
-              ]
+              "type": "dimension",
+              "id": "minecraft:the_nether"
             }
           }
         ]
@@ -1363,8 +1361,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_basalt_footing"
         ],
@@ -1398,8 +1394,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1419,8 +1413,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_lava_angler"
         ],
@@ -1440,8 +1432,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:gilded_nether_affinity"
         ],
@@ -1456,8 +1446,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [],
         "effects": [
           {
@@ -1514,8 +1502,6 @@
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
-        "xp_channel": "tyr_progression:mxp",
-        "level_system": "tyr_progression:gilded",
         "requires_skills": [
           "tyr_progression:tmm_gilded_fortune_mastery",
           "tyr_progression:tmm_gilded_looting_mastery",
@@ -2208,6 +2194,25 @@
         "target": "tyr_progression:gilded_lava_fish_caught",
         "base_mxp": 5
       }
+    ],
+    "title": "Gilded",
+    "description": "Master golden equipment, Piglin kinship and Nether survival.",
+    "native_compatible_forms": [
+      "goety_lich",
+      "forbidden_magic_lich",
+      "cave_dragon"
+    ],
+    "mastery_stages": {
+      "system": "tyr_progression:mxp",
+      "points_per_stage": 5,
+      "max_stage": 20
+    },
+    "challenge_hud": [
+      {
+        "id": "golden_journey",
+        "title": "Golden Journey",
+        "menu_side": "left"
+      }
     ]
   },
   "tags": {
@@ -2434,18 +2439,6 @@
         "minecraft:zoglin"
       ]
     },
-    "item/gilded_common_barter_rewards": {
-      "replace": false,
-      "values": [
-        "minecraft:gravel",
-        "minecraft:blackstone",
-        "minecraft:soul_sand",
-        "minecraft:nether_brick",
-        "minecraft:quartz",
-        "minecraft:leather",
-        "minecraft:string"
-      ]
-    },
     "block/gilded_nether_ground": {
       "replace": false,
       "values": [
@@ -2470,6 +2463,24 @@
         "minecraft:polished_blackstone",
         "minecraft:polished_blackstone_bricks",
         "minecraft:gilded_blackstone"
+      ]
+    },
+    "block/gilded_fortune_blocks": {
+      "replace": false,
+      "values": [
+        "#minecraft:mineable/pickaxe",
+        "#minecraft:mineable/axe",
+        "#minecraft:mineable/shovel",
+        "#minecraft:mineable/hoe"
+      ]
+    },
+    "item/gilded_alcohol": {
+      "replace": false,
+      "values": [
+        {
+          "id": "#c:foods/alcohol",
+          "required": false
+        }
       ]
     }
   },

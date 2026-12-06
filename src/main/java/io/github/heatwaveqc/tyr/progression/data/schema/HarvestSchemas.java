@@ -107,7 +107,8 @@ final class HarvestSchemas {
             boolean universal=bool(p,"all_living",false);
             if(universal&&(!type.equals("virtual_looting")||!fx.selector().equals("*")||!fx.weapon().equals("*")||fx.emptyHand()))
                 throw new IllegalArgumentException("Universal Looting requires explicit wildcard living target and weapon");
-            if(!universal&&(fx.selector().isEmpty()||fx.selector().equals("*")))
+            if(!universal&&(fx.selector().isEmpty()||fx.selector().equals("*")&&
+                !(type.equals("virtual_looting")&&bool(p,"direct_melee",false))))
                 throw new IllegalArgumentException("Virtual enchantment requires a scoped target");
             boolean heldMining=bool(p,"held_mining",false);
             boolean directMelee=bool(p,"direct_melee",false);

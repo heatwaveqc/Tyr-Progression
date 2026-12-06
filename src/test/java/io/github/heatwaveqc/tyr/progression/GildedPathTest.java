@@ -1,0 +1,56 @@
+package io.github.heatwaveqc.tyr.progression;
+
+import com.google.gson.*;
+import io.github.heatwaveqc.tyr.progression.data.*;
+import io.github.heatwaveqc.tyr.progression.model.XpChannel;
+import io.github.heatwaveqc.tyr.progression.compat.physiology.NativeCompatibilityDeclarations;
+import io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form;
+import io.github.heatwaveqc.tyr.progression.core.MiningPredictionRules;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class GildedPathTest {
+    private static JsonObject load(String name)throws Exception{
+        try(var stream=GildedPathTest.class.getResourceAsStream("/data/tyr_progression/"+name)){
+            assertNotNull(stream,name);
+            return JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+    }
+    @Test void bundledPathAndEconomyBindAllOrdinaryRanksAndFreeLichChallenge()throws Exception{
+        String id="tyr_progression:gilded";
+        var raw=load("tyr_progression/paths/gilded.json");
+        var systems=Map.of(XpChannel.MXP,XpChannel.mxp(1.02));
+        var path=PathJson.read(id,ChannelConfig.treeInput(raw,systems));
+        var cfg=ChannelConfig.bind(systems,Map.of(id,path),Map.of(id,raw));
+        var economy=ExperienceEconomyConfig.read(load("tyr_progression/economy.json"));
+        ExperienceEconomyConfig.validateReferences(economy,Map.of(id,path),Set.of());
+        assertEquals(101,path.skills().stream().filter(x->x.baseCost()>0).mapToInt(x->x.maxRank()).sum());
+        assertEquals(23,path.skills().stream().filter(x->x.baseCost()>0).count());
+        var cap=path.skill("tyr_progression:gilded_gilded_sovereign");
+        assertEquals(1,cap.maxRank());assertEquals(22,cap.requiresSkills().size());
+        assertEquals(List.of(100),cap.investedRankRequirements());
+        var ember=path.skill("tyr_progression:gilded_undying_ember");
+        assertEquals(0,ember.baseCost());assertTrue(ember.autoRanks().isEmpty());
+        assertEquals(List.of("tyr_progression:gilded_lich_challenge"),cfg.achievements().get(new ChannelConfig.SkillKey(id,ember.id())));
+        assertEquals("minecraft:lava",ember.effects().getFirst().damageTag());
+        assertTrue(NativeCompatibilityDeclarations.read(raw).containsAll(Set.of(Form.GOETY_LICH,Form.FORBIDDEN_MAGIC_LICH)));
+        assertEquals(1,ChallengeHudSpec.parse(raw,path).size());
+        assertEquals(2,cfg.unifiedSources().get(id).size());
+        assertTrue(economy.modifiers().stream().anyMatch(x->x.skill().equals("tyr_progression:gilded_prospectors_practice")&&x.source().equals("tyr_progression:gilded_gold_ore")));
+        for(var e:raw.getAsJsonArray("skills")){
+            var skill=e.getAsJsonObject();
+            for(var gate:RankPurchaseSpec.gates(skill,skill.get("max_rank").getAsInt()))Eligibility.parse(gate.when());
+            for(var fx:skill.getAsJsonArray("effects"))Eligibility.parse(fx.getAsJsonObject().get("when"));
+        }
+        for(var m:raw.getAsJsonArray("milestones"))Eligibility.parse(m.getAsJsonObject().get("eligibility"));
+        for(String tag:List.of("block/gilded_fortune_blocks","item/gilded_alcohol","item/gilded_gold_weapons","item/gilded_rite_foods"))assertFalse(load("tags/"+tag+".json").getAsJsonArray("values").isEmpty());
+    }
+    @Test void heldMiningProjectionRoundTrip(){
+        var r=new MiningPredictionRules.Rule("held_speed","#minecraft:mineable/pickaxe","minecraft:golden_pickaxe,minecraft:diamond_pickaxe",1,false,false);
+        assertEquals(List.of(r),MiningPredictionRules.decode(MiningPredictionRules.encode(List.of(r))));
+        assertThrows(IllegalArgumentException.class,()->new MiningPredictionRules.Rule("held_tier","#minecraft:mineable/pickaxe","minecraft:golden_pickaxe",3,false,false));
+    }
+}

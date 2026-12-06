@@ -23,6 +23,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 public final class LavaTreasureRuntime {
     private LavaTreasureRuntime(){}
     private static final Map<String,String> ROOTS=Map.of(
+        "lavafishing:gameplay/fishing/lava/fishing","lavafishing:gameplay/fishing/lava/",
+        "lavafishing:gameplay/fishing/nether/fishing","lavafishing:gameplay/fishing/nether/",
         "aquaculture:gameplay/fishing/lava/fishing","aquaculture:gameplay/fishing/lava/",
         "aquaculture:gameplay/fishing/nether/fishing","aquaculture:gameplay/fishing/nether/",
         "netherdepthsupgrade:gameplay/lava_fishing","netherdepthsupgrade:gameplay/lava_fishing/",
@@ -35,7 +37,7 @@ public final class LavaTreasureRuntime {
         String prefix=id==null?null:ROOTS.get(id.toString());
         if(prefix!=null&&pools.size()==1&&context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof FishingHook hook&&
            context.getParamOrNull(LootContextParams.ATTACKING_ENTITY) instanceof ServerPlayer p&&hook.getPlayerOwner()==p&&
-           ((prefix.startsWith("aquaculture:")&&hook.getClass().getName().equals("com.teammetallurgy.aquaculture.entity.AquaFishingBobberEntity"))||
+           (((prefix.startsWith("aquaculture:")||prefix.startsWith("lavafishing:"))&&hook.getClass().getName().equals("com.teammetallurgy.aquaculture.entity.AquaFishingBobberEntity"))||
             (prefix.startsWith("netherdepthsupgrade:")&&hook.getClass().getName().equals("com.scouter.netherdepthsupgrade.entity.entities.LavaFishingBobberEntity")))){
             double rate=GildedLavaFishing.treasureChance(hook,p);
             if(rate>0)frame=new Frame(pools.getFirst(),context,prefix,rate);
