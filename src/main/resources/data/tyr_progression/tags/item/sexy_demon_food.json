@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:foods/nether_only",
+      "required": false
+    },
+    {
+      "id": "#tmm:foods/charred",
+      "required": false
+    }
+  ]
+}
