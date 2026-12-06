@@ -48,6 +48,7 @@ final class CoreDamageRuntime {
             // Fresh live eligibility at this phase, not an early immunity snapshot.
             var resistance=new CoreDamagePolicy.ResistanceSettlement();
             EffectHandlers.dispatch(defender,EffectHandlers.CORE_RESISTANCE,(h,e,r)->resistance.contribute(h.resistanceFactor(event,r)));
+            if(!event.isCanceled())resistance.contribute(GildedBarterRuntime.warbandFactor(defender,event));
             if(resistance.immune()){event.setCanceled(true);return;}
             if(resistance.changes())event.setAmount(resistance.amount(event.getAmount()));
         }

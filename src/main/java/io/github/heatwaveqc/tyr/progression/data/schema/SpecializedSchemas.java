@@ -36,6 +36,8 @@ public final class SpecializedSchemas {
         HarvestSchemas.register(catalog);
         UtilitySchemas.register(catalog);
         GrowthEconomySchemas.register(catalog);
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.PiglinBarterPolicy::validate,
+            "piglin_barter_speed","piglin_barter_common_bonus","piglin_warband");
         CombatStatusSchemas.register(catalog);
         return Map.copyOf(catalog.entries);
     }

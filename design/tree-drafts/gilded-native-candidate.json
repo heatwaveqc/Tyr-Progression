@@ -9,7 +9,8 @@
     "Gold weapon/armor changes are player-scoped native equivalence with original numerical values. Harvest extension is limited to correct golden pickaxe and known vanilla requirements. Native and crafted items retain original NBT.",
     "First runtime recovery: held-tool Fortune now requires an exact real block loot scope and respects stored Silk Touch; direct melee Looting explicitly requires native player_attack, not projectile or spell damage. Candidate remains inactive; pending selectors, XP/level authority and remaining 86 paid ranks must be resolved before activation.",
     "Equipment recovery: native armor and attack-damage attribute IDs corrected for 1.21.1; held gold harvest uses matching native diamond tool legality. Repair stays one durability per pulse, both materials and both legal slot groups share the 5-tick baseline (historical donor amount scaling replaced by the later one-point design), with mutually exclusive exact 5/4.5/4/3.5/3/2.5 tick average cadences selected by paid rank. Lasting Gilt provides +1/rank in addition to free Unbreaking (first innate rank moved from 4 to enrollment; subsequent historical ranks 8/12 retained). No live activation. Gold Grip and Metallurgist still pending.",
-    "Third source pass: Goldcraft 32/32 purchased ranks represented; Hoglin Pursuit adds 4 Piglin branch ranks. New opt-in percent melee basis evaluates the original native hit once and uses existing additive settlement; hostile-only and exact player_attack/weapon gates. Gilded Grip uses a scoped real held tool and native representative legality, with client prediction deliberately withheld until matching scoped rules are added (no unconditional client boost). All data still inactive."
+    "Third source pass: Goldcraft 32/32 purchased ranks represented; Hoglin Pursuit adds 4 Piglin branch ranks. New opt-in percent melee basis evaluates the original native hit once and uses existing additive settlement; hostile-only and exact player_attack/weapon gates. Gilded Grip uses a scoped real held tool and native representative legality, with client prediction deliberately withheld until matching scoped rules are added (no unconditional client boost). All data still inactive.",
+    "Fourth pass: 50/100 purchased ranks represented; Piglin 18/18. Exact TMM Relics 0.12.9 binary SHA1 6b17e3a3292bf678415b4763cf830df1d01ebc33. Native accepted-payment scope and shared reward delivery preserve mask rolls; once per accepted batch, one extra common item copy, actual recipient matches payer; no independent loot rerolls. Dropped payment uses vanilla thrower metadata; merged/mixed-owner stacks remain QA debt. Runtime receipt not persisted across unload/restart. Conservative common reward tag may be extended by reviewed pack data. Candidate inactive; actual runtime composition unverified."
   ],
   "experience_system": {
     "schema": 1,
@@ -1112,6 +1113,68 @@
             }
           }
         ]
+      },
+      {
+        "id": "tyr_progression:gilded_piglin_diplomacy",
+        "title": "Piglin Diplomacy",
+        "description": "Shortens ordinary Piglin processing of accepted gold by 5% per rank.",
+        "lane": "Piglin Kinship & Barter",
+        "max_rank": 5,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "piglin_barter_speed",
+            "per_rank": 0.05
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_barter_acumen",
+        "title": "Barter Acumen",
+        "description": "3 percentage points per rank for one extra common item per verified paid barter; preserves other reward sources.",
+        "lane": "Piglin Kinship & Barter",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [
+          "tyr_progression:gilded_piglin_diplomacy"
+        ],
+        "effects": [
+          {
+            "type": "piglin_barter_common_bonus",
+            "target": "#tyr_progression:gilded_common_barter_rewards",
+            "per_rank": 0.03
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_warband_camaraderie",
+        "title": "Warband Camaraderie",
+        "description": "1% less direct ordinary physical damage per rank in the Nether near two calm Piglins or Brutes.",
+        "lane": "Piglin Kinship & Barter",
+        "max_rank": 5,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [
+          "tyr_progression:gilded_piglin_diplomacy"
+        ],
+        "effects": [
+          {
+            "type": "piglin_warband",
+            "per_rank": 0.01
+          }
+        ]
       }
     ]
   },
@@ -1337,6 +1400,18 @@
       "values": [
         "minecraft:hoglin",
         "minecraft:zoglin"
+      ]
+    },
+    "item/gilded_common_barter_rewards": {
+      "replace": false,
+      "values": [
+        "minecraft:gravel",
+        "minecraft:blackstone",
+        "minecraft:soul_sand",
+        "minecraft:nether_brick",
+        "minecraft:quartz",
+        "minecraft:leather",
+        "minecraft:string"
       ]
     }
   }
