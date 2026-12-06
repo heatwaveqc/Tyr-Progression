@@ -61,6 +61,19 @@ public final class LichServantEffects {
         }
         return Double.isFinite(result)?Math.max(0,result):0;
     }
+    /** Only called by the two native death/drop admission predicates with the actual fatal actor. */
+    public static double harvestChance(Mob servant,LivingEntity victim){
+        if(victim.isAlive()||victim==servant||victim instanceof net.minecraft.world.entity.player.Player||
+            victim.level()!=servant.level()||victim instanceof net.minecraft.world.entity.OwnableEntity owned&&owned.getOwnerUUID()!=null)return 0;
+        ServerPlayer master=owner(servant);
+        if(master==null||master instanceof net.neoforged.neoforge.common.util.FakePlayer||
+            !LichEffects.goety(master)||!LichEffects.forbidden(master)||master.isAlliedTo(victim)||servant.isAlliedTo(victim))return 0;
+        // Exclude our native servants even at zero health, when the ordinary live probe rejects them.
+        if(victim instanceof Mob mob&&(goetyOwner(mob)==master||
+            etherealOwner(mob,master.serverLevel())==master))return 0;
+        return io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.servantChance(
+            rate(master,io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.SERVANT,servant));
+    }
     public static void incoming(LivingIncomingDamageEvent e){
         if(e.isCanceled()||e.getAmount()<=0||e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
         Entity attacker=e.getSource().getEntity();LivingEntity target=e.getEntity();
