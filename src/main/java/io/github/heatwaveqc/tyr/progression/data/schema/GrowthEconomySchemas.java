@@ -20,6 +20,7 @@ final class GrowthEconomySchemas {
             double a=fx.amountPerRank();
             bounded(a,0,2);
         },"vanilla_xp_bonus");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,.5),"hunger_consumption_prevention");
         catalog.add(false,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,1);bool(p,"alarm_protection",true);
