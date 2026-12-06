@@ -3,6 +3,9 @@ package io.github.heatwaveqc.tyr.progression.runtime;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -78,6 +81,13 @@ public final class NativeLootBonuses {
         double total=0;int cap=8;
         for(var a:ActiveEffects.type(player,"virtual_fortune")){
             var fx=a.effect();
+            // A real held-tool bonus is not a fist carrier or simulated block loot.
+            if(io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(fx.params(),"held_mining",false)){
+                if(context==null||tool.isEmpty()||!NativeHarvest.realLootScope(player,context)||
+                    NativeHarvest.virtualContext(player,context.getParamOrNull(LootContextParams.TOOL))||
+                    tool.getEnchantmentLevel(player.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                        .getHolderOrThrow(Enchantments.SILK_TOUCH))>0)continue;
+            }
             if(fx.params().containsKey("native_mining")){
                 if(context==null||!NativeHarvest.realLootScope(player,context)||NativeHarvest.virtualContext(player,context.getParamOrNull(LootContextParams.TOOL))||
                     !io.github.heatwaveqc.tyr.progression.runtime.forms.FormCombatContext.mining(player,block,fx))continue;
@@ -103,6 +113,8 @@ public final class NativeLootBonuses {
             var fx=a.effect();
             boolean universal=io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(fx.params(),"all_living",false);
             if(tool==null&&!universal)continue;
+            if(io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.bool(fx.params(),"direct_melee",false)&&
+                (!direct||!source.is(DamageTypes.PLAYER_ATTACK)))continue;
             if((!fx.emptyHand()||direct&&tool!=null&&tool.isEmpty())&&
                 Selectors.entity(fx.selector(),victim)&&(universal||Selectors.item(fx.weapon(),tool))&&Selectors.damageSource(fx.damageTag(),source))
                 {total+=fx.amountPerRank()*a.rank();cap=Math.max(cap,io.github.heatwaveqc.tyr.progression.data.MechanicalSpec.integer(fx.params(),"max_total",8,1,32));}
