@@ -10,7 +10,7 @@ EXPECTED = {"ApothicPersonalFilterMixin","EidolonPersonalFilterMixin","PortableE
 def verify_enchanting_archive(z, meta):
     assert sum(x.get("config")==MIXIN for x in meta.get("mixins",[])) == 1
     config=json.loads(z.read(MIXIN))
-    assert len(config["mixins"])==6 and set(config["mixins"])==EXPECTED
+    assert set(config["mixins"])==EXPECTED and len(config["mixins"])==len(EXPECTED)
     assert config["package"]=="io.github.heatwaveqc.tyr.progression.enchanting.mixin"
     assert config["plugin"]==config["package"]+".ProgressionEnchantingMixinPlugin"
     assert config["required"] and config["injectors"]["defaultRequire"]==1
@@ -24,4 +24,4 @@ def verify_enchanting_archive(z, meta):
     assert sum(c["type"]=="tyr_progression:enchanting_available" for c in conditions)==1
     assert recipe["result"]["components"]["improvableskills:stored_ability"]["ability"]=="tmm_economy:arcane_discrimination"
     assert "menu.tmm_economy.arcane_discrimination" in json.loads(z.read(LANG))
-    print("PASS enchanting activation archive: six unique mixins, legacy recipe and language, exact provider condition")
+    print("PASS enchanting activation archive: reviewed unique mixins, legacy recipe and language, exact provider condition")
