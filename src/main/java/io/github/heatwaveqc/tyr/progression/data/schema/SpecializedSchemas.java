@@ -38,6 +38,8 @@ public final class SpecializedSchemas {
         GrowthEconomySchemas.register(catalog);
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.PiglinBarterPolicy::validate,
             "piglin_barter_speed","piglin_barter_common_bonus","piglin_warband");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.GildedLivelihoodPolicy::validate,
+            "gold_food_heal","nether_food_saturation","lava_bite_speed","lava_rod_conservation");
         CombatStatusSchemas.register(catalog);
         return Map.copyOf(catalog.entries);
     }

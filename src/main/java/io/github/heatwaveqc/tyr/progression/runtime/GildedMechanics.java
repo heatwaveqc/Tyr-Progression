@@ -43,6 +43,8 @@ public final class GildedMechanics {
     public static void register(){
         // Dietary event gating is now registered once by NativeDietAdapters.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,GildedMechanics::caught);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,UtilityEffects::paidFoodFinished);
+        GildedLavaFishing.register();
     }
     private static boolean usable(ServerPlayer p){
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);
@@ -207,6 +209,7 @@ public final class GildedMechanics {
         for(var stack:e.getDrops())if(baseFood(stack))
             CustomData.update(DataComponents.CUSTOM_DATA,stack,nbt->nbt.putBoolean(LAVA_CAUGHT,true));
         if(history.putIfAbsent(hook.getUUID(),now)!=null)return;
+        GildedLavaFishing.conserveRod(p,hook,e);
         var events=new HashSet<String>();
         for(var a:effects)if(events.add(a.effect().params().get("event")))ProgressionApi.recordExternal(p,a.effect().params().get("event"));
     }

@@ -10,7 +10,8 @@
     "First runtime recovery: held-tool Fortune now requires an exact real block loot scope and respects stored Silk Touch; direct melee Looting explicitly requires native player_attack, not projectile or spell damage. Candidate remains inactive; pending selectors, XP/level authority and remaining 86 paid ranks must be resolved before activation.",
     "Equipment recovery: native armor and attack-damage attribute IDs corrected for 1.21.1; held gold harvest uses matching native diamond tool legality. Repair stays one durability per pulse, both materials and both legal slot groups share the 5-tick baseline (historical donor amount scaling replaced by the later one-point design), with mutually exclusive exact 5/4.5/4/3.5/3/2.5 tick average cadences selected by paid rank. Lasting Gilt provides +1/rank in addition to free Unbreaking (first innate rank moved from 4 to enrollment; subsequent historical ranks 8/12 retained). No live activation. Gold Grip and Metallurgist still pending.",
     "Third source pass: Goldcraft 32/32 purchased ranks represented; Hoglin Pursuit adds 4 Piglin branch ranks. New opt-in percent melee basis evaluates the original native hit once and uses existing additive settlement; hostile-only and exact player_attack/weapon gates. Gilded Grip uses a scoped real held tool and native representative legality, with client prediction deliberately withheld until matching scoped rules are added (no unconditional client boost). All data still inactive.",
-    "Fourth pass: 50/100 purchased ranks represented; Piglin 18/18. Exact TMM Relics 0.12.9 binary SHA1 6b17e3a3292bf678415b4763cf830df1d01ebc33. Native accepted-payment scope and shared reward delivery preserve mask rolls; once per accepted batch, one extra common item copy, actual recipient matches payer; no independent loot rerolls. Dropped payment uses vanilla thrower metadata; merged/mixed-owner stacks remain QA debt. Runtime receipt not persisted across unload/restart. Conservative common reward tag may be extended by reviewed pack data. Candidate inactive; actual runtime composition unverified."
+    "Fourth pass: 50/100 purchased ranks represented; Piglin 18/18. Exact TMM Relics 0.12.9 binary SHA1 6b17e3a3292bf678415b4763cf830df1d01ebc33. Native accepted-payment scope and shared reward delivery preserve mask rolls; once per accepted batch, one extra common item copy, actual recipient matches payer; no independent loot rerolls. Dropped payment uses vanilla thrower metadata; merged/mixed-owner stacks remain QA debt. Runtime receipt not persisted across unload/restart. Conservative common reward tag may be extended by reviewed pack data. Candidate inactive; actual runtime composition unverified.",
+    "Fifth pass: 66/100 paid ranks represented, 14/22 nodes. Food receipt consumes exact before/finish stack once and requires changed serving, canonical golden vs Nether disjoint, strict diet, excludes permission-only drinks; 600-tick personal heal cooldown retained within server lifecycle, theoretical saturation clamp. Lava Fishing 1.2.13 release source 8ec782dcc1b74197764f976fa38a71fc06c60753 uses Aquaculture; exact version-associated Aquaculture 2.7.22 source c2121328e0a2c5463aafca477b4f922d0878ad1f. Optional provider guard checks exact versions, hook identity, actual lava + supported hook fluid; native timing accessor shortens new timer only; one rod wear avoided via real initial ItemFishedEvent after existing hook UUID dedup, no water/admin/debug/noncatch or double-wear roll. NDU 3.3 pinned but public branch reports 3.2, so new paid adapters fail closed for it until exact ABI; existing baseline provenance unchanged. Ember Salvage held until original category odds can be modified without reroll or luck approximation. No active tree."
   ],
   "experience_system": {
     "schema": 1,
@@ -1173,6 +1174,84 @@
           {
             "type": "piglin_warband",
             "per_rank": 0.01
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_lava_angler",
+        "title": "Lava Angler",
+        "description": "Reduces legal lava fishing waiting time by 4% per rank; audited Lava Fishing/Aquaculture adapter only pending exact Nether Depths 3.3 evidence.",
+        "lane": "Lava Livelihood & Food",
+        "max_rank": 5,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "lava_bite_speed",
+            "per_rank": 0.04
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_magma_linecraft",
+        "title": "Magma Linecraft",
+        "description": "5% per rank chance to avoid one rod damage on a genuine paid lava catch; audited Lava Fishing/Aquaculture adapter only.",
+        "lane": "Lava Livelihood & Food",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [
+          "tyr_progression:gilded_lava_angler"
+        ],
+        "effects": [
+          {
+            "type": "lava_rod_conservation",
+            "per_rank": 0.05
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_gold_nourishment",
+        "title": "Gold Nourishment",
+        "description": "Heal 0.5 HP per rank on completed golden food; 30-second personal cooldown.",
+        "lane": "Lava Livelihood & Food",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "gold_food_heal",
+            "per_rank": 0.5
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_nether_forager",
+        "title": "Nether Forager",
+        "description": "Gain 5% per rank of native theoretical saturation points on consumed non-golden Nether food; no extra hunger.",
+        "lane": "Lava Livelihood & Food",
+        "max_rank": 3,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "nether_food_saturation",
+            "per_rank": 0.05
           }
         ]
       }

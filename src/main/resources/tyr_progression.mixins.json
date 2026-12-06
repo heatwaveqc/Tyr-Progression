@@ -41,7 +41,8 @@
     "CompanionPatrolAccess",
     "ElixirFoodDataMixin",
     "OwnedCurioExclusionMixin",
-    "HungerConsumptionMixin"
+    "HungerConsumptionMixin",
+    "FishingWaitAccess"
   ],
   "client": [
     "ThreatOutlineMixin",
