@@ -30,6 +30,15 @@ class LichCompleteCandidateTest {
             }
         }
         assertEquals(100,regular);assertEquals(100,ascendant);
+        assertFalse(ids.contains("tyr_progression:lich/deaths_reprieve"));
+        var retribution=all.asList().stream().map(x->x.getAsJsonObject())
+            .filter(x->x.get("id").getAsString().equals("tyr_progression:lich/deaths_retribution"))
+            .findFirst().orElseThrow();
+        assertEquals(5,retribution.get("max_rank").getAsInt());
+        var effect=retribution.getAsJsonArray("effects").get(0).getAsJsonObject();
+        assertEquals("archlich_death_retribution",effect.get("type").getAsString());
+        assertEquals(.8,effect.get("per_rank").getAsDouble(),1e-9);
+        assertEquals(120,effect.getAsJsonObject("params").get("duration_ticks_per_rank").getAsInt());
         assertEquals(Map.of("Soul Dominion",25,"Undead Dominion",25,"Black Apotheosis",25,"Immortality",25),lanes);
         var deed=full.getAsJsonArray("milestones").asList().stream().map(x->x.getAsJsonObject())
             .filter(x->x.get("id").getAsString().endsWith("/death_knows_no_borders_deed")).findFirst().orElseThrow();

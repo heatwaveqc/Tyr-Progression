@@ -903,23 +903,23 @@
       ]
     },
     {
-      "id": "tyr_progression:lich/deaths_reprieve",
-      "title": "Death's Reprieve",
+      "id": "tyr_progression:lich/deaths_retribution",
+      "title": "Death's Retribution",
       "lane": "Immortality",
       "max_rank": 5,
       "base_cost": 1,
       "step_cost": 0,
-      "description": "PROPOSED final allocation: 2 seconds of Resistance I per rank after successful native resurrection.",
+      "description": "After a confirmed greater-soul resurrection (local or remote), gain complete damage immunity and +80% personally attributed damage per rank for 6 seconds per rank. Max 30 seconds, +400% damage; refreshes, never stacks. No additional cooldown or cost.",
       "eligibility": {
         "type": "flag",
         "id": "tyr_progression:archlich"
       },
       "effects": [
         {
-          "type": "lich_rescue_resistance",
-          "per_rank": 1,
+          "type": "archlich_death_retribution",
+          "per_rank": 0.8,
           "params": {
-            "duration_per_rank_ticks": 40
+            "duration_ticks_per_rank": 120
           }
         }
       ]
