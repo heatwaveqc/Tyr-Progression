@@ -45,7 +45,8 @@
     "FishingWaitAccess",
     "GoldenPenetrationMixin",
     "LavaTreasureTableMixin",
-    "LavaTreasurePoolMixin"
+    "LavaTreasurePoolMixin",
+    "CrossbowRocketOriginMixin"
   ],
   "client": [
     "ThreatOutlineMixin",

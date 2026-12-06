@@ -10,6 +10,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 /** Native full-gold capstone and Nether specializations; no permanent tame/ownership state. */
 public final class GildedSovereigntyRuntime {
     private GildedSovereigntyRuntime(){}
+    private static final String CROSSBOW_ROCKET_OWNER="tyr_progression:crossbow_rocket_owner";
     public static void register(){
         NeoForge.EVENT_BUS.addListener(GildedSovereigntyRuntime::heal);
         NeoForge.EVENT_BUS.addListener(GildedSovereigntyRuntime::defend);
@@ -49,6 +51,23 @@ public final class GildedSovereigntyRuntime {
         return !event.isCanceled()&&fullGold(p)&&weapon!=null&&weapon.is(Items.CROSSBOW)&&
             source.getDirectEntity() instanceof AbstractArrow&&source.is(DamageTypes.ARROW)?
             GildedSovereigntyPolicy.bonus(event.getAmount(),rate(p,"gilded_sovereign_damage")):0;
+    }
+    /** Called only from native crossbow projectile creation; mark the entity, never ammunition. */
+    public static void markCrossbowRocket(ServerPlayer shooter,FireworkRocketEntity rocket){
+        if(!rocket.level().isClientSide()&&rocket.level()==shooter.level()&&
+            rocket.getOwner()==shooter&&rocket.isShotAtAngle())
+            rocket.getPersistentData().putUUID(CROSSBOW_ROCKET_OWNER,shooter.getUUID());
+    }
+    /** Native firework damage only, with launch provenance and live capstone eligibility at impact. */
+    public static double crossbowRocket(ServerPlayer p,LivingIncomingDamageEvent event){
+        var source=event.getSource();
+        if(event.isCanceled()||!fullGold(p)||!source.is(DamageTypes.FIREWORKS)||
+           !(source.getDirectEntity() instanceof FireworkRocketEntity rocket)||rocket.getOwner()!=p||
+           rocket.level()!=p.level()||!rocket.isShotAtAngle())return 0;
+        var data=rocket.getPersistentData();
+        if(!data.hasUUID(CROSSBOW_ROCKET_OWNER))return 0;
+        return GildedSovereigntyPolicy.crossbowRocketBonus(event.getAmount(),
+            rate(p,"gilded_sovereign_damage"),data.getUUID(CROSSBOW_ROCKET_OWNER),p.getUUID());
     }
     /** Change only the native effective armor input; preserve toughness, native penetration and stored attributes. */
     public static float armor(net.minecraft.world.damagesource.DamageSource source,LivingEntity target,float original){

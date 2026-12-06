@@ -30,10 +30,9 @@ final class CoreDamageRuntime {
             // Weapon captured before eligibility traversal, as in the original stage.
             ItemStack weapon=melee?owner.getMainHandItem():
                 (arrow?((AbstractArrow)event.getSource().getDirectEntity()).getWeaponItem():ItemStack.EMPTY);
-            if(arrow){
-                double bonus=GildedSovereigntyRuntime.crossbow(owner,event,weapon);
-                if(bonus>0)event.setAmount(CoreDamagePolicy.addSource(event.getAmount(),bonus));
-            }
+            double crossbowBonus=arrow?GildedSovereigntyRuntime.crossbow(owner,event,weapon):
+                GildedSovereigntyRuntime.crossbowRocket(owner,event);
+            if(crossbowBonus>0)event.setAmount(CoreDamagePolicy.addSource(event.getAmount(),crossbowBonus));
             EffectHandlers.dispatch(owner,EffectHandlers.CORE_SOURCE_DAMAGE,(h,e,r)->{
                 double add=h.sourceDamageBonus(owner,event,e,weapon,melee,arrow,r);
                 if(add>0)event.setAmount(CoreDamagePolicy.addSource(event.getAmount(),add));

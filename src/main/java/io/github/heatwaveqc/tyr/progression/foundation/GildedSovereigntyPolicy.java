@@ -19,6 +19,10 @@ public final class GildedSovereigntyPolicy {
     public static boolean royalTarget(boolean player,boolean gilded,boolean pvpAllowed,boolean hostileMob){
         return player?!gilded&&pvpAllowed:hostileMob;
     }
+    /** A different or missing launch owner never qualifies. Live native/armor gates are checked by the caller. */
+    public static double crossbowRocketBonus(float base,double rate,java.util.UUID launchOwner,java.util.UUID damageOwner){
+        return launchOwner!=null&&launchOwner.equals(damageOwner)?bonus(base,rate):0;
+    }
     public static double bonus(float base,double rate){
         return Float.isFinite(base)&&base>0&&Double.isFinite(rate)&&rate>0?base*Math.min(4,rate):0;
     }
