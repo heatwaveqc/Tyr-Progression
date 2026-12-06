@@ -16,7 +16,10 @@ final class CoreDamageNative {
         return FormCombatContext.attack(p,event.getEntity(),event.getSource(),fx)
             &&Selectors.damageSource(fx.damageTag(),event.getSource())
             &&Selectors.entity(fx.selector(),event.getEntity())
-            &&Selectors.item(fx.weapon(),p.getMainHandItem())?c.amount(rank):0;
+            &&Selectors.item(fx.weapon(),p.getMainHandItem())
+            &&(!c.hostileOnly()||event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy)
+            &&(!c.hitFraction()||event.getSource().getDirectEntity()==p&&event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK))
+            ?c.contribution(rank,event.getAmount()):0;
     }
     static double source(ServerPlayer p,LivingIncomingDamageEvent event,Definition.Effect fx,ItemStack weapon,
                          boolean melee,boolean arrow,int rank,CoreDamagePolicy.SourceDamage c){
