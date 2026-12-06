@@ -57,6 +57,7 @@ def static(inputs):
         ("jawr-abi", [sys.executable, "tools/audit_jawr_target_abi.py"]),
         ("ans-abi", [sys.executable, "tools/audit_ans_target_abi.py"]),
         ("additional-abi", [sys.executable, "tools/audit_additional_target_abi.py"]),
+        ("native-anchor-inventory-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_native_anchor_inventory.py"]),
         ("historical-abi", [sys.executable, "tools/audit_historical_target_abi.py"]),
         ("addon-linkage-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_addon_linkage.py"]),
         ("retained-addons", [sys.executable, "tools/audit_retained_addons.py"]),
