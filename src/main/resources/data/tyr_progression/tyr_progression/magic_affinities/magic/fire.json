@@ -28,6 +28,10 @@
     {
       "kind": "ability",
       "id": "unicornacademy:fiery_speed"
+    },
+    {
+      "kind": "focus",
+      "id": "goety:fire_blast_focus"
     }
   ]
 }

@@ -283,6 +283,14 @@ public final class ProgressionApi {
     /** Trusted server-side event provenance filter: reject rewards for a specific path. */
     public static void recordFiltered(ServerPlayer player, Signal signal,
                                       java.util.function.Predicate<Definition.Path> eligiblePath) {
+        recordFiltered(player,signal,eligiblePath,(path,milestone)->true);
+    }
+
+    /** Delayed receipts may further restrict milestones to those eligible at action time.
+     * Current server eligibility is always rechecked, independent of the captured filter. */
+    public static void recordFiltered(ServerPlayer player,Signal signal,
+            java.util.function.Predicate<Definition.Path> eligiblePath,
+            java.util.function.BiPredicate<Definition.Path,Definition.Milestone> eligibleMilestone){
         if (!eligibleEarner(player)){
             io.github.heatwaveqc.tyr.progression.admin.XpTrace.note(player,()->"signal rejected at earning gate: "+signal.target());
             return;
@@ -346,13 +354,16 @@ public final class ProgressionApi {
             if (!state.joined()) continue;
 
             // Use the state at signal start: a single action cannot advance two strict steps.
-            state = ProgressionMath.collectMilestoneCriteria(path,initial,signal);
+            var allowedMilestones=path.milestones().stream()
+                .filter(m->eligibleMilestone.test(path,m)&&PathRegistry.milestoneEligible(player,path.id(),m.id()))
+                .map(Definition.Milestone::id).collect(java.util.stream.Collectors.toUnmodifiableSet());
+            state = ProgressionMath.collectMilestoneCriteria(path,initial,signal,m->allowedMilestones.contains(m.id()));
             // A single event may satisfy a chain of previously completed prerequisite counters.
             boolean changed;
             do {
                 changed = false;
                 for (Definition.Milestone milestone : path.milestones()) {
-                    if (state.completed(milestone.id()) || !state.milestones().containsAll(milestone.after())
+                    if (!allowedMilestones.contains(milestone.id()) || state.completed(milestone.id()) || !state.milestones().containsAll(milestone.after())
                             || !ProgressionMath.canCollectMilestone(milestone,initial))
                         continue;
                     boolean ready = true;

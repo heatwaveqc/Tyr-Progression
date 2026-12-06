@@ -29,6 +29,7 @@ public final class ProgressionEvents {
     private ProgressionEvents() {}
     public static void register() {
         TreeChopXpBridge.register();
+        HarvestWithEaseBridge.register();
         SurfaceLeap.register();
         AttackIdleDefense.register();
         DangerSenseRuntime.register();
@@ -90,6 +91,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::breakSpeed);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::harvest);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
+        NeoForge.EVENT_BUS.addListener(SoulHarvestRuntime::playerTick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::preTick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::login);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,AttributeRuntime::login);
@@ -261,6 +263,7 @@ public final class ProgressionEvents {
     }
     private static void incoming(LivingIncomingDamageEvent event) {
         if (event.isCanceled()) return;
+        io.github.heatwaveqc.tyr.progression.runtime.forms.DragonSecondaryDamage.incoming(event);
         CombatRuntime.incoming(event);
         if(!event.isCanceled())GildedMechanics.fireDamage(event);
         if (event.isCanceled()) return;

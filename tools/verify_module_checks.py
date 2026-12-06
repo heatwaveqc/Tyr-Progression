@@ -29,7 +29,9 @@ def evidence(build):
     files = list((build / "test-results/test").glob("TEST-*.xml"))
     totals = {k: sum(int(ET.parse(p).getroot().get(k, "0")) for p in files) for k in ("tests", "failures", "errors", "skipped")}
     # One inactive AugmentState test retired under #10; all remaining gates unchanged.
-    assert totals["tests"] >= 826 and not totals["skipped"] and not totals["failures"] and not totals["errors"], totals
+    # 25 Curious Scroll/layout tests moved intact to Tyr Economy #8.
+    assert not list((root / "java").rglob("CuriousScrollRegistration.java")), "Curious Scrolls now belong to Economy"
+    assert totals["tests"] >= 801 and not totals["skipped"] and not totals["failures"] and not totals["errors"], totals
     assert any("ConfigurationPublicationTest" in p.name for p in files)
     assert any("EnchantingProviderPolicyTest" in p.name for p in files)
     assert any("EncounterProviderPolicyTest" in p.name for p in files)

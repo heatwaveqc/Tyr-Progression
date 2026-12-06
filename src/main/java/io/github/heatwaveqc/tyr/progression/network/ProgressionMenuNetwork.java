@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.client.ProgressionScreen;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
+import io.github.heatwaveqc.tyr.progression.core.BaselinePaths;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionMath;
 import io.github.heatwaveqc.tyr.progression.data.PathRegistry;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
@@ -130,8 +131,8 @@ public final class ProgressionMenuNetwork {
     }
 
     private static void send(ServerPlayer player, String pathId) {
-        var activePaths=PathRegistry.all().keySet().stream().sorted()
-            .filter(id->ProgressionApi.track(player,id).joined()&&PathRegistry.eligible(player,id)).toList();
+        var activePaths=BaselinePaths.visibleSkillTrees(PathRegistry.all().keySet(),
+            id->ProgressionApi.track(player,id).joined(),id->PathRegistry.eligible(player,id));
         pathId=io.github.heatwaveqc.tyr.progression.foundation.SkillPresentation.activePath(activePaths,pathId);
         if(pathId.isEmpty()){
             LAST_VIEW.put(player.getUUID(),"");

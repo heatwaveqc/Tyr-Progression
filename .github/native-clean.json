@@ -1,0 +1,112 @@
+{
+  "allow_clean_advance": false,
+  "authorization": {
+    "allowed_app_ids": [
+      null,
+      1144995
+    ],
+    "issue_id": 6813953211,
+    "issue_number": 15,
+    "mode": "issue-comment"
+  },
+  "baseline": {
+    "evidence": "https://github.com/heatwaveqc/Tyr-Progression/issues/5#issuecomment-7443669269",
+    "no_bypass": true,
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "non_fast_forward"
+      },
+      {
+        "parameters": {
+          "allowed_merge_methods": [
+            "merge",
+            "squash",
+            "rebase"
+          ],
+          "dismiss_stale_reviews_on_push": false,
+          "require_code_owner_review": false,
+          "require_extra_approval_for_unattributed_changes": true,
+          "require_last_push_approval": false,
+          "required_approving_review_count": 0,
+          "required_review_thread_resolution": false,
+          "required_reviewers": []
+        },
+        "type": "pull_request"
+      },
+      {
+        "parameters": {
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "compile-and-test",
+              "integration_id": 15368
+            }
+          ],
+          "strict_required_status_checks_policy": true
+        },
+        "type": "required_status_checks"
+      }
+    ],
+    "ruleset_id": 28624398,
+    "verified_at": "2026-12-05T19:03:35Z"
+  },
+  "caller": "native-clean.yml",
+  "candidate_workflow_blob": "b9be856210ca32fab85bef23e8b7cf8bb857ae9e",
+  "integrator_ids": [
+    22598785
+  ],
+  "ledger": {
+    "app_ids": [
+      15368
+    ],
+    "issue_id": 6813953211,
+    "issue_number": 15,
+    "writer_id": 41898282
+  },
+  "mode": "native",
+  "native_profile": {
+    "gates": [
+      {
+        "app_id": 15368,
+        "context": "module / verify",
+        "identity_format": "module-commit-v1",
+        "required": false,
+        "required_steps": [
+          "Checkout exact candidate",
+          "Verify checkout and toolchain selection",
+          "Compile, run module checks, build local JAR",
+          "Verify tests, JAR metadata and record artifact provenance",
+          "Retain verification evidence"
+        ],
+        "workflow": "module-ci.yml",
+        "workflow_blob": "b9be856210ca32fab85bef23e8b7cf8bb857ae9e",
+        "workflow_id": 437804560
+      },
+      {
+        "app_id": 15368,
+        "context": "compile-and-test",
+        "identity_format": "module-success-wrapper-v1",
+        "required": true,
+        "required_steps": [
+          "Require successful shared module verification"
+        ],
+        "workflow": "module-ci.yml",
+        "workflow_blob": "b9be856210ca32fab85bef23e8b7cf8bb857ae9e",
+        "workflow_id": 437804560
+      }
+    ],
+    "repository_id": 1479767572
+  },
+  "production_policy": {
+    "excluded_paths": [],
+    "kind": "module",
+    "schema": 1
+  },
+  "repository": "heatwaveqc/Tyr-Progression",
+  "schema": 2,
+  "target": "main",
+  "tooling_sha": "8e7ede714d5396ffaf5b32be2af452e5c90f9c06"
+}

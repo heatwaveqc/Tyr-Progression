@@ -28,6 +28,18 @@
     {
       "kind": "ability",
       "id": "unicornacademy:flying_lightning"
+    },
+    {
+      "kind": "glyph",
+      "id": "ars_nouveau:glyph_lightning"
+    },
+    {
+      "kind": "glyph",
+      "id": "ars_elemental:glyph_spark"
+    },
+    {
+      "kind": "glyph",
+      "id": "ars_elemental:glyph_discharge"
     }
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:mob_attack",
+    "minecraft:mob_attack_no_aggro",
+    "minecraft:player_attack",
+    "minecraft:arrow",
+    "minecraft:trident",
+    "minecraft:mob_projectile",
+    "minecraft:thrown",
+    "minecraft:sting",
+    "minecraft:fall",
+    "minecraft:fly_into_wall",
+    "minecraft:falling_block",
+    "minecraft:falling_anvil",
+    "minecraft:falling_stalactite",
+    "minecraft:cactus",
+    "minecraft:sweet_berry_bush",
+    "minecraft:explosion",
+    "minecraft:player_explosion"
+  ]
+}

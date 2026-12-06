@@ -11,6 +11,8 @@
     "MxpIronsEventMixin",
     "MxpIronsCastMixin",
     "IronAffinityPowerMixin",
+    "DragonProjectileExplosionDamageMixin",
+    "DragonSecondaryStatusDamageMixin",
     "ArsHarmPotencyMixin",
     "ArsHealPotencyMixin",
     "ArsCrushPotencyMixin",
@@ -37,6 +39,7 @@
     "ArsFallingCarrierPotencyMixin",
     "MxpNeoNetworkMixin",
     "MxpBotaniaManaMixin",
+    "BotaniaEquippedManaRepairMixin",
     "PsiItemCadMixin",
     "PsiSpellCastEventMixin",
     "PsiLoopcastMixin",
@@ -274,7 +277,10 @@
     "BotaniaTruncatorObservationMixin",
     "FeySummoningObservationMixin",
     "FeyDustObservationMixin",
-    "HexereiWhistleObservationMixin"
+    "HexereiWhistleObservationMixin",
+    "MalumSoulHarvestMixin",
+    "EidolonSoulHarvestMixin",
+    "GoetySoulHarvestAttackMixin"
   ],
   "injectors": {
     "defaultRequire": 0

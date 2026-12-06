@@ -118,10 +118,16 @@ public final class ProgressionMath {
     }
 
     public static Track collectMilestoneCriteria(Definition.Path path,Track initial,Signal signal) {
+        return collectMilestoneCriteria(path,initial,signal,milestone->true);
+    }
+
+    /** Receipt-time eligibility is supplied by the authoritative server host. */
+    public static Track collectMilestoneCriteria(Definition.Path path,Track initial,Signal signal,
+            java.util.function.Predicate<Definition.Milestone> eligible){
         if(!initial.joined())return initial;
         Track next=initial;
         for(var milestone:path.milestones()){
-            if(initial.completed(milestone.id())||!canCollectMilestone(milestone,initial))continue;
+            if(initial.completed(milestone.id())||!canCollectMilestone(milestone,initial)||!eligible.test(milestone))continue;
             for(int i=0;i<milestone.criteria().size();i++){
                 var criterion=milestone.criteria().get(i);
                 String key=counterKey(milestone.id(),i);

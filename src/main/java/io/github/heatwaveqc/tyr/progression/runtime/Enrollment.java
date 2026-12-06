@@ -26,6 +26,18 @@ public final class Enrollment {
         return ProgressionApi.join(player,path);
     }
 
+    /** Native transformation has completed; invalidate cached species immediately.
+     * Enrollment remains an explicit ordinary Path change, never an implicit MXP debit. */
+    public static void dragonSpeciesChanged(ServerPlayer player){
+        if(player.getServer()==null||!player.getServer().isSameThread())return;
+        io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags.forget(player.getUUID());
+        String path="tyr_progression:dragon";
+        if(!"manual".equals(PathRegistry.enrollment(path))||
+            ProgressionApi.track(player,path).joined()||!NewbieMode.mayInitiate(player)||
+            !ProgressionApi.joinBlocker(player,path).isEmpty())return;
+        player.sendSystemMessage(Component.literal("Dragon Path available: /tyrprogress enroll tyr_progression:dragon (normal Path enrollment costs apply)."));
+    }
+
     /**
      * Trusted server callback after a drink has fully finished. The supplied ItemStack is
      * the pre-consumption item from LivingEntityUseItemEvent.Finish, not the empty bottle.
@@ -44,14 +56,23 @@ public final class Enrollment {
             if (ProgressionApi.track(player,path).joined()) continue;
             PotionEnrollmentTrigger trigger = entry.getValue();
             if (!trigger.item().equals(itemId) || !trigger.potions().contains(potionId)) continue;
-            var requiredEffect = BuiltInRegistries.MOB_EFFECT.getHolder(
-                ResourceLocation.parse(trigger.requiredEffect())).orElse(null);
-            if (requiredEffect == null) continue;
-            var advancement = player.server.getAdvancements().get(
-                ResourceLocation.parse(trigger.requiredAdvancement()));
-            boolean earned = advancement != null
-                && player.getAdvancements().getOrStartProgress(advancement).isDone();
-            if (!trigger.matches(itemId,potionId,player.hasEffect(requiredEffect),earned)) continue;
+            String dimension = player.level().dimension().location().toString();
+            if (!trigger.requiredDimension().isEmpty() && !trigger.requiredDimension().equals(dimension)) continue;
+            boolean effectActive = false;
+            if (!trigger.requiredEffect().isEmpty()) {
+                var requiredEffect = BuiltInRegistries.MOB_EFFECT.getHolder(
+                    ResourceLocation.parse(trigger.requiredEffect())).orElse(null);
+                if (requiredEffect == null) continue;
+                effectActive = player.hasEffect(requiredEffect);
+            }
+            boolean earned = false;
+            if (!trigger.requiredAdvancement().isEmpty()) {
+                var advancement = player.server.getAdvancements().get(
+                    ResourceLocation.parse(trigger.requiredAdvancement()));
+                earned = advancement != null
+                    && player.getAdvancements().getOrStartProgress(advancement).isDone();
+            }
+            if (!trigger.matches(itemId,potionId,effectActive,earned,dimension)) continue;
             // This method is the single authority: mutual exclusion and external join vetoes
             // belong in ProgressionApi.join, never merely in this consumable event handler.
             if (!ProgressionApi.join(player,path)) continue;
