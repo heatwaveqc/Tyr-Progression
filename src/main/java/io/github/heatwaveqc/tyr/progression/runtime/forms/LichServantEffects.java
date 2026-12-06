@@ -21,7 +21,7 @@ public final class LichServantEffects {
     private static final TagKey<EntityType<?>> UNDEAD=TagKey.create(Registries.ENTITY_TYPE,ResourceLocation.parse("minecraft:undead"));
     private LichServantEffects(){}
     private static final String ETHEREAL="dev.sterner.witchery_forbidden_magic.feature.necromancy.EtherealEntityAttachment";
-    private static ServerPlayer owner(Entity entity){
+    static ServerPlayer owner(Entity entity){
         if(!(entity instanceof Mob mob)||!mob.isAlive()||!(mob.level() instanceof net.minecraft.server.level.ServerLevel level)||
             level.getServer()==null||!level.getServer().isSameThread())return null;
         ServerPlayer ethereal=etherealOwner(mob,level);
@@ -53,7 +53,7 @@ public final class LichServantEffects {
         if(born>now||born<0||lifetime>0&&now-born>=lifetime)return null;
         return level.getPlayerByUUID(id) instanceof ServerPlayer p?p:null;
     }
-    private static double rate(ServerPlayer p,String type,Mob mob){
+    static double rate(ServerPlayer p,String type,Mob mob){
         double result=0;
         for(var a:EffectRuntime.active(p)){
             var fx=a.effect();

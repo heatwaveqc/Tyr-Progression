@@ -121,7 +121,8 @@ def main():
                                     if METHOD.search(name):
                                         print("HISTORICAL_FOCUS", side, clazz, name, desc, "\n" + "\n".join(body), flush=True)
             checked, holds = report(old, new, prefix)
-            expected_anchors={"goety":27,"the_bumblezone":2}[mod]
+            # Ravenous Arca adds tick->work and item-sacrifice increaseSouls (ordinal 1).
+            expected_anchors={"goety":29,"the_bumblezone":2}[mod]
             if checked!=expected_anchors or holds:
                 raise ValueError(f"{mod}: expected {expected_anchors} native anchors, got {checked}, holds={holds}")
             print("HISTORICAL_TARGET_ANCHORS", mod, checked, holds, flush=True)
