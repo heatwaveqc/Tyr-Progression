@@ -407,7 +407,8 @@
       "effects": [
         {
           "type": "equipped_mana_repair",
-          "per_rank": 1
+          "per_rank": 1,
+          "target": "*"
         }
       ]
     }
