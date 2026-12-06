@@ -10,10 +10,9 @@ import net.minecraft.world.entity.player.Player;
 public final class MahouResourceSkills {
     public static final String SOURCE="mahoutsukai:personal_mana";
     private MahouResourceSkills(){}
-    // Capacity and recovery are independent. Keep the existing recovery ceiling
-    // and native integer headroom; the larger capacity ceiling alone grants nothing.
+    // Separate bounded capacity and recovery; never modify native learned mana.
     private static final double CAPACITY_LIMIT=MagicSkillMath.LARGE_PERSONAL_CAPACITY_LIMIT;
-    private static final double RECOVERY_LIMIT=2;
+    private static final double RECOVERY_LIMIT=MagicSkillMath.LARGE_PERSONAL_RECOVERY_LIMIT;
     public static int capacity(Player player,int earned){
         if(!(player instanceof ServerPlayer p)||earned<=0)return earned;
         return integer(earned,MagicSkillRuntime.capacity(p,SOURCE,earned,CAPACITY_LIMIT));

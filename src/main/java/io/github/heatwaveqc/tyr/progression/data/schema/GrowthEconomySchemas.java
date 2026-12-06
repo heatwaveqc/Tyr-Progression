@@ -64,11 +64,13 @@ final class GrowthEconomySchemas {
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,0.95);
+            io.github.heatwaveqc.tyr.progression.data.MagicActionFilter.validate(fx);
             if(!Set.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast").contains(fx.selector()))
             throw new IllegalArgumentException("Unknown committed cost adapter");
         },"magic_cost_discount");
         catalog.add(true,false,fx->{
             bounded(fx.amountPerRank(),0,1);
+            io.github.heatwaveqc.tyr.progression.data.MagicActionFilter.validate(fx);
             if(!fx.selector().matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
                 throw new IllegalArgumentException("Magic modifier requires an exact provider/action ID");
         },"magic_resource_capacity","magic_resource_recovery","magic_potency",
