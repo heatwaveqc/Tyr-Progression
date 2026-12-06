@@ -15,3 +15,6 @@ Original pack.toml and index.toml are retained byte-identically solely as the re
 | mods/hammer-lib.pw.toml | 73d7884b668d24be938e59977c4144807e9106aa |
 | mods/occultism.pw.toml | 2069808bbd7c5eef2e753e6bd1eddef666f2594a |
 | mods/eidolon-repraised.pw.toml | 6e3b0b416ff8ac83278fae027ecb1b1a7ad7d482 |
+
+## 2026-12-04 enchanting activation candidate
+Exact staged TMM #1036 head `b70a63a2eef4d694ac032d5ad3f97cc9dfdeedee`: seven existing provider index digests unchanged; HammerLib selected 21.1.32 (old 21.0.17). Copy exact candidate pack/index and HammerLib metafile, preserve existing eight-input verification. TMM selection provisional, no installed cutover.

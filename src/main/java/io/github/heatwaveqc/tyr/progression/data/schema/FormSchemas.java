@@ -11,10 +11,11 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class FormSchemas {
     private FormSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.IntrinsicDefensePolicy::validate,"intrinsic_defense");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,1);
-        },"lich_soul_recovery","lich_soul_capacity","lich_servant_damage");
+        },"lich_soul_recovery","lich_soul_capacity","lich_servant_damage","lich_servant_health","lich_servant_lifetime");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,16);

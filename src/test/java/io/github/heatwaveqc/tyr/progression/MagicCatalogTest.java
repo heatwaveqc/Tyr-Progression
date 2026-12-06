@@ -21,8 +21,15 @@ class MagicCatalogTest{
      assertNotNull(stream, "Packaged magic stat catalog");
      var raw=JsonParser.parseReader(new java.io.InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
      var defs=MagicCatalog.read(raw);
-     assertEquals(82,defs.size());
-     assertEquals(82,defs.values().stream().map(MagicCatalog.Binding::attribute).distinct().count());
+     var authored=raw.getAsJsonObject("stats");
+     assertFalse(authored.keySet().isEmpty());
+     assertEquals(authored.keySet(),defs.keySet());
+     assertEquals((long)defs.size(),defs.values().stream().map(MagicCatalog.Binding::attribute).distinct().count());
+     for(var entry:authored.entrySet()){
+       var row=entry.getValue().getAsJsonObject();
+       var expected=new MagicCatalog.Binding(row.get("attribute").getAsString(),row.has("operation")?row.get("operation").getAsString():"add_value",row.has("scale")?row.get("scale").getAsDouble():1);
+       assertEquals(expected,defs.get(entry.getKey()),entry.getKey());
+     }
      assertEquals(new MagicCatalog.Binding("ars_conflux:cast_time_reduction","add_value",1),defs.get("tyr_progression:conflux_cast_speed"));
      assertEquals(new MagicCatalog.Binding("ars_conflux:cooldown_reduction","add_value",1),defs.get("tyr_progression:conflux_cooldown_reduction"));
      assertEquals(new MagicCatalog.Binding("goety:spell_duration","add_value",1),defs.get("tyr_progression:goety_duration"));

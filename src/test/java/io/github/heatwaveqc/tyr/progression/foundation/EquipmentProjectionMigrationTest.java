@@ -50,6 +50,31 @@ class EquipmentProjectionMigrationTest {
         assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"gear_durability\",\"params\":{\"interval_ticks\":0}}"));
         assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"gear_durability\",\"rank_values\":[1,2]}"));
     }
+    @Test void fractionalRepairCadencePreservesEachTenPercentImprovement(){
+        for(int rank=0;rank<=5;rank++){
+            int tenths=50-5*rank;
+            var c=EquipmentPolicy.Durability.decode(parse("{\"type\":\"gear_durability\",\"per_rank\":1,\"params\":{\"slot\":\"armor\",\"interval_tenths\":"+tenths+"}}"));
+            int repaired=0;
+            for(int tick=1;tick<=tenths;tick++){
+                int amount=c.amount(tick,1);
+                assertTrue(amount==0||amount==1);
+                repaired+=amount;
+            }
+            assertEquals(10,repaired,"exact rate for rank "+rank);
+        }
+        assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"gear_durability\",\"params\":{\"interval_tenths\":9}}"));
+        assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"gear_durability\",\"params\":{\"interval_ticks\":5,\"interval_tenths\":45}}"));
+        assertThrows(IllegalArgumentException.class,()->parse("{\"type\":\"gear_durability\",\"params\":{\"action\":\"damage\",\"interval_tenths\":45}}"));
+    }
+    @Test void representativeMiningSpeedRequiresExactHeldToolAndBlockScope(){
+        String fx="{\"type\":\"break_speed\",\"weapon\":\"minecraft:golden_pickaxe\",\"target\":\"#minecraft:mineable/pickaxe\",\"per_rank\":0.05,\"params\":{\"representative_tool\":\"minecraft:diamond_pickaxe\"}}";
+        var c=EquipmentPolicy.MiningSpeed.decode(parse(fx));
+        assertEquals("minecraft:golden_pickaxe",c.heldTool());assertEquals("minecraft:diamond_pickaxe",c.representative());
+        assertEquals(.2,c.contribution(4),1e-9);
+        assertThrows(IllegalArgumentException.class,()->parse(fx.replace("minecraft:golden_pickaxe","*")));
+        assertThrows(IllegalArgumentException.class,()->parse(fx.replace("#minecraft:mineable/pickaxe","*")));
+        assertThrows(IllegalArgumentException.class,()->parse(fx.replace("minecraft:diamond_pickaxe","#test:tools")));
+    }
     @Test void harvestTierAndMiningSettlementPreserveCapsAndNoOp(){
         var tier=EquipmentPolicy.HarvestTier.decode(parse("{\"type\":\"harvest_tier\",\"tier\":3}"));
         assertFalse(tier.permits(2,3));assertTrue(tier.permits(3,3));assertFalse(tier.permits(5,4));assertFalse(tier.permits(3,-1));

@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tmm.transformations.client;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tmm.transformations.dracolich.DracolichAppearancePolicy;
 import io.github.heatwaveqc.tmm.transformations.network.DracolichVisualState;
 import java.util.Map;
@@ -31,7 +32,7 @@ public final class DracolichClientVisuals {
 
     private static Appearance appearance(Object dragon) {
         if (ModList.get().getModContainerById("dragonsurvival")
-                .filter(mod -> mod.getModInfo().getVersion().toString().startsWith("2.0.74")).isEmpty()) return null;
+                .filter(mod -> NativeProviderVersions.dragon(mod.getModInfo().getVersion().toString())).isEmpty()) return null;
         try {
             // Smithing/skin-editor fake players retain their native preview behavior.
             if (dragon.getClass().getField("overrideUUIDWithLocalPlayerForTextureFetch").getBoolean(dragon)) return null;

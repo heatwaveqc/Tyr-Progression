@@ -17,5 +17,21 @@
     "wipe_unallocated": true
   },
   "path_changes": [],
-  "skills": []
+  "skills": [],
+  "modifiers": [
+    {
+      "id": "tyr_progression:gilded_prospectors_practice",
+      "kind": "reward",
+      "system": "tyr_progression:mxp",
+      "source": "tyr_progression:gilded_gold_ore",
+      "path": "tyr_progression:gilded",
+      "skill": "tyr_progression:gilded_prospectors_practice",
+      "min_rank": 1,
+      "operation": "add",
+      "value": 0.5,
+      "per_rank": true,
+      "priority": 10,
+      "stack": true
+    }
+  ]
 }

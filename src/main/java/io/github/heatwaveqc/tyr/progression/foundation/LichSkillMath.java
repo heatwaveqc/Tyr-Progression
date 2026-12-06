@@ -18,6 +18,22 @@ public final class LichSkillMath {
         if(nativeLimit<=0||nativeLimit>=64||!Double.isFinite(extra)||extra<=0)return nativeLimit;
         return (int)Math.min(64,nativeLimit+Math.min(16,Math.floor(extra)));
     }
+    private static final String GOETY_NECROMANCY="com.Polarice3.Goety.common.magic.spells.necromancy.";
+    private static final java.util.Set<String> UNDEAD_SPELLS=java.util.Set.of(
+        "ZombieSpell","SkeletonSpell","BlackguardSpell","VanguardSpell","ReaperSpell","WraithSpell","PhantomSpell","HauntedSkullSpell");
+    /** Native SummonSpell predicates and limits, not every spell with a necromancy affinity. */
+    public static boolean undeadSummonSpell(String className){
+        return className!=null&&className.startsWith(GOETY_NECROMANCY)&&
+            UNDEAD_SPELLS.contains(className.substring(GOETY_NECROMANCY.length()));
+    }
+    /** Extend only positive native lifetime at creation; zero/negative unlimited sentinels stay native. */
+    public static long servantLifetime(long nativeTicks,double rate){
+        double bounded=cap(rate,1);
+        if(nativeTicks<=0||bounded==0)return nativeTicks;
+        long extra=java.math.BigDecimal.valueOf(nativeTicks).multiply(java.math.BigDecimal.valueOf(bounded))
+            .setScale(0,java.math.RoundingMode.FLOOR).longValueExact();
+        return extra>Long.MAX_VALUE-nativeTicks?Long.MAX_VALUE:nativeTicks+extra;
+    }
     public static int rebate(int paid,double rate){
         if(paid<=1)return 0;
         return (int)Math.min(paid-1,Math.floor(paid*cap(rate,.25)));

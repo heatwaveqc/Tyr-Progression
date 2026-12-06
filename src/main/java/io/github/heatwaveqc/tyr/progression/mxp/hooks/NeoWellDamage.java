@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.runtime.OwnedMagicDamage;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -22,7 +23,7 @@ public final class NeoWellDamage {
     public static boolean hurt(Object ritual,Object master,LivingEntity victim,DamageSource source,Supplier<Boolean> original){
         UUID owner=null;
         if(ModList.get().getModContainerById("neovitae")
-                .filter(mod->mod.getModInfo().getVersion().toString().equals("1.1.53")).isPresent()
+                .filter(mod->NativeProviderVersions.neoBossAndWell(mod.getModInfo().getVersion().toString())).isPresent()
             &&isWell(ritual)&&master instanceof BlockEntity tile&&tile.getLevel()==victim.level()
             &&source.is(RITUAL)&&Boolean.TRUE.equals(MxpReflect.call(master,"isActive"))
             &&MxpReflect.call(master,"getCurrentRitual")==ritual){

@@ -37,6 +37,7 @@ public final class ProgressionEvents {
         FlyingKick.register();
         DodgeCounter.register();
         EquipmentExclusion.register();
+        io.github.heatwaveqc.tyr.progression.runtime.capabilities.IntrinsicDefenseRuntime.register();
         SoulStep.register();
         FeignDeath.register();
         VerifiedCombatXp.registerStrictVictory(ProgressionEvents::strictVictory);

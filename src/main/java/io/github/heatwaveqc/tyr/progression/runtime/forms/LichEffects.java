@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.foundation.LichSkillMath;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
@@ -17,7 +18,7 @@ public final class LichEffects {
     private static final String FM="dev.sterner.witchery_forbidden_magic.feature.affliction.lich.";
     private LichEffects(){}
     static boolean pinned(String mod,String version){
-        return ModList.get().getModContainerById(mod).filter(c->c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
+        return ModList.get().getModContainerById(mod).filter(c->"witchery_forbidden_magic".equals(mod)?NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime()):"goety".equals(mod)?NativeProviderVersions.goety(c.getModInfo().getVersion().toString()):c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
     }
     public static boolean goety(Player p){
         return pinned("goety","3.2.2")&&Boolean.TRUE.equals(MxpReflect.staticCall("com.Polarice3.Goety.utils.LichdomHelper","isLich",p));

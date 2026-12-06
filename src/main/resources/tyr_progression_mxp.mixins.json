@@ -98,6 +98,7 @@
     "GoetyLichRescueMixin",
     "ForbiddenLichRescueMixin",
     "GoetyLichSummonLimitMixin",
+    "JawrLichRaisedLifetimeMixin",
     "GoetyLichRitualLimitMixin",
     "ForgeRitualManagerMixin",
     "ForgeRitualInstallMixin",

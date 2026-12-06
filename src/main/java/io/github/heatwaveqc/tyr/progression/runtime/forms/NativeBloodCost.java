@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +16,7 @@ public final class NativeBloodCost {
     private static Balance read(ServerPlayer p){
         try{
             if(!MxpPlayerPolicy.eligible(p)||!ModList.get().getModContainerById("witchery")
-                    .filter(c->c.getModInfo().getVersion().toString().startsWith("0.5.39")).isPresent()
+                    .filter(c->NativeProviderVersions.witchery(c.getModInfo().getVersion().toString())).isPresent()
                 ||!JawrFormState.present(p,"vampire"))return null;
             Object d=MxpReflect.staticCall(ROOT+"BloodPoolAttachment","getData",p);
             Object c=MxpReflect.call(d,"getBloodPool"),m=MxpReflect.call(d,"getMaxBlood");
