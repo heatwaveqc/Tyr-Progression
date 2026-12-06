@@ -34,7 +34,10 @@ class SpellMagnitudeScopeTest {
         assertEquals(0f,SpellMagnitudeScope.scale(0,4));
         assertEquals(-1f,SpellMagnitudeScope.scale(-1,4));
         assertEquals(10f,SpellMagnitudeScope.scale(10,Float.NaN));
-        assertEquals(10f,SpellMagnitudeScope.scale(10,6));
+        assertEquals(60f,SpellMagnitudeScope.scale(10,6));
+        assertEquals(200f,SpellMagnitudeScope.scale(10,20));
+        assertEquals(10f,SpellMagnitudeScope.scale(10,21));
+        assertEquals(10f,SpellMagnitudeScope.scale(10,.01f));
         assertEquals(Float.MAX_VALUE,SpellMagnitudeScope.scale(Float.MAX_VALUE,4));
         // Lightning 5 base + flat 2 + two amps at 3 + wet 2.
         // Intrinsic components each scale once, flat native addition stays flat.
