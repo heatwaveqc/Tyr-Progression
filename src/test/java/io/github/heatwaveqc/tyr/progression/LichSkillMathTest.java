@@ -10,20 +10,22 @@ class LichSkillMathTest{
  @Test void soulDominionRespectsSeparateTierCeilingsAndEligibility(){
     for(int rank=0;rank<=5;rank++){
         assertEquals(1000*(1+rank),LichSkillMath.capacity(1000,LichSkillMath.soulRate(0,rank,true)));
-        assertEquals(1000*(3+rank),LichSkillMath.capacity(1000,LichSkillMath.soulRate(2,rank,true)));
+        assertEquals(3000*(1+rank),LichSkillMath.capacity(1000,LichSkillMath.soulRate(2,rank,true)));
     }
     for(int rank=0;rank<=10;rank++){
         assertEquals(100+50*rank,LichSkillMath.gain(100,LichSkillMath.soulRate(0,rank*.5,true)));
-        assertEquals(300+50*rank,LichSkillMath.gain(100,LichSkillMath.soulRate(2,rank*.5,true)));
+        assertEquals(300+150*rank,LichSkillMath.gain(100,LichSkillMath.soulRate(2,rank*.5,true)));
     }
     assertEquals(3000,LichSkillMath.capacity(1000,LichSkillMath.soulRate(2,5,false)));
     assertEquals(300,LichSkillMath.gain(100,LichSkillMath.soulRate(99,99,false)));
-    assertEquals(800,LichSkillMath.gain(100,LichSkillMath.soulRate(99,99,true)));
+    assertEquals(1800,LichSkillMath.gain(100,LichSkillMath.soulRate(99,99,true)));
+    assertEquals(18_000,LichSkillMath.capacity(1000,LichSkillMath.soulRate(2,5,true)));
+    assertEquals(18_000,LichSkillMath.capacity(1000,99));
     assertEquals(0,LichSkillMath.soulRate(Double.NaN,Double.POSITIVE_INFINITY,true));
     assertEquals(0,LichSkillMath.soulRate(-2,-5,true));
     assertEquals(0,LichSkillMath.gain(0,7));
     assertEquals(-1,LichSkillMath.capacity(-1,7));
-    assertEquals(Integer.MAX_VALUE/2,LichSkillMath.capacity(Integer.MAX_VALUE/4,7));
+    assertEquals(Integer.MAX_VALUE/2,LichSkillMath.capacity(Integer.MAX_VALUE/4,17));
     assertEquals(Integer.MAX_VALUE,LichSkillMath.gain(Integer.MAX_VALUE,7));
  }
  @Test void servantLimitNeverBypassesDisabledOrReducesNativeLimit(){

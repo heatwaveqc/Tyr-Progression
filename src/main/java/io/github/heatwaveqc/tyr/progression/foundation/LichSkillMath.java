@@ -4,9 +4,9 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 public final class LichSkillMath {
     private LichSkillMath(){}
     private static double cap(double rate,double max){return !Double.isFinite(rate)?0:Math.max(0,Math.min(max,rate));}
-    /** Ordinary +200% and separately gated Archlich +500%, additive to native reference. */
+    /** Ordinary +200% and separately gated Archlich +500%, multiplicative between tiers. */
     public static double soulRate(double ordinary,double ascendant,boolean archlich){
-        return cap(ordinary,2)+(archlich?cap(ascendant,5):0);
+        return (1+cap(ordinary,2))*(1+(archlich?cap(ascendant,5):0))-1;
     }
     public static int capacity(int base,double rate){
         return scaleSoul(base,rate);
@@ -15,7 +15,7 @@ public final class LichSkillMath {
         return scaleSoul(nativeGain,rate);
     }
     private static int scaleSoul(int nativeValue,double rate){
-        double bounded=cap(rate,7);
+        double bounded=cap(rate,17);
         if(nativeValue<=0||nativeValue>=Integer.MAX_VALUE/2||bounded==0)return nativeValue;
         return (int)Math.min(Integer.MAX_VALUE/2L,Math.floor(nativeValue*(1+bounded)));
     }
