@@ -109,6 +109,15 @@ final class HarvestSchemas {
                 throw new IllegalArgumentException("Universal Looting requires explicit wildcard living target and weapon");
             if(!universal&&(fx.selector().isEmpty()||fx.selector().equals("*")))
                 throw new IllegalArgumentException("Virtual enchantment requires a scoped target");
+            boolean heldMining=bool(p,"held_mining",false);
+            boolean directMelee=bool(p,"direct_melee",false);
+            if(p.containsKey("held_mining")&&!type.equals("virtual_fortune")||
+               p.containsKey("direct_melee")&&!type.equals("virtual_looting"))
+                throw new IllegalArgumentException("Loot context restrictions must match their enchantment type");
+            if(heldMining&&(p.containsKey("native_mining")||fx.emptyHand()||fx.weapon().isEmpty()||fx.weapon().equals("*")))
+                throw new IllegalArgumentException("Held mining Fortune needs a real scoped tool, not a native claw or fist");
+            if(directMelee&&(universal||fx.emptyHand()||fx.weapon().isEmpty()||fx.weapon().equals("*")))
+                throw new IllegalArgumentException("Direct melee Looting needs a scoped weapon");
             boolean nativeMining=type.equals("virtual_fortune")&&p.containsKey("native_mining");
             if(nativeMining&&(fx.emptyHand()||!fx.weapon().isEmpty()&&!fx.weapon().equals("*")))
                 throw new IllegalArgumentException("Native Fortune uses authoritative claw context, not held weapon or empty hand");
