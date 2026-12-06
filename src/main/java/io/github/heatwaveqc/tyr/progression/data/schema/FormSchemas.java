@@ -11,6 +11,9 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class FormSchemas {
     private FormSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_absorber_speed","archlich_item_soul_yield");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),
+            "archlich_soul_gain","archlich_soul_capacity");
         catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.UndeadDominionPolicy::validateLooting,"lich_servant_looting");
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.IntrinsicDefensePolicy::validate,"intrinsic_defense");
         catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.ServantResurrectionPolicy::validate,"lich_servant_resurrection");

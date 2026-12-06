@@ -1,0 +1,122 @@
+{
+  "status": "inactive design candidate; paid allocations and capacity proposal pending owner approval",
+  "skills": [
+    {
+      "id": "tyr_progression:lich/black_apotheosis",
+      "title": "Black Apotheosis",
+      "lane": "Black Apotheosis",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:archlich"
+      },
+      "effects": [
+        {
+          "type": "magic_affinity_potency",
+          "target": "tyr_progression:lich_black_apotheosis",
+          "per_rank": 0.5,
+          "params": {
+            "favorable_tags": "tyr_progression:magic/necromancy,tyr_progression:magic/spirit,tyr_progression:magic/umbral,tyr_progression:magic/demonic,tyr_progression:magic/blood",
+            "secondary_tags": "tyr_progression:magic/evocation,tyr_progression:magic/curse,tyr_progression:magic/eldritch,tyr_progression:magic/void,tyr_progression:magic/ill",
+            "secondary_per_rank": 0.3,
+            "opposed_tags": "tyr_progression:magic/holy,tyr_progression:magic/nature,tyr_progression:magic/life",
+            "opposed_per_rank": 0,
+            "neutral_per_rank": 0.2,
+            "exact_actions_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:lich/deathless_wellspring",
+      "title": "Deathless Wellspring",
+      "lane": "Black Apotheosis",
+      "max_rank": 10,
+      "base_cost": 1,
+      "step_cost": 0,
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:archlich"
+      },
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "ars_nouveau:ars_nouveau.perk.mana_regen",
+          "operation": "add_value",
+          "per_rank": 1.25
+        },
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:mana_regen",
+          "operation": "add_value",
+          "per_rank": 0.5
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:regen",
+          "operation": "add_value",
+          "per_rank": 12.5
+        },
+        {
+          "type": "attribute",
+          "attribute": "forbidden_arcanus:generic.aureal_regeneration",
+          "operation": "add_value",
+          "per_rank": 1.25
+        },
+        {
+          "type": "magic_resource_recovery",
+          "target": "mahoutsukai:personal_mana",
+          "per_rank": 0.5
+        },
+        {
+          "type": "magic_resource_recovery",
+          "target": "rootsclassic:terra",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:lich/endless_reservoir",
+      "title": "Endless Reservoir",
+      "lane": "Black Apotheosis",
+      "max_rank": 5,
+      "base_cost": 1,
+      "step_cost": 0,
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:archlich"
+      },
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "irons_spellbooks:max_mana",
+          "operation": "add_value",
+          "per_rank": 100
+        },
+        {
+          "type": "attribute",
+          "attribute": "psi:total_psi",
+          "operation": "add_value",
+          "per_rank": 5000
+        },
+        {
+          "type": "magic_resource_capacity",
+          "target": "ars_nouveau:personal_mana",
+          "per_rank": 1
+        },
+        {
+          "type": "magic_resource_capacity",
+          "target": "mahoutsukai:personal_mana",
+          "per_rank": 1
+        },
+        {
+          "type": "magic_resource_capacity",
+          "target": "rootsclassic:terra",
+          "per_rank": 1
+        }
+      ]
+    }
+  ]
+}
