@@ -28,9 +28,11 @@ class GildedPathTest {
         var economy=ExperienceEconomyConfig.read(load("tyr_progression/economy.json"));
         ExperienceEconomyConfig.validateReferences(economy,Map.of(id,path),Set.of());
         assertEquals(101,path.skills().stream().filter(x->x.baseCost()>0).mapToInt(x->x.maxRank()).sum());
-        assertEquals(24,path.skills().stream().filter(x->x.baseCost()>0).count());
         var cap=path.skill("tyr_progression:gilded_gilded_sovereign");
-        assertEquals(1,cap.maxRank());assertEquals(23,cap.requiresSkills().size());
+        assertEquals(1,cap.maxRank());
+        var ordinaryIds=path.skills().stream().filter(x->x.baseCost()>0&&!x.id().equals(cap.id())).map(x->x.id()).collect(java.util.stream.Collectors.toSet());
+        assertEquals(ordinaryIds,new HashSet<>(cap.requiresSkills()));
+        assertEquals(ordinaryIds.size(),cap.requiresSkills().size());
         assertEquals(List.of(100),cap.investedRankRequirements());
         assertNull(path.skill("tyr_progression:gilded_last_gilt"));
         var lasting=path.skill("tyr_progression:gilded_lasting_gilt");

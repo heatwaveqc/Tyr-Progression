@@ -31,13 +31,18 @@ dependencies {
     compileOnly('maven.modrinth:fRiHVvU7:5sIPA1To') { transitive = false }
     // NeoForge-aware tests use Minecraft's strictly pinned Gson (2.10.1).
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.junit.platform:junit-platform-launcher'
 }
 tasks.named('test', Test) {
     useJUnitPlatform()
     // The native launcher owns its working directory. Pass explicit fixture roots instead.
     systemProperty 'tyr.progression.test.root', project.projectDir.absolutePath
     systemProperty 'tyr.progression.test.resources', sourceSets.main.output.resourcesDir.absolutePath
+    def inventory = layout.buildDirectory.file('verification/discovered-tests.json').get().asFile
+    systemProperty 'tyr.progression.test.inventory', inventory.absolutePath
+    systemProperty 'tyr.progression.test.classes', sourceSets.test.output.classesDirs.asPath
+    outputs.file(inventory)
+    doFirst { project.delete(inventory) }
     testLogging { exceptionFormat = 'full' }
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

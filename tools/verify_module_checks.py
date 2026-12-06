@@ -57,6 +57,7 @@ def static(inputs):
         ("jawr-abi", [sys.executable, "tools/audit_jawr_target_abi.py"]),
         ("ans-abi", [sys.executable, "tools/audit_ans_target_abi.py"]),
         ("additional-abi", [sys.executable, "tools/audit_additional_target_abi.py"]),
+        ("test-execution-inventory-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_test_execution_inventory.py"]),
         ("native-anchor-inventory-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_native_anchor_inventory.py"]),
         ("historical-abi", [sys.executable, "tools/audit_historical_target_abi.py"]),
         ("addon-linkage-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_addon_linkage.py"]),
@@ -66,14 +67,13 @@ def static(inputs):
     run_checks(commands, inputs.parent / "diagnostics" / "static")
 
 def evidence(build):
-    import xml.etree.ElementTree as ET
+    from test_execution_inventory import verify_execution
     root = ROOT / "src/main"
-    files = list((build / "test-results/test").glob("TEST-*.xml"))
-    totals = {k: sum(int(ET.parse(p).getroot().get(k, "0")) for p in files) for k in ("tests", "failures", "errors", "skipped")}
-    # One inactive AugmentState test retired under #10; all remaining gates unchanged.
-    # 25 Curious Scroll/layout tests moved intact to Tyr Economy #8.
+    files = sorted((build / "test-results/test").glob("TEST-*.xml"))
+    totals = verify_execution(build / "verification/discovered-tests.json", files)
+    # All required suites and no failures/errors/skips remain mandatory.
     assert not list((root / "java").rglob("CuriousScrollRegistration.java")), "Curious Scrolls now belong to Economy"
-    assert totals["tests"] >= 801 and not totals["skipped"] and not totals["failures"] and not totals["errors"], totals
+    assert totals["tests"] > 0 and not totals["skipped"] and not totals["failures"] and not totals["errors"], totals
     assert any("ConfigurationPublicationTest" in p.name for p in files)
     assert any("EnchantingProviderPolicyTest" in p.name for p in files)
     assert any("EncounterProviderPolicyTest" in p.name for p in files)
