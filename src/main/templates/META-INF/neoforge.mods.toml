@@ -68,3 +68,7 @@ config="tyr_progression_astral_darkness.mixins.json"
 # Optional Apothic Attributes 2.11.0 scoped armor pierce.
 [[mixins]]
 config="tyr_progression_apothic_pierce.mixins.json"
+
+# Optional enchanting, owned by Progression; provider-specific exact gates.
+[[mixins]]
+config="tyr_progression_enchanting.mixins.json"

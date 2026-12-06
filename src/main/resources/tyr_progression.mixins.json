@@ -41,7 +41,13 @@
     "CompanionPatrolAccess",
     "ElixirFoodDataMixin",
     "OwnedCurioExclusionMixin",
-    "HungerConsumptionMixin"
+    "HungerConsumptionMixin",
+    "FishingWaitAccess",
+    "GoldenPenetrationMixin",
+    "LavaTreasureTableMixin",
+    "LavaTreasurePoolMixin",
+    "CrossbowRocketOriginMixin",
+    "LichPotionInversionMixin"
   ],
   "client": [
     "ThreatOutlineMixin",

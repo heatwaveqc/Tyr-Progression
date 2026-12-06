@@ -1,7 +1,7 @@
 """Exact pinned Neo Vitae Well/Nexus owner and damage call census, no game launch."""
 import hashlib, pathlib, subprocess, tempfile, urllib.request, zipfile, re
-URL="https://cdn.modrinth.com/data/rvaW4C93/versions/FR26bWPa/neovitae-1.21.1-1.1.53.jar"
-HASH="f29b391e391476c232acbe9ba69c42c8539b5eefdd8ca324ab5e04c47dd0e708d7bd9f727cd358099c1c1066b80c759dc86d659549dee54affa17ba588ac5b0b"
+URL="https://cdn.modrinth.com/data/rvaW4C93/versions/BbmpgYXw/neovitae-1.21.1-1.1.55.jar"
+HASH="6384cacfcc0d4a57eefe3e02972dc5642ff7a3ad6ad43554fa0407e573c5ee87d49da2207bdedc02424eba15d058fca4cb22e6f68c7d4ae4be08faafb3097d88"
 with tempfile.TemporaryDirectory() as tmp:
     req=urllib.request.Request(URL,headers={"User-Agent":"TMM-static-ABI/1.0"})
     with urllib.request.urlopen(req,timeout=120) as response:

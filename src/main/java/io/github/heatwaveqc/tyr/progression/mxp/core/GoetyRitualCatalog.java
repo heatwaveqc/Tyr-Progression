@@ -2,6 +2,8 @@ package io.github.heatwaveqc.tyr.progression.mxp.core;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import static io.github.heatwaveqc.tyr.progression.mxp.core.RitualRewards.Band;
 
 /** Explicit singular data/recipe IDs from Goety 3.2.2 and Cataclysm 1.8.4. */
@@ -435,6 +437,22 @@ public final class GoetyRitualCatalog {
         if(out.putIfAbsent(id,new Entry(family,band,kind,type,output,count,craft,souls,duration,ingredients,research,sacrifice,convert,xp))!=null)throw new IllegalStateException("Duplicate Goety ritual "+id);
     }
     public static Entry lookup(String id){return id==null?null:ENTRIES.get(id);}
+    private static final Set<String> TRIPLE_PLINTHS=Set.of(
+        "goety:plinth_blackstone","goety:plinth_crypt_stone","goety:plinth_dark",
+        "goety:plinth_deepslate","goety:plinth_end_stone","goety:plinth_highrock",
+        "goety:plinth_marble","goety:plinth_nether_brick","goety:plinth_ominous_stone",
+        "goety:plinth_prismarine","goety:plinth_stone");
+    /** Native recipe shape differs by exact provider version; reward families stay stable. */
+    public static Entry lookup(String id,String goetyVersion){
+        if(!NativeProviderVersions.goety(goetyVersion))return null;
+        Entry e=lookup(id);
+        if(e==null||!"3.2.3".equals(goetyVersion))return e;
+        int count=TRIPLE_PLINTHS.contains(id)?3:e.count();
+        int souls="goety:convert_black_wolf_to_black_beast".equals(id)?500:e.souls();
+        if(count==e.count()&&souls==e.souls())return e;
+        return new Entry(e.family(),e.band(),e.kind(),e.type(),e.output(),count,e.craft(),souls,
+            e.duration(),e.ingredients(),e.research(),e.sacrifice(),e.convert(),e.xp());
+    }
     public static Map<String,Entry> entries(){return ENTRIES;}
     public static Map<String,String> excluded(){return Map.of("goety:summon_apostle","Boss preparation","goety:summon_apostle2","Boss preparation");}
     public static void addTo(Map<String,RitualRewards.Rule> out){ENTRIES.forEach((id,e)->{if(out.putIfAbsent(id,e.rule())!=null)throw new IllegalStateException("Duplicate ritual "+id);});}

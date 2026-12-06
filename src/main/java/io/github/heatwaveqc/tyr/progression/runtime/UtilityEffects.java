@@ -30,7 +30,11 @@ public final class UtilityEffects {
     private UtilityEffects(){}
     private record FoodBefore(ItemStack item,int food,float saturation,int tick){}
     private static final Map<UUID,FoodBefore> FOOD=new HashMap<>();
-    public static void forget(ServerPlayer p){FOOD.remove(p.getUUID());}
+    private record PaidFoodBefore(Object server,ItemStack item,int tick){}
+    private static final Map<UUID,PaidFoodBefore> PAID_FOOD=new HashMap<>();
+    // Retain personal cooldown across logout and death; a new server instance starts a new history.
+    private static final Map<net.minecraft.server.MinecraftServer,io.github.heatwaveqc.tyr.progression.foundation.SourceCooldownHistory> FOOD_HEAL=new WeakHashMap<>();
+    public static void forget(ServerPlayer p){FOOD.remove(p.getUUID());PAID_FOOD.remove(p.getUUID());}
     private static boolean usable(ServerPlayer p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);}
     private static double sum(ServerPlayer p,String type,java.util.function.Predicate<EffectRuntime.Active> when){
         double total=0;
@@ -40,6 +44,8 @@ public final class UtilityEffects {
     public static void foodTick(LivingEntityUseItemEvent.Tick event){
         if(event.isCanceled()||!(event.getEntity() instanceof ServerPlayer p)||!usable(p)||event.getItem().getFoodProperties(p)==null)return;
         if(event.getDuration()>2)return;
+        if(paidFoodRate(p,event.getItem())>0)
+            PAID_FOOD.put(p.getUUID(),new PaidFoodBefore(p.getServer(),event.getItem().copy(),p.tickCount));
         if(sum(p,"food_efficiency",a->GildedMechanics.foodBonusMatches(p,a.effect(),event.getItem()))<=0)return;
         var data=p.getFoodData();
         FOOD.put(p.getUUID(),new FoodBefore(event.getItem().copy(),data.getFoodLevel(),data.getSaturationLevel(),p.tickCount));
@@ -56,6 +62,36 @@ public final class UtilityEffects {
         int extra=UtilityMath.bonus(actual,rate,p.getRandom().nextDouble(),20);
         data.setFoodLevel(Math.min(20,data.getFoodLevel()+extra));
         data.setSaturation(Math.min(data.getFoodLevel(),data.getSaturationLevel()+(float)(saturation*rate)));
+    }
+    private static double paidFoodRate(ServerPlayer p,ItemStack item){
+        if(GildedMechanics.canonicalGolden(item))return ActiveEffects.type(p,"gold_food_heal").stream().mapToDouble(a->a.effect().amountPerRank()*a.rank()).sum();
+        if(GildedMechanics.canonicalNether(item))return sum(p,"nether_food_saturation",a->true);
+        return 0;
+    }
+    /** Separate paid consumption receipt, not an extra food application or potion replay. */
+    public static void paidFoodFinished(LivingEntityUseItemEvent.Finish event){
+        if(!(event.getEntity() instanceof ServerPlayer p))return;
+        var before=PAID_FOOD.remove(p.getUUID());
+        var consumed=event.getItem();
+        if(before==null||before.server()!=p.getServer()||!usable(p)||p.tickCount-before.tick()<0||p.tickCount-before.tick()>2||
+           !ItemStack.matches(before.item(),consumed)||ItemStack.matches(consumed,event.getResultStack())||
+           io.github.heatwaveqc.tyr.progression.runtime.forms.NativeDietAdapters.decide(p,consumed).outcome()==
+               io.github.heatwaveqc.tyr.progression.data.FoodDecisionResolver.Outcome.DENY||
+           io.github.heatwaveqc.tyr.progression.runtime.forms.NativeDietAdapters.permissionOnlyDrink(p,consumed))return;
+        var properties=consumed.getFoodProperties(p);
+        if(properties==null)return;
+        double rate=paidFoodRate(p,consumed);
+        if(rate<=0)return;
+        if(GildedMechanics.canonicalGolden(consumed)){
+            if(p.getHealth()>=p.getMaxHealth()||p.getServer()==null)return;
+            long now=p.getServer().overworld().getGameTime();
+            var history=FOOD_HEAL.computeIfAbsent(p.getServer(),s->new io.github.heatwaveqc.tyr.progression.foundation.SourceCooldownHistory());
+            if(history.claim(p.getUUID(),"tyr_progression:gold_food_heal",now,200))p.heal((float)Math.min(64,rate));
+        }else if(GildedMechanics.canonicalNether(consumed)){
+            var food=p.getFoodData();
+            food.setSaturation(io.github.heatwaveqc.tyr.progression.foundation.GildedLivelihoodPolicy.saturation(
+                food.getFoodLevel(),food.getSaturationLevel(),properties.saturation(),rate));
+        }
     }
     public static void foodStopped(LivingEntityUseItemEvent.Stop event){if(event.getEntity() instanceof ServerPlayer p)forget(p);}
     public static void vanillaXp(PlayerXpEvent.XpChange event){
