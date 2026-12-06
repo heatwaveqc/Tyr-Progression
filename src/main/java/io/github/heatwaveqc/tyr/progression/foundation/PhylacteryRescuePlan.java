@@ -7,6 +7,8 @@ import java.util.*;
 public final class PhylacteryRescuePlan {
     private PhylacteryRescuePlan(){}
     public enum Charge { LESSER, GREATER }
+    public enum Stage { GREATER, ARCA, LESSER }
+    public static List<Stage> priority(){return List.of(Stage.GREATER,Stage.ARCA,Stage.LESSER);}
     public record Anchor(String dimension,long position,long boundAt,Charge charge,boolean loadedConfirmed){
         public Anchor {
             Objects.requireNonNull(dimension);
@@ -14,22 +16,27 @@ public final class PhylacteryRescuePlan {
             if(dimension.isBlank()||boundAt<0)throw new IllegalArgumentException("Invalid anchor");
         }
     }
-    public record Snapshot(String localDimension,boolean nativeLocalCharged,List<Anchor> anchors){
+    public record Snapshot(String localDimension,Set<Charge> nativeLocalCharges,List<Anchor> anchors){
         public Snapshot{
             Objects.requireNonNull(localDimension);
+            nativeLocalCharges=Set.copyOf(nativeLocalCharges);
             anchors=List.copyOf(anchors);
         }
         public long chargedDimensions(){return anchors.stream().map(Anchor::dimension).distinct().count();}
         public boolean deedReady(int required){return required>0&&chargedDimensions()>=required;}
-        /** Preserve native local priority even if a local record is inconsistent.
-         * Remote candidates still require live revalidation before any native debit.
-         * Newest-bound first, deterministic ties; don't silently change charge type. */
-        public List<Anchor> remoteCandidates(){
-            if(nativeLocalCharged||anchors.stream().anyMatch(a->a.dimension().equals(localDimension)))return List.of();
-            return anchors.stream().filter(a->!a.dimension().equals(localDimension))
-                .sorted(Comparator.comparingLong(Anchor::boundAt).reversed()
-                    .thenComparing(Anchor::dimension).thenComparingLong(Anchor::position))
-                .toList();
+        /** Local-first within a soul type only. A local lesser never hides a
+         * remote greater. A local unverified charge of the requested type
+         * keeps native priority until reconciled. Cross-dimensional access
+         * is explicitly supplied by the live deed gate, not inferred here. */
+        public List<Anchor> candidates(Charge charge,boolean remoteUnlocked){
+            Objects.requireNonNull(charge);
+            var order=Comparator.comparingLong(Anchor::boundAt).reversed()
+                .thenComparing(Anchor::dimension).thenComparingLong(Anchor::position);
+            var local=anchors.stream().filter(a->a.charge()==charge&&a.dimension().equals(localDimension))
+                .sorted(order).toList();
+            if(!local.isEmpty()||nativeLocalCharges.contains(charge)||!remoteUnlocked)return local;
+            return anchors.stream().filter(a->a.charge()==charge&&!a.dimension().equals(localDimension))
+                .sorted(order).toList();
         }
     }
 }

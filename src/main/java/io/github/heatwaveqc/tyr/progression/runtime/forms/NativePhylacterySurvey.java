@@ -30,7 +30,7 @@ public final class NativePhylacterySurvey {
     }
     private static Optional<PhylacteryRescuePlan.Snapshot> scan(ServerPlayer p){
         String local=p.serverLevel().dimension().location().toString();
-        boolean localCharged=false;
+        var localCharges=EnumSet.noneOf(PhylacteryRescuePlan.Charge.class);
         var result=new ArrayList<PhylacteryRescuePlan.Anchor>();
         for(ServerLevel level:p.getServer().getAllLevels()){
             String dimension=level.dimension().location().toString();
@@ -52,10 +52,11 @@ public final class NativePhylacterySurvey {
                 if(!p.getUUID().equals(profile.gameProfile().getId()))continue;
                 if(!(MxpReflect.call(record,"getHasSoul") instanceof Boolean charged))return Optional.empty();
                 if(!charged)continue;
-                if(dimension.equals(local))localCharged=true;
+                if(!(MxpReflect.call(record,"isLesserSoul") instanceof Boolean lesser))return Optional.empty();
+                var charge=lesser?PhylacteryRescuePlan.Charge.LESSER:PhylacteryRescuePlan.Charge.GREATER;
+                if(dimension.equals(local))localCharges.add(charge);
                 if(pendingPositions.contains(pos))continue;
-                if(!(MxpReflect.call(record,"isLesserSoul") instanceof Boolean lesser)
-                    ||!(MxpReflect.call(record,"getBoundAt") instanceof Long boundAt)||boundAt<0)return Optional.empty();
+                if(!(MxpReflect.call(record,"getBoundAt") instanceof Long boundAt)||boundAt<0)return Optional.empty();
                 boolean loaded=level.hasChunkAt(pos);
                 if(loaded){
                     var block=level.getBlockEntity(pos);
@@ -65,9 +66,9 @@ public final class NativePhylacterySurvey {
                         ||!Boolean.TRUE.equals(MxpReflect.call(block,"getHasSoul")))continue;
                 }
                 result.add(new PhylacteryRescuePlan.Anchor(dimension,pos.asLong(),boundAt,
-                    lesser?PhylacteryRescuePlan.Charge.LESSER:PhylacteryRescuePlan.Charge.GREATER,loaded));
+                    charge,loaded));
             }
         }
-        return Optional.of(new PhylacteryRescuePlan.Snapshot(local,localCharged,result));
+        return Optional.of(new PhylacteryRescuePlan.Snapshot(local,localCharges,result));
     }
 }
