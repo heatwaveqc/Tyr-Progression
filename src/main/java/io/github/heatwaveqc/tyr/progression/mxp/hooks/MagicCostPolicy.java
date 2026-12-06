@@ -21,6 +21,17 @@ public final class MagicCostPolicy {
         return discounted(price,rate(player,source,identity));
     }
 
+    /** Exact wand spell quote. Goety performs a further native armor multiplier on debit.
+     * Never turn a previously positive native payment into a zero payment through rounding. */
+    public static int goetyQuote(ServerPlayer player,Object spell,net.minecraft.world.item.ItemStack wand,int price,boolean settlement){
+        if(price<=0||spell==null||wand.isEmpty()||!ModList.get().getModContainerById("goety")
+            .filter(c->c.getModInfo().getVersion().toString().equals("3.2.3")).isPresent())return price;
+        double rate=rate(player,"goety:spell",NativeMagicIdentity.goety(spell,wand));
+        if(!settlement)return discounted(price,rate);
+        Object multiplier=MxpReflect.staticCall("com.Polarice3.Goety.utils.SEHelper","soulDiscount",player);
+        return multiplier instanceof Number n?MagicSkillMath.goetySettlementQuote(price,rate,n.floatValue()):price;
+    }
+
     /** Evaluates one originating school; no other school is added for shared mana. */
     public static double rate(ServerPlayer player,String source){
         return rate(player,source,null);

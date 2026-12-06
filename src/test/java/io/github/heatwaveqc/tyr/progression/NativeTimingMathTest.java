@@ -42,4 +42,18 @@ class NativeTimingMathTest {
         assertEquals(100,NativeTimingMath.scriptorCost(100,2,0));
         assertEquals(100,NativeTimingMath.scriptorCost(100,0,.5));
     }
+    @Test void goetyReleaseDiscountRunsAfterNativePartialCooldown(){
+        assertEquals(8,NativeTimingMath.cooldown(30,.75));
+        assertEquals(1,NativeTimingMath.cooldown(1,.75));
+        assertEquals(0,NativeTimingMath.cooldown(0,.75));
+    }
+    @Test void goetyQuotePreservesPositivePostArmorDebitAndNativeFree(){
+        assertEquals(40,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(100,.60,.5f));
+        assertEquals(2,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(2,.60,.5f));
+        assertEquals(4,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(5,.60,.25f));
+        assertEquals(1,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(1,.60,.5f));
+        assertEquals(0,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(0,.60,.5f));
+        assertEquals(100,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(100,.60,Float.NaN));
+        assertEquals(100,io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath.goetySettlementQuote(100,0,.5f));
+    }
 }
