@@ -60,11 +60,15 @@ public final class GildedMechanics {
     public static void tick(ServerPlayer p){
         if(p.getRemainingFireTicks()>0&&owns(p,"fire_immunity"))p.setRemainingFireTicks(0);
     }
-    /** Current native tool harvest checks only; no toolless or above-diamond permission. */
+    /** Native diamond-equivalent gold tools: no toolless, wrong-tool or above-diamond permission. */
     public static boolean heldHarvest(ServerPlayer p,BlockState state,int tier){
         if(!usable(p)||tier<1||tier>3)return false;
         ItemStack stack=p.getMainHandItem();
-        if(!stack.is(Items.GOLDEN_PICKAXE)||!state.is(BlockTags.MINEABLE_WITH_PICKAXE))return false;
+        Item representative=stack.is(Items.GOLDEN_PICKAXE)?Items.DIAMOND_PICKAXE:
+            stack.is(Items.GOLDEN_AXE)?Items.DIAMOND_AXE:
+            stack.is(Items.GOLDEN_SHOVEL)?Items.DIAMOND_SHOVEL:
+            stack.is(Items.GOLDEN_HOE)?Items.DIAMOND_HOE:null;
+        if(representative==null||!new ItemStack(representative).isCorrectToolForDrops(state))return false;
         for(var a:EffectRuntime.active(p)){
             var fx=a.effect();
             if(fx.type().equals("held_harvest_tier")&&fx.tier()>=tier&&Selectors.item(fx.weapon(),stack)
