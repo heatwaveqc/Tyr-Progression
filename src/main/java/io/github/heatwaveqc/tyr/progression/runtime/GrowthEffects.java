@@ -20,7 +20,7 @@ public final class GrowthEffects {
     private static final int MAX_PENDING=256;
     private record CropKey(ServerLevel level,BlockPos pos){}
     private record CropReceipt(ServerPlayer player,BonemealEvent event,int count,int age){}
-    private record BreedReceipt(ServerPlayer player,BabyEntitySpawnEvent event,long tick,Set<String> paths){}
+    private record BreedReceipt(ServerPlayer player,BabyEntitySpawnEvent event,long tick,Set<String> paths,Map<String,Set<String>> milestones){}
     private static final Map<CropKey,CropReceipt> CROPS=new HashMap<>();
     private static final Set<CropKey> AMBIGUOUS=new HashSet<>();
     private static final List<BreedReceipt> BREEDS=new ArrayList<>();
@@ -37,7 +37,17 @@ public final class GrowthEffects {
                 io.github.heatwaveqc.tyr.progression.data.PathRegistry.eligible(p,path.id()))
             .map(path->path.id()).collect(java.util.stream.Collectors.toUnmodifiableSet());
         if(paths.isEmpty()&&EffectRuntime.active(p).stream().noneMatch(a->Set.of("breeding_cooldown","baby_growth").contains(a.effect().type())))return;
-        BREEDS.add(new BreedReceipt(p,event,p.serverLevel().getGameTime(),paths));
+        // Capture milestone eligibility at actual birth, not only at delayed settlement.
+        var milestones=new HashMap<String,Set<String>>();
+        for(String id:paths){
+            var path=io.github.heatwaveqc.tyr.progression.data.PathRegistry.get(id);
+            if(path==null)continue;
+            var allowed=path.milestones().stream()
+                .filter(m->io.github.heatwaveqc.tyr.progression.data.PathRegistry.milestoneEligible(p,id,m.id()))
+                .map(m->m.id()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+            milestones.put(id,allowed);
+        }
+        BREEDS.add(new BreedReceipt(p,event,p.serverLevel().getGameTime(),paths,Map.copyOf(milestones)));
     }
     public static void bonemeal(BonemealEvent event){
         if(event.isCanceled()||!(event.getLevel() instanceof ServerLevel level))return;
@@ -101,6 +111,7 @@ public final class GrowthEffects {
         if(growth>0)child.setAge(-MechanicalSpec.fasterTimer(-child.getAge(),growth));
         // Record only after evaluating preexisting benefits; the unlock cannot modify its qualifying birth.
         io.github.heatwaveqc.tyr.progression.core.ProgressionApi.recordFiltered(p,
-            Selectors.entityAction("animal_bred",child),path->r.paths().contains(path.id()));
+            Selectors.entityAction("animal_bred",child),path->r.paths().contains(path.id()),
+            (path,milestone)->r.milestones().getOrDefault(path.id(),Set.of()).contains(milestone.id()));
     }
 }
