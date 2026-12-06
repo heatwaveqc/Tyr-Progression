@@ -28,8 +28,8 @@ class UnlimitedMonkRecoveryTest {
         var projection=live.deepCopy();
         var liveSkills=live.getAsJsonArray("skills");
         var liveMilestones=live.getAsJsonArray("milestones");
-        assertEquals(116,liveSkills.size());
-        assertEquals(24,liveMilestones.size());
+        assertEquals(118,liveSkills.size());
+        assertEquals(26,liveMilestones.size());
         for(int i=0;i<classic.getAsJsonArray("skills").size();i++)
             assertEquals(classic.getAsJsonArray("skills").get(i),liveSkills.get(i));
         for(int i=0;i<classic.getAsJsonArray("milestones").size();i++)
@@ -49,6 +49,18 @@ class UnlimitedMonkRecoveryTest {
         ChallengeHudSpec.parse(expanded.path(),path);
         ObservedTrialSpec.parse(expanded.path(),path);
         TimedEnrollment.parse(expanded.path());
+        // Optional cross-mod deeds must not become required graduation receipts or paid ranks.
+        for(String key:List.of("soul_shattering_palm","crystallizing_palm")){
+            var id="tyr_progression:classic/"+key;
+            var node=liveSkills.asList().stream().map(JsonElement::getAsJsonObject)
+                .filter(s->id.equals(s.get("id").getAsString())).findFirst().orElseThrow();
+            assertEquals(0,node.get("base_cost").getAsInt());
+            assertEquals(1,node.get("max_rank").getAsInt());
+            assertEquals(id+"_deed",node.getAsJsonArray("auto_achievements").get(0).getAsString());
+            assertFalse(live.get("mastery_completion").toString().contains(id));
+            assertEquals(key.equals("crystallizing_palm"),node.has("activation"));
+            assertEquals("fist",node.getAsJsonArray("effects").get(0).getAsJsonObject().getAsJsonObject("params").get("attack_mode").getAsString());
+        }
         assertEquals(4,RankPurchaseSpec.grants(live).size());
         int purchased=0;
         var choices=new HashMap<String,Integer>();
