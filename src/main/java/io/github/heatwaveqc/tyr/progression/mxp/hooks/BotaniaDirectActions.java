@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence;
 import io.github.heatwaveqc.tyr.progression.data.MagicAffinityCatalog.Action;
@@ -19,7 +20,7 @@ public final class BotaniaDirectActions {
         try{
             return actor instanceof ServerPlayer p&&p.level()==level&&MxpPlayerPolicy.eligible(p)
                 &&ModList.get().getModContainerById("botania")
-                .map(m->m.getModInfo().getVersion().toString().equals("2.0.2")).orElse(false);
+                .map(m->NativeProviderVersions.botania(m.getModInfo().getVersion().toString())).orElse(false);
         }catch(RuntimeException|LinkageError unavailable){return false;}
     }
     public static String id(Player actor,Level level,ItemStack stack){
@@ -30,8 +31,9 @@ public final class BotaniaDirectActions {
         }catch(RuntimeException|LinkageError unavailable){return null;}
     }
     private static boolean providerPinned(String id){
-        return !id.startsWith("extrabotany:")||ModList.get().getModContainerById("extrabotany")
-            .map(m->m.getModInfo().getVersion().toString().equals("1.0.4")).orElse(false);
+        return !id.startsWith("extrabotany:")||NativeProviderVersions.extraBotaniaActions(
+            ModList.get().getModContainerById("botania").map(m->m.getModInfo().getVersion().toString()).orElse(""),
+            ModList.get().getModContainerById("extrabotany").map(m->m.getModInfo().getVersion().toString()).orElse(""));
     }
     public static void completed(Player actor,Level level,String id,Evidence evidence){
         try{

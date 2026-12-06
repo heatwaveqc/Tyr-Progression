@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime.taming;
 
 import java.util.UUID;
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +39,7 @@ public final class NativeCompanionOwnership {
                 if(!(owner instanceof UUID uuid))return null;
                 nativeId=uuid;
             }else if(ns.equals("goety")){
-                if(!pinned("goety","3.2.2"))return null;
+                if(!ModList.get().getModContainerById("goety").map(c->NativeProviderVersions.goety(c.getModInfo().getVersion().toString())).orElse(false))return null;
                 var api=Class.forName(GOETY);
                 if(!api.isInstance(mob))return null;
                 Object owner=api.getMethod("getTrueOwner").invoke(mob);
