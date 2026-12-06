@@ -20,6 +20,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets="alexthw.eidolon_repraised.common.ritual.CrystalRitual",remap=false)
 public abstract class EidolonSpecialSpawnMixin{
+    @WrapOperation(method="start(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lalexthw/eidolon_repraised/api/ritual/Ritual$RitualResult;",
+        at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"),require=0,allow=1,remap=false)
+    private boolean tyr$crystalKill(LivingEntity victim,net.minecraft.world.damagesource.DamageSource source,float damage,
+        Operation<Boolean> original,Level world,BlockPos pos,
+        @com.llamalad7.mixinextras.sugar.Share("tyrCrystalVictims") com.llamalad7.mixinextras.sugar.ref.LocalRef<java.util.Set<java.util.UUID>> killed){
+        boolean eligible=E6bSpawnScope.observing()&&world instanceof ServerLevel&&victim.level()==world&&
+            !(victim instanceof Player)&&victim.isAlive()&&
+            Boolean.TRUE.equals(MxpReflect.staticCall("alexthw.eidolon_repraised.Eidolon","isValidUndead",victim));
+        boolean accepted=original.call(victim,source,damage);
+        // A successful hurt alone is NOT a kill. Native die sets dead after an uncancelled death.
+        if(eligible&&accepted&&victim.isDeadOrDying()&&Boolean.TRUE.equals(MxpReflect.field(victim,"dead"))){
+            var ids=killed.get();
+            if(ids==null){ids=new java.util.HashSet<>();killed.set(ids);}
+            if(ids.size()<5)ids.add(victim.getUUID());
+        }
+        return accepted;
+    }
+    @Inject(method="start(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lalexthw/eidolon_repraised/api/ritual/Ritual$RitualResult;",
+        at=@At("RETURN"),require=0,remap=false)
+    private void tyr$crystalFinished(Level world,BlockPos pos,CallbackInfoReturnable<Object> cir,
+        @com.llamalad7.mixinextras.sugar.Share("tyrCrystalVictims") com.llamalad7.mixinextras.sugar.ref.LocalRef<java.util.Set<java.util.UUID>> killed){
+        var ids=killed.get();
+        if(ids!=null&&ids.size()>=5&&cir.getReturnValue() instanceof Enum<?> result&&"TERMINATE".equals(result.name()))
+            E6bSpawnScope.crystalDeaths(this,world,ids.size());
+    }
     @WrapOperation(method="start(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lalexthw/eidolon_repraised/api/ritual/Ritual$RitualResult;",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"),require=0,remap=false)
     private boolean tmm$spawn(Level world,Entity entity,Operation<Boolean> original){
         boolean accepted=original.call(world,entity);E6bSpawnScope.spawned(this,world,entity,accepted);return accepted;

@@ -276,7 +276,10 @@
     "BotaniaTruncatorObservationMixin",
     "FeySummoningObservationMixin",
     "FeyDustObservationMixin",
-    "HexereiWhistleObservationMixin"
+    "HexereiWhistleObservationMixin",
+    "MalumSoulHarvestMixin",
+    "EidolonSoulHarvestMixin",
+    "GoetySoulHarvestAttackMixin"
   ],
   "injectors": {
     "defaultRequire": 0
