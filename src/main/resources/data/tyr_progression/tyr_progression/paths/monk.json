@@ -635,6 +635,34 @@
       },
       "xp": 0,
       "points": 0
+    },
+    {
+      "id": "tyr_progression:classic/soul_shattering_palm_deed",
+      "title": "Soul-Shattering Palm",
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:malum_spirit_collection",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:classic/crystallizing_palm_deed",
+      "title": "Crystallizing Palm",
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:eidolon_crystal_five",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
     }
   ],
   "skills": [
@@ -4507,6 +4535,51 @@
           "per_rank": 1
         }
       ]
+    },
+    {
+      "id": "tyr_progression:classic/soul_shattering_palm",
+      "title": "Soul-Shattering Palm",
+      "lane": "Magical Cultivation",
+      "description": "Collect five of each of the nine Malum spirits. Genuine empty-hand lethal strikes then harvest native spirits.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:classic/soul_shattering_palm_deed"
+      ],
+      "effects": [
+        {
+          "type": "malum_soul_harvest",
+          "per_rank": 1,
+          "params": {
+            "attack_mode": "fist"
+          }
+        }
+      ],
+      "phase": "classic"
+    },
+    {
+      "id": "tyr_progression:classic/crystallizing_palm",
+      "title": "Crystallizing Palm",
+      "lane": "Magical Cultivation",
+      "description": "Complete one Eidolon Crystal Ritual killing at least five undead. Toggle native crystallization on genuine empty-hand lethal strikes.",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:classic/crystallizing_palm_deed"
+      ],
+      "effects": [
+        {
+          "type": "eidolon_soul_harvest",
+          "per_rank": 1,
+          "params": {
+            "attack_mode": "fist"
+          }
+        }
+      ],
+      "activation": {
+        "mode": "toggle"
+      },
+      "phase": "classic"
     }
   ],
   "harvest_generation": [

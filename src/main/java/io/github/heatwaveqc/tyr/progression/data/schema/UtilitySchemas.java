@@ -19,6 +19,11 @@ final class UtilitySchemas {
             throw new IllegalArgumentException("Invalid companion damage basis");
     }
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.EquippedManaRepairPolicy::validate,"equipped_mana_repair");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy::validate,"malum_soul_harvest");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.STANDALONE_TOGGLE,
+            io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy::validate,"eidolon_soul_harvest");
         catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,1),"surface_hover","cosmetic_horns","cosmetic_torso","hover_speed");
         catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,8),"charm_range_bonus");
         catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,40),"charm_cooldown_reduction");
@@ -44,7 +49,6 @@ final class UtilitySchemas {
             if(amount!=Math.rint(amount)||!fx.params().getOrDefault("slot","").matches("[a-z0-9_]{1,64}"))
                 throw new IllegalArgumentException("Curios capacity requires an integer increment and exact slot ID");
         },"curio_slot_capacity");
-        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.EquippedManaRepairPolicy::validate,"equipped_mana_repair");
         catalog.add(false,false,fx->{
             PermanentBuffSpec.validate(fx);
         },"permanent_buff");
