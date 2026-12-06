@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
 import io.github.heatwaveqc.tyr.progression.mxp.MxpMod;
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.mxp.core.GoetyRitualCatalog;
 import io.github.heatwaveqc.tyr.progression.mxp.core.GoetyRitualCatalog.Kind;
 import io.github.heatwaveqc.tyr.progression.mxp.core.GoetyRitualProof;
@@ -42,9 +43,10 @@ public final class GoetyRitualContext {
             this.convertSource=MxpReflect.field(altar,"getConvertEntity") instanceof Entity e?e:null;
         }
     }
+    private static String goetyVersion(){return ModList.get().getModContainerById("goety").map(c->c.getModInfo().getVersion().toString()).orElse(null);}
     public static boolean supported(String recipe){
         if(recipe==null)return false;
-        boolean base=ModList.get().getModContainerById("goety").map(c->"3.2.2".equals(c.getModInfo().getVersion().toString())).orElse(false);
+        boolean base=NativeProviderVersions.goety(goetyVersion());
         return base&&(!recipe.startsWith("goety_cataclysm:")||ModList.get().getModContainerById("goety_cataclysm").map(c->"1.21.1-1.8.4".equals(c.getModInfo().getVersion().toString())).orElse(false));
     }
     public static String currentId(Object altar){Object raw=MxpReflect.field(altar,"currentRitualRecipeId");return raw==null?null:raw.toString();}
@@ -73,7 +75,7 @@ public final class GoetyRitualContext {
     }
     private static GoetyRitualCatalog.Entry entry(RecipeHolder<?> h,ServerLevel world){
         if(h==null||!supported(h.id().toString()))return null;
-        var e=GoetyRitualCatalog.lookup(h.id().toString());
+        var e=GoetyRitualCatalog.lookup(h.id().toString(),goetyVersion());
         if(e==null)return null;
         Object recipe=h.value(),ritual=MxpReflect.call(recipe,"getRitual"),ingredients=MxpReflect.call(recipe,"getIngredients");
         if(ritual==null||!ritual.getClass().getName().equals(className(e.kind()))||!(ingredients instanceof Collection<?> list))return null;

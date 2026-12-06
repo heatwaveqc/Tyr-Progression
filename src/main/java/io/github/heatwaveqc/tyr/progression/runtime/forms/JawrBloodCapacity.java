@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import io.github.heatwaveqc.tyr.progression.foundation.BloodCapacityPolicy;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
@@ -15,7 +16,7 @@ public final class JawrBloodCapacity {
     private JawrBloodCapacity(){}
     public static void tick(ServerPlayer p){
         if(p.tickCount%20!=0||!p.isAlive()||p.getServer()==null||!p.getServer().isSameThread()||
-           !ModList.get().getModContainerById("witchery").filter(c->c.getModInfo().getVersion().toString().startsWith("0.5.39")).isPresent())return;
+           !ModList.get().getModContainerById("witchery").filter(c->NativeProviderVersions.witchery(c.getModInfo().getVersion().toString())).isPresent())return;
         String marker=ProgressionApi.mode(p,KEY,"0/0");
         try{
             Object v=MxpReflect.staticCall(VAMP+"VampirePlayerAttachment","getData",p);

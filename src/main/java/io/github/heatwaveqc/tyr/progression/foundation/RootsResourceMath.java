@@ -6,7 +6,7 @@ public final class RootsResourceMath {
     private RootsResourceMath(){}
     public static final float NATIVE_MAX=40;
     public static final double CAPACITY_LIMIT=MagicSkillMath.LARGE_PERSONAL_CAPACITY_LIMIT;
-    public static final double RECOVERY_LIMIT=2;
+    public static final double RECOVERY_LIMIT=MagicSkillMath.LARGE_PERSONAL_RECOVERY_LIMIT;
     /** Shared server/client bounds; a finite full-size pool is not a bad packet. */
     public static boolean validSnapshot(float current,float maximum){
         return Float.isFinite(current)&&Float.isFinite(maximum)&&current>=0&&current<=maximum&&

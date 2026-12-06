@@ -41,6 +41,8 @@ public final class MxpCastHooks {
         // receipts, including full-cost scrolls and each paid channel pulse.
         Object frame = MxpReflect.staticCall("com.otectus.arsnspells.casting.IronsCastLifecycle", "current");
         if (MxpReflect.field(frame, "player") == sp) {
+            // Preserve native ownership, but do not observe an unreviewed managed quote.
+            if(!AnsProviderCompatibility.supportedGroupInstalled()){MANAGED_IRON.remove();return;}
             double original=MxpReflect.number(MxpReflect.call(event,"getOriginalManaCost"));
             if(PaymentReceiptPolicy.positive(original)) MANAGED_IRON.set(new ManagedQuote(frame,sp,original,sp.level().getGameTime()));
             else MANAGED_IRON.remove();
@@ -62,12 +64,14 @@ public final class MxpCastHooks {
 
     public static int ironCost(Object event,int price){
         var pending=IRON.get();
-        return pending!=null&&pending.context==event?MagicCostPolicy.quote(pending.player,"irons_spellbooks:spell",price):price;
+        return pending!=null&&pending.context==event?MagicCostPolicy.quote(pending.player,"irons_spellbooks:spell",price,
+            NativeMagicIdentity.iron(MxpReflect.field(event,"spell")!=null?MxpReflect.field(event,"spell"):event,
+                io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence.PAID_CAST)):price;
     }
     public static int arsCost(Object resolver,int price){
         var pending=ARS.get();
         return pending!=null&&pending.context==MxpReflect.field(resolver,"spellContext")?
-            MagicCostPolicy.quote(pending.player,"ars_nouveau:spell",price):price;
+            MagicCostPolicy.quote(pending.player,"ars_nouveau:spell",price,NativeMagicIdentity.ars(pending.context)):price;
     }
 
     /** Must run only when the native Iron's castSpell method completes. */
@@ -119,7 +123,7 @@ public final class MxpCastHooks {
      * Alternative LP/aura payments don't count as Ars mana.
      */
     public static void ansArsCommitted(Object player, Object context, boolean handled) {
-        if (!handled || !(player instanceof ServerPlayer sp) || !MxpPlayerPolicy.eligible(sp)) return;
+        if (!AnsProviderCompatibility.supportedGroupInstalled() || !handled || !(player instanceof ServerPlayer sp) || !MxpPlayerPolicy.eligible(sp)) return;
         try {
             Class<?> owner = Class.forName("com.otectus.arsnspells.casting.ArsCastPayments");
             Object map = MxpReflect.field(owner, "PLANS");
@@ -149,6 +153,7 @@ public final class MxpCastHooks {
 
     /** 3.3.5 lifecycle: successful effect return, never a quote, reserve or waived native write. */
     public static void ansIronEffectFinished() {
+        if(!AnsProviderCompatibility.supportedGroupInstalled()){MANAGED_IRON.remove();return;}
         try {
             Object frame = MxpReflect.staticCall("com.otectus.arsnspells.casting.IronsCastLifecycle", "current");
             Object rawPlayer = MxpReflect.field(frame, "player");

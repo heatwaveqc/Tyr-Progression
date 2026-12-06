@@ -39,6 +39,8 @@ public final class ProgressionMod {
                     "Tyr Progression replaces tmm_mxp and Tyz's Skills; remove both retired JARs.");
         }
         new io.github.heatwaveqc.tyr.progression.mxp.MxpMod(modBus,container);
+        io.github.heatwaveqc.tyr.progression.enchanting.EnchantingRecipeCondition.register(modBus);
+        io.github.heatwaveqc.tyr.progression.enchanting.EnchantingModule.register(modBus,container);
         ProgressionAttachments.ATTACHMENTS.register(modBus);
         VirtualElytra.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.WallClimbing.register();
@@ -88,7 +90,10 @@ public final class ProgressionMod {
         // Exactly one registration site in the one-JAR target architecture.
         io.github.heatwaveqc.tmm.transformations.TransformationsMod.register(modBus, container);
         ProgressionEvents.register();
+        io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantHealth.register();
+        io.github.heatwaveqc.tyr.progression.runtime.forms.GraveMagiRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceShieldRuntime.register();
+        io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceHealingRuntime.register();
         modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) ->
             io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceShieldRuntime.invalidate());
         io.github.heatwaveqc.tyr.progression.runtime.LethalRescue.register();

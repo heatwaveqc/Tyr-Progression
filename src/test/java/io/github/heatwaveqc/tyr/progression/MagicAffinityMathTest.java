@@ -83,6 +83,54 @@ class MagicAffinityMathTest {
         assertEquals(MagicAffinityMath.Match.NEUTRAL,strict.classify(providerTags,Set.of(FIRE)));
         assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",DEMONIC,"maximum_group",group,"exact_actions_only","yes"))));
     }
+    @Test void signedTieredAffinityUsesStrongestMatchAndPreservesLegacy(){
+        var params=Map.of("favorable_tags",DEMONIC,"secondary_tags",FIRE,"secondary_per_rank",".2",
+            "opposed_tags",HOLY,"opposed_per_rank","-.075","neutral_per_rank",".1","exact_actions_only","true");
+        var effect=new Definition.Effect("magic_affinity_potency","","add_value","fixture:mastery","","",.4,0,false,false,params);
+        var spec=MagicAffinityEffect.read(effect);
+        for(int rank=0;rank<=10;rank++){
+            assertEquals(100+40*rank,MagicAffinityMath.apply(100,rank*spec.contribution(Set.of(),Set.of(DEMONIC))),1e-9);
+            assertEquals(100+40*rank,MagicAffinityMath.apply(100,rank*spec.contribution(Set.of(),Set.of(DEMONIC,FIRE))),1e-9);
+            assertEquals(100+20*rank,MagicAffinityMath.apply(100,rank*spec.contribution(Set.of(),Set.of(FIRE))),1e-9);
+            assertEquals(100+10*rank,MagicAffinityMath.apply(100,rank*spec.contribution(Set.of(),Set.of(ARCANE))),1e-9);
+            assertEquals(100-7.5*rank,MagicAffinityMath.apply(100,rank*spec.contribution(Set.of(),Set.of(HOLY))),1e-9);
+            assertEquals(0,spec.contribution(Set.of(DEMONIC),Set.of()));
+            assertEquals(0,spec.contribution(Set.of(),Set.of(FIRE,HOLY)));
+        }
+        for(var bad:List.of(Map.of("secondary_tags",FIRE),Map.of("secondary_per_rank",".2"),
+            Map.of("secondary_tags",DEMONIC,"secondary_per_rank",".2"),
+            Map.of("secondary_tags",FIRE,"secondary_per_rank",".5"))){
+            var invalid=new java.util.HashMap<>(params);
+            invalid.remove("secondary_tags");invalid.remove("secondary_per_rank");invalid.putAll(bad);
+            assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(new Definition.Effect(
+                "magic_affinity_potency","","add_value","fixture:mastery","","",.4,0,false,false,invalid)));
+        }
+        assertEquals(600,MagicAffinityMath.apply(100,MagicAffinityMath.combine(List.of(c("",4),c("",1)))),1e-9);
+        assertEquals(1000,MagicAffinityMath.apply(200,4),1e-9);
+        assertEquals(2000,MagicAffinityMath.apply(100,100),1e-9);
+    }
+    @Test void blackApotheosisAddsOnlyTheAscendantDeltaAndKeepsOpposition(){
+        var ordinary=MagicAffinityEffect.read(new Definition.Effect("magic_affinity_potency","","add_value",
+            "fixture:ordinary","","",.4,0,false,false,Map.of("favorable_tags",DEMONIC,"secondary_tags",FIRE,
+            "secondary_per_rank",".2","opposed_tags",HOLY,"opposed_per_rank","-.075",
+            "neutral_per_rank",".1","exact_actions_only","true")));
+        var ascendant=MagicAffinityEffect.read(new Definition.Effect("magic_affinity_potency","","add_value",
+            "fixture:ascendant","","",.5,0,false,false,Map.of("favorable_tags",DEMONIC,"secondary_tags",FIRE,
+            "secondary_per_rank",".3","opposed_tags",HOLY,"opposed_per_rank","0",
+            "neutral_per_rank",".2","exact_actions_only","true")));
+        for(int rank=0;rank<=10;rank++){
+            for(var tags:List.of(Set.of(DEMONIC),Set.of(FIRE),Set.of(ARCANE),Set.of(HOLY),
+                Set.of(DEMONIC,FIRE),Set.of(FIRE,HOLY),Set.<String>of())){
+                double base=10*ordinary.contribution(tags,tags);
+                double extra=rank*ascendant.contribution(tags,tags);
+                double expected=tags.contains(HOLY)?(tags.contains(FIRE)?100:25):
+                    tags.contains(DEMONIC)?500+50*rank:tags.contains(FIRE)?300+30*rank:
+                    tags.contains(ARCANE)?200+20*rank:100;
+                assertEquals(expected,MagicAffinityMath.apply(100,MagicAffinityMath.combine(List.of(c("",base),c("",extra)))),1e-9);
+            }
+        }
+        assertEquals(1100,MagicAffinityMath.apply(100,MagicAffinityMath.combine(List.of(c("",4),c("",5),c("",1)))),1e-9);
+    }
     @Test void invalidConfigFailsClosed(){
         var params=Map.of("favorable_tags",FIRE+","+DEMONIC,"opposed_tags",HOLY+","+NATURE,"opposed_per_rank","-0.025","neutral_per_rank","0.008333333333333333");
         var effect=new Definition.Effect("magic_affinity_potency","","add_value","tyr_progression:example","","",.025,0,false,false,params);

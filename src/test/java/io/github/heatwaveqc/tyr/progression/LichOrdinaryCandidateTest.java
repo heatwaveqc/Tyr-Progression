@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LichOrdinaryCandidateTest {
     private static final Path ROOT=Path.of(System.getProperty("tyr.progression.test.root","."));
     private static final Path CANDIDATE=ROOT.resolve("design/tree-drafts/lich-ordinary-candidate.json");
-    @Test void exactlyOneHundredPaidPointsAndNoPrematureActivation() throws Exception {
+    @Test void exactlyOneHundredPaidPointsInArchivedOrdinaryCandidate() throws Exception {
         JsonObject raw=JsonParser.parseString(Files.readString(CANDIDATE)).getAsJsonObject();
         assertEquals("manual",raw.get("enrollment").getAsString());
         assertEquals("tyr_progression:mxp",raw.get("xp_channel").getAsString());
@@ -44,7 +44,6 @@ class LichOrdinaryCandidateTest {
         assertEquals(2,sight.getAsJsonArray("effects").get(0).getAsJsonObject().get("tier").getAsInt());
         for(var node:raw.getAsJsonArray("skills"))for(var effect:node.getAsJsonObject().getAsJsonArray("effects"))
             assertNotEquals("otherworld_harvest",effect.getAsJsonObject().get("type").getAsString());
-        assertFalse(Files.exists(ROOT.resolve("src/main/resources/data/tyr_progression/tyr_progression/paths/lich.json")),
-            "Promotion requires replacing this inactive-candidate guard with strict bundled-path tests");
+        // Shipped definition and strict parser are tested by LichCompleteCandidateTest.
     }
 }

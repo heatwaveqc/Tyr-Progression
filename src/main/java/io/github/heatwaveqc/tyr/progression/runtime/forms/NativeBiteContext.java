@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.foundation.NativeAttackScope;
 import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity;
 import io.github.heatwaveqc.tyr.progression.data.MagicAffinityCatalog.Action;
@@ -21,7 +22,7 @@ public final class NativeBiteContext {
     private static boolean pinned(){
         return ModList.get().getModContainerById("witchery")
             .filter(m->{String v=m.getModInfo().getVersion().toString();
-                return v.equals("0.5.39")||v.startsWith("0.5.39+");}).isPresent();
+                return NativeProviderVersions.witchery(v);}).isPresent();
     }
     public static boolean wolf(ServerPlayer p){
         return NativeFormConditions.jawrShape(p,"WEREWOLF")==PASS||

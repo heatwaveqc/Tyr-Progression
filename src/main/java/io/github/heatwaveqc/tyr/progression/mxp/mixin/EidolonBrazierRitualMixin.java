@@ -86,6 +86,13 @@ public abstract class EidolonBrazierRitualMixin implements E6bSpawnScope.Observe
             RitualSettlement.settle(level.getServer().getPlayerList().getPlayer(receipt.actor()),receipt);
         }
     }
+    @Override public void tmm$crystalDeaths(Object ritual,ServerLevel level,int count){
+        if(count<5||tmm$actor==null||tmm$operation==null||tmm$ritual()!=ritual||tmm$level()!=level||
+            !tmm$burning()||!"eidolon_repraised:rituals/crystal".equals(tmm$recipe)||
+            !E6bSpawnScope.eidolonNativeMatches(E6bSpawnCatalog.eidolon(tmm$recipe),ritual))return;
+        io.github.heatwaveqc.tyr.progression.runtime.SoulHarvestRuntime.crystalDeed(
+            level.getServer().getPlayerList().getPlayer(tmm$actor));
+    }
     @Override public void tmm$timeChanged(Object ritual,ServerLevel level){
         if(tmm$operation==null||tmm$ritual()!=ritual||tmm$level()!=level||!tmm$burning())return;
         var proof=E6bSpawnCatalog.eidolon(tmm$recipe);

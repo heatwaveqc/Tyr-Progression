@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.data.FoodPolicyRegistry;
 import io.github.heatwaveqc.tyr.progression.foundation.Condition;
 import net.minecraft.core.component.DataComponents;
@@ -44,7 +45,7 @@ public final class DragonDietHook {
                                          FoodProperties nativeResult) {
         if (entity == null || stack.isEmpty() || REENTRANT.get()
                 || ModList.get().getModContainerById("dragonsurvival")
-                    .filter(c -> c.getModInfo().getVersion().toString().equals("2.0.74"))
+                    .filter(c -> NativeProviderVersions.dragon(c.getModInfo().getVersion().toString()))
                     .isEmpty()) return nativeResult;
 
         // Only component-backed foods can have safe replacement nutrition here.

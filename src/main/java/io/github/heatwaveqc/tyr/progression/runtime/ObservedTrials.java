@@ -69,6 +69,7 @@ public final class ObservedTrials {
                 case "dark_night" -> timed(session,darkNight(p),spec.ticks());
                 case "lava_submerged" -> timed(session,p.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA)&&!p.isPassenger(),spec.ticks());
                 case "lava_travel" -> lavaTravel(p,session);
+                case "armor_set" -> spec.matchesArmor(wornArmor(p));
                 case "arrow_dodge" -> {arrows(p,key,session);yield false;}
                 default -> false;
             };
@@ -101,6 +102,15 @@ public final class ObservedTrials {
             }
             session.lightning.strike(p.serverLevel().getDayTime(),event.getLightning().getUUID(),spec.strikes());
         }
+    }
+    private static Map<String,String> wornArmor(ServerPlayer p){
+        var items=new HashMap<String,String>();
+        for(var slot:List.of(net.minecraft.world.entity.EquipmentSlot.HEAD,net.minecraft.world.entity.EquipmentSlot.CHEST,
+            net.minecraft.world.entity.EquipmentSlot.LEGS,net.minecraft.world.entity.EquipmentSlot.FEET)){
+            var stack=p.getItemBySlot(slot);
+            if(!stack.isEmpty())items.put(slot.getName(),net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        }
+        return items;
     }
     private static boolean timed(Session s,boolean condition,int target){
         s.duration=condition?s.duration+1:0;

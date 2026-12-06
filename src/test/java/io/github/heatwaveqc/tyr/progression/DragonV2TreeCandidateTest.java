@@ -29,11 +29,13 @@ class DragonV2TreeCandidateTest {
         assertEquals(raw,JsonParser.parseString(Files.readString(TestFiles.source(
             "src/main/resources/data/tyr_progression/tyr_progression/paths/dragon.json"))).getAsJsonObject());
         var tree=PathJson.read(PATH,TestPaths.project(raw));
-        assertEquals(36,tree.skills().size());
+        var authoredSkills=new HashSet<String>();
+        for(var row:raw.getAsJsonArray("skills"))assertTrue(authoredSkills.add(row.getAsJsonObject().get("id").getAsString()));
+        assertEquals(authoredSkills,tree.skills().stream().map(s->s.id()).collect(java.util.stream.Collectors.toSet()));
         assertDoesNotThrow(()->Eligibility.parse(raw.get("eligibility")));
         var forms=raw.getAsJsonObject("eligibility").getAsJsonArray("conditions");
-        assertEquals(3,forms.size());
-        for(int i=0;i<3;i++)assertEquals("dragonsurvival:"+SPECIES.get(i)+"_dragon",forms.get(i).getAsJsonObject().get("id").getAsString());
+        assertEquals(SPECIES.size(),forms.size());
+        for(int i=0;i<SPECIES.size();i++)assertEquals("dragonsurvival:"+SPECIES.get(i)+"_dragon",forms.get(i).getAsJsonObject().get("id").getAsString());
         assertEquals(5,NativeCompatibilityDeclarations.read(raw).size());
         var milestones=new HashSet<String>();
         for(var m:raw.getAsJsonArray("milestones")){

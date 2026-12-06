@@ -1,10 +1,10 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
 import io.github.heatwaveqc.tyr.progression.mxp.MxpMod;
+import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity;
 import io.github.heatwaveqc.tyr.progression.mxp.core.AnsThriftMath;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,25 +24,31 @@ public final class AnsThriftQuotes {
     private AnsThriftQuotes(){}
 
     private static boolean supported(){
-        return ModList.get().getModContainerById("ars_n_spells")
-            .map(c->"3.3.5".equals(c.getModInfo().getVersion().toString())).orElse(false);
+        return AnsProviderCompatibility.supportedGroupInstalled();
     }
 
     public static Object ars(Object quote,Object event){
         if(!supported())return quote;
         Object context=MxpReflect.field(event,"context");
         Object caster=MxpReflect.call(context,"getUnwrappedCaster");
-        return caster instanceof ServerPlayer p?initial(quote,p,ARS,"ARS_MANA"):quote;
+        return caster instanceof ServerPlayer p?initial(quote,p,ARS,"ARS_MANA",NativeMagicIdentity.ars(context)):quote;
     }
 
     public static Object ironInitial(Object quote,Player player){
-        return player instanceof ServerPlayer p&&supported()?initial(quote,p,IRON,"IRONS_MANA"):quote;
+        if(!(player instanceof ServerPlayer p)||!supported())return quote;
+        // Without an exact owned cast frame, preserve general Thrift only.
+        Object frame=MxpReflect.staticCall("com.otectus.arsnspells.casting.IronsCastLifecycle","current");
+        Object data=MxpReflect.staticCall("io.redspace.ironsspellbooks.api.magic.MagicData","getPlayerMagicData",p);
+        MagicActionIdentity identity=MxpReflect.field(frame,"player")==p&&data!=null&&
+            MxpReflect.field(frame,"data")==data&&Boolean.TRUE.equals(MxpReflect.field(frame,"owns"))
+            ?NativeMagicIdentity.iron(MxpReflect.field(frame,"spell"),MagicActionIdentity.Evidence.PAID_CAST):null;
+        return initial(quote,p,IRON,"IRONS_MANA",identity);
     }
 
-    private static Object initial(Object quote,ServerPlayer player,String selector,String origin){
+    private static Object initial(Object quote,ServerPlayer player,String selector,String origin,MagicActionIdentity identity){
         if(!MxpPlayerPolicy.eligible(player))return quote;
         try{
-            double factor=AnsThriftMath.factor(MagicCostPolicy.rate(player,selector));
+            double factor=AnsThriftMath.factor(MagicCostPolicy.rate(player,selector,identity));
             return transform(quote,origin,factor);
         }catch(RuntimeException|LinkageError failed){warn(failed);return quote;}
     }

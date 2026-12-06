@@ -5,6 +5,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ArsResourceMathTest {
+    @Test void nativeCapacityUsesExactReviewedVersions(){
+        assertTrue(ArsResourceMath.supportsNativeCapacity("5.13.5"));
+        assertTrue(ArsResourceMath.supportsNativeCapacity("5.14.0"));
+        assertFalse(ArsResourceMath.supportsNativeCapacity("5.14.1"));
+        assertFalse(ArsResourceMath.supportsNativeCapacity("5.13.4"));
+        assertFalse(ArsResourceMath.supportsNativeCapacity(null));
+    }
     @Test void everyRankUsesEarnedBaseNotEquipmentOrPriorBonus(){
         for(int rank=0;rank<=10;rank++){
             assertEquals(100.0*(1+rank),ArsResourceMath.capacity(100,100,rank),1e-9);

@@ -61,4 +61,15 @@ public final class RitualRewards {
     }
     public static Rule lookup(String recipeId){return recipeId==null?null:RULES.get(recipeId);}
     public static Map<String,Rule> rules(){return RULES;}
+
+    /** Use the existing first-time band on each new verified eligible Lich ritual;
+     * never invent a family or change a first-only ritual into a repeatable one. */
+    public static boolean lichFullRepeat(String family,double first,double repeat,boolean eligible){
+        if(!eligible||family==null||repeat<=0)return false;
+        return RULES.entrySet().stream().anyMatch(row->{
+            String recipe=row.getKey(); Rule rule=row.getValue();
+            return (recipe.startsWith("goety:")||recipe.startsWith("goety_cataclysm:")||recipe.startsWith("witchery:"))
+                &&family.equals(rule.family())&&first==rule.band().first()&&repeat==rule.band().repeat();
+        });
+    }
 }

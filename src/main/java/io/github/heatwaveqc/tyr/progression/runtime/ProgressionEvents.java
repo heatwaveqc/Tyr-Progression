@@ -37,6 +37,7 @@ public final class ProgressionEvents {
         FlyingKick.register();
         DodgeCounter.register();
         EquipmentExclusion.register();
+        io.github.heatwaveqc.tyr.progression.runtime.capabilities.IntrinsicDefenseRuntime.register();
         SoulStep.register();
         FeignDeath.register();
         VerifiedCombatXp.registerStrictVictory(ProgressionEvents::strictVictory);
@@ -45,6 +46,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,MiningUtilities::observe);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::breakBlock);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,VerifiedMiningXp::beforeBreak);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects::deathless);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::kill);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::entityLeave);
         NeoForge.EVENT_BUS.addListener(EnvironmentalDefense::reduce);
@@ -83,6 +85,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::advancement);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,HeightFallTrial::protectLanding);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,CoreDamageRuntime::cancelImmuneDamage);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects::cancelOwnAreaSpell);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::incoming);
         NeoForge.EVENT_BUS.addListener(MagicSkillRuntime::damage);
         NeoForge.EVENT_BUS.addListener(PostDamageRuntime::postDamage);
@@ -91,6 +94,7 @@ public final class ProgressionEvents {
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::breakSpeed);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::harvest);
         NeoForge.EVENT_BUS.addListener(ProgressionEvents::tick);
+        NeoForge.EVENT_BUS.addListener(SoulHarvestRuntime::playerTick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::preTick);
         NeoForge.EVENT_BUS.addListener(MutationPowers::login);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,AttributeRuntime::login);
@@ -270,6 +274,8 @@ public final class ProgressionEvents {
         if (!event.isCanceled()) EffectHandlers.incoming(event);
         if (!event.isCanceled()) MechanicalCombatRuntime.incoming(event);
         if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.incoming(event);
+        if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.areaResistance(event);
+        if (!event.isCanceled()) io.github.heatwaveqc.tyr.progression.runtime.forms.DeathRetribution.outgoing(event);
     }
     private static void breakSpeed(PlayerEvent.BreakSpeed event) {
         HarvestRuntime.breakSpeed(event);
@@ -291,6 +297,8 @@ public final class ProgressionEvents {
             CapabilityTickPipeline.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.JawrBloodCapacity.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.LichSoulCapacity.tick(player);
+            io.github.heatwaveqc.tyr.progression.runtime.forms.ArchlichRescueChain.observeDeed(player);
+            io.github.heatwaveqc.tyr.progression.runtime.forms.DeathRetribution.reconcile(player);
             GildedMechanics.tick(player);
             EffectHandlers.tickRoute(player,EffectHandlers.GEAR_DURABILITY);
             EffectHandlers.tick(player);
@@ -309,6 +317,7 @@ public final class ProgressionEvents {
     }
     private static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if(!event.isEndConquered()) io.github.heatwaveqc.tyr.progression.runtime.forms.DeathRetribution.clear(player);
             Enrollment.clear(player);
             ObservedTrials.forget(player);
             BedrockRest.forget(player);
