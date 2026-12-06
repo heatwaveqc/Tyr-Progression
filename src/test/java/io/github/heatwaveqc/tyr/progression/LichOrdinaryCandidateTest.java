@@ -33,8 +33,8 @@ class LichOrdinaryCandidateTest {
             lanes.merge(s.get("lane").getAsString(),rank,Integer::sum);paid++;
         }
         assertEquals(Map.of("Sorcery",40,"Necromancy",40,"Undeath",20),lanes);
-        assertEquals(12,paid);assertEquals(3,free);
-        assertEquals(1,raw.getAsJsonArray("milestones").size());
+        assertEquals(12,paid);assertEquals(5,free);
+        assertEquals(3,raw.getAsJsonArray("milestones").size());
         var deed=raw.getAsJsonArray("milestones").get(0).getAsJsonObject();
         assertEquals(0,deed.get("points").getAsInt());assertEquals(0,deed.get("xp").getAsInt());
         assertEquals(4,deed.getAsJsonObject("observed_trial").getAsJsonObject("armor").size());

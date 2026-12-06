@@ -46,6 +46,34 @@
           "feet": "botania:manasteel_boots"
         }
       }
+    },
+    {
+      "id": "tyr_progression:lich/soul_reaper_malum_deed",
+      "title": "Soul Reaper — Spirits",
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:malum_spirit_collection",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
+    },
+    {
+      "id": "tyr_progression:lich/soul_reaper_eidolon_deed",
+      "title": "Soul Reaper — Shards",
+      "notify_progress": true,
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:eidolon_crystal_five",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0
     }
   ],
   "skills": [
@@ -426,6 +454,51 @@
         {
           "type": "otherworld_sight",
           "tier": 2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:lich/soul_reaper_malum",
+      "title": "Soul Reaper — Spirits",
+      "description": "Collect five of each of the nine native Malum spirits; eligible direct Killing and Leeching spell kills then harvest native spirits.",
+      "lane": "Innate & Challenges",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:lich/soul_reaper_malum_deed"
+      ],
+      "effects": [
+        {
+          "type": "malum_soul_harvest",
+          "per_rank": 1,
+          "params": {
+            "attack_mode": "spell",
+            "spells": "goety:killing_focus,goety:leeching_focus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:lich/soul_reaper_eidolon",
+      "title": "Soul Reaper — Shards",
+      "description": "Complete one Eidolon Crystal Ritual killing at least five undead; toggle native crystallization on eligible direct Killing and Leeching spell kills.",
+      "lane": "Innate & Challenges",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:lich/soul_reaper_eidolon_deed"
+      ],
+      "activation": {
+        "mode": "toggle"
+      },
+      "effects": [
+        {
+          "type": "eidolon_soul_harvest",
+          "per_rank": 1,
+          "params": {
+            "attack_mode": "spell",
+            "spells": "goety:killing_focus,goety:leeching_focus"
+          }
         }
       ]
     }
