@@ -90,6 +90,7 @@
     "JawrVampireBiteMixin",
     "JawrBatDurationMixin",
     "GoetyLichEnergyMixin",
+    "GoetyArchlichAbsorberMixin",
     "GoetyArcaCapacityMixin",
     "GoetyLichRescueMixin",
     "ForbiddenLichRescueMixin",
