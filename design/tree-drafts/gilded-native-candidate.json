@@ -7,7 +7,8 @@
     "Alcohol uses explicit pending tag; no changes to normal intoxication. Ore and lava fishing practice are opt-in activities; no global fishing ban. Actual lava fishing permission and final receipt behavior need pinned provider inspection.",
     "Pending block/entity loot tags deliberately absent, and hybrid claw/breath effects deliberately not emitted; confirm conditional gold-tool/weapon permission and native DS claw/breath source. No runtime promotion; ordinary path and skill scope need full review. No Netherite weapons looting. Source food bonuses use actual positive delta, no second potion application.",
     "Gold weapon/armor changes are player-scoped native equivalence with original numerical values. Harvest extension is limited to correct golden pickaxe and known vanilla requirements. Native and crafted items retain original NBT.",
-    "First runtime recovery: held-tool Fortune now requires an exact real block loot scope and respects stored Silk Touch; direct melee Looting explicitly requires native player_attack, not projectile or spell damage. Candidate remains inactive; pending selectors, XP/level authority and remaining 86 paid ranks must be resolved before activation."
+    "First runtime recovery: held-tool Fortune now requires an exact real block loot scope and respects stored Silk Touch; direct melee Looting explicitly requires native player_attack, not projectile or spell damage. Candidate remains inactive; pending selectors, XP/level authority and remaining 86 paid ranks must be resolved before activation.",
+    "Equipment recovery: native armor and attack-damage attribute IDs corrected for 1.21.1; held gold harvest uses matching native diamond tool legality. Repair stays one durability per pulse, both materials and both legal slot groups share the 5-tick baseline (historical donor amount scaling replaced by the later one-point design), with mutually exclusive exact 5/4.5/4/3.5/3/2.5 tick average cadences selected by paid rank. Lasting Gilt provides +1/rank in addition to free Unbreaking (first innate rank moved from 4 to enrollment; subsequent historical ranks 8/12 retained). No live activation. Gold Grip and Metallurgist still pending."
   ],
   "experience_system": {
     "schema": 1,
@@ -309,122 +310,170 @@
         "effects": [
           {
             "type": "attribute",
-            "attribute": "minecraft:armor",
+            "attribute": "minecraft:generic.armor",
             "per_rank": 1,
             "when": {
               "type": "equipped",
               "slot": "head",
               "target": "minecraft:golden_helmet"
-            }
+            },
+            "operation": "add_value"
           },
           {
             "type": "attribute",
-            "attribute": "minecraft:armor_toughness",
+            "attribute": "minecraft:generic.armor_toughness",
             "per_rank": 2,
             "when": {
               "type": "equipped",
               "slot": "head",
               "target": "minecraft:golden_helmet"
-            }
+            },
+            "operation": "add_value"
           },
           {
             "type": "attribute",
-            "attribute": "minecraft:armor",
+            "attribute": "minecraft:generic.armor",
             "per_rank": 3,
             "when": {
               "type": "equipped",
               "slot": "chest",
               "target": "minecraft:golden_chestplate"
-            }
+            },
+            "operation": "add_value"
           },
           {
             "type": "attribute",
-            "attribute": "minecraft:armor_toughness",
+            "attribute": "minecraft:generic.armor_toughness",
             "per_rank": 2,
             "when": {
               "type": "equipped",
               "slot": "chest",
               "target": "minecraft:golden_chestplate"
-            }
+            },
+            "operation": "add_value"
           },
           {
             "type": "attribute",
-            "attribute": "minecraft:armor",
+            "attribute": "minecraft:generic.armor",
             "per_rank": 3,
             "when": {
               "type": "equipped",
               "slot": "legs",
               "target": "minecraft:golden_leggings"
-            }
+            },
+            "operation": "add_value"
           },
           {
             "type": "attribute",
-            "attribute": "minecraft:armor_toughness",
+            "attribute": "minecraft:generic.armor_toughness",
             "per_rank": 2,
             "when": {
               "type": "equipped",
               "slot": "legs",
               "target": "minecraft:golden_leggings"
-            }
+            },
+            "operation": "add_value"
           },
           {
             "type": "attribute",
-            "attribute": "minecraft:armor",
+            "attribute": "minecraft:generic.armor",
             "per_rank": 2,
             "when": {
               "type": "equipped",
               "slot": "feet",
               "target": "minecraft:golden_boots"
-            }
+            },
+            "operation": "add_value"
           },
           {
             "type": "attribute",
-            "attribute": "minecraft:armor_toughness",
+            "attribute": "minecraft:generic.armor_toughness",
             "per_rank": 2,
             "when": {
               "type": "equipped",
               "slot": "feet",
               "target": "minecraft:golden_boots"
+            },
+            "operation": "add_value"
+          },
+          {
+            "type": "attribute",
+            "attribute": "minecraft:generic.attack_damage",
+            "operation": "add_value",
+            "per_rank": 3,
+            "when": {
+              "type": "equipped",
+              "slot": "mainhand",
+              "target": "minecraft:golden_sword"
             }
           },
           {
-            "type": "melee_bonus",
-            "weapon": "minecraft:golden_sword",
-            "per_rank": 3
+            "type": "attribute",
+            "attribute": "minecraft:generic.attack_damage",
+            "operation": "add_value",
+            "per_rank": 3,
+            "when": {
+              "type": "equipped",
+              "slot": "mainhand",
+              "target": "minecraft:golden_pickaxe"
+            }
           },
           {
-            "type": "melee_bonus",
-            "weapon": "minecraft:golden_pickaxe",
-            "per_rank": 3
+            "type": "attribute",
+            "attribute": "minecraft:generic.attack_damage",
+            "operation": "add_value",
+            "per_rank": 3,
+            "when": {
+              "type": "equipped",
+              "slot": "mainhand",
+              "target": "minecraft:golden_shovel"
+            }
           },
           {
-            "type": "melee_bonus",
-            "weapon": "minecraft:golden_shovel",
-            "per_rank": 3
-          },
-          {
-            "type": "melee_bonus",
-            "weapon": "minecraft:golden_axe",
-            "per_rank": 2
+            "type": "attribute",
+            "attribute": "minecraft:generic.attack_damage",
+            "operation": "add_value",
+            "per_rank": 2,
+            "when": {
+              "type": "equipped",
+              "slot": "mainhand",
+              "target": "minecraft:golden_axe"
+            }
           },
           {
             "type": "held_harvest_tier",
             "target": "#minecraft:mineable/pickaxe",
             "weapon": "minecraft:golden_pickaxe",
             "tier": 3
+          },
+          {
+            "type": "held_harvest_tier",
+            "target": "#minecraft:mineable/axe",
+            "weapon": "minecraft:golden_axe",
+            "tier": 3
+          },
+          {
+            "type": "held_harvest_tier",
+            "target": "#minecraft:mineable/shovel",
+            "weapon": "minecraft:golden_shovel",
+            "tier": 3
+          },
+          {
+            "type": "held_harvest_tier",
+            "target": "#minecraft:mineable/hoe",
+            "weapon": "minecraft:golden_hoe",
+            "tier": 3
           }
         ]
       },
       {
         "id": "tyr_progression:gilded_renewal",
-        "max_rank": 3,
+        "max_rank": 1,
         "required_rank": 1,
         "base_cost": 0,
         "step_cost": 0,
         "auto_ranks": [
-          1,
-          10,
-          18
+          1
         ],
         "effects": [
           {
@@ -434,7 +483,16 @@
             "params": {
               "slot": "armor",
               "action": "repair",
-              "interval_ticks": "5"
+              "interval_tenths": 50
+            },
+            "when": {
+              "type": "not",
+              "condition": {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 1
+              }
             }
           },
           {
@@ -444,7 +502,288 @@
             "params": {
               "slot": "mainhand",
               "action": "repair",
-              "interval_ticks": "5"
+              "interval_tenths": 50
+            },
+            "when": {
+              "type": "not",
+              "condition": {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "armor",
+              "action": "repair",
+              "interval_tenths": 45
+            },
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 1
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:gilded",
+                    "id": "tyr_progression:gilded_golden_renewal",
+                    "minimum": 2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "mainhand",
+              "action": "repair",
+              "interval_tenths": 45
+            },
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 1
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:gilded",
+                    "id": "tyr_progression:gilded_golden_renewal",
+                    "minimum": 2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "armor",
+              "action": "repair",
+              "interval_tenths": 40
+            },
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 2
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:gilded",
+                    "id": "tyr_progression:gilded_golden_renewal",
+                    "minimum": 3
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "mainhand",
+              "action": "repair",
+              "interval_tenths": 40
+            },
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 2
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:gilded",
+                    "id": "tyr_progression:gilded_golden_renewal",
+                    "minimum": 3
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "armor",
+              "action": "repair",
+              "interval_tenths": 35
+            },
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 3
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:gilded",
+                    "id": "tyr_progression:gilded_golden_renewal",
+                    "minimum": 4
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "mainhand",
+              "action": "repair",
+              "interval_tenths": 35
+            },
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 3
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:gilded",
+                    "id": "tyr_progression:gilded_golden_renewal",
+                    "minimum": 4
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "armor",
+              "action": "repair",
+              "interval_tenths": 30
+            },
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 4
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:gilded",
+                    "id": "tyr_progression:gilded_golden_renewal",
+                    "minimum": 5
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "mainhand",
+              "action": "repair",
+              "interval_tenths": 30
+            },
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 4
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:gilded",
+                    "id": "tyr_progression:gilded_golden_renewal",
+                    "minimum": 5
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "armor",
+              "action": "repair",
+              "interval_tenths": 25
+            },
+            "when": {
+              "type": "skill_rank",
+              "path": "tyr_progression:gilded",
+              "id": "tyr_progression:gilded_golden_renewal",
+              "minimum": 5
+            }
+          },
+          {
+            "type": "gear_durability",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "mainhand",
+              "action": "repair",
+              "interval_tenths": 25
+            },
+            "when": {
+              "type": "skill_rank",
+              "path": "tyr_progression:gilded",
+              "id": "tyr_progression:gilded_golden_renewal",
+              "minimum": 5
             }
           }
         ]
@@ -485,7 +824,7 @@
         "base_cost": 0,
         "step_cost": 0,
         "auto_ranks": [
-          4,
+          1,
           8,
           12
         ],
@@ -623,6 +962,50 @@
             }
           }
         ]
+      },
+      {
+        "id": "tyr_progression:gilded_lasting_gilt",
+        "title": "Lasting Gilt",
+        "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear, above the innate bonus.",
+        "max_rank": 5,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "effects": [
+          {
+            "type": "virtual_unbreaking",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "mainhand"
+            }
+          },
+          {
+            "type": "virtual_unbreaking",
+            "target": "#tyr_progression:gilded_repairable_equipment",
+            "per_rank": 1,
+            "params": {
+              "slot": "armor"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_golden_renewal",
+        "title": "Golden Renewal",
+        "description": "Reduce the innate equipped gold and Netherite repair interval by 10% per rank, to 50% shorter. Changes the single innate cadence; no second repair stream.",
+        "max_rank": 5,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [
+          "tyr_progression:gilded_lasting_gilt"
+        ],
+        "effects": []
       }
     ]
   },
