@@ -56,14 +56,23 @@ public final class Enrollment {
             if (ProgressionApi.track(player,path).joined()) continue;
             PotionEnrollmentTrigger trigger = entry.getValue();
             if (!trigger.item().equals(itemId) || !trigger.potions().contains(potionId)) continue;
-            var requiredEffect = BuiltInRegistries.MOB_EFFECT.getHolder(
-                ResourceLocation.parse(trigger.requiredEffect())).orElse(null);
-            if (requiredEffect == null) continue;
-            var advancement = player.server.getAdvancements().get(
-                ResourceLocation.parse(trigger.requiredAdvancement()));
-            boolean earned = advancement != null
-                && player.getAdvancements().getOrStartProgress(advancement).isDone();
-            if (!trigger.matches(itemId,potionId,player.hasEffect(requiredEffect),earned)) continue;
+            String dimension = player.level().dimension().location().toString();
+            if (!trigger.requiredDimension().isEmpty() && !trigger.requiredDimension().equals(dimension)) continue;
+            boolean effectActive = false;
+            if (!trigger.requiredEffect().isEmpty()) {
+                var requiredEffect = BuiltInRegistries.MOB_EFFECT.getHolder(
+                    ResourceLocation.parse(trigger.requiredEffect())).orElse(null);
+                if (requiredEffect == null) continue;
+                effectActive = player.hasEffect(requiredEffect);
+            }
+            boolean earned = false;
+            if (!trigger.requiredAdvancement().isEmpty()) {
+                var advancement = player.server.getAdvancements().get(
+                    ResourceLocation.parse(trigger.requiredAdvancement()));
+                earned = advancement != null
+                    && player.getAdvancements().getOrStartProgress(advancement).isDone();
+            }
+            if (!trigger.matches(itemId,potionId,effectActive,earned,dimension)) continue;
             // This method is the single authority: mutual exclusion and external join vetoes
             // belong in ProgressionApi.join, never merely in this consumable event handler.
             if (!ProgressionApi.join(player,path)) continue;

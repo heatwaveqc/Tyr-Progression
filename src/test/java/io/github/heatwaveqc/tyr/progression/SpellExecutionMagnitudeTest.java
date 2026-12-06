@@ -48,7 +48,11 @@ class SpellExecutionMagnitudeTest {
             assertEquals(4f,SpellExecutionMagnitude.factor(a,p,w,t));
         });
         assertEquals(1f,seen.get().floatValue());
-        for(float invalid:new float[]{Float.NaN,Float.POSITIVE_INFINITY,0,6,-1}){
+        for(float supported:new float[]{6,20}){
+            SpellExecutionMagnitude.run(a,p,w,t,supported,()->
+                assertEquals(2f*supported,SpellExecutionMagnitude.scale(a,p,w,t,2f)));
+        }
+        for(float invalid:new float[]{Float.NaN,Float.POSITIVE_INFINITY,0,21,-1}){
             SpellExecutionMagnitude.run(a,p,w,t,invalid,()->
                 assertEquals(2f,SpellExecutionMagnitude.scale(a,p,w,t,2f)));
         }

@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_fire",
+    "#minecraft:is_freezing",
+    "#minecraft:is_lightning",
+    "minecraft:magic",
+    "minecraft:indirect_magic",
+    {
+      "id": "#c:is_magic",
+      "required": false
+    },
+    "#tyr_progression:magic/arcane",
+    "#tyr_progression:magic/blood",
+    "#tyr_progression:magic/celestial",
+    "#tyr_progression:magic/curse",
+    "#tyr_progression:magic/demonic",
+    "#tyr_progression:magic/earth",
+    "#tyr_progression:magic/eldritch",
+    "#tyr_progression:magic/fire",
+    "#tyr_progression:magic/frost",
+    "#tyr_progression:magic/healing",
+    "#tyr_progression:magic/holy",
+    "#tyr_progression:magic/life",
+    "#tyr_progression:magic/lunar",
+    "#tyr_progression:magic/nature",
+    "#tyr_progression:magic/necromancy",
+    "#tyr_progression:magic/protection",
+    "#tyr_progression:magic/solar",
+    "#tyr_progression:magic/spirit",
+    "#tyr_progression:magic/storm",
+    "#tyr_progression:magic/summoning",
+    "#tyr_progression:magic/void",
+    "#tyr_progression:magic/water",
+    "#tyr_progression:magic/wind"
+  ]
+}
