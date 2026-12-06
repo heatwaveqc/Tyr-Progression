@@ -73,6 +73,27 @@ class PotionEnrollmentTriggerTest {
         }
     }
 
+    @Test void dimensionRiteCannotSilentlyLoseItsGateOrLegacySafetyPair() {
+        var raw = json(RITUAL);
+        var trigger = raw.getAsJsonObject("enrollment_trigger");
+        trigger.remove("required_effect");
+        trigger.remove("required_advancement");
+        assertThrows(IllegalArgumentException.class, () -> PotionEnrollmentTrigger.parse(raw));
+        trigger.addProperty("required_dimension", "minecraft:the_nether");
+        var spec = PotionEnrollmentTrigger.parse(raw);
+        assertTrue(spec.matches("minecraft:potion", "minecraft:poison", false, false, "minecraft:the_nether"));
+        assertFalse(spec.matches("minecraft:potion", "minecraft:poison", true, true, "minecraft:overworld"));
+        trigger.addProperty("required_effect", "minecraft:regeneration");
+        assertThrows(IllegalArgumentException.class, () -> PotionEnrollmentTrigger.parse(raw));
+        trigger.addProperty("required_advancement", "minecraft:adventure/kill_a_mob");
+        spec = PotionEnrollmentTrigger.parse(raw);
+        assertFalse(spec.matches("minecraft:potion", "minecraft:poison", false, true, "minecraft:the_nether"));
+        assertFalse(spec.matches("minecraft:potion", "minecraft:poison", true, true, "minecraft:overworld"));
+        assertTrue(spec.matches("minecraft:potion", "minecraft:poison", true, true, "minecraft:the_nether"));
+        trigger.addProperty("required_dimension", "not a registry id");
+        assertThrows(IllegalArgumentException.class, () -> PotionEnrollmentTrigger.parse(raw));
+    }
+
     @Test void normalNonPotionPathStillValid() {
         assertNull(PotionEnrollmentTrigger.parse(json("""
             {"schema":1,"rank_xp":[0],"enrollment":"sunset"}
