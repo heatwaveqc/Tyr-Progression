@@ -26,6 +26,12 @@ public abstract class ArchlichTypedDeathMixin {
     private static List<?> tyr$admit(@Coerce Object attachment,ServerLevel level,UUID owner,Operation<List<?>> original){
         return ArchlichRescueChain.admission(original.call(attachment,ArchlichRescueChain.admissionLevel(owner,level),owner),owner);
     }
+    // Exact 0.5.37 greater-soul possession-host branch: no Retribution on relocation.
+    @WrapOperation(method="onDeath",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/LivingEntity;setPos(DDD)V"),require=1,allow=1,remap=false)
+    private static void tyr$possessionRelocation(LivingEntity p,double x,double y,double z,Operation<Void> original){
+        original.call(p,x,y,z);
+        ArchlichRescueChain.repositioned(p);
+    }
     @WrapOperation(method="onDeath",at=@At(value="INVOKE",target="Lnet/minecraft/server/level/ServerPlayer;teleportTo(DDD)V"),require=1,allow=1,remap=false)
     private static void tyr$teleport(ServerPlayer p,double x,double y,double z,Operation<Void> original){
         if(ArchlichRescueChain.scope()==null){original.call(p,x,y,z);return;}

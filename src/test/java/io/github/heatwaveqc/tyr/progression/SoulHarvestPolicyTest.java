@@ -25,6 +25,34 @@ class SoulHarvestPolicyTest {
         assertEquals("goety:killing_focus",SoulHarvestPolicy.nativeSpell("com.Polarice3.Goety.common.magic.spells.necromancy.KillingSpell"));
         assertNull(SoulHarvestPolicy.nativeSpell("com.Polarice3.Goety.common.magic.spells.necromancy.KillingSpellExtension"));
     }
+    @Test void rankedServantRollsAreIndependentAndBounded(){
+        for(int rank=1;rank<=5;rank++){
+            double chance=rank*.1;
+            assertTrue(SoulHarvestPolicy.servantRoll(chance,Math.nextDown(chance)));
+            assertFalse(SoulHarvestPolicy.servantRoll(chance,chance));
+        }
+        // One provider succeeding cannot decide the other provider's independent draw.
+        assertTrue(SoulHarvestPolicy.servantRoll(.5,.2));
+        assertFalse(SoulHarvestPolicy.servantRoll(.5,.8));
+        assertTrue(SoulHarvestPolicy.servantRoll(.5,.3));
+        assertFalse(SoulHarvestPolicy.servantRoll(0,0));
+        assertFalse(SoulHarvestPolicy.servantRoll(99,.5));
+        assertFalse(SoulHarvestPolicy.servantRoll(Double.NaN,0));
+        assertFalse(SoulHarvestPolicy.servantRoll(.5,-.01));
+    }
+    @Test void servantSchemaIsRankedAutomaticAndRejectsPlayerAttackFilters(){
+        String base="""
+            {"schema":1,"rank_xp":[0,10],"skills":[{"id":"test:harvest","base_cost":1,"max_rank":5,
+              "effects":[{"type":"lich_servant_soul_harvest","per_rank":0.1,"target":"*"}]}]}
+            """;
+        java.util.function.Consumer<String> parse=raw->TestPaths.read("test:harvest",
+            com.google.gson.JsonParser.parseString(raw).getAsJsonObject());
+        assertDoesNotThrow(()->parse.accept(base));
+        assertThrows(IllegalArgumentException.class,()->parse.accept(base.replace("0.1","0.6")));
+        assertThrows(IllegalArgumentException.class,()->parse.accept(base.replace("0.1","0")));
+        assertThrows(IllegalArgumentException.class,()->parse.accept(base.replace("\"effects\":[","\"activation\":{\"mode\":\"toggle\"},\"effects\":[")));
+        assertThrows(IllegalArgumentException.class,()->parse.accept(base.replace("\"target\":\"*\"","\"params\":{\"attack_mode\":\"fist\"}")));
+    }
     @Test void schemaRequiresExplicitAttackAndOwnedToggle(){
         String base="""
             {"schema":1,"rank_xp":[0,10],"milestones":[{"id":"test:deed","criteria":[{"event":"external","target":"test:done","count":1}]}],

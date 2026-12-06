@@ -12,7 +12,7 @@ class GoetyRitualProofTest {
         assertEquals(2,GoetyRitualCatalog.excluded().size());
         assertEquals(358,GoetyRitualCatalog.entries().keySet().stream().filter(id->id.startsWith("goety:")).count());
         assertEquals(49,GoetyRitualCatalog.entries().keySet().stream().filter(id->id.startsWith("goety_cataclysm:")).count());
-        assertEquals(407,RitualRewards.rules().keySet().stream().filter(id->id.startsWith("goety:")||id.startsWith("goety_cataclysm:")).count());
+        assertEquals(GoetyRitualCatalog.entries().keySet(),RitualRewards.rules().keySet().stream().filter(id->id.startsWith("goety:")||id.startsWith("goety_cataclysm:")).collect(java.util.stream.Collectors.toSet()));
         assertEquals(386,GoetyRitualCatalog.entries().values().stream().map(e->e.family()).distinct().count());
         assertEquals(RitualRewards.lookup("goety:focus/blossoming_focus").family(),RitualRewards.lookup("goety:focus/blossoming_focus_bomd").family());
         assertEquals(RitualRewards.lookup("goety:plinth_dark").family(),RitualRewards.lookup("goety:plinth_stone").family());

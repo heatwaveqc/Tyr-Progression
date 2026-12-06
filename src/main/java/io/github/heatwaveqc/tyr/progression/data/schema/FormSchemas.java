@@ -11,6 +11,25 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class FormSchemas {
     private FormSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,5),"archlich_phylactery_capacity");
+        catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_remote_phylactery");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_rescue_missing_health");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.DeathRetributionPolicy::validate,"archlich_death_retribution");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_absorber_speed","archlich_item_soul_yield");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),
+            "archlich_soul_gain","archlich_soul_capacity");
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.UndeadDominionPolicy::validateLooting,"lich_servant_looting");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.IntrinsicDefensePolicy::validate,"intrinsic_defense");
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.ServantResurrectionPolicy::validate,"lich_servant_resurrection");
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy::validateServant,
+            io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.SERVANT);
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.ServantAreaPolicy::validateResistance,"lich_servant_area_resistance");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.ServantAreaPolicy::validateImmunity,"lich_servant_own_area_immunity");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_grave_magi");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,1);
@@ -19,7 +38,6 @@ final class FormSchemas {
             double a=fx.amountPerRank();
             bounded(a,0,16);
         },"lich_servant_capacity");
-        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,5),"archlich_phylactery_capacity");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,0.25);
@@ -32,9 +50,6 @@ final class FormSchemas {
             double a=fx.amountPerRank();
             bounded(a,0,20);
         },"lich_rescue_heal");
-        catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_remote_phylactery");
-        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
-            io.github.heatwaveqc.tyr.progression.foundation.DeathRetributionPolicy::validate,"archlich_death_retribution");
         catalog.add(true,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,1);integer(p,"duration_ticks",100,1,1200);

@@ -29,7 +29,7 @@ public final class ArchlichRescueChain {
     public static final class Scope {
         final LivingDeathEvent event; final ServerPlayer player; final ServerLevel level;
         final PhylacteryRescuePlan.Anchor anchor;
-        boolean entered,draining,counting,debitAttempted,spent;
+        boolean entered,draining,counting,debitAttempted,spent,repositioned;
         Scope(LivingDeathEvent e,ServerPlayer p,ServerLevel l,PhylacteryRescuePlan.Anchor a){
             event=e;player=p;level=l;anchor=a;
         }
@@ -117,7 +117,11 @@ public final class ArchlichRescueChain {
     public static boolean confirmedGreater(LivingDeathEvent event,ServerPlayer player){
         var s=ACTIVE.get();
         return s!=null&&s.event==event&&s.player==player&&s.entered&&s.spent
-            &&s.anchor.charge()==GREATER&&event.isCanceled()&&player.isAlive();
+            &&s.anchor.charge()==GREATER&&!s.repositioned&&event.isCanceled()&&player.isAlive();
+    }
+    /** Native greater possession-host reposition is not an in-place resurrection. */
+    public static void repositioned(LivingEntity player){
+        var s=ACTIVE.get();if(s!=null&&s.player==player&&s.entered)s.repositioned=true;
     }
     public static ServerLevel selectedLevel(ServerPlayer p,ServerLevel original){
         var s=ACTIVE.get();return s!=null&&s.player==p&&s.draining?s.level:original;

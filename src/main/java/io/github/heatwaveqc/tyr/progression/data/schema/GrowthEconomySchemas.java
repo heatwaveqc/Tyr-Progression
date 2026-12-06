@@ -64,11 +64,13 @@ final class GrowthEconomySchemas {
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,0.95);
-            if(!Set.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast").contains(fx.selector()))
+            io.github.heatwaveqc.tyr.progression.data.MagicActionFilter.validate(fx);
+            if(!Set.of("ars_nouveau:spell","irons_spellbooks:spell","psi:cad_cast","goety:spell").contains(fx.selector()))
             throw new IllegalArgumentException("Unknown committed cost adapter");
         },"magic_cost_discount");
         catalog.add(true,false,fx->{
             bounded(fx.amountPerRank(),0,1);
+            io.github.heatwaveqc.tyr.progression.data.MagicActionFilter.validate(fx);
             if(!fx.selector().matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))
                 throw new IllegalArgumentException("Magic modifier requires an exact provider/action ID");
         },"magic_resource_capacity","magic_resource_recovery","magic_potency",
@@ -80,6 +82,8 @@ final class GrowthEconomySchemas {
                 !fx.weapon().isEmpty()||!fx.damageTag().isEmpty())
                 throw new IllegalArgumentException("Personal spell potency needs exact provider mod ID");
         },"magic_personal_spell_potency");
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.ResourceHealingPolicy::read,
+            "resource_funded_healing");
         catalog.add(false,false,fx->{
             var p=fx.params();
             bounded(fx.amountPerRank(),0,1);number(p,"recharge_fraction",.05,.000001,1);

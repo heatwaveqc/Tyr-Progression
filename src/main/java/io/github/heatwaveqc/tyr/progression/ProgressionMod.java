@@ -91,7 +91,9 @@ public final class ProgressionMod {
         io.github.heatwaveqc.tmm.transformations.TransformationsMod.register(modBus, container);
         ProgressionEvents.register();
         io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantHealth.register();
+        io.github.heatwaveqc.tyr.progression.runtime.forms.GraveMagiRuntime.register();
         io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceShieldRuntime.register();
+        io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceHealingRuntime.register();
         modBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) ->
             io.github.heatwaveqc.tyr.progression.runtime.resources.ResourceShieldRuntime.invalidate());
         io.github.heatwaveqc.tyr.progression.runtime.LethalRescue.register();

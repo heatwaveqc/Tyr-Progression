@@ -24,8 +24,10 @@ public abstract class HunterLootingMixin {
     private int tmm$favoredLootingCount(Holder<Enchantment> enchantment, LivingEntity attacker,
                 Operation<Integer> original, @Local(argsOnly = true) LootContext context) {
         int nativeLevel = original.call(enchantment, attacker);
-        if (!enchantment.is(Enchantments.LOOTING) || !(attacker instanceof ServerPlayer player))
-            return nativeLevel;
-        return nativeLevel + NativeLootBonuses.hunterLooting(player, context) + NativeLootBonuses.configuredLooting(player,context);
+        if (!enchantment.is(Enchantments.LOOTING)) return nativeLevel;
+        if (attacker instanceof ServerPlayer player)
+            return nativeLevel + NativeLootBonuses.hunterLooting(player, context) + NativeLootBonuses.configuredLooting(player,context);
+        return io.github.heatwaveqc.tyr.progression.foundation.UndeadDominionPolicy.addLooting(nativeLevel,
+            io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.looting(attacker,context));
     }
 }

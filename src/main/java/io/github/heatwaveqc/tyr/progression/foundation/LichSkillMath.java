@@ -4,13 +4,20 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 public final class LichSkillMath {
     private LichSkillMath(){}
     private static double cap(double rate,double max){return !Double.isFinite(rate)?0:Math.max(0,Math.min(max,rate));}
+    /** Ordinary +200% and separately gated Archlich +500%, multiplicative between tiers. */
+    public static double soulRate(double ordinary,double ascendant,boolean archlich){
+        return (1+cap(ordinary,2))*(1+(archlich?cap(ascendant,5):0))-1;
+    }
     public static int capacity(int base,double rate){
-        if(base<=0||base>=Integer.MAX_VALUE/2||cap(rate,1)==0)return base;
-        return (int)Math.min(Integer.MAX_VALUE/2L,Math.min((long)Integer.MAX_VALUE,(long)Math.floor(base*(1+cap(rate,1)))));
+        return scaleSoul(base,rate);
     }
     public static int gain(int nativeGain,double rate){
-        if(nativeGain<=0||nativeGain>=Integer.MAX_VALUE/2||cap(rate,1)==0)return nativeGain;
-        return (int)Math.min(Integer.MAX_VALUE/2L,Math.floor(nativeGain*(1+cap(rate,1))));
+        return scaleSoul(nativeGain,rate);
+    }
+    private static int scaleSoul(int nativeValue,double rate){
+        double bounded=cap(rate,17);
+        if(nativeValue<=0||nativeValue>=Integer.MAX_VALUE/2||bounded==0)return nativeValue;
+        return (int)Math.min(Integer.MAX_VALUE/2L,Math.floor(nativeValue*(1+bounded)));
     }
     /** Add a bounded flat limit without reducing zero/negative/large native caps. */
     public static int servantLimit(int nativeLimit,double extra){
