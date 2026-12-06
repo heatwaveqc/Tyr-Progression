@@ -1,0 +1,32 @@
+# Gilded — owner-approved balance revision, 2026-12-05
+
+Supersedes the November 22 ordinary balance and six-rank sovereign proposal. **100 ordinary one-point purchases, followed by one single-point capstone (101 total)**. No legacy native level-20 prerequisite. All 100 ordinary ranks must be purchased first. Preserve free baseline and explicit source gates.
+
+| Ordinary skill | Ranks | Maximum benefit |
+|---|---:|---|
+| Fortune Mastery | 7 | +7 virtual Fortune, +10 including free +3 |
+| Looting Mastery | 7 | +7 virtual Looting, +10 including free +3 |
+| Lasting Gilt | 5 | +5 virtual Unbreaking |
+| Golden Renewal | 5 | 50% shorter repair interval |
+| Gilded Grip Mastery | 4 | +100% scoped mining speed |
+| Metallurgist | 4 | +100% gold melee damage vs hostile mobs |
+| Piglin Diplomacy | 5 | 75% shorter legitimate barter wait |
+| Barter Acumen | 4 | 50% exploding full native barter roll; 12.5pp/rank; independent chain per original native response; 64 bonus rolls total safety ceiling per paid batch |
+| Hoglin Pursuit | 4 | +200% scoped gold melee vs Hoglin/Zoglin |
+| Warband Camaraderie | 5 | 50% ordinary physical resistance near two calm Piglins/Brutes in Nether |
+| Lava Angler | 5 | 75% shorter legal lava wait |
+| Magma Linecraft | 4 | 100% chance avoid one rod damage on legitimate lava catch |
+| Ember Salvage | 4 | +40 percentage points original legal treasure probability (handler pending) |
+| Gold Nourishment | 4 | 8 HP on real golden food, 10s cooldown; server restart reset approved |
+| Nether Forager | 3 | +150% non-golden Nether food saturation, vanilla cap |
+| Nether Affinity | 5 | +100% grounded movement on Nether rock/soil in Nether |
+| Basalt Footing | 4 | native fall immunity on basalt/blackstone in Nether |
+| Molten Reflex | 4 | 40% projectile dodge in Nether after free Undying Ember |
+| Prospector's Practice | 4 | +200% original eligible gold mining MXP (handler pending) |
+| Ashen Resolve | 3 | +150% healing received below half HP in Nether |
+| Glittering Luck | 4 | +4 Luck |
+| Golden Penetration | 6 | 60% enemy armor penetration with golden sword/axe, full gold and Nether (handler pending) |
+| **Ordinary** | **100** | |
+| **Gilded Sovereign** | **1** | **50% damage reduction, +150% melee and crossbow damage, Royal Authority, only while wearing four genuine golden armor pieces** |
+
+Capstone does not require Nether or gold weapon. Preserve native bypass-invulnerability rules. Source implementation currently handles native direct melee and crossbow-fired arrows (fireworks require separate projectile provenance). Royal Authority responds to genuine damage by hostile mobs within 16 blocks; genuine calm adult Piglins/Brutes with line of sight and attack permission, no existing anger or retaliation, receive bounded native brain targets; no PvP, forced faction betrayal, permanent ownership, or clearing memories. Already-started native defense may finish normally after armor removed; no new orders without full gold. These are implementation choices for QA/owner review, not broadened owner requirements. Actual runtime behavior unverified. Full candidate inactive until missing ordinary nodes, exact provider adapters, unified MXP and rank gate validation, client prediction, native test and handoff. Legacy free fire immunity progression gate unchanged pending separate decision.

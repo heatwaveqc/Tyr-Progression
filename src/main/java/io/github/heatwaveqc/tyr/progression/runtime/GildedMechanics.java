@@ -45,6 +45,7 @@ public final class GildedMechanics {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,GildedMechanics::caught);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,UtilityEffects::paidFoodFinished);
         GildedLavaFishing.register();
+        GildedSovereigntyRuntime.register();
     }
     private static boolean usable(ServerPlayer p){
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);

@@ -21,6 +21,17 @@ public final class PiglinBarterPolicy {
     public static boolean accepted(int paid,int held,boolean sameStack,boolean admiring){
         return paid>0&&paid==held&&sameStack&&admiring;
     }
+    /** Extra full native rolls, stopped by first failure or bounded budget. */
+    public static int exploding(double chance,int remaining,java.util.function.DoubleSupplier random){
+        if(!Double.isFinite(chance)||chance<=0||remaining<=0)return 0;
+        int count=0,limit=Math.min(64,remaining);
+        while(count<limit){
+            double sample=random.getAsDouble();
+            if(!Double.isFinite(sample)||sample<0||sample>=Math.min(.5,chance))break;
+            count++;
+        }
+        return count;
+    }
     public static final class RewardAttempt {
         private boolean attempted;
         /** First eligible common response consumes the attempt, even on failure. */

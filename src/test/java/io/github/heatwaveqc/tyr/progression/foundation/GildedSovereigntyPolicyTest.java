@@ -1,0 +1,23 @@
+package io.github.heatwaveqc.tyr.progression.foundation;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class GildedSovereigntyPolicyTest {
+    @Test void strongerBonusesAndBounds(){
+        assertEquals(15,GildedSovereigntyPolicy.bonus(10,1.5));
+        assertEquals(.5,GildedSovereigntyPolicy.factor(.5));
+        assertEquals(0,GildedSovereigntyPolicy.factor(1));
+        assertEquals(10f,GildedSovereigntyPolicy.healing(4,1.5));
+        assertEquals(0,GildedSovereigntyPolicy.bonus(-1,1.5));
+        assertEquals(8f,GildedLivelihoodPolicy.saturation(20,2,4,1.5),.00001f);
+    }
+    @Test void explodingStopsOnFirstFailureAndRespectsBudget(){
+        double[] samples={.1,.2,.49,.5,.1};int[] i={0};
+        assertEquals(3,PiglinBarterPolicy.exploding(.5,64,()->samples[i[0]++]));
+        assertEquals(4,i[0]);
+        assertEquals(0,PiglinBarterPolicy.exploding(.5,64,()->.5));
+        assertEquals(64,PiglinBarterPolicy.exploding(.5,1000,()->0));
+        assertEquals(2,PiglinBarterPolicy.exploding(.5,2,()->0));
+    }
+}

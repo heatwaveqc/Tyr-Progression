@@ -26,7 +26,11 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 public final class GildedBarterRuntime {
     private GildedBarterRuntime(){}
     private record Payment(UUID payer,ItemStack stack,int count,long expires){}
-    private record Completion(Piglin piglin,Payment payment,PiglinBarterPolicy.RewardAttempt attempt){}
+    private static final class Completion {
+        final Piglin piglin;final Payment payment;int remaining=64;
+        final PiglinBarterPolicy.RewardAttempt attempt=new PiglinBarterPolicy.RewardAttempt();
+        Completion(Piglin piglin,Payment payment){this.piglin=piglin;this.payment=payment;}
+    }
     // Runtime-only receipt bound to accepted stack identity. Unload/restart fails closed.
     private static final Map<Piglin,Payment> PAID=Collections.synchronizedMap(new WeakHashMap<>());
     private static final InvocationScope<Completion> COMPLETING=new InvocationScope<>();
@@ -71,7 +75,7 @@ public final class GildedBarterRuntime {
                 brain.hasMemoryValue(MemoryModuleType.ADMIRING_ITEM)))return;
         PAID.remove(piglin);
         double speed=rate(p,"piglin_barter_speed");
-        if(speed<=0&&ActiveEffects.type(p,"piglin_barter_common_bonus").isEmpty())return;
+        if(speed<=0&&ActiveEffects.type(p,"piglin_barter_common_bonus").isEmpty()&&rate(p,"piglin_barter_exploding")<=0)return;
         long old=brain.getTimeUntilExpiry(MemoryModuleType.ADMIRING_ITEM);
         long next=PiglinBarterPolicy.shortened(old,speed);
         if(next!=old)brain.setMemoryWithExpiry(MemoryModuleType.ADMIRING_ITEM,true,next);
@@ -82,13 +86,23 @@ public final class GildedBarterRuntime {
         ItemStack held=piglin.getOffhandItem();
         if(!barter||piglin.isBaby()||payment==null||payment.stack()!=held||!held.is(Items.GOLD_INGOT)||
            held.getCount()!=payment.count()||piglin.level().getGameTime()>payment.expires())payment=null;
-        COMPLETING.run(new Completion(piglin,payment,new PiglinBarterPolicy.RewardAttempt()),original);
+        COMPLETING.run(new Completion(piglin,payment),original);
     }
-    public static List<ItemStack> reward(Piglin piglin,Player recipient,List<ItemStack> original){
+    public static List<ItemStack> reward(Piglin piglin,Player recipient,List<ItemStack> original,Supplier<List<ItemStack>> nativeRoll){
         Completion frame=COMPLETING.current();
-        if(frame==null||frame.piglin()!=piglin||frame.payment()==null||frame.attempt().attempted()||
+        if(frame==null||frame.piglin!=piglin||frame.payment==null||
            !(recipient instanceof ServerPlayer p)||!usable(p)||p.level()!=piglin.level()||
-           !frame.payment().payer().equals(p.getUUID()))return original;
+           !frame.payment.payer().equals(p.getUUID())||original.stream().allMatch(ItemStack::isEmpty))return original;
+        double exploding=rate(p,"piglin_barter_exploding");
+        if(exploding>0){
+            int count=PiglinBarterPolicy.exploding(exploding,frame.remaining,ThreadLocalRandom.current()::nextDouble);
+            frame.remaining-=count;
+            if(count==0)return original;
+            var result=new ArrayList<>(original);
+            for(int i=0;i<count;i++)result.addAll(nativeRoll.get());
+            return result;
+        }
+        if(frame.attempt.attempted())return original;
         var rules=ActiveEffects.type(p,"piglin_barter_common_bonus");
         for(ItemStack item:original){
             if(item.isEmpty())continue;
@@ -96,7 +110,7 @@ public final class GildedBarterRuntime {
                 .mapToDouble(a->a.effect().amountPerRank()*a.rank()).sum();
             if(chance<=0)continue;
             // Separate sample preserves other providers' player/piglin RNG sequence.
-            if(!frame.attempt().claim(true,chance,ThreadLocalRandom.current().nextDouble()))return original;
+            if(!frame.attempt.claim(true,chance,ThreadLocalRandom.current().nextDouble()))return original;
             var result=new ArrayList<>(original);
             result.add(item.copyWithCount(1));
             return result;

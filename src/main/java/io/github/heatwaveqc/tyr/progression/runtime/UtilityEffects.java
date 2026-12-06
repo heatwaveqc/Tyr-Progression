@@ -64,7 +64,7 @@ public final class UtilityEffects {
         data.setSaturation(Math.min(data.getFoodLevel(),data.getSaturationLevel()+(float)(saturation*rate)));
     }
     private static double paidFoodRate(ServerPlayer p,ItemStack item){
-        if(GildedMechanics.canonicalGolden(item))return sum(p,"gold_food_heal",a->true);
+        if(GildedMechanics.canonicalGolden(item))return ActiveEffects.type(p,"gold_food_heal").stream().mapToDouble(a->a.effect().amountPerRank()*a.rank()).sum();
         if(GildedMechanics.canonicalNether(item))return sum(p,"nether_food_saturation",a->true);
         return 0;
     }
@@ -86,7 +86,7 @@ public final class UtilityEffects {
             if(p.getHealth()>=p.getMaxHealth()||p.getServer()==null)return;
             long now=p.getServer().overworld().getGameTime();
             var history=FOOD_HEAL.computeIfAbsent(p.getServer(),s->new io.github.heatwaveqc.tyr.progression.foundation.SourceCooldownHistory());
-            if(history.claim(p.getUUID(),"tyr_progression:gold_food_heal",now,600))p.heal((float)rate);
+            if(history.claim(p.getUUID(),"tyr_progression:gold_food_heal",now,200))p.heal((float)Math.min(64,rate));
         }else if(GildedMechanics.canonicalNether(consumed)){
             var food=p.getFoodData();
             food.setSaturation(io.github.heatwaveqc.tyr.progression.foundation.GildedLivelihoodPolicy.saturation(

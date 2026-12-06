@@ -33,10 +33,12 @@ public abstract class OwnedPiglinMixin {
     private static void tyr$completePayment(Piglin piglin,boolean barter,Operation<Void> original){
         GildedBarterRuntime.complete(piglin,barter,()->original.call(piglin,barter));
     }
+    @org.spongepowered.asm.mixin.gen.Invoker("getBarterResponseItems")
+    static List<ItemStack> tyr$rollBarter(Piglin piglin){throw new AssertionError();}
     // Shared native delivery receives the responses emitted by Relics too.
     @WrapMethod(method="throwItemsTowardPlayer")
     private static void tyr$deliverPayment(Piglin piglin,Player recipient,List<ItemStack> rewards,Operation<Void> original){
-        original.call(piglin,recipient,GildedBarterRuntime.reward(piglin,recipient,rewards));
+        original.call(piglin,recipient,GildedBarterRuntime.reward(piglin,recipient,rewards,()->tyr$rollBarter(piglin)));
     }
     @Inject(method="angerNearbyPiglins",at=@At("HEAD"),cancellable=true)
     private static void tmm$ignoreAlarm(Player player,boolean requiresSight,CallbackInfo ci){

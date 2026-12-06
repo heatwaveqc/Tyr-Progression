@@ -11,7 +11,8 @@
     "Equipment recovery: native armor and attack-damage attribute IDs corrected for 1.21.1; held gold harvest uses matching native diamond tool legality. Repair stays one durability per pulse, both materials and both legal slot groups share the 5-tick baseline (historical donor amount scaling replaced by the later one-point design), with mutually exclusive exact 5/4.5/4/3.5/3/2.5 tick average cadences selected by paid rank. Lasting Gilt provides +1/rank in addition to free Unbreaking (first innate rank moved from 4 to enrollment; subsequent historical ranks 8/12 retained). No live activation. Gold Grip and Metallurgist still pending.",
     "Third source pass: Goldcraft 32/32 purchased ranks represented; Hoglin Pursuit adds 4 Piglin branch ranks. New opt-in percent melee basis evaluates the original native hit once and uses existing additive settlement; hostile-only and exact player_attack/weapon gates. Gilded Grip uses a scoped real held tool and native representative legality, with client prediction deliberately withheld until matching scoped rules are added (no unconditional client boost). All data still inactive.",
     "Fourth pass: 50/100 purchased ranks represented; Piglin 18/18. Exact TMM Relics 0.12.9 binary SHA1 6b17e3a3292bf678415b4763cf830df1d01ebc33. Native accepted-payment scope and shared reward delivery preserve mask rolls; once per accepted batch, one extra common item copy, actual recipient matches payer; no independent loot rerolls. Dropped payment uses vanilla thrower metadata; merged/mixed-owner stacks remain QA debt. Runtime receipt not persisted across unload/restart. Conservative common reward tag may be extended by reviewed pack data. Candidate inactive; actual runtime composition unverified.",
-    "Fifth pass: 66/100 paid ranks represented, 14/22 nodes. Food receipt consumes exact before/finish stack once and requires changed serving, canonical golden vs Nether disjoint, strict diet, excludes permission-only drinks; 600-tick personal heal cooldown retained within server lifecycle, theoretical saturation clamp. Lava Fishing 1.2.13 release source 8ec782dcc1b74197764f976fa38a71fc06c60753 uses Aquaculture; exact version-associated Aquaculture 2.7.22 source c2121328e0a2c5463aafca477b4f922d0878ad1f. Optional provider guard checks exact versions, hook identity, actual lava + supported hook fluid; native timing accessor shortens new timer only; one rod wear avoided via real initial ItemFishedEvent after existing hook UUID dedup, no water/admin/debug/noncatch or double-wear roll. NDU 3.3 pinned but public branch reports 3.2, so new paid adapters fail closed for it until exact ABI; existing baseline provenance unchanged. Ember Salvage held until original category odds can be modified without reroll or luck approximation. No active tree."
+    "Fifth pass: 66/100 paid ranks represented, 14/22 nodes. Food receipt consumes exact before/finish stack once and requires changed serving, canonical golden vs Nether disjoint, strict diet, excludes permission-only drinks; 600-tick personal heal cooldown retained within server lifecycle, theoretical saturation clamp. Lava Fishing 1.2.13 release source 8ec782dcc1b74197764f976fa38a71fc06c60753 uses Aquaculture; exact version-associated Aquaculture 2.7.22 source c2121328e0a2c5463aafca477b4f922d0878ad1f. Optional provider guard checks exact versions, hook identity, actual lava + supported hook fluid; native timing accessor shortens new timer only; one rod wear avoided via real initial ItemFishedEvent after existing hook UUID dedup, no water/admin/debug/noncatch or double-wear roll. NDU 3.3 pinned but public branch reports 3.2, so new paid adapters fail closed for it until exact ABI; existing baseline provenance unchanged. Ember Salvage held until original category odds can be modified without reroll or luck approximation. No active tree.",
+    "Owner approval 2026-12-05 supersedes November draft numerical balance: 100 ordinary ranks + 1 Gilded Sovereign (single purchase after all ordinary ranks; full four-piece gold armor, no legacy level20/Nether/weapon restriction for capstone). Exploding barter per original native reward, 12.5 pp/rank up to 50%, native full table; cap 64 total bonus rolls per accepted payment batch, no extra Mask metrics/XP. Gold Nourishment 8 HP/10 s maximum, server restart reset approved. Nether Mastery and Luck partially implemented; capstone source present but not purchasable until remaining 14 ordinary ranks authored. Pending: Ember Salvage 4 (+40pp original treasure probability), Prospector's Practice 4 (+200% original eligible gold mining MXP), Golden Penetration 6 (60% effective armor penetration scoped gold sword/axe, full gold and Nether proposed for ordinary skill); no no-op filler. NDU exact binary now retrieved but adapter pending. Legacy free Undying Ember rank18 still requires separate migration decision, and Molten Reflex gates on that actual free entitlement. All data inactive; final gate must verify every ordinary rank, full candidate parser and provider compatibility before activation."
   ],
   "experience_system": {
     "schema": 1,
@@ -1013,7 +1014,7 @@
       {
         "id": "tyr_progression:gilded_gilded_grip_mastery",
         "title": "Gilded Grip Mastery",
-        "description": "+5% mining speed per rank with eligible gold tools on legally harvestable blocks.",
+        "description": "+25% legal golden-tool mining speed per rank (100% maximum).",
         "lane": "Goldcraft & Enchantment",
         "max_rank": 4,
         "required_rank": 1,
@@ -1027,7 +1028,7 @@
             "type": "break_speed",
             "target": "#minecraft:mineable/pickaxe",
             "weapon": "minecraft:golden_pickaxe",
-            "per_rank": 0.05,
+            "per_rank": 0.25,
             "params": {
               "representative_tool": "minecraft:diamond_pickaxe"
             }
@@ -1036,7 +1037,7 @@
             "type": "break_speed",
             "target": "#minecraft:mineable/axe",
             "weapon": "minecraft:golden_axe",
-            "per_rank": 0.05,
+            "per_rank": 0.25,
             "params": {
               "representative_tool": "minecraft:diamond_axe"
             }
@@ -1045,7 +1046,7 @@
             "type": "break_speed",
             "target": "#minecraft:mineable/shovel",
             "weapon": "minecraft:golden_shovel",
-            "per_rank": 0.05,
+            "per_rank": 0.25,
             "params": {
               "representative_tool": "minecraft:diamond_shovel"
             }
@@ -1054,7 +1055,7 @@
             "type": "break_speed",
             "target": "#minecraft:mineable/hoe",
             "weapon": "minecraft:golden_hoe",
-            "per_rank": 0.05,
+            "per_rank": 0.25,
             "params": {
               "representative_tool": "minecraft:diamond_hoe"
             }
@@ -1064,7 +1065,7 @@
       {
         "id": "tyr_progression:gilded_metallurgist",
         "title": "Metallurgist",
-        "description": "+4% direct physical gold sword/axe damage per rank against hostile mobs.",
+        "description": "+25% direct gold sword/axe melee damage per rank against hostile mobs (100% maximum).",
         "lane": "Goldcraft & Enchantment",
         "max_rank": 4,
         "required_rank": 1,
@@ -1081,7 +1082,7 @@
             "target": "*",
             "weapon": "#tyr_progression:gilded_gold_weapons",
             "damage_tag": "minecraft:player_attack",
-            "per_rank": 0.04,
+            "per_rank": 0.25,
             "params": {
               "basis": "hit_fraction",
               "hostile_only": true
@@ -1092,7 +1093,7 @@
       {
         "id": "tyr_progression:gilded_hoglin_pursuit",
         "title": "Hoglin Pursuit",
-        "description": "+4% direct physical gold sword/axe damage per rank against Hoglins and Zoglins.",
+        "description": "+50% direct gold sword/axe melee damage per rank against Hoglins and Zoglins (200% maximum).",
         "lane": "Piglin Kinship & Barter",
         "max_rank": 4,
         "required_rank": 1,
@@ -1107,7 +1108,7 @@
             "target": "#tyr_progression:gilded_hoglin_prey",
             "weapon": "#tyr_progression:gilded_gold_weapons",
             "damage_tag": "minecraft:player_attack",
-            "per_rank": 0.04,
+            "per_rank": 0.5,
             "params": {
               "basis": "hit_fraction",
               "hostile_only": true
@@ -1118,7 +1119,7 @@
       {
         "id": "tyr_progression:gilded_piglin_diplomacy",
         "title": "Piglin Diplomacy",
-        "description": "Shortens ordinary Piglin processing of accepted gold by 5% per rank.",
+        "description": "15% shorter accepted barter wait per rank (75% maximum).",
         "lane": "Piglin Kinship & Barter",
         "max_rank": 5,
         "required_rank": 1,
@@ -1130,14 +1131,14 @@
         "effects": [
           {
             "type": "piglin_barter_speed",
-            "per_rank": 0.05
+            "per_rank": 0.15
           }
         ]
       },
       {
         "id": "tyr_progression:gilded_barter_acumen",
         "title": "Barter Acumen",
-        "description": "3 percentage points per rank for one extra common item per verified paid barter; preserves other reward sources.",
+        "description": "12.5 percentage points per rank chance to roll the full native barter table again, repeating until failure (50% maximum; safety-bounded).",
         "lane": "Piglin Kinship & Barter",
         "max_rank": 4,
         "required_rank": 1,
@@ -1150,16 +1151,15 @@
         ],
         "effects": [
           {
-            "type": "piglin_barter_common_bonus",
-            "target": "#tyr_progression:gilded_common_barter_rewards",
-            "per_rank": 0.03
+            "type": "piglin_barter_exploding",
+            "per_rank": 0.125
           }
         ]
       },
       {
         "id": "tyr_progression:gilded_warband_camaraderie",
         "title": "Warband Camaraderie",
-        "description": "1% less direct ordinary physical damage per rank in the Nether near two calm Piglins or Brutes.",
+        "description": "10% ordinary physical hit reduction per rank near two calm Piglins/Brutes in the Nether (50% maximum).",
         "lane": "Piglin Kinship & Barter",
         "max_rank": 5,
         "required_rank": 1,
@@ -1173,14 +1173,14 @@
         "effects": [
           {
             "type": "piglin_warband",
-            "per_rank": 0.01
+            "per_rank": 0.1
           }
         ]
       },
       {
         "id": "tyr_progression:gilded_lava_angler",
         "title": "Lava Angler",
-        "description": "Reduces legal lava fishing waiting time by 4% per rank; audited Lava Fishing/Aquaculture adapter only pending exact Nether Depths 3.3 evidence.",
+        "description": "15% shorter legal lava bite wait per rank (75% maximum; audited provider adapters).",
         "lane": "Lava Livelihood & Food",
         "max_rank": 5,
         "required_rank": 1,
@@ -1192,14 +1192,14 @@
         "effects": [
           {
             "type": "lava_bite_speed",
-            "per_rank": 0.04
+            "per_rank": 0.15
           }
         ]
       },
       {
         "id": "tyr_progression:gilded_magma_linecraft",
         "title": "Magma Linecraft",
-        "description": "5% per rank chance to avoid one rod damage on a genuine paid lava catch; audited Lava Fishing/Aquaculture adapter only.",
+        "description": "25% per rank chance to prevent one actual rod durability loss on a genuine lava catch (100% maximum).",
         "lane": "Lava Livelihood & Food",
         "max_rank": 4,
         "required_rank": 1,
@@ -1213,14 +1213,14 @@
         "effects": [
           {
             "type": "lava_rod_conservation",
-            "per_rank": 0.05
+            "per_rank": 0.25
           }
         ]
       },
       {
         "id": "tyr_progression:gilded_gold_nourishment",
         "title": "Gold Nourishment",
-        "description": "Heal 0.5 HP per rank on completed golden food; 30-second personal cooldown.",
+        "description": "Heal 2 HP per rank after verified golden food (8 HP maximum), 10-second personal cooldown; resets on server restart.",
         "lane": "Lava Livelihood & Food",
         "max_rank": 4,
         "required_rank": 1,
@@ -1232,14 +1232,14 @@
         "effects": [
           {
             "type": "gold_food_heal",
-            "per_rank": 0.5
+            "per_rank": 2
           }
         ]
       },
       {
         "id": "tyr_progression:gilded_nether_forager",
         "title": "Nether Forager",
-        "description": "Gain 5% per rank of native theoretical saturation points on consumed non-golden Nether food; no extra hunger.",
+        "description": "+50% native theoretical saturation points per rank for non-golden Nether food (150% maximum); no extra hunger.",
         "lane": "Lava Livelihood & Food",
         "max_rank": 3,
         "required_rank": 1,
@@ -1251,7 +1251,276 @@
         "effects": [
           {
             "type": "nether_food_saturation",
-            "per_rank": 0.05
+            "per_rank": 0.5
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_nether_affinity",
+        "title": "Nether Affinity",
+        "description": "+20% grounded movement speed per rank on Nether stone/soil in the Nether (100% maximum).",
+        "lane": "Nether Mastery",
+        "max_rank": 5,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "attribute",
+            "attribute": "minecraft:generic.movement_speed",
+            "operation": "add_multiplied_total",
+            "per_rank": 0.2,
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "dimension",
+                  "id": "minecraft:the_nether"
+                },
+                {
+                  "type": "player_state",
+                  "state": "on_ground"
+                },
+                {
+                  "type": "standing_on",
+                  "target": "#tyr_progression:gilded_nether_ground"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_basalt_footing",
+        "title": "Basalt Footing",
+        "description": "25% less native fall damage per rank when landing on basalt/blackstone in the Nether (immunity at rank four).",
+        "lane": "Nether Mastery",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "nether_landing_resistance",
+            "per_rank": 0.25,
+            "when": {
+              "type": "dimension",
+              "id": "minecraft:the_nether"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_molten_reflex",
+        "title": "Molten Reflex",
+        "description": "10 percentage points per rank projectile evasion in the Nether after Undying Ember (40% maximum).",
+        "lane": "Nether Mastery",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [
+          "tyr_progression:gilded_nether_affinity"
+        ],
+        "effects": [
+          {
+            "type": "nether_projectile_evasion",
+            "per_rank": 0.1,
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "dimension",
+                  "id": "minecraft:the_nether"
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_undying_ember",
+                  "minimum": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_ashen_resolve",
+        "title": "Ashen Resolve",
+        "description": "+50% healing received per rank below half health in the Nether (150% maximum).",
+        "lane": "Nether Mastery",
+        "max_rank": 3,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [
+          "tyr_progression:gilded_basalt_footing"
+        ],
+        "effects": [
+          {
+            "type": "ashen_healing",
+            "per_rank": 0.5,
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "dimension",
+                  "id": "minecraft:the_nether"
+                },
+                {
+                  "type": "health_fraction",
+                  "comparison": "<",
+                  "value": 0.5
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_glittering_luck",
+        "title": "Glittering Luck",
+        "description": "+1 Luck per rank (4 maximum).",
+        "lane": "Sovereignty",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "attribute",
+            "attribute": "minecraft:generic.luck",
+            "operation": "add_value",
+            "per_rank": 1
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_gilded_sovereign",
+        "title": "Gilded Sovereign",
+        "description": "After mastering all 100 ordinary ranks, full golden armor grants 50% damage reduction, +150% direct melee and crossbow damage, and nearby friendly Piglin defense. No legacy level-20 or Nether-only gate.",
+        "lane": "Sovereignty",
+        "max_rank": 1,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "gilded_sovereign_damage",
+            "per_rank": 1.5,
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "equipped",
+                  "slot": "head",
+                  "target": "minecraft:golden_helmet"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "chest",
+                  "target": "minecraft:golden_chestplate"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "legs",
+                  "target": "minecraft:golden_leggings"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "feet",
+                  "target": "minecraft:golden_boots"
+                }
+              ]
+            }
+          },
+          {
+            "type": "gilded_sovereign_resistance",
+            "per_rank": 0.5,
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "equipped",
+                  "slot": "head",
+                  "target": "minecraft:golden_helmet"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "chest",
+                  "target": "minecraft:golden_chestplate"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "legs",
+                  "target": "minecraft:golden_leggings"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "feet",
+                  "target": "minecraft:golden_boots"
+                }
+              ]
+            }
+          },
+          {
+            "type": "royal_authority",
+            "per_rank": 1,
+            "when": {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "equipped",
+                  "slot": "head",
+                  "target": "minecraft:golden_helmet"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "chest",
+                  "target": "minecraft:golden_chestplate"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "legs",
+                  "target": "minecraft:golden_leggings"
+                },
+                {
+                  "type": "equipped",
+                  "slot": "feet",
+                  "target": "minecraft:golden_boots"
+                }
+              ]
+            }
+          }
+        ],
+        "presentation_role": "capstone",
+        "rank_invested_requirements": [
+          100
+        ],
+        "rank_purchase_when": [
+          {
+            "label": "Master all 100 ordinary Gilded ranks",
+            "when": {
+              "type": "invested_ranks",
+              "path": "tyr_progression:gilded",
+              "minimum": 100
+            }
           }
         ]
       }
@@ -1491,6 +1760,32 @@
         "minecraft:quartz",
         "minecraft:leather",
         "minecraft:string"
+      ]
+    },
+    "block/gilded_nether_ground": {
+      "replace": false,
+      "values": [
+        "minecraft:netherrack",
+        "minecraft:soul_sand",
+        "minecraft:soul_soil",
+        "minecraft:basalt",
+        "minecraft:smooth_basalt",
+        "minecraft:blackstone",
+        "minecraft:crimson_nylium",
+        "minecraft:warped_nylium",
+        "minecraft:magma_block"
+      ]
+    },
+    "block/gilded_basalt_footing": {
+      "replace": false,
+      "values": [
+        "minecraft:basalt",
+        "minecraft:smooth_basalt",
+        "minecraft:polished_basalt",
+        "minecraft:blackstone",
+        "minecraft:polished_blackstone",
+        "minecraft:polished_blackstone_bricks",
+        "minecraft:gilded_blackstone"
       ]
     }
   }

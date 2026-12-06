@@ -13,7 +13,7 @@ public final class GildedLivelihoodPolicy {
     }
     public static float saturation(int hunger,float current,float base,double rate){
         if(!Float.isFinite(current)||!Float.isFinite(base)||!Double.isFinite(rate)||base<=0||rate<=0)return current;
-        return (float)Math.min(hunger,current+base*Math.min(1,rate));
+        return (float)Math.min(hunger,current+base*Math.min(2,rate));
     }
     public static int wait(int before,int after,double rate){
         if(before>0||after<=0||!Double.isFinite(rate)||rate<=0)return after;

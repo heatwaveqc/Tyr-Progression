@@ -1,0 +1,89 @@
+package io.github.heatwaveqc.tyr.progression.runtime;
+
+import io.github.heatwaveqc.tyr.progression.foundation.GildedSovereigntyPolicy;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+/** Native full-gold capstone and Nether specializations; no permanent tame/ownership state. */
+public final class GildedSovereigntyRuntime {
+    private GildedSovereigntyRuntime(){}
+    public static void register(){
+        NeoForge.EVENT_BUS.addListener(GildedSovereigntyRuntime::heal);
+        NeoForge.EVENT_BUS.addListener(GildedSovereigntyRuntime::defend);
+    }
+    private static boolean usable(ServerPlayer p){
+        return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);
+    }
+    private static boolean fullGold(ServerPlayer p){
+        return usable(p)&&p.getItemBySlot(EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET)&&
+            p.getItemBySlot(EquipmentSlot.CHEST).is(Items.GOLDEN_CHESTPLATE)&&
+            p.getItemBySlot(EquipmentSlot.LEGS).is(Items.GOLDEN_LEGGINGS)&&
+            p.getItemBySlot(EquipmentSlot.FEET).is(Items.GOLDEN_BOOTS);
+    }
+    private static double rate(ServerPlayer p,String type){
+        if(!usable(p))return 0;
+        return ActiveEffects.type(p,type).stream().mapToDouble(a->a.effect().amountPerRank()*a.rank()).sum();
+    }
+    public static double melee(ServerPlayer p,LivingIncomingDamageEvent event){
+        var source=event.getSource();
+        return !event.isCanceled()&&fullGold(p)&&source.getDirectEntity()==p&&source.is(DamageTypes.PLAYER_ATTACK)?
+            GildedSovereigntyPolicy.bonus(event.getAmount(),rate(p,"gilded_sovereign_damage")):0;
+    }
+    public static double crossbow(ServerPlayer p,LivingIncomingDamageEvent event,ItemStack weapon){
+        var source=event.getSource();
+        return !event.isCanceled()&&fullGold(p)&&weapon!=null&&weapon.is(Items.CROSSBOW)&&
+            source.getDirectEntity() instanceof AbstractArrow&&source.is(DamageTypes.ARROW)?
+            GildedSovereigntyPolicy.bonus(event.getAmount(),rate(p,"gilded_sovereign_damage")):0;
+    }
+    public static double resistance(ServerPlayer p,LivingIncomingDamageEvent event){
+        var source=event.getSource();
+        if(source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return 1;
+        double result=fullGold(p)?GildedSovereigntyPolicy.factor(rate(p,"gilded_sovereign_resistance")):1;
+        if(source.is(DamageTypes.FALL)&&p.level().dimension()==Level.NETHER&&
+            Selectors.block("#tyr_progression:gilded_basalt_footing",p.level().getBlockState(p.getOnPos())))
+            result*=GildedSovereigntyPolicy.factor(rate(p,"nether_landing_resistance"));
+        return result;
+    }
+    public static double projectileEvasion(ServerPlayer p,LivingIncomingDamageEvent event){
+        var source=event.getSource();
+        return p.level().dimension()==Level.NETHER&&source.getDirectEntity() instanceof Projectile&&
+            source.getEntity()!=p&&!source.is(DamageTypeTags.IS_FIRE)&&!source.is(DamageTypeTags.IS_EXPLOSION)&&
+            !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)?rate(p,"nether_projectile_evasion"):0;
+    }
+    private static void heal(LivingHealEvent event){
+        if(event.isCanceled()||!(event.getEntity() instanceof ServerPlayer p)||
+           p.level().dimension()!=Level.NETHER||p.getHealth()>=p.getMaxHealth()*.5f||event.getAmount()<=0)return;
+        double rate=rate(p,"ashen_healing");
+        if(rate>0)event.setAmount(GildedSovereigntyPolicy.healing(event.getAmount(),rate));
+    }
+    /** Only an actual damaging hostile mob triggers defense; never overwrite existing anger, targets or retaliation. */
+    private static void defend(LivingDamageEvent.Post event){
+        if(event.getNewDamage()<=0||!(event.getEntity() instanceof ServerPlayer p)||!fullGold(p)||
+           rate(p,"royal_authority")<=0||!GildedMechanics.piglinKin(p,false)||
+           !(event.getSource().getEntity() instanceof Mob attacker)||!(attacker instanceof Enemy)||
+           attacker instanceof AbstractPiglin||!attacker.isAlive()||p.isAlliedTo(attacker))return;
+        for(var ally:p.serverLevel().getEntitiesOfClass(AbstractPiglin.class,p.getBoundingBox().inflate(16),a->
+            a.isAlive()&&!a.isBaby()&&(a.getType()==EntityType.PIGLIN||a.getType()==EntityType.PIGLIN_BRUTE)&&
+            a.distanceToSqr(p)<=256&&a.distanceToSqr(attacker)<=256&&a.getTarget()==null&&
+            !a.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT)&&!a.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)&&
+            !a.getBrain().hasMemoryValue(MemoryModuleType.AVOID_TARGET)&&!ClassAbilities.isRecentRetaliation(a,p)&&
+            !a.isAlliedTo(attacker)&&a.canAttack(attacker)&&a.hasLineOfSight(attacker))){
+            ally.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT,attacker.getUUID(),600);
+            ally.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET,attacker,600);
+        }
+    }
+}

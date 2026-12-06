@@ -37,9 +37,11 @@ public final class SpecializedSchemas {
         UtilitySchemas.register(catalog);
         GrowthEconomySchemas.register(catalog);
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.PiglinBarterPolicy::validate,
-            "piglin_barter_speed","piglin_barter_common_bonus","piglin_warband");
+            "piglin_barter_speed","piglin_barter_common_bonus","piglin_barter_exploding","piglin_warband");
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.GildedLivelihoodPolicy::validate,
             "gold_food_heal","nether_food_saturation","lava_bite_speed","lava_rod_conservation");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.GildedSovereigntyPolicy::validate,
+            "gilded_sovereign_damage","gilded_sovereign_resistance","royal_authority","ashen_healing","nether_landing_resistance","nether_projectile_evasion");
         CombatStatusSchemas.register(catalog);
         return Map.copyOf(catalog.entries);
     }
