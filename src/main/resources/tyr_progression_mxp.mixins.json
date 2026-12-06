@@ -39,6 +39,7 @@
     "ArsFallingCarrierPotencyMixin",
     "MxpNeoNetworkMixin",
     "MxpBotaniaManaMixin",
+    "BotaniaEquippedManaRepairMixin",
     "PsiItemCadMixin",
     "PsiSpellCastEventMixin",
     "PsiLoopcastMixin",
