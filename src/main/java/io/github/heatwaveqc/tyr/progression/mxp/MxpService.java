@@ -93,7 +93,11 @@ public final class MxpService {
         return award(player,source,tx,null,base,base,false,false);
     }
     public static AwardStatus ritual(ServerPlayer player,String id,String tx,double first,double repeat){
-        return award(player,"tyr_progression:ritual",tx,"ritual:"+id,first,repeat,true,false);
+        boolean lich=io.github.heatwaveqc.tyr.progression.runtime.TrainingRewards.eligible(player,"tyr_progression:lich")
+            &&io.github.heatwaveqc.tyr.progression.runtime.forms.LichEffects.eligible(player);
+        boolean full=io.github.heatwaveqc.tyr.progression.mxp.core.RitualRewards.lichFullRepeat(id,first,repeat,lich);
+        // Keep the same transaction and family receipt; only the repeat price changes.
+        return award(player,"tyr_progression:ritual",tx,"ritual:"+id,first,full?first:repeat,true,full);
     }
     public static AwardStatus craft(ServerPlayer player,String id,String tx,double first,double repeat){
         return award(player,"tyr_progression:craft",tx,"craft:"+id,first,repeat,false,false);
