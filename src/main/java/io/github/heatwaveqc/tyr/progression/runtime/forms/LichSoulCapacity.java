@@ -22,7 +22,7 @@ public final class LichSoulCapacity {
     private static Scope quote(Player player){
         if(!(player instanceof ServerPlayer p)||!LichEffects.eligible(p)||!LichEffects.arca(p))return null;
         int base=base();if(base<=0)return null;
-        int max=LichSkillMath.capacity(base,LichEffects.rate(p,"lich_soul_capacity"));
+        int max=LichSkillMath.capacity(base,LichEffects.soulRate(p,"lich_soul_capacity","archlich_soul_capacity"));
         Object capability=MxpReflect.staticCall(LichEffects.SE,"getCapability",p);
         return capability==null||max<=base?null:new Scope(p,capability,base,max);
     }
@@ -58,7 +58,7 @@ public final class LichSoulCapacity {
         if(previous<=0||!LichEffects.arca(p))return;
         int base=base(),current=LichEffects.souls(p);
         if(base<=0||current<0||current>previous)return; // foreign/unknown balance: no destructive clamp
-        int max=LichSkillMath.capacity(base,LichEffects.rate(p,"lich_soul_capacity"));
+        int max=LichSkillMath.capacity(base,LichEffects.soulRate(p,"lich_soul_capacity","archlich_soul_capacity"));
         if(current>max){
             MxpReflect.staticCall(LichEffects.SE,"setSESouls",p,max);
             if(LichEffects.souls(p)!=max)return;

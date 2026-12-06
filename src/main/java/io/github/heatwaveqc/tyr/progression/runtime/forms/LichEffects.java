@@ -35,6 +35,13 @@ public final class LichEffects {
         for(var a:EffectRuntime.active(p))if(a.effect().type().equals(type))result+=a.effect().amountPerRank()*a.rank();
         return Double.isFinite(result)?Math.max(0,result):0;
     }
+    /** Ascendant soul bonuses must not survive loss of either native form or an invalid dragon combination. */
+    public static double soulRate(ServerPlayer p,String ordinary,String ascendant){
+        if(!eligible(p))return 0;
+        boolean archlich=goety(p)&&forbidden(p)
+            && ProviderFlags.nativeDragon(p)==io.github.heatwaveqc.tyr.progression.foundation.Condition.Result.FAIL;
+        return LichSkillMath.soulRate(rate(p,ordinary),archlich?rate(p,ascendant):0,archlich);
+    }
     public static boolean arca(Player p){
         return pinned("goety","3.2.2")&&Boolean.TRUE.equals(MxpReflect.staticCall(SE,"getSEActive",p))
             &&MxpReflect.staticCall(SE,"getArcaBlock",p) instanceof net.minecraft.core.BlockPos;
@@ -47,7 +54,7 @@ public final class LichEffects {
     public static int earned(Player player,int amount,int nominal){
         if(amount<=0||nominal<=0||!(player instanceof ServerPlayer p)||!p.isAlive()||!eligible(p))return amount;
         boolean kill=StackWalker.getInstance().walk(frames->frames.anyMatch(f->f.getClassName().equals(SE)&&f.getMethodName().equals("rawHandleKill")));
-        return kill?LichSkillMath.gain(amount,rate(p,"lich_soul_recovery")):amount;
+        return kill?LichSkillMath.gain(amount,soulRate(p,"lich_soul_recovery","archlich_soul_gain")):amount;
     }
     public static void rescued(ServerPlayer p){
         if(!p.isAlive()||!eligible(p))return;

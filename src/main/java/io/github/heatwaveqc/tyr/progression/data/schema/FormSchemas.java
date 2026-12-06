@@ -15,6 +15,8 @@ final class FormSchemas {
             double a=fx.amountPerRank();
             bounded(a,0,1);
         },"lich_soul_recovery","lich_soul_capacity","lich_servant_damage","lich_servant_health","lich_servant_lifetime");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),
+            "archlich_soul_gain","archlich_soul_capacity");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,16);
