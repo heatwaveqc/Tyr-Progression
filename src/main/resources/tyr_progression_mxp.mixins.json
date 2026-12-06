@@ -57,6 +57,7 @@
     "EmberCuriosPaymentMixin",
     "GoetySoulPaymentMixin",
     "GoetySchoolStatsMixin",
+    "GoetyArchlichAbsorberMixin",
     "GoetyNativeCooldownMixin",
     "ConfluxNativeChantMixin",
     "ConfluxResultCooldownMixin",
