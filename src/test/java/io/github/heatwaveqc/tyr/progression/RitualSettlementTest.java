@@ -108,6 +108,29 @@ class RitualSettlementTest {
         var repeat=ChannelEngine.magic(ledger,mxp,"ritual:second","ritual:forge:one",band.first(),band.repeat(),true,false);
         assertEquals(200/1.02,repeat.wallet(mxp.id()).magicProgress(),1e-8);
     }
+    @Test void lichRepeatUsesOnlyVerifiedGoetyAndJawrFamilies(){
+        for(String recipe:java.util.List.of("goety:arca","witchery:ritual/mirror_pair","witchery:brazier/graveyard_mist")){
+            var rule=RitualRewards.lookup(recipe);
+            assertNotNull(rule);
+            var band=rule.band();
+            assertTrue(RitualRewards.lichFullRepeat(rule.family(),band.first(),band.repeat(),true));
+            assertFalse(RitualRewards.lichFullRepeat(rule.family(),band.first(),band.repeat(),false));
+            assertFalse(RitualRewards.lichFullRepeat(rule.family(),band.first()+1,band.repeat(),true));
+            assertFalse(RitualRewards.lichFullRepeat(rule.family(),band.first(),0,true));
+        }
+        var forge=RitualRewards.lookup("forbidden_arcanus:eternal_stella");
+        assertFalse(RitualRewards.lichFullRepeat(forge.family(),forge.band().first(),forge.band().repeat(),true));
+        assertFalse(RitualRewards.lichFullRepeat("goety:unknown",1000,200,true));
+        var rule=RitualRewards.lookup("goety:arca");
+        var mxp=XpChannel.mxp(1.02);
+        var band=rule.band();
+        var receipt="ritual:"+rule.family();
+        var initial=ChannelEngine.magic(Ledger.empty(),mxp,"ritual:first",receipt,band.first(),band.first(),true,true);
+        var again=ChannelEngine.magic(initial,mxp,"ritual:second",receipt,band.first(),band.first(),true,true);
+        assertEquals(10,again.wallet(mxp.id()).magicLevels());
+        assertEquals(1,again.wallet(mxp.id()).firstCompletions().size());
+        assertSame(again,ChannelEngine.magic(again,mxp,"ritual:second",receipt,band.first(),band.first(),true,true));
+    }
     @Test void firstOnlyDoesNotThrowOrAwardAgain(){
         var mxp=XpChannel.mxp(1.02);
         var b=RitualRewards.Band.ASTRAL_ATTUNEMENT;
