@@ -109,6 +109,27 @@ class MagicAffinityCatalogTest {
         assertEquals(Set.of("tyr_progression:magic/nature"),MagicAffinityCatalog.tagsForProvider(catalog,"feywild",java.util.List.of()));
         assertNull(MagicAffinityCatalogTest.class.getResource("/data/tyr_progression/tyr_progression/magic_affinities/magic/light.json"));
     }
+    @Test void exactDragonStormAndFireActionsDoNotClassifyWholeSchoolsOrProviders()throws Exception{
+        var files=new HashMap<String,JsonElement>();
+        for(String tag:Set.of("fire","storm","nature","demonic"))
+            files.put("tyr_progression:magic/"+tag,resource("/data/tyr_progression/tyr_progression/magic_affinities/magic/"+tag+".json"));
+        var catalog=MagicAffinityCatalog.read(files);
+        for(String id:java.util.List.of("ars_nouveau:glyph_lightning","ars_elemental:glyph_spark","ars_elemental:glyph_discharge"))
+            assertEquals(Set.of("tyr_progression:magic/storm"),MagicAffinityCatalog.tagsForExactActions(catalog,java.util.List.of(new Action("glyph",id))));
+        assertEquals(Set.of("tyr_progression:magic/fire"),MagicAffinityCatalog.tagsForExactActions(catalog,java.util.List.of(new Action("focus","goety:fire_blast_focus"))));
+        assertTrue(MagicAffinityCatalog.tagsForExactActions(catalog,java.util.List.of(new Action("school","goety:nether"),new Action("school","ars_nouveau:air"))).isEmpty());
+        assertTrue(MagicAffinityCatalog.tagsForExactActions(catalog,java.util.List.of(new Action("provider","feywild:magic"))).isEmpty());
+    }
+    @Test void strictSpecializationUsesExactActionsNotProviderRows(){
+        var provider=new Action("provider","occultism:magic");
+        var unrelated=new Action("spell","occultism:unclassified");
+        var explicit=new Action("ritual","occultism:verified_ritual");
+        var demonic="tyr_progression:magic/demonic";
+        var catalog=Map.of(provider,Set.of(demonic),explicit,Set.of(demonic));
+        assertEquals(Set.of(demonic),MagicAffinityCatalog.tagsForProvider(catalog,"occultism",java.util.List.of(unrelated)));
+        assertTrue(MagicAffinityCatalog.tagsForExactActions(catalog,java.util.List.of(provider,unrelated)).isEmpty());
+        assertEquals(Set.of(demonic),MagicAffinityCatalog.tagsForExactActions(catalog,java.util.List.of(provider,explicit)));
+    }
     @Test void badKindsWildcardsAndDuplicateMembersRejected(){
         assertThrows(IllegalArgumentException.class,()->new Action("mod","goety:all"));
         assertThrows(IllegalArgumentException.class,()->new Action("spell","goety:*"));

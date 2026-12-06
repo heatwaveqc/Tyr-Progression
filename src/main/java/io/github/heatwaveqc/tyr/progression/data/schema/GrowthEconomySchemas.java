@@ -2,6 +2,7 @@ package io.github.heatwaveqc.tyr.progression.data.schema;
 
 import io.github.heatwaveqc.tyr.progression.data.ElixirSpec;
 import io.github.heatwaveqc.tyr.progression.data.PermanentBuffSpec;
+import io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext;
 import java.util.Set;
 import static io.github.heatwaveqc.tyr.progression.foundation.ParameterValues.*;
 import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchemas.bounded;
@@ -73,7 +74,7 @@ final class GrowthEconomySchemas {
         },"magic_resource_capacity","magic_resource_recovery","magic_potency",
             "magic_cast_time_reduction","magic_cooldown_reduction");
         catalog.add(false,false,fx->io.github.heatwaveqc.tyr.progression.data.MagicAffinityEffect.read(fx),"magic_affinity_potency");
-        catalog.add(false,false,fx->{
+        catalog.add(false,false,CapabilityContext.PROVIDER_TARGET,fx->{
             bounded(fx.amountPerRank(),0,1);
             if(!fx.selector().matches("[a-z0-9_.-]+")||!fx.attribute().isEmpty()||
                 !fx.weapon().isEmpty()||!fx.damageTag().isEmpty())

@@ -1,6 +1,8 @@
 package io.github.heatwaveqc.tyr.progression;
 
 import io.github.heatwaveqc.tyr.progression.data.MechanicalSpec;
+import io.github.heatwaveqc.tyr.progression.data.PathJson;
+import com.google.gson.JsonParser;
 import io.github.heatwaveqc.tyr.progression.foundation.MagicAffinityMath;
 import io.github.heatwaveqc.tyr.progression.model.Definition;
 import java.util.List;
@@ -33,6 +35,27 @@ class PersonalSpellPotencyTest {
     }
     private Definition.Effect effect(String provider){
         return new Definition.Effect("magic_personal_spell_potency","","add_value",provider,"","",.2,0,false,false,Map.of());
+    }
+    private Definition.Path parse(String type,String target){
+        var source=JsonParser.parseString("""
+            {"schema":1,"rank_xp":[0],"skills":[{"id":"test:potency","max_rank":10,
+             "effects":[{"type":"%s","target":"%s","per_rank":0.2}]}]}
+            """.formatted(type,target)).getAsJsonObject();
+        return PathJson.read("test:dragon",source);
+    }
+    @Test void actualPathParserAcceptsProviderIdAndRetainsItsIdentity(){
+        for(String provider:List.of("irons_spellbooks","ars_nouveau")){
+            var effect=parse("magic_personal_spell_potency",provider).skills().getFirst().effects().getFirst();
+            assertEquals(provider,effect.selector());
+            assertEquals(2.0,effect.amountPerRank()*10,1e-9);
+        }
+    }
+    @Test void providerGrammarIsOptInAndRejectsInvalidSelectors(){
+        for(String invalid:List.of("*","","#ars_nouveau:all","ars_nouveau:spell","Ars_Nouveau","ars/nouveau"))
+            assertThrows(IllegalArgumentException.class,()->parse("magic_personal_spell_potency",invalid));
+        assertThrows(IllegalArgumentException.class,()->parse("magic_resource_capacity","ars_nouveau"));
+        assertDoesNotThrow(()->parse("magic_resource_capacity","rootsclassic:terra"));
+        assertThrows(IllegalArgumentException.class,()->parse("melee_bonus","ars_nouveau"));
     }
     @Test void exactProviderNotDamageTypeOrWildcard(){
         assertTrue(MechanicalSpec.known("magic_personal_spell_potency"));

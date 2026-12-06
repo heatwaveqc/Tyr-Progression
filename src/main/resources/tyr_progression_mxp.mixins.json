@@ -11,6 +11,8 @@
     "MxpIronsEventMixin",
     "MxpIronsCastMixin",
     "IronAffinityPowerMixin",
+    "DragonProjectileExplosionDamageMixin",
+    "DragonSecondaryStatusDamageMixin",
     "ArsHarmPotencyMixin",
     "ArsHealPotencyMixin",
     "ArsCrushPotencyMixin",

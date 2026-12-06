@@ -29,6 +29,7 @@ public final class ProgressionEvents {
     private ProgressionEvents() {}
     public static void register() {
         TreeChopXpBridge.register();
+        HarvestWithEaseBridge.register();
         SurfaceLeap.register();
         AttackIdleDefense.register();
         DangerSenseRuntime.register();
@@ -261,6 +262,7 @@ public final class ProgressionEvents {
     }
     private static void incoming(LivingIncomingDamageEvent event) {
         if (event.isCanceled()) return;
+        io.github.heatwaveqc.tyr.progression.runtime.forms.DragonSecondaryDamage.incoming(event);
         CombatRuntime.incoming(event);
         if(!event.isCanceled())GildedMechanics.fireDamage(event);
         if (event.isCanceled()) return;

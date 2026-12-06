@@ -53,6 +53,24 @@ class StrictMilestoneTest {
         assertEquals(Track.empty(),ProgressionMath.collectMilestoneCriteria(path,Track.empty(),correct));
         assertFalse(correct.matches("advancement","minecraft:story/enter_the_nether"));
     }
+    @Test void receiptEligibilityFiltersCountersAndDoesNotConsumeDistinctSubject(){
+        var path=read("""
+            {"schema":1,"rank_xp":[0],"milestones":[
+              {"id":"test:sea","criteria":[{"event":"animal_bred","target":"*","count":2}]},
+              {"id":"test:forest","criteria":[{"event":"animal_bred","target":"*","count":2}]}
+            ]}
+            """);
+        var start=Track.empty().joinedAtRankOne(0);
+        var signal=new Signal("animal_bred","minecraft:cow",Set.of(),java.util.UUID.randomUUID());
+        var first=ProgressionMath.collectMilestoneCriteria(path,start,signal,m->m.id().equals("test:forest"));
+        assertEquals(0,count(first,"sea"));
+        assertEquals(1,count(first,"forest"));
+        assertEquals(start,ProgressionMath.collectMilestoneCriteria(path,start,signal,m->false));
+        assertEquals(first,ProgressionMath.collectMilestoneCriteria(path,first,signal,m->m.id().equals("test:forest")));
+        var legacy=ProgressionMath.collectMilestoneCriteria(path,start,signal);
+        assertEquals(1,count(legacy,"sea"));
+        assertEquals(1,count(legacy,"forest"));
+    }
     @Test void rejectsMalformedStrictFlagAndCyclicMilestones() {
         assertThrows(IllegalArgumentException.class,()->read(JSON.replace("\"strict_order\":true","\"strict_order\":\"true\"")));
         assertThrows(IllegalArgumentException.class,()->read(JSON.replace("\"id\":\"test:first\",","\"id\":\"test:first\",\"after\":[\"test:second\"],")));
