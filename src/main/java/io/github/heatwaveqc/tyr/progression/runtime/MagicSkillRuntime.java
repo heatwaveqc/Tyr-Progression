@@ -1,6 +1,9 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.foundation.MagicSkillMath;
+import io.github.heatwaveqc.tyr.progression.data.MagicActionFilter;
+import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity;
+import io.github.heatwaveqc.tyr.progression.data.MagicAffinityRegistry;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -10,11 +13,17 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 public final class MagicSkillRuntime {
     private MagicSkillRuntime(){}
     public static double contribution(ServerPlayer player,String type,String source,double limit){
+        return contribution(player,type,source,limit,null);
+    }
+    /** Identity must be the native action at this exact quote/timer boundary, never a payer. */
+    public static double contribution(ServerPlayer player,String type,String source,double limit,MagicActionIdentity identity){
         if(!MxpPlayerPolicy.eligible(player)||NewbieMode.isNewbie(player)||source==null||source.isEmpty())return 0;
+        var tags=identity!=null&&source.startsWith(identity.provider()+":")
+            ?MagicAffinityRegistry.tagsForExactActions(identity.actions()):java.util.Set.<String>of();
         double sum=0;
         for(var active:ActiveEffects.type(player,type)){
             var effect=active.effect();
-            if(effect.type().equals(type)&&effect.selector().equals(source))
+            if(effect.type().equals(type)&&effect.selector().equals(source)&&MagicActionFilter.matches(effect,tags))
                 sum+=effect.amountPerRank()*active.rank();
         }
         return MagicSkillMath.cap(sum,limit);

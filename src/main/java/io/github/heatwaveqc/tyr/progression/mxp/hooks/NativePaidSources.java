@@ -170,6 +170,11 @@ public final class NativePaidSources {
                 }
             }finally{CURRENT.remove();}
         }
+        /** Record the pre-Tyr quote for paid MXP; actual wallet delta still proves settlement. */
+        public static void nominalQuote(Player p,int nominal){
+            Scope s=CURRENT.get();
+            if(s!=null&&s.player==p&&s.nominal==0&&nominal>0)s.nominal=nominal;
+        }
         public static Object before(Player p){
             Scope s=CURRENT.get();if(s==null||s.player!=p)return null;
             if(s.debitting||s.paymentWallet!=null){s.valid=false;return null;}
@@ -204,7 +209,8 @@ public final class NativePaidSources {
             if(after==null||before.arca!=after.arca||before.identity!=after.identity||s.paid>0){s.valid=false;return;}
             double paid=ObservedPayment.delta(before.amount,after.amount);
             if(paid>cost+1e-6){s.valid=false;return;}
-            s.nominal=cost;s.paid=paid;s.paymentWallet=after;
+            if(s.nominal==0)s.nominal=cost;
+            s.paid=paid;s.paymentWallet=after;
         }
     }
 }

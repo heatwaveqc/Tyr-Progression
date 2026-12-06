@@ -16,7 +16,8 @@ import zipfile
 from pathlib import Path
 
 from audit_jawr_target_abi import ROOT, classes, javap
-from audit_mixin_anchors import report
+from audit_mixin_anchors import report, sections, match_selector, count_call
+from native_anchor_inventory import report_registered
 
 MR = "https://cdn.modrinth.com/data/"
 PINS = {
@@ -121,10 +122,10 @@ def main():
                                     if METHOD.search(name):
                                         print("HISTORICAL_FOCUS", side, clazz, name, desc, "\n" + "\n".join(body), flush=True)
             checked, holds = report(old, new, prefix)
-            # Ravenous Arca adds tick->work and item-sacrifice increaseSouls (ordinal 1).
-            expected_anchors={"goety":29,"the_bumblezone":2}[mod]
-            if checked!=expected_anchors or holds:
-                raise ValueError(f"{mod}: expected {expected_anchors} native anchors, got {checked}, holds={holds}")
+            if not checked or holds:
+                raise ValueError(f"{mod}: historical literal parity failed, checked={checked}, holds={holds}")
+            report_registered(ROOT, new, prefix, class_inventory=classes, disassemble=javap,
+                              sections=sections, match_selector=match_selector, count_call=count_call)
             print("HISTORICAL_TARGET_ANCHORS", mod, checked, holds, flush=True)
             if mod == "goety":
                 recipe_delta(old, new)

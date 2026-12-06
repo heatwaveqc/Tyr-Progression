@@ -39,6 +39,13 @@ public final class SoulHarvestRuntime {
             !(v instanceof OwnableEntity owned&&owned.getOwnerUUID()!=null);
     }
     public static boolean allowed(String type,LivingEntity victim,DamageSource source){
+        // Existing native hooks each reach their admission predicate exactly once.
+        // They independently roll only if the original native predicate failed.
+        if(source.getEntity() instanceof net.minecraft.world.entity.Mob servant){
+            if(!SoulHarvestPolicy.MALUM.equals(type)&&!SoulHarvestPolicy.EIDOLON.equals(type))return false;
+            double chance=io.github.heatwaveqc.tyr.progression.runtime.forms.LichServantEffects.harvestChance(servant,victim);
+            return chance>0&&SoulHarvestPolicy.servantRoll(chance,servant.getRandom().nextDouble());
+        }
         if(!(source.getEntity() instanceof ServerPlayer p)||!actor(p)||!victim(p,victim))return false;
         boolean fist=source.is(DamageTypes.PLAYER_ATTACK)&&source.getDirectEntity()==p&&p.getMainHandItem().isEmpty();
         String spell=ATTACK.kind(p,victim,source);

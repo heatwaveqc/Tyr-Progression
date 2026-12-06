@@ -11,7 +11,8 @@ import hashlib
 from pathlib import Path
 from audit_jawr_target_abi import ROOT, classes, javap
 from audit_ans_target_abi import fetch, MR, CF
-from audit_mixin_anchors import report, sections
+from audit_mixin_anchors import report, sections, match_selector, count_call
+from native_anchor_inventory import report_registered
 from addon_linkage import compare_linkage
 
 PINS = {
@@ -138,8 +139,10 @@ def gecko_client_contract(jar):
             if not re.search(pattern,out):
                 raise ValueError("Dracolich client ABI missing: "+clazz+" "+pattern+"\n"+out)
     checked,holds=report(jar,jar,prefix)
-    if checked!=1 or holds:
+    if not checked or holds:
         raise ValueError("Dracolich model loader selector requires review")
+    report_registered(ROOT, jar, prefix, class_inventory=classes, disassemble=javap,
+                      sections=sections, match_selector=match_selector, count_call=count_call)
     print("PASS_DRACOLICH_GECKO_CLIENT_CONTRACT",jar.name,flush=True)
 
 def main():
