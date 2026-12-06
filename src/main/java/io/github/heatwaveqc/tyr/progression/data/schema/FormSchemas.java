@@ -11,7 +11,17 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class FormSchemas {
     private FormSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.UndeadDominionPolicy::validateLooting,"lich_servant_looting");
         catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.IntrinsicDefensePolicy::validate,"intrinsic_defense");
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.ServantResurrectionPolicy::validate,"lich_servant_resurrection");
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy::validateServant,
+            io.github.heatwaveqc.tyr.progression.foundation.SoulHarvestPolicy.SERVANT);
+        catalog.add(true,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.ServantAreaPolicy::validateResistance,"lich_servant_area_resistance");
+        catalog.add(false,false,io.github.heatwaveqc.tyr.progression.foundation.CapabilityContext.AUTOMATIC,
+            io.github.heatwaveqc.tyr.progression.foundation.ServantAreaPolicy::validateImmunity,"lich_servant_own_area_immunity");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_grave_magi");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,1);

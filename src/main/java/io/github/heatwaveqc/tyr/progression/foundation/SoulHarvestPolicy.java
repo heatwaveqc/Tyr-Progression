@@ -8,6 +8,20 @@ import java.util.Set;
 public final class SoulHarvestPolicy {
     private SoulHarvestPolicy(){}
     public static final String MALUM="malum_soul_harvest", EIDOLON="eidolon_soul_harvest";
+    public static final String SERVANT="lich_servant_soul_harvest";
+    /** Separate automatic, ranked entitlement; native player fist/spell rules remain boolean. */
+    public static void validateServant(Definition.Effect e){
+        double chance=e.amountPerRank();
+        if(!Double.isFinite(chance)||chance<=0||chance>.5||!e.attribute().isEmpty()||
+            !e.weapon().isEmpty()||!e.damageTag().isEmpty()||e.emptyHand()||e.unarmored()||!e.params().isEmpty())
+            throw new IllegalArgumentException("Servant harvest requires a positive chance and optional servant selector");
+    }
+    public static double servantChance(double chance){
+        return Double.isFinite(chance)?Math.max(0,Math.min(.5,chance)):0;
+    }
+    public static boolean servantRoll(double chance,double random){
+        return Double.isFinite(random)&&random>=0&&random<servantChance(chance);
+    }
     public static final Set<String> SPIRITS=Set.of("malum:aerial_spirit","malum:aqueous_spirit","malum:arcane_spirit",
         "malum:earthen_spirit","malum:eldritch_spirit","malum:infernal_spirit","malum:sacred_spirit","malum:umbral_spirit","malum:wicked_spirit");
     private static final Map<String,String> SPELLS=Map.of(
