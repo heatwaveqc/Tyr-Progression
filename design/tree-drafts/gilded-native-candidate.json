@@ -6,7 +6,8 @@
     "Normal Gilded and Golden Dragon diet are distinct. Old ordinary Nether/gold foods and actual lava-catch provenance are retained only for verified non-dragon/non-lich. Golden Dragon requires verified cave species and exact golden fruit/vegetable tag; modded enchanted carrot and alcohol IDs still need registry survey. Lich physiology precedence and eligibility/hybrid integration require provider reconciliation. Unknown provider flags do not qualify these condition examples.",
     "Alcohol uses explicit pending tag; no changes to normal intoxication. Ore and lava fishing practice are opt-in activities; no global fishing ban. Actual lava fishing permission and final receipt behavior need pinned provider inspection.",
     "Pending block/entity loot tags deliberately absent, and hybrid claw/breath effects deliberately not emitted; confirm conditional gold-tool/weapon permission and native DS claw/breath source. No runtime promotion; ordinary path and skill scope need full review. No Netherite weapons looting. Source food bonuses use actual positive delta, no second potion application.",
-    "Gold weapon/armor changes are player-scoped native equivalence with original numerical values. Harvest extension is limited to correct golden pickaxe and known vanilla requirements. Native and crafted items retain original NBT."
+    "Gold weapon/armor changes are player-scoped native equivalence with original numerical values. Harvest extension is limited to correct golden pickaxe and known vanilla requirements. Native and crafted items retain original NBT.",
+    "First runtime recovery: held-tool Fortune now requires an exact real block loot scope and respects stored Silk Touch; direct melee Looting explicitly requires native player_attack, not projectile or spell damage. Candidate remains inactive; pending selectors, XP/level authority and remaining 86 paid ranks must be resolved before activation."
   ],
   "experience_system": {
     "schema": 1,
@@ -464,7 +465,8 @@
             "weapon": "#tyr_progression:gilded_fortune_tools",
             "per_rank": 3,
             "params": {
-              "max_total": 10
+              "max_total": 10,
+              "held_mining": true
             },
             "when": {
               "type": "not",
@@ -522,7 +524,8 @@
             "weapon": "#tyr_progression:gilded_gold_weapons",
             "per_rank": 3,
             "params": {
-              "max_total": 10
+              "max_total": 10,
+              "direct_melee": true
             },
             "when": {
               "type": "not",
@@ -572,7 +575,8 @@
             "weapon": "#tyr_progression:gilded_fortune_tools",
             "per_rank": 1,
             "params": {
-              "max_total": 10
+              "max_total": 10,
+              "held_mining": true
             },
             "when": {
               "type": "not",
@@ -607,7 +611,8 @@
             "weapon": "#tyr_progression:gilded_gold_weapons",
             "per_rank": 1,
             "params": {
-              "max_total": 10
+              "max_total": 10,
+              "direct_melee": true
             },
             "when": {
               "type": "not",
