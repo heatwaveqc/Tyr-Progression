@@ -39,6 +39,8 @@ public final class ProgressionMod {
                     "Tyr Progression replaces tmm_mxp and Tyz's Skills; remove both retired JARs.");
         }
         new io.github.heatwaveqc.tyr.progression.mxp.MxpMod(modBus,container);
+        io.github.heatwaveqc.tyr.progression.enchanting.EnchantingRecipeCondition.register(modBus);
+        io.github.heatwaveqc.tyr.progression.enchanting.EnchantingModule.register(modBus,container);
         ProgressionAttachments.ATTACHMENTS.register(modBus);
         VirtualElytra.register(modBus);
         io.github.heatwaveqc.tyr.progression.runtime.WallClimbing.register();

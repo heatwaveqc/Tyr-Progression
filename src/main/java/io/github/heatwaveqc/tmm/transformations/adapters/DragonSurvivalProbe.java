@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tmm.transformations.adapters;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tmm.transformations.TransformationsMod;
 import io.github.heatwaveqc.tmm.transformations.core.Observation;
 import io.github.heatwaveqc.tmm.transformations.core.ProviderState;
@@ -15,7 +16,7 @@ public final class DragonSurvivalProbe implements TransformationProbe {
 
     @Override public Observation observe(ServerPlayer player) {
         if (ModList.get().getModContainerById("dragonsurvival")
-                .filter(mod -> mod.getModInfo().getVersion().toString().startsWith("2.0.74"))
+                .filter(mod -> NativeProviderVersions.dragon(mod.getModInfo().getVersion().toString()))
                 .isEmpty()) return Observation.UNKNOWN;
         try {
             Class<?> provider = Class.forName(

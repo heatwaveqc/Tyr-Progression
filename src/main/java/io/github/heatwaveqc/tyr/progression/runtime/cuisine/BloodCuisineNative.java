@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.cuisine;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.ProgressionMod;
 import io.github.heatwaveqc.tyr.progression.runtime.forms.JawrFormState;
 import java.lang.reflect.Method;
@@ -32,7 +33,7 @@ public final class BloodCuisineNative {
     private BloodCuisineNative() {}
 
     public static boolean pinned() {
-        return pinnedVersion("witchery", "0.5.39")
+        return ModList.get().getModContainerById("witchery").map(c->NativeProviderVersions.witchery(c.getModInfo().getVersion().toString())).orElse(false)
                 && pinnedVersion("brewinandchewin", "4.5.0");
     }
 

@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tmm.transformations.dracolich;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tmm.transformations.dracolich.DracolichPolicy.Source;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -23,9 +24,9 @@ public final class DracolichDiagnostics {
         String dragonVersion = version("dragonsurvival");
         String goetyVersion = version("goety");
         String forbiddenVersion = version("witchery_forbidden_magic");
-        if (!dragonVersion.startsWith("2.0.74")
+        if (!NativeProviderVersions.dragon(dragonVersion)
                 || !goetyVersion.startsWith("3.2.3")
-                || !forbiddenVersion.startsWith("0.5.37")) {
+                || !NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime())) {
             return "Dracolich: unverified mod version; Dragon Survival " + dragonVersion
                     + ", Goety " + goetyVersion
                     + ", Forbidden Magic " + forbiddenVersion

@@ -4,6 +4,7 @@ import io.github.heatwaveqc.tyr.progression.foundation.ResourceShieldPolicy;
 import io.github.heatwaveqc.tyr.progression.foundation.RootsResourceMath;
 import io.github.heatwaveqc.tyr.progression.mxp.MxpSourceConfig;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
+import io.github.heatwaveqc.tyr.progression.mxp.hooks.AnsProviderCompatibility;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModList;
@@ -58,8 +59,7 @@ final class NativePersonalManaAdapters {
             Set.of("attribute:ars_nouveau:ars_nouveau.perk.max_mana","resource:ars_nouveau:personal_mana");}
         private record Route(Object unit,Object bridge,String provider,String identity){}
         private Optional<Route> route(){
-            if(!pinned("ars_n_spells","3.3.5")||!pinned("ars_nouveau","5.13.5")
-                ||!pinned("irons_spellbooks","1.21.1-3.16.3"))return Optional.empty();
+            if(!AnsProviderCompatibility.supportedGroupInstalled())return Optional.empty();
             Object routing=MxpReflect.staticCall(BRIDGE,"getRoutingSnapshot");
             Object unified=MxpReflect.call(routing,"isUnified"),dual=MxpReflect.call(routing,"isDualCost");
             if(!(unified instanceof Boolean u)||!(dual instanceof Boolean d))return Optional.empty();
