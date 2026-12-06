@@ -8,6 +8,14 @@ public final class NativeTimingMath {
     public static int ironWindup(int ticks,String castType,double rate){
         return "LONG".equals(castType)?(int)MagicSkillMath.reduce(ticks,rate,LIMIT):ticks;
     }
+    /** Explicit class, not every IChargingSpell. Leeching uses a native preparation gate
+     * and an independent payment/shot cadence, with no elapsed-dependent spell callbacks. */
+    public static boolean goetyChargeSupported(String className){
+        return "com.Polarice3.Goety.common.magic.spells.necromancy.LeechingSpell".equals(className);
+    }
+    public static int goetyChargePreparation(int ticks,String className,double rate){
+        return goetyChargeSupported(className)?(int)MagicSkillMath.reduce(ticks,rate,LIMIT):ticks;
+    }
     public static int cooldown(int ticks,double rate){
         return (int)MagicSkillMath.reduce(ticks,rate,LIMIT);
     }

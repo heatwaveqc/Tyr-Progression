@@ -50,6 +50,21 @@ public final class NativeSpellTiming {
             NativeTimingMath.LIMIT,NativeMagicIdentity.goety(spell,wand));
         return NativeTimingMath.cooldown(ticks,rate);
     }
+    /** Only a source-audited charging preparation with no elapsed-dependent native callbacks.
+     * Keep the actual native focus and all payment/channel timing unchanged. */
+    public static int goetyChargePreparation(Object spell,Entity actor,net.minecraft.world.item.ItemStack wand,int ticks){
+        if(!(actor instanceof ServerPlayer p)||!p.isAlive()||p.getServer()==null||
+            !p.getServer().isSameThread()||ticks<=0||wand.isEmpty()||spell==null||
+            !NativeTimingMath.goetyChargeSupported(spell.getClass().getName())||
+            !ModList.get().getModContainerById("goety")
+                .filter(c->c.getModInfo().getVersion().toString().equals("3.2.3")).isPresent())return ticks;
+        // An event replacement may have a different preparation/stop contract.
+        if(MxpReflect.call(wand.getItem(),"getSpell",wand)!=spell)return ticks;
+        var identity=NativeMagicIdentity.goety(spell,wand);
+        double rate=MagicSkillRuntime.contribution(p,"magic_cast_time_reduction","goety:spell",
+            NativeTimingMath.LIMIT,identity);
+        return NativeTimingMath.goetyChargePreparation(ticks,spell.getClass().getName(),rate);
+    }
     public static int confluxChant(Object spell,Entity actor,int ticks){
         if(!(actor instanceof ServerPlayer p)||ticks<=0||
             !ModList.get().getModContainerById("ars_conflux")

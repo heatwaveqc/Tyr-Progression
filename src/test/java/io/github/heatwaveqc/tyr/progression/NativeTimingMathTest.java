@@ -63,4 +63,16 @@ class NativeTimingMathTest {
         assertEquals(Long.MAX_VALUE,NativeTimingMath.cooldown(Long.MAX_VALUE,0));
         assertEquals(2305843009213693952L,NativeTimingMath.cooldown(Long.MAX_VALUE,.75));
     }
+    @Test void goetyChargingPreparationIsExactAndNeverScalesChannelLifetime(){
+        String leech="com.Polarice3.Goety.common.magic.spells.necromancy.LeechingSpell";
+        assertTrue(NativeTimingMath.goetyChargeSupported(leech));
+        for(int rank=0;rank<=5;rank++)
+            assertEquals(NativeTimingMath.cooldown(100,rank*.15),NativeTimingMath.goetyChargePreparation(100,leech,rank*.15));
+        assertEquals(25,NativeTimingMath.goetyChargePreparation(100,leech,.75));
+        assertEquals(1,NativeTimingMath.goetyChargePreparation(1,leech,.75));
+        assertEquals(0,NativeTimingMath.goetyChargePreparation(0,leech,.75));
+        assertEquals(72000,NativeTimingMath.goetyChargePreparation(72000,"unknown.Channel",.75));
+        assertEquals(100,NativeTimingMath.goetyChargePreparation(100,leech+"Extension",.75));
+        assertEquals(100,NativeTimingMath.goetyChargePreparation(100,null,.75));
+    }
 }

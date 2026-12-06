@@ -51,4 +51,22 @@ public abstract class GoetyNativeCooldownMixin {
         Integer adjusted=quote.get();
         original.call(actor,focus,adjusted==null?ticks:adjusted);
     }
+    // Preparation gate only: never the full charging use duration, shot count or pulse cooldown.
+    private static final String CHARGE_UP="Lcom/Polarice3/Goety/api/magic/IChargingSpell;castUp(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)I";
+    @WrapOperation(method="onUseTick(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;I)V",
+        at=@At(value="INVOKE",target=CHARGE_UP),require=0,allow=3,remap=false)
+    private int tyr$chargePreparation(@Coerce Object spell,LivingEntity actor,ItemStack wand,Operation<Integer> original,
+                                      Level world,LivingEntity caster,ItemStack activeWand,int remaining){
+        int ticks=original.call(spell,actor,wand);
+        return actor==caster&&wand==activeWand&&world==caster.level()
+            ?NativeSpellTiming.goetyChargePreparation(spell,actor,wand,ticks):ticks;
+    }
+    @WrapOperation(method="releaseUsing(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V",
+        at=@At(value="INVOKE",target=CHARGE_UP),require=0,allow=1,remap=false)
+    private int tyr$releasePreparation(@Coerce Object spell,LivingEntity actor,ItemStack wand,Operation<Integer> original,
+                                      ItemStack activeWand,Level world,LivingEntity caster,int remaining){
+        int ticks=original.call(spell,actor,wand);
+        return actor==caster&&wand==activeWand&&world==caster.level()
+            ?NativeSpellTiming.goetyChargePreparation(spell,actor,wand,ticks):ticks;
+    }
 }
