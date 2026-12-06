@@ -42,6 +42,22 @@ public final class NativeSpellTiming {
             NativeTimingMath.LIMIT,ironIdentity(spell));
         return NativeTimingMath.cooldown(ticks,rate);
     }
+    public static int goetyCooldown(Object spell,Entity actor,net.minecraft.world.item.ItemStack wand,int ticks){
+        if(!(actor instanceof ServerPlayer p)||ticks<=0||wand.isEmpty()||
+            !ModList.get().getModContainerById("goety")
+                .filter(c->c.getModInfo().getVersion().toString().equals("3.2.3")).isPresent())return ticks;
+        double rate=MagicSkillRuntime.contribution(p,"magic_cooldown_reduction","goety:spell",
+            NativeTimingMath.LIMIT,NativeMagicIdentity.goety(spell,wand));
+        return NativeTimingMath.cooldown(ticks,rate);
+    }
+    public static int confluxChant(Object spell,Entity actor,int ticks){
+        if(!(actor instanceof ServerPlayer p)||ticks<=0||
+            !ModList.get().getModContainerById("ars_conflux")
+                .filter(c->c.getModInfo().getVersion().toString().equals("0.1.56")).isPresent())return ticks;
+        double rate=MagicSkillRuntime.contribution(p,"magic_cast_time_reduction","ars_nouveau:spell",
+            NativeTimingMath.LIMIT,NativeMagicIdentity.arsSpell(spell,MagicActionIdentity.Evidence.NATIVE_EFFECT_ACCEPTED));
+        return NativeTimingMath.cooldown(ticks,rate);
+    }
     private static final ThreadLocal<ServerPlayer> SCRIPTOR=new ThreadLocal<>();
     public static <T> T scriptorScope(Object actor,Supplier<T> action){
         ServerPlayer previous=SCRIPTOR.get();

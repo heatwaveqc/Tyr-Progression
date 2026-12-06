@@ -25,6 +25,13 @@ class NativeTimingMathTest {
         assertEquals(0,NativeTimingMath.cooldown(0,.75));
         assertEquals(13,NativeTimingMath.ironWindup(50,"LONG",.75));
     }
+    @Test void finalNativeTimingPreservesNativeFloors(){
+        assertEquals(10,NativeTimingMath.cooldown(40,.75));
+        assertEquals(1,NativeTimingMath.cooldown(1,.75));
+        assertEquals(0,NativeTimingMath.cooldown(0,.75));
+        assertEquals(40,NativeTimingMath.cooldown(40,0));
+        assertEquals(2,NativeTimingMath.cooldown(40,1));
+    }
     @Test void scriptorPreservesOneActualTickEvenWithNativeSilverTongue(){
         assertEquals(50,NativeTimingMath.scriptorCost(100,1,.5));
         assertEquals(10,NativeTimingMath.scriptorCost(10,2,.5));
