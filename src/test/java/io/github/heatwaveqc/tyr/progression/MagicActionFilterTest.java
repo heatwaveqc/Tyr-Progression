@@ -30,6 +30,17 @@ class MagicActionFilterTest {
             assertTrue(MagicActionFilter.matches(effect(type,Map.of()),Set.of()));
         }
     }
+    @Test void goetyNativeCostAdapterIsReachableThroughSchema(){
+        var params=Map.of("required_affinities",DARK,"excluded_affinities",HOLY);
+        for(String selector:List.of("goety:spell","goety:unknown")){
+            var fx=new Definition.Effect("magic_cost_discount","","add_value",selector,"","",.06,0,false,false,params);
+            if(selector.equals("goety:spell")) {
+                assertDoesNotThrow(()->MechanicalSpec.validate(fx));
+                assertTrue(MagicActionFilter.matches(fx,Set.of(DARK)));
+                assertFalse(MagicActionFilter.matches(fx,Set.of(DARK,HOLY)));
+            } else assertThrows(IllegalArgumentException.class,()->MechanicalSpec.validate(fx));
+        }
+    }
     @Test void malformedFiltersRejected(){
         for(var p:List.of(Map.of("excluded_affinities",HOLY),Map.of("required_affinities",""),
             Map.of("required_affinities",DARK+","+DARK),Map.of("required_affinities","*"),
