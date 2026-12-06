@@ -46,7 +46,8 @@
     "GoldenPenetrationMixin",
     "LavaTreasureTableMixin",
     "LavaTreasurePoolMixin",
-    "CrossbowRocketOriginMixin"
+    "CrossbowRocketOriginMixin",
+    "LichPotionInversionMixin"
   ],
   "client": [
     "ThreatOutlineMixin",
