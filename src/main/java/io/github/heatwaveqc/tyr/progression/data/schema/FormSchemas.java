@@ -32,6 +32,7 @@ final class FormSchemas {
             double a=fx.amountPerRank();
             bounded(a,0,20);
         },"lich_rescue_heal");
+        catalog.add(false,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_remote_phylactery");
         catalog.add(true,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,1);integer(p,"duration_ticks",100,1,1200);

@@ -20,6 +20,11 @@ public final class DracolichMixinPlugin implements IMixinConfigPlugin {
         return switch (hook) {
             case "GoetyDracolichAcquisitionMixin" ->
                 pinned(list, "goety", "3.2.3");
+            case "ArchlichTypedDeathMixin", "ArchlichTypedDrainMixin" -> {
+                var versions=io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.early();
+                yield io.github.heatwaveqc.tyr.progression.foundation.PhylacteryCapacityPolicy.supported(
+                    versions.apply("witchery"),versions.apply("witchery_forbidden_magic"));
+            }
             case "ForbiddenMagicDracolichAcquisitionMixin" ->
                 NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.early());
             case "DragonSurvivalDeathRepeatMixin", "NewbieDragonAcquisitionMixin" ->

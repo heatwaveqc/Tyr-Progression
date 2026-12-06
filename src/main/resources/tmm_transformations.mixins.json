@@ -6,6 +6,8 @@
   "mixins": [
     "GoetyDracolichAcquisitionMixin",
     "ForbiddenMagicDracolichAcquisitionMixin",
+    "ArchlichTypedDeathMixin",
+    "ArchlichTypedDrainMixin",
     "DragonSurvivalDeathRepeatMixin",
     "BotaniaThermalilyFiftyEndoflamesMixin",
     "BotaniaThermalilyNoCooldownMixin",

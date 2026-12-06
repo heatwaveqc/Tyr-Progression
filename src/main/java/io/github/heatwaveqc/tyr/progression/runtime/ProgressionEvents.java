@@ -292,6 +292,7 @@ public final class ProgressionEvents {
             CapabilityTickPipeline.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.JawrBloodCapacity.tick(player);
             io.github.heatwaveqc.tyr.progression.runtime.forms.LichSoulCapacity.tick(player);
+            io.github.heatwaveqc.tyr.progression.runtime.forms.ArchlichRescueChain.observeDeed(player);
             GildedMechanics.tick(player);
             EffectHandlers.tickRoute(player,EffectHandlers.GEAR_DURABILITY);
             EffectHandlers.tick(player);
