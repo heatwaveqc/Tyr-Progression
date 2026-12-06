@@ -15,6 +15,10 @@ public final class GildedSovereigntyPolicy {
            !e.damageTag().isEmpty()||!e.attribute().isEmpty())
             throw new IllegalArgumentException("Invalid sovereignty effect");
     }
+    /** Player attackers qualify when native PvP allows it, except every enrolled Gilded. */
+    public static boolean royalTarget(boolean player,boolean gilded,boolean pvpAllowed,boolean hostileMob){
+        return player?!gilded&&pvpAllowed:hostileMob;
+    }
     public static double bonus(float base,double rate){
         return Float.isFinite(base)&&base>0&&Double.isFinite(rate)&&rate>0?base*Math.min(4,rate):0;
     }

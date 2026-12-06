@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.runtime;
 
 import io.github.heatwaveqc.tyr.progression.foundation.GildedSovereigntyPolicy;
+import io.github.heatwaveqc.tyr.progression.core.ProgressionApi;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -78,12 +79,22 @@ public final class GildedSovereigntyRuntime {
         double rate=rate(p,"ashen_healing");
         if(rate>0)event.setAmount(GildedSovereigntyPolicy.healing(event.getAmount(),rate));
     }
-    /** Only an actual damaging hostile mob triggers defense; never overwrite existing anger, targets or retaliation. */
+    /** All joined Gilded are exempt from royal recruitment, independent of armor or capstone ownership. */
+    private static boolean royalTarget(ServerPlayer sovereign,LivingEntity attacker){
+        if(attacker==sovereign||!attacker.isAlive()||attacker.level()!=sovereign.level())return false;
+        if(attacker instanceof ServerPlayer other){
+            boolean gilded=ProgressionApi.track(other,"tyr_progression:gilded").joined();
+            return GildedSovereigntyPolicy.royalTarget(true,gilded,
+                !other.isCreative()&&!other.isSpectator()&&sovereign.canHarmPlayer(other),false);
+        }
+        return GildedSovereigntyPolicy.royalTarget(false,false,false,
+            attacker instanceof Mob&&attacker instanceof Enemy&&!(attacker instanceof AbstractPiglin)&&!sovereign.isAlliedTo(attacker));
+    }
+    /** Real damaging player or hostile mob attacks trigger defense; preserve native anger and retaliation. */
     private static void defend(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity() instanceof ServerPlayer p)||!fullGold(p)||
            rate(p,"royal_authority")<=0||!GildedMechanics.piglinKin(p,false)||
-           !(event.getSource().getEntity() instanceof Mob attacker)||!(attacker instanceof Enemy)||
-           attacker instanceof AbstractPiglin||!attacker.isAlive()||p.isAlliedTo(attacker))return;
+           !(event.getSource().getEntity() instanceof LivingEntity attacker)||!royalTarget(p,attacker))return;
         for(var ally:p.serverLevel().getEntitiesOfClass(AbstractPiglin.class,p.getBoundingBox().inflate(16),a->
             a.isAlive()&&!a.isBaby()&&(a.getType()==EntityType.PIGLIN||a.getType()==EntityType.PIGLIN_BRUTE)&&
             a.distanceToSqr(p)<=256&&a.distanceToSqr(attacker)<=256&&a.getTarget()==null&&

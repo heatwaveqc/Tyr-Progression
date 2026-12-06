@@ -12,6 +12,13 @@ class GildedSovereigntyPolicyTest {
         assertEquals(0,GildedSovereigntyPolicy.bonus(-1,1.5));
         assertEquals(8f,GildedLivelihoodPolicy.saturation(20,2,4,1.5),.00001f);
     }
+    @Test void royalAuthorityDefendsAgainstNonGildedPlayers(){
+        assertTrue(GildedSovereigntyPolicy.royalTarget(true,false,true,false));
+        assertFalse(GildedSovereigntyPolicy.royalTarget(true,true,true,false));
+        assertFalse(GildedSovereigntyPolicy.royalTarget(true,false,false,false));
+        assertTrue(GildedSovereigntyPolicy.royalTarget(false,false,false,true));
+        assertFalse(GildedSovereigntyPolicy.royalTarget(false,false,false,false));
+    }
     @Test void explodingStopsOnFirstFailureAndRespectsBudget(){
         double[] samples={.1,.2,.49,.5,.1};int[] i={0};
         assertEquals(3,PiglinBarterPolicy.exploding(.5,64,()->samples[i[0]++]));
