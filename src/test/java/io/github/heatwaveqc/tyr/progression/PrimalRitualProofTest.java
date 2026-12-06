@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class PrimalRitualProofTest {
     @Test void nativeCatalogIsExactAndFamiliesUseNativeExpertiseGroups(){
         assertEquals(76,PrimalRitualCatalog.entries().size());
-        assertEquals(76,RitualRewards.rules().keySet().stream().filter(id->id.startsWith("primalmagick:")).count());
+        assertEquals(PrimalRitualCatalog.entries().keySet(),RitualRewards.rules().keySet().stream().filter(id->id.startsWith("primalmagick:")).collect(java.util.stream.Collectors.toSet()));
         assertEquals(25,PrimalRitualCatalog.entries().values().stream().map(e->e.rule().family()).distinct().count());
         assertEquals(RitualRewards.lookup("primalmagick:pixie_basic_blood").family(),RitualRewards.lookup("primalmagick:pixie_basic_earth").family());
         assertNotEquals(RitualRewards.lookup("primalmagick:pixie_basic_blood").family(),RitualRewards.lookup("primalmagick:pixie_grand_blood").family());

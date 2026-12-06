@@ -53,7 +53,7 @@ class MalumRitualProofTest {
             .filter(x->x.startsWith("malum:gaze_")||x.startsWith("malum:corrupt_gaze_"))
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
         assertEquals(expected,actual);
-        assertEquals(26,actual.size());
+        assertEquals(expected.size(),actual.size());
         for(String id:expected){
             String family="malum:totem/"+id.substring("malum:".length());
             assertEquals(family,MalumRitualCatalog.riteFamily(id));

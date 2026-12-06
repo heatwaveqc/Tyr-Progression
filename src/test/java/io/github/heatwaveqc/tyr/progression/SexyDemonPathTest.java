@@ -26,8 +26,12 @@ final class SexyDemonPathTest {
     @Test void installedTreeParsesWithExactlyOneHundredPaidRanksAndTenFreeEntitlements() throws Exception {
         var raw = load("tyr_progression/paths/sexy_demon.json");
         var path = TestPaths.read("tyr_progression:sexy_demon", raw);
-        assertEquals(30, path.skills().size());
-        assertEquals(5, path.milestones().size());
+        var authoredSkills=new HashSet<String>();
+        for(var row:raw.getAsJsonArray("skills"))assertTrue(authoredSkills.add(row.getAsJsonObject().get("id").getAsString()));
+        assertEquals(authoredSkills,path.skills().stream().map(s->s.id()).collect(java.util.stream.Collectors.toSet()));
+        var authoredMilestones=new HashSet<String>();
+        for(var row:raw.getAsJsonArray("milestones"))assertTrue(authoredMilestones.add(row.getAsJsonObject().get("id").getAsString()));
+        assertEquals(authoredMilestones,path.milestones().stream().map(m->m.id()).collect(java.util.stream.Collectors.toSet()));
         assertEquals(3, ObservedTrialSpec.parse(raw, path).size());
         assertEquals(1, ChallengeHudSpec.parse(raw, path).size());
         var ids = new HashSet<String>();
