@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.tyr.progression.mxp.hooks;
 
 import io.github.heatwaveqc.tyr.progression.foundation.NativeTimingMath;
+import io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity;
 import io.github.heatwaveqc.tyr.progression.runtime.MagicSkillRuntime;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +19,28 @@ public final class NativeSpellTiming {
         if(!(player instanceof ServerPlayer p))return threshold;
         return NativeTimingMath.strictThreshold(threshold,MagicSkillRuntime.contribution(
             p,"magic_cast_time_reduction",source,NativeTimingMath.LIMIT));
+    }
+    private static boolean ironSupported(){
+        return ModList.get().getModContainerById("irons_spellbooks")
+            .filter(c->c.getModInfo().getVersion().toString().equals("1.21.1-3.16.3")).isPresent();
+    }
+    private static MagicActionIdentity ironIdentity(Object spell){
+        // The same actual registry school and spell identity as existing magnitude/receipt hooks.
+        return NativeMagicIdentity.iron(spell,MagicActionIdentity.Evidence.NATIVE_EFFECT_ACCEPTED);
+    }
+    public static int ironWindup(Object spell,Entity actor,int ticks){
+        if(!(actor instanceof ServerPlayer p)||ticks<=0||!ironSupported())return ticks;
+        Object type=MxpReflect.call(spell,"getCastType");
+        if(!(type instanceof Enum<?> cast)||!"LONG".equals(cast.name()))return ticks;
+        double rate=MagicSkillRuntime.contribution(p,"magic_cast_time_reduction","irons_spellbooks:spell",
+            NativeTimingMath.LIMIT,ironIdentity(spell));
+        return NativeTimingMath.ironWindup(ticks,cast.name(),rate);
+    }
+    public static int ironCooldown(Object spell,Entity actor,int ticks){
+        if(!(actor instanceof ServerPlayer p)||ticks<=0||!ironSupported())return ticks;
+        double rate=MagicSkillRuntime.contribution(p,"magic_cooldown_reduction","irons_spellbooks:spell",
+            NativeTimingMath.LIMIT,ironIdentity(spell));
+        return NativeTimingMath.cooldown(ticks,rate);
     }
     private static final ThreadLocal<ServerPlayer> SCRIPTOR=new ThreadLocal<>();
     public static <T> T scriptorScope(Object actor,Supplier<T> action){

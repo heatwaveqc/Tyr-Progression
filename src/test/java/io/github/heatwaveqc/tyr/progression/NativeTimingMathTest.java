@@ -10,6 +10,21 @@ class NativeTimingMathTest {
         assertEquals(-1,NativeTimingMath.strictThreshold(-1,.5));
         assertEquals(0,NativeTimingMath.strictThreshold(0,.5));
     }
+    @Test void ironWindupAndCooldownPreserveInstantAndChannelSemantics(){
+        for(int rank=0;rank<=5;rank++){
+            double rate=(15*rank)/100.0;
+            assertEquals(100-15*rank,NativeTimingMath.ironWindup(100,"LONG",rate));
+            assertEquals(100-15*rank,NativeTimingMath.cooldown(100,rate));
+            assertEquals(100,NativeTimingMath.ironWindup(100,"CONTINUOUS",rate));
+            assertEquals(100,NativeTimingMath.ironWindup(100,"INSTANT",rate));
+            assertEquals(100,NativeTimingMath.ironWindup(100,null,rate));
+        }
+        assertEquals(1,NativeTimingMath.ironWindup(1,"LONG",.75));
+        assertEquals(0,NativeTimingMath.ironWindup(0,"LONG",.75));
+        assertEquals(1,NativeTimingMath.cooldown(1,.75));
+        assertEquals(0,NativeTimingMath.cooldown(0,.75));
+        assertEquals(13,NativeTimingMath.ironWindup(50,"LONG",.75));
+    }
     @Test void scriptorPreservesOneActualTickEvenWithNativeSilverTongue(){
         assertEquals(50,NativeTimingMath.scriptorCost(100,1,.5));
         assertEquals(10,NativeTimingMath.scriptorCost(10,2,.5));

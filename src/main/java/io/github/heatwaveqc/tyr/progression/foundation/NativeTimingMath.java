@@ -4,6 +4,13 @@ package io.github.heatwaveqc.tyr.progression.foundation;
 public final class NativeTimingMath {
     private NativeTimingMath(){}
     public static final double LIMIT=.95;
+    /** Iron's LONG cast is wind-up; CONTINUOUS duration is beneficial channel lifetime. */
+    public static int ironWindup(int ticks,String castType,double rate){
+        return "LONG".equals(castType)?(int)MagicSkillMath.reduce(ticks,rate,LIMIT):ticks;
+    }
+    public static int cooldown(int ticks,double rate){
+        return (int)MagicSkillMath.reduce(ticks,rate,LIMIT);
+    }
     /** A native comparison elapsed > threshold admits first cast at threshold+1. */
     public static int strictThreshold(int threshold,double rate){
         if(threshold<0||threshold==Integer.MAX_VALUE)return threshold;

@@ -7,6 +7,16 @@ class LichSkillMathTest{
     assertEquals(1200,LichSkillMath.capacity(1000,.2));assertEquals(1000,LichSkillMath.capacity(1000,0));
     assertEquals(120,LichSkillMath.gain(100,.2));assertEquals(0,LichSkillMath.gain(0,1));
  }
+ @Test void soulSpecialistRanksReachTripleNativeReference(){
+    for(int rank=0;rank<=5;rank++){
+        assertEquals(1000+400*rank,LichSkillMath.capacity(1000,(40*rank)/100.0));
+        assertEquals(100+40*rank,LichSkillMath.gain(100,(40*rank)/100.0));
+    }
+    assertEquals(3000,LichSkillMath.capacity(1000,99));
+    assertEquals(300,LichSkillMath.gain(100,99));
+    assertEquals(100,LichSkillMath.gain(100,Double.NaN));
+    assertEquals(Integer.MAX_VALUE-1,LichSkillMath.capacity(Integer.MAX_VALUE-1,2));
+ }
  @Test void servantLimitNeverBypassesDisabledOrReducesNativeLimit(){
     assertEquals(12,LichSkillMath.servantLimit(10,2.9));
     assertEquals(64,LichSkillMath.servantLimit(60,16));
