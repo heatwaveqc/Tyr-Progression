@@ -101,9 +101,10 @@ def verify_archive(lock, archive):
         for notice in (ROOT / "third_party_licenses").rglob("*"):
             if notice.is_file():
                 require("third_party_licenses/" + notice.relative_to(ROOT / "third_party_licenses").as_posix() in names, "Missing third-party notice")
-        for n in ("tyr_progression_enchanting.mixins.json", "tyr_progression_encounters.mixins.json",
-                  "data/tmm_economy/recipe/arcane_discrimination.json"):
-            require(n not in names and all(x.get("config") != n for x in m.get("mixins", [])), "Dormant runtime feature leaked: " + n)
+        n = "tyr_progression_encounters.mixins.json"
+        require(n not in names and all(x.get("config") != n for x in m.get("mixins", [])), "Dormant runtime feature leaked: " + n)
+        from enchanting_activation import verify_enchanting_archive
+        verify_enchanting_archive(z, m)
     print(f"PASS Progression archive {archive.name} {archive.stat().st_size} bytes SHA-256 {digest(archive)}")
 
 def main():

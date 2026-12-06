@@ -110,7 +110,7 @@ hash = "1b25f9b82d8868ca29ca6b11270612165ee079a48b19d129553bce8b3feda385"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/advanced_progression.snbt"
-hash = "d516d431088977e503353e4446d861ff2843b96b6015f8b28fa4412e2490514d"
+hash = "16e8e689ccf78952fdb853c0a1cd2ecd9894f6528a4d6b9a5daed5316debe551"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/alcohol_is_magic.snbt"
@@ -122,7 +122,7 @@ hash = "c9bbff2c864c6fdb80334c157523f8ae377408c9aab665064f385ebf9b9e007f"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/ars_nouveau.snbt"
-hash = "7fc0c0c2a4235d5b5addb22389bd5412ae8493a1b6ef1a1345e8a8daeaebeb2c"
+hash = "e540ccd37a31e509501eb78e24cc9c9602a04f79654d9efb6ed8f691b28c9993"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/artifacts.snbt"
@@ -290,7 +290,7 @@ hash = "33d8c6b1f48c0df711adf6fb53e7fa39ccaaa4c0f0218eb0fb31cdf58bfeded9"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "c5e0ae75aa6ec09aeda22856c5bf188717bae016469fcb2748fee313ad7065cc"
+hash = "0ab22fd11384f0dd5e8db04bf9cee18562c12d9bbc65ed83aed04911f79b6b10"
 
 [[files]]
 file = "config/ftbquests/quests/reward_tables/starter_homes.snbt"
@@ -335,6 +335,10 @@ hash = "1a506c651bb81a5cc3edf0bf5f59bc91203af4a95f4027b3a38548c2d583b574"
 [[files]]
 file = "config/twilightforest-common.toml"
 hash = "d49610ac61a0f601a0a4745e5f1a5e0018dc5181522d5057536382ccefe357e6"
+
+[[files]]
+file = "config/tyr-utilities-compatibility.toml"
+hash = "19bde1d16e83bccccf8adc0a8d2c58ce60ff4489c9cb17c08602bc1922cd40d5"
 
 [[files]]
 file = "config/tyr_prefab/adventurers_inn.gz"
@@ -445,8 +449,8 @@ file = "defaultconfigs/ftbessentials-server.snbt"
 hash = "e0d929ffd97c4f896a06de76ac1f2e891d8b111f761565c0192f947d7fb7cbd8"
 
 [[files]]
-file = "defaultconfigs/multiplayerspawners-server.toml"
-hash = "fd8270f5c54f0adcf36d1fec196f9a66c859b1637fc43acc61502da2e0938776"
+file = "defaultconfigs/tmm-safe-spawn-server.toml"
+hash = "6cc75456252738b1d679ffdcf673fa46fbb1485b453baff3d7ac40b1fb0cab6c"
 
 [[files]]
 file = "kubejs/assets/bountiful/lang/en_us.json"
@@ -479,6 +483,10 @@ hash = "307e155f17280405ae9ccbdf694a0cab8b919b7fb72d379fc1184cb50af2c819"
 [[files]]
 file = "kubejs/data/apotheosis/worldgen/structure_set/towers.json"
 hash = "8fe98766b62785cbe217864fe235745ecaae5791249b61af4d624c218e54e7a3"
+
+[[files]]
+file = "kubejs/data/apothic_spawners/tags/entity_type/blacklisted_from_spawners.json"
+hash = "39cd499071cbd48a78684527dd6891e1f7029de6846052af59152750937626da"
 
 [[files]]
 file = "kubejs/data/ars_additions/tags/worldgen/structure/desert_temple.json"
@@ -1669,6 +1677,46 @@ file = "kubejs/data/sons_of_sins/worldgen/structure_set/sinful_church.json"
 hash = "4bbdf16736a0aaf38e7d4944a64b17f38e76002f3a1f8224016ea8318f9e9823"
 
 [[files]]
+file = "kubejs/data/swem/loot_modifiers/bastion.json"
+hash = "4095aed7b489fc176c2a2317502abeac09a8a8d64031154b6f762bd6e1820f0a"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/bastion_treasure.json"
+hash = "51a7e0e85b1c2c301660fc91f964a40d1c050e4dabf7856b9743e8f08fe56690"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/dungeon.json"
+hash = "d7963b5ac02109d91400e50e7dc9560c13b5df1836aa54a5770cbed7cf1c55c2"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/end_city_treasure.json"
+hash = "82da36f931cb2973b6b1d84ede480964af0f4a95c429d903ac10ba9e047d4c45"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/nether_bridge.json"
+hash = "7424f28813de3e9d337c60781efa330b33f7988bc2a0fb314aaa427f2436b850"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/pillager_outpost.json"
+hash = "d7e5ed9b90a0a17e9485ae4f4f5bd2ce3f015af83cbba32beaf7355c89981768"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/ruined_portal.json"
+hash = "a822c99b635c731d2af66b378cd6da757eb92e25397a4cd26d5dfb2345acc476"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/stronghold.json"
+hash = "5cad0e0a2395d063f5204b4633bc98ce3e069df7c08f248e01acbd40562ab419"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/treasure.json"
+hash = "892347a4790ae60494534a127f44555a110a0f7bbb91e05fa517fc1322dfc262"
+
+[[files]]
+file = "kubejs/data/swem/loot_modifiers/woodland_mansion.json"
+hash = "334c88733ae8d414d548d9fbdd8c06974085227555d42144ed690aef57231fed"
+
+[[files]]
 file = "kubejs/data/tmm/advancement/ars_pilot/chimera.json"
 hash = "2ac9259aefd71c5f229b8e237a7f8cf19eac5b07f08206d871a5e01d7d64cf38"
 
@@ -1722,7 +1770,7 @@ hash = "3f5b324642ee237cfc9f68ccd141a388a60fd8e6d1cf95527aa447729930e9fc"
 
 [[files]]
 file = "kubejs/data/tmm/function/rewards/starter_kit.mcfunction"
-hash = "dd70e6b4b2369524f636aacac4df045bafe0cde296a346700a714b659082b1c8"
+hash = "1326605d2115269110db1639ec009e7182337aa1df1b5aa3521e9bf94ad33603"
 
 [[files]]
 file = "kubejs/data/tmm/gateways/caerbannog.json"
@@ -1799,6 +1847,46 @@ hash = "67f317e130f35706aed6727e58b8e5c0601e4cc66b1eccc0a30ba2ebe7601232"
 [[files]]
 file = "kubejs/data/tmm/gateways/mob_irons_pyromancer.json"
 hash = "d869e9e6f47b00fa45c8682615a70cbbcdf0feeb60f2810bfda662c7f0d27968"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/bastion.json"
+hash = "117d52698527abb50630130e0eb52b944cc54c3c07c6286f4b11b4ed91a1607b"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/bastion_treasure.json"
+hash = "cc9cd6e9a3115af90b6fc04013dbef893bb50b0e48f5233e22e0f3e454246e82"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/end_city_treasure.json"
+hash = "0a5b7669bfbbeae696b30138788ac3a21ada3c20563e59baf33b547209d60bca"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/nether_bridge.json"
+hash = "3c97be7ad0d06c97507c37d51cd2bfcda0a7ebc83c623ec19ece130fe007c3b7"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/pillager_outpost.json"
+hash = "c20c8943a8cf1f68fe68794f2e0a72955f83e1dfe2efe451a5a7c94a7e63c477"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/ruined_portal.json"
+hash = "1adb7fa41200359e5bccba821cd1e10ab0a41a5abe48d3804fd161559cc72b9c"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/stronghold.json"
+hash = "71918c26295e94b6c796086926243c1b63a7536dc8408d379564c4b6c67797b0"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/treasure.json"
+hash = "40a5062bd482908f5a55d04d299cdc242d19bff18fa09a0a5587fb7b8a25cbe9"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/swem/woodland_mansion.json"
+hash = "185fc9ff5fc4add6c1dd933eef5a0a7365fcaef566f6355f9207a2c5107eb6c5"
+
+[[files]]
+file = "kubejs/data/tmm/loot_table/chests/wild_hunt.json"
+hash = "65c5096d3820831bbaf4dfc2b604cbde169a69783925615288196bcae39f91c0"
 
 [[files]]
 file = "kubejs/data/tmm/loot_table/entities/empty.json"
@@ -2277,6 +2365,14 @@ file = "kubejs/data/tmm/smart_keep_inventory/condition/newbie.json"
 hash = "b7c2f00cf433affc2c1caf3868b6999645a0582e85034a68d60476c1092cf186"
 
 [[files]]
+file = "kubejs/data/tmm/tags/entity_type/capture_blacklist.json"
+hash = "0d54a3636da7f162e1b89e508017473e7e744d66942f90c091536cecaed345ad"
+
+[[files]]
+file = "kubejs/data/tmm/tags/entity_type/replication_blacklist.json"
+hash = "65fe87ba801aad784ceb15c4b5e687ba3cf1af9f9195209d6a7dedac4abf4087"
+
+[[files]]
 file = "kubejs/data/tmm/tags/item/emc/capturing_eligible_eggs.json"
 hash = "930847d25448373175982202cb5611eac19e59e4ac8f7536b897ec70f85d81a5"
 
@@ -2325,12 +2421,20 @@ file = "kubejs/data/tmm/tags/item/emc/ordinary/vegetables.json"
 hash = "3337fd6b120c751d8c10b7be0a426da1a83e45fcda2b6f666f270cd85c7f906b"
 
 [[files]]
+file = "kubejs/data/tmm/tags/item/non_nestable_embedded_containers.json"
+hash = "655d5e6c29c1b0105191631dca64e4c618ea71202288901598f58dd00d06352b"
+
+[[files]]
 file = "kubejs/data/tmm/tags/item/ordinary_blood_bottles.json"
 hash = "a008a3d2481547b0fa52282a41225b53be3dfefb1874324ba88636d7d22be43f"
 
 [[files]]
 file = "kubejs/data/tmm/tags/item/portable_bags.json"
 hash = "74cfe9ee1a0f89cee7b25ef06f62f853480f9b5635c731d9d2f36355e758c614"
+
+[[files]]
+file = "kubejs/data/tmm/tags/item/reference_backed_storage.json"
+hash = "f186a05b0c78e19ab2a0158b03e17da1ccbb695cb983fb75400c81383c5f7fcf"
 
 [[files]]
 file = "kubejs/data/tmm/tags/item/ritual_of_equivalent_exchange/ancient_horrors.json"
@@ -2548,7 +2652,7 @@ metafile = true
 
 [[files]]
 file = "mods/architectury-api.pw.toml"
-hash = "657a01a86bbf8617e4726c77df08f708e43a3db12db74b837eebd8eb1d93faae"
+hash = "9b071c135cdf37882bfa5e49e5f23f39edb157553452128c1006ca092208f2cd"
 metafile = true
 
 [[files]]
@@ -2583,7 +2687,7 @@ metafile = true
 
 [[files]]
 file = "mods/ars-nouveau.pw.toml"
-hash = "13dc68f3429beff58fd9d02b2d48318087fc7e1281163587f07df40fd1e6a44a"
+hash = "5d47d17009cf1e42cd7a0ec5573733dea4bc7e6a4ee958ac9651b74c69ff6c85"
 metafile = true
 
 [[files]]
@@ -2618,12 +2722,12 @@ metafile = true
 
 [[files]]
 file = "mods/balm.pw.toml"
-hash = "fc8954e0d3fa66b917d2c84ee04d07b073a9eb6f719d09e1ff85527c1d61a10e"
+hash = "a680f13dea4ffe89f04607877ea30ed670097500ca16ecbfaa72af8b4f547ea7"
 metafile = true
 
 [[files]]
 file = "mods/bclib-new-dawn.pw.toml"
-hash = "561ad31048950924972bdf9f0c156ca9bc11ebbb5928c76e00e58f5b1afb12c3"
+hash = "0d4f0eaee9f75fe87da228d9b75134b57de120340fce6dcafc86a6eb24c44138"
 metafile = true
 
 [[files]]
@@ -2658,7 +2762,7 @@ metafile = true
 
 [[files]]
 file = "mods/botania-revived.pw.toml"
-hash = "1afaf5985c453bb3aa86d411c543be420a26f41f3f0005746d6399046f5ebf33"
+hash = "93c176c57d546dd6a121b21e3cf9ee44987ee8853c94a406487a43f4a238f6a6"
 metafile = true
 
 [[files]]
@@ -2738,12 +2842,12 @@ metafile = true
 
 [[files]]
 file = "mods/controlling.pw.toml"
-hash = "65c8086d2ec3d39acc7bd36c7a0306ccc43b602b38fa07d13291bc478ef7dfff"
+hash = "457183ffa57dbc41080df031a87117e511b6d5fa5c488bf21bbd2c02cb0c919b"
 metafile = true
 
 [[files]]
 file = "mods/cooking-for-blockheads.pw.toml"
-hash = "43e394e100190d49d216c0b646868ac134d3ae82f2361c3bd807ff1b1449c3e0"
+hash = "529db3d713e4ab48e128f74841f6f90f0f1aed44b57fdb1cc9475de69b59b77a"
 metafile = true
 
 [[files]]
@@ -2788,12 +2892,12 @@ metafile = true
 
 [[files]]
 file = "mods/curios.pw.toml"
-hash = "36debf7653e95a855b4fedacc19027cf2e01960fc0b6d55ef2ffbffbcb455690"
+hash = "9ba9429afe373ac3b955325120adfd18d5cb342db0f7e12fb7774839a05c587d"
 metafile = true
 
 [[files]]
 file = "mods/cyclops-core.pw.toml"
-hash = "88a342c59afdff0638c444ca7b05e2daac045a58a74774eef5a8293c5f16bea8"
+hash = "60cf7fde58bfdc2cefdad07683c17373dfcbd12dc6860211a6e63b2a8e71c848"
 metafile = true
 
 [[files]]
@@ -2823,7 +2927,7 @@ metafile = true
 
 [[files]]
 file = "mods/dragon-survival.pw.toml"
-hash = "d0c3a7c57607057d8358fde72ec0386db27fe9176ac75a96d11f631c4ee45552"
+hash = "4b20ca729993af22ac88c8177b4e812332a4f31599e49767baea1033a3ba96ef"
 metafile = true
 
 [[files]]
@@ -2877,23 +2981,28 @@ hash = "1598c4eaca8666404c4d1dbf117c7afff4aaa384cd3d4dc131a8a11b7dfc1616"
 metafile = true
 
 [[files]]
+file = "mods/enemy-echelons.pw.toml"
+hash = "05e6feed2e3ef773985525d048ecfcc7bfb3aaa311c7a05253b8c2837eae2c5f"
+metafile = true
+
+[[files]]
 file = "mods/enigmaticlegacy-plus.pw.toml"
 hash = "8514d86365986f1eac584f4a5a3c38d24e7963685b814210b1a7b03ebc045f4b"
 metafile = true
 
 [[files]]
 file = "mods/entityculling.pw.toml"
-hash = "d518db51c2502b5b04d6ca4add6a2b3e862a0af15e7a65f0ab83180778adb604"
+hash = "2245e143a7f25789d22a1807aeb0b240aba3bf542fe280d5759de9c49c48c564"
 metafile = true
 
 [[files]]
 file = "mods/eternal-starlight.pw.toml"
-hash = "6e1beac08fed14accc3edb3b5cd75220c3476d2ff27ce3b415c035623da41cda"
+hash = "fbaa597e45fb0282081045515e512b2b92837d6f10a00ad467c9759aad803d99"
 metafile = true
 
 [[files]]
 file = "mods/evilcraft.pw.toml"
-hash = "33059cd0e19a24a49e53aafd2b096cc1d4eb3f28199e4acbed9050ffef7613de"
+hash = "f52c49ff770e2a940a56fa7fbdfa989f12cf97fb442ea8167756d10840d77e0c"
 metafile = true
 
 [[files]]
@@ -2948,7 +3057,7 @@ metafile = true
 
 [[files]]
 file = "mods/fragmentum-neoforge.pw.toml"
-hash = "a83c16ba9b935718ff09ab69b2dd124c0a0217e9b7fafcb25f84579eb190bb72"
+hash = "81eb52e2139e3e54575ae05fbcc3e33d7660bda0b4551e205f9103f1d250ddce"
 metafile = true
 
 [[files]]
@@ -2963,17 +3072,17 @@ metafile = true
 
 [[files]]
 file = "mods/ftb-filter-system.pw.toml"
-hash = "9cb8d355c77067b00a96d96db398f60db62a6ee238dabff45ade33dd8d9f9e3b"
+hash = "7d64362e4e077cd96e3589db5123f980007cfb156f08165c6d59226bf21154bf"
 metafile = true
 
 [[files]]
 file = "mods/ftb-library-forge.pw.toml"
-hash = "df64ca595f6f0f79e3a4a844fd0a887b44f5e007f5deb9ac011b5cf67b3a2127"
+hash = "2175912dcfbdb563c8684fcb0fc4304b8a9c95790cfa5835005b3aad03486292"
 metafile = true
 
 [[files]]
 file = "mods/ftb-quests-forge.pw.toml"
-hash = "ce69874826195a0aed63a54128c8656b80e564cd32db59c1f9cfe3367150fd5e"
+hash = "b23520d601dc9cc0498373c908113fb422f2bc777724158a8d055346d248e973"
 metafile = true
 
 [[files]]
@@ -2988,7 +3097,7 @@ metafile = true
 
 [[files]]
 file = "mods/fusion-connected-textures.pw.toml"
-hash = "108739f2fdaa6a885a3217ae692b2521ab10b8e71fa1222c67274ea0562649a5"
+hash = "ed3ea4a28a0e9c706c4d69a9cec0211caa51883068a9df631c53176fc06a4096"
 metafile = true
 
 [[files]]
@@ -3003,7 +3112,7 @@ metafile = true
 
 [[files]]
 file = "mods/geckolib.pw.toml"
-hash = "4cf7eb494f48576e28895ee5f362878f95c6bad65372666106140fdae82d0c4c"
+hash = "26d27a50db414e5d7bc8227b670e6079c12865e6003d37c4906d3ef36927a161"
 metafile = true
 
 [[files]]
@@ -3013,7 +3122,7 @@ metafile = true
 
 [[files]]
 file = "mods/ghost.pw.toml"
-hash = "895a8abebb82f5cd662e71f765b0d1ae8e3bf5e9c7a1bff3270f4fa329cab0cd"
+hash = "40c2c5ce4da79d674ee851dd835ac32e5162017053b9748dd79e683d1fd11314"
 metafile = true
 
 [[files]]
@@ -3032,8 +3141,13 @@ hash = "1dd77e06dcd06a82bd5e635e0a10ff6fbcefd607fbda7cca542316c4f4c4ab74"
 metafile = true
 
 [[files]]
+file = "mods/gottschcore.pw.toml"
+hash = "896c6b440596e79449a28f00fad38f88cbc6f060387cdcec75dbd3f7db099584"
+metafile = true
+
+[[files]]
 file = "mods/hammer-lib.pw.toml"
-hash = "1e43aa344f623cf2fa46e0ec8b5afeb28e629310faf754b20f8ad58e54746d8e"
+hash = "2f03dc851b688415b3b0147e0d375e1ca0ae30796423ad693fee5a57ae31f75e"
 metafile = true
 
 [[files]]
@@ -3068,17 +3182,17 @@ metafile = true
 
 [[files]]
 file = "mods/inventory-tweaks-refoxed.pw.toml"
-hash = "445b323ba9a34faa2ad10207f41aac9da7eeac8e13cd66c771ba026e8bccaaf1"
+hash = "364547afc74a13b5509beb619f40ec3dbac3a55c934bc9e131b65590d22533c6"
 metafile = true
 
 [[files]]
 file = "mods/irons-lib.pw.toml"
-hash = "8941da7290825037921249274369a39440567f667df2eead412cf54423168f7e"
+hash = "7b2a2b43fe954008be6c638acb6c10586af817fa56b124b407dc23563b9675c1"
 metafile = true
 
 [[files]]
 file = "mods/irons-spells-n-spellbooks.pw.toml"
-hash = "4623bbc102dd3b7648a96569a1ab49b868774d46355b305ac40c4c79ad1c74e2"
+hash = "d4eb15bbb7ad77b86a1f7c63cf260dd8419892626b8a8eb3055b5373f0569ec6"
 metafile = true
 
 [[files]]
@@ -3088,12 +3202,12 @@ metafile = true
 
 [[files]]
 file = "mods/jawr-forbidden-magic.pw.toml"
-hash = "2b3863afe380785b94944c1793be81a17a4dc977212e2bd99c96368120bd0fc7"
+hash = "00cae9218db1299403d29e424217994bf861d4a54494337114caef350ee6acfd"
 metafile = true
 
 [[files]]
 file = "mods/just-another-witchery-remake.pw.toml"
-hash = "82157c87a4a1fd2bc2a42e9af88bea21673bfb15f25d4e8b253ef6eb835ce566"
+hash = "1a9374650dfe102a69be8716c885b5da2a255e818bfeb2deb63a5b536bd72361"
 metafile = true
 
 [[files]]
@@ -3143,7 +3257,7 @@ metafile = true
 
 [[files]]
 file = "mods/ldlib2.pw.toml"
-hash = "7e17d5d53a425ffc9c846feac5b2699bbebaf368646eacfe2d4af550a521279f"
+hash = "912118c5ec94c27183b134db192f95b06ce94d6de8a73ce7ff0456995319db05"
 metafile = true
 
 [[files]]
@@ -3163,12 +3277,12 @@ metafile = true
 
 [[files]]
 file = "mods/lets-do-brewery.pw.toml"
-hash = "8bf83d3b68faf5379a95b9a03ced0ebd678c629de8e8f2f457822d9b0b4d7206"
+hash = "6748ccfcfc50f3a33a0f9f9b9e964ce754bf110c42d19fbba0c523e6fcd5b7a3"
 metafile = true
 
 [[files]]
 file = "mods/lets-do-farm-and-charm.pw.toml"
-hash = "8467bdb999c38e0f5e0d774459a9658d6c957f2614a25e873c53dcd7810e8ac9"
+hash = "b7bbb8a0bf92c27e095205631a381414fc5e25aeaf76a528afc63e9edf76abc0"
 metafile = true
 
 [[files]]
@@ -3233,12 +3347,12 @@ metafile = true
 
 [[files]]
 file = "mods/modernfix.pw.toml"
-hash = "ef65836e005bd42a0f40df30a94eba1ad7ee5ed3194b11eafbeadc64edb44252"
+hash = "8eab9f6fec8c18bea930589bb4f2c65406092f503bed2f96c5c1ad7885dfdebc"
 metafile = true
 
 [[files]]
 file = "mods/modonomicon.pw.toml"
-hash = "1f4795c499834ae0728af24e31a645ff281555255eaf0945571502e35493ef32"
+hash = "621ec07d4d632743fdbd7aa3464ce16a2582f0f2968ec92123d37e4629e26418"
 metafile = true
 
 [[files]]
@@ -3267,11 +3381,6 @@ hash = "ef5e19ba6a664e7d2b3d54723e3d3f05c0d9e987d807ecb899c1c2ba1a509519"
 metafile = true
 
 [[files]]
-file = "mods/multiplayer-spawners.pw.toml"
-hash = "d0048aaa88bbef220a0c578b4be2fada28fafbb1b1825da33d2fc4ffdb60b90f"
-metafile = true
-
-[[files]]
 file = "mods/my-nethers-delight.pw.toml"
 hash = "622f66a4a2c21655005b1b56af83361e7daae270d375d0d5bf38c8a1f78d40cf"
 metafile = true
@@ -3283,7 +3392,7 @@ metafile = true
 
 [[files]]
 file = "mods/neovitae.pw.toml"
-hash = "c7fc52e7609ffe319a34c4f8e1a0babe334646ebbdc21c2bf9a3b5c2346a0633"
+hash = "951ff22867f50705cded842e5e27ec3185f83f12e8eb67245c9e5964b171c425"
 metafile = true
 
 [[files]]
@@ -3423,12 +3532,12 @@ metafile = true
 
 [[files]]
 file = "mods/puffish-attributes.pw.toml"
-hash = "22d273512f73d6ea8b27dddb628dce14639a35894bb4c27368f7c7a47bb3c2df"
+hash = "3e2dc4f7c4a831de271de2dc33bf7c7b613b12593972ba04cde382b2264dca40"
 metafile = true
 
 [[files]]
 file = "mods/puzzles-lib.pw.toml"
-hash = "391e5d415c0754ad210b8efa54fc9ded4f99e6ab8562d6faf960f3b65d84a66a"
+hash = "d465abcc806c0d4fdeefb6a5e774cca4fff0ffd27d7c75954ab4688f4c9eaf05"
 metafile = true
 
 [[files]]
@@ -3453,7 +3562,7 @@ metafile = true
 
 [[files]]
 file = "mods/reliquary-reincarnations.pw.toml"
-hash = "5ab3535bed848d85b137819f8247dcd6d2ab62f05aae285e9fcdda64c00f9ef5"
+hash = "f3720fcdcd5288faec7b0371f2978bfbfb8198dbf7fc38f673c0723bc3ce46f5"
 metafile = true
 
 [[files]]
@@ -3463,7 +3572,7 @@ metafile = true
 
 [[files]]
 file = "mods/replication.pw.toml"
-hash = "93bca87a0adcabe6dab9fb8302d65a3a54742df555d8855f4fe12cba6758526f"
+hash = "7d507ecd520fba99d82589b26a8574b6c64ded268a366e76ac0e207c8c2a732b"
 metafile = true
 
 [[files]]
@@ -3547,8 +3656,8 @@ hash = "322a7defbd55448f14fcf447fd4514156aa6c083fb095a3347aebdf04e10069b"
 metafile = true
 
 [[files]]
-file = "mods/summoningrituals.pw.toml"
-hash = "59b49692f23195e2d53945afef3d8c29ecfd942305c5c3daa1d52275e939d7d6"
+file = "mods/stronger-mobs-below.pw.toml"
+hash = "ace64f0b9928d1d37bc92b5e6deec11b82d85e8997ebf8652f0214f795dfc0a8"
 metafile = true
 
 [[files]]
@@ -3558,7 +3667,7 @@ metafile = true
 
 [[files]]
 file = "mods/supermartijn642s-core-lib.pw.toml"
-hash = "0b8161b7e8c71379084080673b304a090e187b1ad45ddc2bb90ebae11f401f6f"
+hash = "2c858567ef7b8f1f9cb8cb33917571d8027bc83b42e83ae38623a8f3af718e5f"
 metafile = true
 
 [[files]]
@@ -3593,7 +3702,7 @@ metafile = true
 
 [[files]]
 file = "mods/the-bumblezone.pw.toml"
-hash = "6542133c0bc532709b91a71c50356e98b5fea7ca178a7514e3589c4540fa61e2"
+hash = "c2ebce43015aba88e93a50764c0d5758d787f62709b3e82513e6394c99327fd3"
 metafile = true
 
 [[files]]
@@ -3613,7 +3722,7 @@ metafile = true
 
 [[files]]
 file = "mods/titanium.pw.toml"
-hash = "1b2e04e6d7ecdc77dd2a0396a1b592309013aa72eb4811ec0f52959cac995c99"
+hash = "595c119bca213feee46d0d99b8b8a35d463012efb16479d3cd3a97cc7905925f"
 metafile = true
 
 [[files]]
@@ -3673,12 +3782,12 @@ metafile = true
 
 [[files]]
 file = "mods/worldweaver-new-dawn.pw.toml"
-hash = "74d696169d84d7893843d322cb8062415e2903603da43128ea665205ff27482f"
+hash = "bc2d182c42d9ea9960899113e46bea551d18c889e5938fed1f0f972e6235a9d8"
 metafile = true
 
 [[files]]
 file = "mods/wunderlib-new-dawn.pw.toml"
-hash = "2327c95d7332226e1d8c0372909367ee84c1ecedea9eacd84ddb8328a28d1350"
+hash = "59f0ddb50597f1bec9a062ff4a2b11215541494ac74a61214358a4b5994164a8"
 metafile = true
 
 [[files]]

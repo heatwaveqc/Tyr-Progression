@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +17,7 @@ public final class DragonAttackContext {
     private static Object claws(Player p){
         boolean nativeDragon=p instanceof ServerPlayer server?ProviderFlags.nativeDragon(server)==PASS:
             p.level().isClientSide()&&ModList.get().getModContainerById("dragonsurvival")
-                .filter(m->m.getModInfo().getVersion().toString().startsWith("2.0.74")).isPresent()&&
+                .filter(m->NativeProviderVersions.dragon(m.getModInfo().getVersion().toString())).isPresent()&&
             Boolean.TRUE.equals(MxpReflect.staticCall(STATE,"isDragon",p));
         return nativeDragon?MxpReflect.staticCall(CLAWS,"getData",p):null;
     }

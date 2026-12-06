@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tmm.transformations.dracolich;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tmm.transformations.adapters.ForbiddenMagicLichProbe;
 import io.github.heatwaveqc.tmm.transformations.adapters.GoetyLichProbe;
 import io.github.heatwaveqc.tmm.transformations.core.Observation;
@@ -36,7 +37,7 @@ public final class DracolichAppearanceEvents {
 
     public static boolean active(ServerPlayer player) {
         if (ModList.get().getModContainerById("dragonsurvival")
-                .filter(mod -> mod.getModInfo().getVersion().toString().startsWith("2.0.74")).isEmpty()) return false;
+                .filter(mod -> NativeProviderVersions.dragon(mod.getModInfo().getVersion().toString())).isEmpty()) return false;
         try {
             Class<?> provider = Class.forName("by.dragonsurvivalteam.dragonsurvival.common.capability.DragonStateProvider");
             if (!(Boolean) provider.getMethod("isDragon", Entity.class).invoke(null, player)) return false;
