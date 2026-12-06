@@ -69,6 +69,52 @@ class GildedPathTest {
         for(var m:raw.getAsJsonArray("milestones"))Eligibility.parse(m.getAsJsonObject().get("eligibility"));
         for(String tag:List.of("block/gilded_fortune_blocks","item/gilded_alcohol","item/gilded_gold_weapons","item/gilded_rite_foods"))assertFalse(load("tags/"+tag+".json").getAsJsonArray("values").isEmpty());
     }
+    @Test void allOneHundredOrdinaryPurchasesUnlockCapstoneAndRespecKeepsChallenge()throws Exception{
+        String id="tyr_progression:gilded";
+        String cap="tyr_progression:gilded_gilded_sovereign";
+        String last="tyr_progression:gilded_all_that_glitters";
+        String ember="tyr_progression:gilded_undying_ember";
+        String challenge="tyr_progression:gilded_lich_challenge";
+        var raw=load("tyr_progression/paths/gilded.json");
+        var mxp=XpChannel.mxp(1.02);
+        var systems=Map.of(XpChannel.MXP,mxp);
+        var path=PathJson.read(id,ChannelConfig.treeInput(raw,systems));
+        var cfg=ChannelConfig.bind(systems,Map.of(id,path),Map.of(id,raw));
+        var economy=ExperienceEconomyConfig.read(load("tyr_progression/economy.json"));
+        var ledger=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.join(
+            io.github.heatwaveqc.tyr.progression.state.Ledger.empty(),path,mxp,economy);
+        ledger=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.magic(ledger,mxp,
+            "test:gilded","test:fund",null,101000,101000,true,true,economy);
+        assertSame(ledger,io.github.heatwaveqc.tyr.progression.core.ChannelEngine.buy(ledger,path,cfg,ember,economy));
+        ledger=ledger.with(id,ledger.get(id).complete(challenge));
+        assertEquals(1,io.github.heatwaveqc.tyr.progression.core.ChannelEngine.view(ledger,path,cfg,economy).skillRank(ember));
+        var ordinary=path.skills().stream().filter(x->x.baseCost()==1&&!x.id().equals(cap)).toList();
+        for(int i=0;i<99;i++){
+            var view=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.view(ledger,path,cfg,economy);
+            var next=ledger;
+            for(var skill:ordinary){
+                int ceiling=skill.maxRank()-(skill.id().equals(last)?1:0);
+                if(view.skillRank(skill.id())>=ceiling)continue;
+                next=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.buy(ledger,path,cfg,skill.id(),economy);
+                if(next!=ledger)break;
+            }
+            assertNotSame(ledger,next,"blocked ordinary purchase "+i);
+            ledger=next;
+        }
+        assertEquals(99,ledger.economy().paidRanks().size());
+        assertSame(ledger,io.github.heatwaveqc.tyr.progression.core.ChannelEngine.buy(ledger,path,cfg,cap,economy));
+        ledger=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.buy(ledger,path,cfg,last,economy);
+        assertEquals(100,ledger.economy().paidRanks().size());
+        for(var skill:ordinary)assertEquals(skill.maxRank(),io.github.heatwaveqc.tyr.progression.core.ChannelEngine.view(ledger,path,cfg,economy).skillRank(skill.id()),skill.id());
+        ledger=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.buy(ledger,path,cfg,cap,economy);
+        assertEquals(101,ledger.economy().paidRanks().size());
+        assertEquals(1,io.github.heatwaveqc.tyr.progression.core.ChannelEngine.view(ledger,path,cfg,economy).skillRank(cap));
+        var refunded=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.refund(ledger,path,economy);
+        var view=io.github.heatwaveqc.tyr.progression.core.ChannelEngine.view(refunded,path,cfg,economy);
+        assertEquals(0,view.skillRank(cap));assertEquals(0,view.skillRank(last));
+        assertEquals(1,view.skillRank(ember));assertTrue(view.completed(challenge));
+        assertTrue(refunded.economy().paidRanks().isEmpty());
+    }
     @Test void heldMiningProjectionRoundTrip(){
         var r=new MiningPredictionRules.Rule("held_speed","#minecraft:mineable/pickaxe","minecraft:golden_pickaxe,minecraft:diamond_pickaxe",1,false,false);
         assertEquals(List.of(r),MiningPredictionRules.decode(MiningPredictionRules.encode(List.of(r))));

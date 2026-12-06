@@ -22,17 +22,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-/** Native paid barter boundaries; no Relics linkage, replacement loot table or anger edits. */
+/** Native barter boundaries with Relics-style proximity blessings, no dropped-item ownership tracking. */
 public final class GildedBarterRuntime {
     private GildedBarterRuntime(){}
-    private record Payment(UUID payer,ItemStack stack,int count,long expires){}
     private static final class Completion {
-        final Piglin piglin;final Payment payment;int remaining=64;
+        final Piglin piglin;final boolean paidBarter;int remaining=64;
         final PiglinBarterPolicy.RewardAttempt attempt=new PiglinBarterPolicy.RewardAttempt();
-        Completion(Piglin piglin,Payment payment){this.piglin=piglin;this.payment=payment;}
+        Completion(Piglin piglin,boolean paidBarter){this.piglin=piglin;this.paidBarter=paidBarter;}
     }
-    // Runtime-only receipt bound to accepted stack identity. Unload/restart fails closed.
-    private static final Map<Piglin,Payment> PAID=Collections.synchronizedMap(new WeakHashMap<>());
     private static final InvocationScope<Completion> COMPLETING=new InvocationScope<>();
     private static boolean usable(ServerPlayer p){
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);
@@ -40,8 +37,14 @@ public final class GildedBarterRuntime {
     private static double rate(ServerPlayer p,String type){
         return ActiveEffects.type(p,type).stream().mapToDouble(a->a.effect().amountPerRank()*a.rank()).sum();
     }
+    /** Reuse the same native sensor memory as Relics 0.12.9; no entity search or payer inference. */
+    private static ServerPlayer nearestVisible(Piglin piglin){
+        if(piglin.level().isClientSide()||piglin.isBaby())return null;
+        var visible=piglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER).orElse(null);
+        return visible instanceof ServerPlayer p&&p.level()==piglin.level()&&usable(p)?p:null;
+    }
     public static InteractionResult handPayment(Piglin piglin,Player player,InteractionHand hand,Supplier<InteractionResult> original){
-        if(!(player instanceof ServerPlayer p)||!usable(p)||piglin.isBaby())return original.get();
+        if(piglin.level().isClientSide()||!(player instanceof ServerPlayer p)||!usable(p)||piglin.isBaby())return original.get();
         ItemStack input=p.getItemInHand(hand);
         if(!input.is(Items.GOLD_INGOT))return original.get();
         ItemStack expected=input.copy(),previous=piglin.getOffhandItem();
@@ -50,14 +53,13 @@ public final class GildedBarterRuntime {
         if(result.consumesAction()){
             ItemStack remaining=p.getItemInHand(hand);
             int left=remaining.isEmpty()?0:ItemStack.isSameItemSameComponents(expected,remaining)?remaining.getCount():before;
-            accept(piglin,p,expected,previous,before-left);
+            accept(piglin,expected,previous,before-left);
         }
         return result;
     }
     public static void droppedPayment(Piglin piglin,ItemEntity item,Runnable original){
-        // Native thrower attribution, never nearest-player guessing.
-        if(piglin.level().isClientSide()||piglin.isBaby()||!(item.getOwner() instanceof ServerPlayer p)||
-           !usable(p)||p.level()!=piglin.level()||!item.getItem().is(Items.GOLD_INGOT)){
+        // Native accepted gold, including mixed or dispenser-dropped stacks.
+        if(piglin.level().isClientSide()||piglin.isBaby()||!item.getItem().is(Items.GOLD_INGOT)){
             original.run();return;
         }
         ItemStack expected=item.getItem().copy(),previous=piglin.getOffhandItem();
@@ -65,34 +67,35 @@ public final class GildedBarterRuntime {
         original.run();
         ItemStack remaining=item.getItem();
         int left=item.isRemoved()||remaining.isEmpty()?0:ItemStack.isSameItemSameComponents(expected,remaining)?remaining.getCount():before;
-        accept(piglin,p,expected,previous,before-left);
+        accept(piglin,expected,previous,before-left);
     }
-    private static void accept(Piglin piglin,ServerPlayer p,ItemStack expected,ItemStack previous,int paid){
+    private static void accept(Piglin piglin,ItemStack expected,ItemStack previous,int paid){
         ItemStack held=piglin.getOffhandItem();
         var brain=piglin.getBrain();
         if(held==previous||!held.is(Items.GOLD_INGOT)||
            !PiglinBarterPolicy.accepted(paid,held.getCount(),ItemStack.isSameItemSameComponents(expected,held),
                 brain.hasMemoryValue(MemoryModuleType.ADMIRING_ITEM)))return;
-        PAID.remove(piglin);
+        ServerPlayer p=nearestVisible(piglin);
+        if(p==null)return;
         double speed=rate(p,"piglin_barter_speed");
-        if(speed<=0&&ActiveEffects.type(p,"piglin_barter_common_bonus").isEmpty()&&rate(p,"piglin_barter_exploding")<=0)return;
+        if(speed<=0)return;
         long old=brain.getTimeUntilExpiry(MemoryModuleType.ADMIRING_ITEM);
         long next=PiglinBarterPolicy.shortened(old,speed);
         if(next!=old)brain.setMemoryWithExpiry(MemoryModuleType.ADMIRING_ITEM,true,next);
-        PAID.put(piglin,new Payment(p.getUUID(),held,paid,piglin.level().getGameTime()+1200));
+        // No persistent attribution: rewards sample live nearest-visible eligibility separately.
     }
     public static void complete(Piglin piglin,boolean barter,Runnable original){
-        Payment payment=PAID.remove(piglin);
-        ItemStack held=piglin.getOffhandItem();
-        if(!barter||piglin.isBaby()||payment==null||payment.stack()!=held||!held.is(Items.GOLD_INGOT)||
-           held.getCount()!=payment.count()||piglin.level().getGameTime()>payment.expires())payment=null;
-        COMPLETING.run(new Completion(piglin,payment),original);
+        // Native stopHoldingOffHandItem owns consumption and the genuine response.
+        // Canceled/angry returns, babies, noncurrency and client calls cannot earn bonus rolls.
+        boolean paidBarter=!piglin.level().isClientSide()&&barter&&!piglin.isBaby()&&piglin.getOffhandItem().is(Items.GOLD_INGOT);
+        COMPLETING.run(new Completion(piglin,paidBarter),original);
     }
     public static List<ItemStack> reward(Piglin piglin,Player recipient,List<ItemStack> original,Supplier<List<ItemStack>> nativeRoll){
         Completion frame=COMPLETING.current();
-        if(frame==null||frame.piglin!=piglin||frame.payment==null||
-           !(recipient instanceof ServerPlayer p)||!usable(p)||p.level()!=piglin.level()||
-           !frame.payment.payer().equals(p.getUUID())||original.stream().allMatch(ItemStack::isEmpty))return original;
+        if(frame==null||frame.piglin!=piglin||!frame.paidBarter||original.stream().allMatch(ItemStack::isEmpty))return original;
+        ServerPlayer p=nearestVisible(piglin);
+        if(p==null)return original;
+        // Bless the native delivery; do not reroute rewards or multiply provider progression.
         double exploding=rate(p,"piglin_barter_exploding");
         if(exploding>0){
             int count=PiglinBarterPolicy.exploding(exploding,frame.remaining,ThreadLocalRandom.current()::nextDouble);

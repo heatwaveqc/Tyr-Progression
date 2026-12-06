@@ -87,7 +87,7 @@ public final class GildedLavaFishing {
         return ActiveEffects.type(p,type).stream().mapToDouble(a->a.effect().amountPerRank()*a.rank()).sum();
     }
     private static void before(EntityTickEvent.Pre event){
-        if(!(event.getEntity() instanceof FishingHook hook))return;
+        if(!(event.getEntity() instanceof FishingHook hook)||hook.level().isClientSide())return;
         WAIT.remove(hook);
         if(!(hook.getPlayerOwner() instanceof ServerPlayer p)||!eligible(hook,p))return;
         double rate=rate(p,"lava_bite_speed");
@@ -96,7 +96,7 @@ public final class GildedLavaFishing {
         if(timers!=null&&!timers.attached())WAIT.put(hook,new WaitBefore(timers,rate));
     }
     private static void after(EntityTickEvent.Post event){
-        if(!(event.getEntity() instanceof FishingHook hook))return;
+        if(!(event.getEntity() instanceof FishingHook hook)||hook.level().isClientSide())return;
         var before=WAIT.remove(hook);
         if(before==null||!(hook.getPlayerOwner() instanceof ServerPlayer p)||!eligible(hook,p))return;
         Timers now=timers(hook);
