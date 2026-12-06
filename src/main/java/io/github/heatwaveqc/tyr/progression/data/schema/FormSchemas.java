@@ -11,6 +11,7 @@ import static io.github.heatwaveqc.tyr.progression.data.schema.SpecializedSchema
 final class FormSchemas {
     private FormSchemas(){}
     static void register(SpecializedSchemas.Builder catalog){
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,1),"archlich_grave_magi");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,1);
