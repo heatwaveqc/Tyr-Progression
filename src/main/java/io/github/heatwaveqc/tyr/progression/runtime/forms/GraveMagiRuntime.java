@@ -56,7 +56,7 @@ public final class GraveMagiRuntime {
         return (SOUL.equals(name) || ICE.equals(name)) && p.getPersistentData().hasUUID(MASTER);
     }
     private static boolean enemy(Mob servant, ServerPlayer master, LivingEntity target) {
-        return target != null && target.isAlive() && target instanceof Enemy && target != servant
+        return master != null && target != null && target.isAlive() && target instanceof Enemy && target != servant
             && target != master && target.level() == servant.level() && !servant.isAlliedTo(target)
             && !master.isAlliedTo(target) && LichServantEffects.owner(target) != master
             && servant.canAttack(target);
