@@ -54,7 +54,7 @@
     "verified_at": "2026-12-05T19:03:35Z"
   },
   "caller": "native-clean.yml",
-  "candidate_workflow_blob": "b9be856210ca32fab85bef23e8b7cf8bb857ae9e",
+  "candidate_workflow_blob": "4f245b8e160b1274731c320eac0a612aa65ee5bf",
   "integrator_ids": [
     22598785
   ],
@@ -78,11 +78,12 @@
           "Checkout exact candidate",
           "Verify checkout and toolchain selection",
           "Compile, run module checks, build local JAR",
+          "Retain separate bounded-CI diagnostic evidence",
           "Verify tests, JAR metadata and record artifact provenance",
           "Retain verification evidence"
         ],
         "workflow": "module-ci.yml",
-        "workflow_blob": "b9be856210ca32fab85bef23e8b7cf8bb857ae9e",
+        "workflow_blob": "4f245b8e160b1274731c320eac0a612aa65ee5bf",
         "workflow_id": 437804560
       },
       {
@@ -94,7 +95,7 @@
           "Require successful shared module verification"
         ],
         "workflow": "module-ci.yml",
-        "workflow_blob": "b9be856210ca32fab85bef23e8b7cf8bb857ae9e",
+        "workflow_blob": "4f245b8e160b1274731c320eac0a612aa65ee5bf",
         "workflow_id": 437804560
       }
     ],

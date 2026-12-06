@@ -64,12 +64,14 @@ public final class MxpCastHooks {
 
     public static int ironCost(Object event,int price){
         var pending=IRON.get();
-        return pending!=null&&pending.context==event?MagicCostPolicy.quote(pending.player,"irons_spellbooks:spell",price):price;
+        return pending!=null&&pending.context==event?MagicCostPolicy.quote(pending.player,"irons_spellbooks:spell",price,
+            NativeMagicIdentity.iron(MxpReflect.field(event,"spell")!=null?MxpReflect.field(event,"spell"):event,
+                io.github.heatwaveqc.tyr.progression.data.MagicActionIdentity.Evidence.PAID_CAST)):price;
     }
     public static int arsCost(Object resolver,int price){
         var pending=ARS.get();
         return pending!=null&&pending.context==MxpReflect.field(resolver,"spellContext")?
-            MagicCostPolicy.quote(pending.player,"ars_nouveau:spell",price):price;
+            MagicCostPolicy.quote(pending.player,"ars_nouveau:spell",price,NativeMagicIdentity.ars(pending.context)):price;
     }
 
     /** Must run only when the native Iron's castSpell method completes. */

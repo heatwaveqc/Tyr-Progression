@@ -72,6 +72,36 @@ class ObservedTrialSpecTest {
         observed.addProperty("strikes",3.5);
         assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
     }
+    @Test void completeArmorSetRequiresAllFourExactSlotsAtOnce(){
+        var raw=JsonParser.parseString(JSON).getAsJsonObject();
+        var row=raw.getAsJsonArray("milestones").get(0).getAsJsonObject();
+        var armor=JsonParser.parseString("""
+            {"kind":"armor_set","armor":{"head":"botania:manasteel_helmet","chest":"botania:manasteel_chestplate",
+             "legs":"botania:manasteel_leggings","feet":"botania:manasteel_boots"}}
+            """).getAsJsonObject();
+        row.add("observed_trial",armor);
+        var path=TestPaths.read("test:path",raw);
+        var spec=ObservedTrialSpec.parse(raw,path).getFirst();
+        assertTrue(spec.matchesDimension("minecraft:the_nether"));
+        assertTrue(spec.matchesArmor(spec.armor()));
+        for(String slot:spec.armor().keySet()){
+            var worn=new HashMap<>(spec.armor());
+            worn.remove(slot);
+            assertFalse(spec.matchesArmor(worn));
+            worn.put(slot,"minecraft:diamond_boots");
+            assertFalse(spec.matchesArmor(worn));
+        }
+        var wrong=new HashMap<>(spec.armor());
+        wrong.put("head",wrong.get("feet"));
+        assertFalse(spec.matchesArmor(wrong));
+        armor.getAsJsonObject("armor").remove("feet");
+        assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
+        armor.getAsJsonObject("armor").addProperty("feet","#c:boots");
+        assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
+        armor.getAsJsonObject("armor").addProperty("feet","botania:manasteel_boots");
+        armor.addProperty("ticks",2);
+        assertThrows(IllegalArgumentException.class,()->ObservedTrialSpec.parse(raw,path));
+    }
     @Test void lightningDeduplicatesAndResetsAtDawnAndTimeRewind(){
         var counter=new io.github.heatwaveqc.tyr.progression.data.NightStrikeCounter();
         UUID a=UUID.randomUUID(),b=UUID.randomUUID(),c=UUID.randomUUID();

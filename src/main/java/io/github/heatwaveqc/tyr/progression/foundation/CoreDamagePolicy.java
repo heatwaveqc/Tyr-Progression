@@ -6,9 +6,23 @@ import io.github.heatwaveqc.tyr.progression.model.Definition;
 /** Typed core damage contributions; exact legacy arithmetic and schema. */
 public final class CoreDamagePolicy {
     private CoreDamagePolicy(){}
-    public record Melee(double perRank){
-        public static Melee decode(Definition.Effect e){return new Melee(e.amountPerRank());}
+    public record Melee(double perRank,boolean hitFraction,boolean hostileOnly){
+        public Melee(double perRank){this(perRank,false,false);}
+        public static Melee decode(Definition.Effect e){
+            var p=e.params();String basis=p.getOrDefault("basis","flat");
+            if(!java.util.Set.of("flat","hit_fraction").contains(basis))throw new IllegalArgumentException("Invalid melee bonus basis");
+            boolean fraction=basis.equals("hit_fraction"),hostile=ParameterValues.bool(p,"hostile_only",false);
+            if(fraction&&(!Double.isFinite(e.amountPerRank())||e.amountPerRank()<0||e.amountPerRank()>1||
+                    e.weapon().isEmpty()||e.weapon().equals("*")||e.emptyHand()||
+                    !e.damageTag().equals("minecraft:player_attack")||p.containsKey("native_attack")))
+                throw new IllegalArgumentException("Fractional melee requires a scoped held weapon and native player attack");
+            return new Melee(e.amountPerRank(),fraction,hostile);
+        }
         public double amount(int rank){return perRank*rank;}
+        public double contribution(int rank,float originalHit){
+            if(!hitFraction)return amount(rank);
+            return Float.isFinite(originalHit)&&originalHit>0?originalHit*Math.min(4,Math.max(0,amount(rank))):0;
+        }
     }
     public enum Delivery{MELEE,ARROW,ANY}
     public record SourceDamage(double perRank,Delivery delivery){

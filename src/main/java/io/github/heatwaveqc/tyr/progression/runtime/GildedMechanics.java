@@ -43,6 +43,9 @@ public final class GildedMechanics {
     public static void register(){
         // Dietary event gating is now registered once by NativeDietAdapters.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,GildedMechanics::caught);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,UtilityEffects::paidFoodFinished);
+        GildedLavaFishing.register();
+        GildedSovereigntyRuntime.register();
     }
     private static boolean usable(ServerPlayer p){
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!NewbieMode.isNewbie(p);
@@ -59,12 +62,26 @@ public final class GildedMechanics {
     }
     public static void tick(ServerPlayer p){
         if(p.getRemainingFireTicks()>0&&owns(p,"fire_immunity"))p.setRemainingFireTicks(0);
+        if(p.tickCount%20!=0||!usable(p))return;
+        var track=ProgressionApi.track(p,"tyr_progression:gilded");
+        if(!track.joined()||track.completed("tyr_progression:gilded_lich_challenge")||
+           !io.github.heatwaveqc.tyr.progression.data.PathRegistry.eligible(p,"tyr_progression:gilded"))return;
+        var nativeState=io.github.heatwaveqc.tyr.progression.runtime.forms.ProviderFlags.adminSnapshot(p);
+        if(nativeState.get(io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form.GOETY_LICH)==
+                io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Presence.PRESENT||
+           nativeState.get(io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form.FORBIDDEN_MAGIC_LICH)==
+                io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Presence.PRESENT)
+            ProgressionApi.recordExternal(p,"tyr_progression:gilded_lich_observed");
     }
-    /** Current native tool harvest checks only; no toolless or above-diamond permission. */
+    /** Native diamond-equivalent gold tools: no toolless, wrong-tool or above-diamond permission. */
     public static boolean heldHarvest(ServerPlayer p,BlockState state,int tier){
         if(!usable(p)||tier<1||tier>3)return false;
         ItemStack stack=p.getMainHandItem();
-        if(!stack.is(Items.GOLDEN_PICKAXE)||!state.is(BlockTags.MINEABLE_WITH_PICKAXE))return false;
+        Item representative=stack.is(Items.GOLDEN_PICKAXE)?Items.DIAMOND_PICKAXE:
+            stack.is(Items.GOLDEN_AXE)?Items.DIAMOND_AXE:
+            stack.is(Items.GOLDEN_SHOVEL)?Items.DIAMOND_SHOVEL:
+            stack.is(Items.GOLDEN_HOE)?Items.DIAMOND_HOE:null;
+        if(representative==null||!new ItemStack(representative).isCorrectToolForDrops(state))return false;
         for(var a:EffectRuntime.active(p)){
             var fx=a.effect();
             if(fx.type().equals("held_harvest_tier")&&fx.tier()>=tier&&Selectors.item(fx.weapon(),stack)
@@ -192,7 +209,7 @@ public final class GildedMechanics {
     public static void caught(ItemFishedEvent e){
         FishingHook hook=e.getHookEntity();
         if(e.isCanceled()||hook.level().isClientSide||!(e.getEntity() instanceof ServerPlayer p)||hook.getPlayerOwner()!=p||!usable(p)
-            ||!(hook.level().getFluidState(hook.blockPosition()).is(FluidTags.LAVA)||hook.level().getFluidState(hook.blockPosition().below()).is(FluidTags.LAVA))
+            ||!GildedLavaFishing.genuineCatch(hook,p)
             ||e.getDrops().stream().allMatch(ItemStack::isEmpty))return;
         var effects=EffectRuntime.active(p).stream().filter(a->a.effect().type().equals("lava_fishing_practice")).toList();
         if(effects.isEmpty())return;
@@ -203,6 +220,7 @@ public final class GildedMechanics {
         for(var stack:e.getDrops())if(baseFood(stack))
             CustomData.update(DataComponents.CUSTOM_DATA,stack,nbt->nbt.putBoolean(LAVA_CAUGHT,true));
         if(history.putIfAbsent(hook.getUUID(),now)!=null)return;
+        GildedLavaFishing.conserveRod(p,hook,e);
         var events=new HashSet<String>();
         for(var a:effects)if(events.add(a.effect().params().get("event")))ProgressionApi.recordExternal(p,a.effect().params().get("event"));
     }

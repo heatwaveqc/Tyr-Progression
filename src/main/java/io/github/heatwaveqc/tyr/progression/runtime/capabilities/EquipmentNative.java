@@ -37,6 +37,14 @@ final class EquipmentNative {
         };
     }
     static double mining(ServerPlayer p,PlayerEvent.BreakSpeed event,Definition.Effect effect,int rank,EquipmentPolicy.MiningSpeed c){
+        if(!c.representative().isEmpty()){
+            if(!p.isAlive()||p.isCreative()||p.isSpectator()||!p.getAbilities().mayBuild||event.isCanceled()||
+               !Selectors.item(c.heldTool(),p.getMainHandItem()))return 0;
+            var id=net.minecraft.resources.ResourceLocation.tryParse(c.representative());
+            if(id==null||!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id))return 0;
+            var tool=new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
+            if(!tool.isCorrectToolForDrops(event.getState()))return 0;
+        }
         return Selectors.block(c.selector(),event.getState())&&FormCombatContext.mining(p,event.getState(),effect)
             ?c.contribution(rank):0;
     }
