@@ -26,6 +26,7 @@
     {
       "id": "tyr_progression:lich/manasteel_deed",
       "title": "Manasteel Attunement",
+      "strict_order": true,
       "notify_progress": true,
       "criteria": [
         {
@@ -38,7 +39,6 @@
       "points": 0,
       "observed_trial": {
         "kind": "armor_set",
-        "ticks": 1,
         "armor": {
           "head": "botania:manasteel_helmet",
           "chest": "botania:manasteel_chestplate",

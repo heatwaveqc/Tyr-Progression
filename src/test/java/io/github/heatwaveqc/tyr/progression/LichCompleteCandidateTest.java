@@ -55,7 +55,16 @@ class LichCompleteCandidateTest {
             assertEquals(200,parsed.skills().stream().mapToInt(s->s.baseCost()*s.maxRank()).sum());
             assertEquals(7,parsed.skills().stream().filter(s->s.baseCost()==0).count());
             assertEquals(4,parsed.milestones().size());
-            assertEquals(1,io.github.heatwaveqc.tyr.progression.data.ObservedTrialSpec.parse(shipped,parsed).size());
+            var trials=io.github.heatwaveqc.tyr.progression.data.ObservedTrialSpec.parse(shipped,parsed);
+            assertEquals(1,trials.size());
+            var manasteel=trials.getFirst();
+            assertEquals("tyr_progression:lich/manasteel_deed",manasteel.milestone());
+            assertEquals("armor_set",manasteel.kind());
+            assertEquals("*",manasteel.dimension());
+            assertEquals(1,manasteel.ticks());
+            assertEquals(Map.of("head","botania:manasteel_helmet","chest","botania:manasteel_chestplate",
+                "legs","botania:manasteel_leggings","feet","botania:manasteel_boots"),manasteel.armor());
+            assertTrue(parsed.milestones().stream().filter(x->x.id().equals(manasteel.milestone())).findFirst().orElseThrow().strictOrder());
             assertEquals(Set.of(io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form.GOETY_LICH,
                 io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form.FORBIDDEN_MAGIC_LICH,
                 io.github.heatwaveqc.tyr.progression.compat.physiology.NativePhysiologyPolicy.Form.CAVE_DRAGON,
