@@ -35,6 +35,10 @@ final class FormSchemas {
         catalog.add(true,false,fx->{
             var p=fx.params();double a=fx.amountPerRank();
             bounded(a,0,1);integer(p,"duration_ticks",100,1,1200);
+            if(p.containsKey("duration_per_rank_ticks")){
+                if(p.containsKey("duration_ticks"))throw new IllegalArgumentException("Choose fixed or rank-scaled rescue guard duration");
+                integer(p,"duration_per_rank_ticks",40,1,1200);
+            }
         },"lich_rescue_resistance");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
