@@ -15,9 +15,9 @@ import java.util.ArrayList;
 public final class MagicAffinityRuntime {
     private MagicAffinityRuntime(){}
     public static double potency(ServerPlayer p,Set<String> tags,double nativeValue){
-        return apply(p,null,tags,nativeValue);
+        return apply(p,null,tags,Set.of(),nativeValue);
     }
-    private static double apply(ServerPlayer p,String verifiedProvider,Set<String> tags,double nativeValue){
+    private static double apply(ServerPlayer p,String verifiedProvider,Set<String> tags,Set<String> exactTags,double nativeValue){
         if(p==null||!MxpPlayerPolicy.eligible(p)||NewbieMode.isNewbie(p))return nativeValue;
         var contributions=new ArrayList<MagicAffinityMath.Contribution>();
         for(var a:EffectRuntime.active(p)){
@@ -27,7 +27,7 @@ public final class MagicAffinityRuntime {
                 contributions.add(new MagicAffinityMath.Contribution("",a.rank()*effect.amountPerRank()));
             }else if(effect.type().equals("magic_affinity_potency")){
                 var spec=MagicAffinityEffect.read(effect);
-                var match=MagicAffinityMath.classify(tags,spec.favorable(),spec.opposed());
+                var match=spec.classify(tags,exactTags);
                 double signed=a.rank()*MagicAffinityMath.contribution(match,spec.favoredRate(),spec.opposedRate(),spec.neutralRate());
                 contributions.add(new MagicAffinityMath.Contribution(spec.maximumGroup(),signed));
             }
@@ -39,6 +39,7 @@ public final class MagicAffinityRuntime {
         var actual=new ArrayList<MagicAffinityCatalog.Action>();
         for(var action:actions)if(action!=null)actual.add(action);
         if(actual.isEmpty())return nativeValue;
-        return apply(p,verifiedProvider,MagicAffinityRegistry.tagsForProvider(verifiedProvider,actual),nativeValue);
+        return apply(p,verifiedProvider,MagicAffinityRegistry.tagsForProvider(verifiedProvider,actual),
+            MagicAffinityRegistry.tagsForExactActions(actual),nativeValue);
     }
 }

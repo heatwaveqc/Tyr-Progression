@@ -205,7 +205,9 @@ public final class PathJson {
                 String weapon = str(f,"weapon","");
                 String damageTag = str(f,"damage_tag","");
                 if (!attribute.isEmpty()) id(attribute);
-                if (!target.isEmpty()) selector(target);
+                // A provider selector is not a Minecraft registry ID. The registered
+                // capability owns the target grammar; all legacy effects keep the default.
+                handlers.context(type).validateTarget(target);
                 if (!weapon.isEmpty()) selector(weapon);
                 if (!damageTag.isEmpty()) selector(damageTag);
                 String operation = str(f,"operation","add_value");

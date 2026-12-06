@@ -70,6 +70,19 @@ class MagicAffinityMathTest {
         assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",FIRE,"maximum_group",group,"neutral_per_rank",".1"))));
         assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",FIRE,"maximum_group",group,"opposed_per_rank","-.1"))));
     }
+    @Test void exactActionSpecializationNeverInheritsProviderDefault(){
+        var group="tyr_progression:dragon_specialty";
+        var strict=MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",DEMONIC,"maximum_group",group,"exact_actions_only","true")));
+        var legacy=MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",DEMONIC,"maximum_group",group)));
+        var providerTags=Set.of(DEMONIC);
+        assertTrue(strict.exactActionsOnly());
+        assertFalse(legacy.exactActionsOnly());
+        assertEquals(MagicAffinityMath.Match.UNKNOWN,strict.classify(providerTags,Set.of()));
+        assertEquals(MagicAffinityMath.Match.FAVORABLE,legacy.classify(providerTags,Set.of()));
+        assertEquals(MagicAffinityMath.Match.FAVORABLE,strict.classify(providerTags,Set.of(DEMONIC)));
+        assertEquals(MagicAffinityMath.Match.NEUTRAL,strict.classify(providerTags,Set.of(FIRE)));
+        assertThrows(IllegalArgumentException.class,()->MagicAffinityEffect.read(groupEffect(Map.of("favorable_tags",DEMONIC,"maximum_group",group,"exact_actions_only","yes"))));
+    }
     @Test void invalidConfigFailsClosed(){
         var params=Map.of("favorable_tags",FIRE+","+DEMONIC,"opposed_tags",HOLY+","+NATURE,"opposed_per_rank","-0.025","neutral_per_rank","0.008333333333333333");
         var effect=new Definition.Effect("magic_affinity_potency","","add_value","tyr_progression:example","","",.025,0,false,false,params);

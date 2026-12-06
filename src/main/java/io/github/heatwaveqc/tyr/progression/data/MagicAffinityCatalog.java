@@ -43,6 +43,12 @@ public final class MagicAffinityCatalog {
         for(var action:actions)result.addAll(tags(catalog,action));
         return Set.copyOf(result);
     }
+    /** Strict action evidence excludes provider-default rows even if supplied by a caller. */
+    public static Set<String> tagsForExactActions(Map<Action,Set<String>> catalog,Iterable<Action> actions){
+        var result=new HashSet<String>();
+        for(var action:actions)if(!action.kind().equals("provider"))result.addAll(tags(catalog,action));
+        return Set.copyOf(result);
+    }
     /** Provider-wide default is explicit, not inferred from namespace, item or payer.
      * Call only at a verified magical action boundary with the originating provider. */
     public static Set<String> tagsForProvider(Map<Action,Set<String>> catalog,String provider,Iterable<Action> actions){

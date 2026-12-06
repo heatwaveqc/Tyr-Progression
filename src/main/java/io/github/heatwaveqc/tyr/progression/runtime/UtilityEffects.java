@@ -13,6 +13,10 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -82,26 +86,75 @@ public final class UtilityEffects {
         for(var item:items)if(stack.is(item)&&ItemStack.isSameItemSameComponents(stack,new ItemStack(item)))return true;
         return false;
     }
+    /** Exact mature vanilla plant state, not every food-producing block.
+     * Placed fruit blocks, young plants, unrelated loot and machines are excluded. */
+    public static boolean matureProduce(BlockState state){
+        if(state.getBlock() instanceof CropBlock crop)return crop.isMaxAge(state);
+        if(state.is(Blocks.SWEET_BERRY_BUSH))return state.getValue(SweetBerryBushBlock.AGE)==3;
+        if(state.is(Blocks.CAVE_VINES)||state.is(Blocks.CAVE_VINES_PLANT))
+            return state.getValue(BlockStateProperties.BERRIES);
+        return false;
+    }
+    private static double produceRate(ServerPlayer p,BlockState state,ItemStack tool,ItemStack stack){
+        double rate=0,cap=0;
+        for(var a:ActiveEffects.type(p,"harvest_yield")){
+            var fx=a.effect();
+            if(!Selectors.block(fx.selector(),state)||!Selectors.item(fx.weapon(),tool)||
+                !Selectors.item(fx.params().get("produce"),stack))continue;
+            rate+=fx.amountPerRank()*a.rank();cap=Math.max(cap,MechanicalSpec.number(fx.params(),"max_bonus",5,0,10));
+        }
+        return Math.min(rate,cap);
+    }
+    /** Invoked only at the actual native player berry stack creation. No second
+     * loot roll or interaction; the original native spawn and state update run. */
+    public static ItemStack pickedProduce(ServerPlayer p,BlockState state,ItemStack stack){
+        if(!usable(p)||!io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy.eligible(p)||
+            !matureProduce(state)||stack.isEmpty())return stack;
+        boolean berries=state.is(Blocks.SWEET_BERRY_BUSH)&&stack.is(Items.SWEET_BERRIES)
+            ||(state.is(Blocks.CAVE_VINES)||state.is(Blocks.CAVE_VINES_PLANT))&&stack.is(Items.GLOW_BERRIES);
+        if(!berries)return stack;
+        double rate=produceRate(p,state,p.getMainHandItem(),stack);
+        if(rate<=0)return stack;
+        int extra=LootBonusMath.harvestExtra(stack.getCount(),rate,p.getRandom().nextDouble());
+        // Native berry stacks are 1..3, below max stack even at the maximum
+        // configured 10x additional yield; keep one native stack.
+        int count=Math.min(stack.getMaxStackSize(),stack.getCount()+extra);
+        return count==stack.getCount()?stack:stack.copyWithCount(count);
+    }
+    /** The optional harvesting provider has already performed its native maturity,
+     * permission, seed deduction and loot calculation. Append only configured
+     * produce bonuses, preserving the provider's single delivery. */
+    public static void harvestedProduce(ServerPlayer p,BlockState state,ItemStack tool,List<ItemStack> drops){
+        if(!usable(p)||!io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpPlayerPolicy.eligible(p))return;
+        var extra=new ArrayList<ItemStack>();
+        for(var stack:List.copyOf(drops)){
+            if(stack.isEmpty())continue;
+            double rate=produceRate(p,state,tool,stack);
+            if(rate<=0)continue;
+            int count=LootBonusMath.harvestExtra(stack.getCount(),rate,p.getRandom().nextDouble());
+            while(count>0){
+                int size=Math.min(Math.max(1,stack.getMaxStackSize()),count);
+                extra.add(stack.copyWithCount(size));count-=size;
+            }
+        }
+        if(!extra.isEmpty())drops.addAll(extra);
+    }
     public static void crops(ServerPlayer p,BlockDropsEvent event){
-        if(!usable(p)||event.isCanceled()||event.getBlockEntity()!=null||!(event.getState().getBlock() instanceof CropBlock crop)||!crop.isMaxAge(event.getState()))return;
+        if(!usable(p)||event.isCanceled()||event.getBlockEntity()!=null||!matureProduce(event.getState()))return;
         // Snapshot native drops: additive configured yield never sees its own output or the legacy bonus.
         var active=EffectRuntime.active(p);
         for(var drop:List.copyOf(event.getDrops())){
             var stack=drop.getItem();if(stack.isEmpty())continue;
-            double rate=0,cap=0;
-            for(var a:active){
-                var fx=a.effect();
-                if(!fx.type().equals("harvest_yield")||!Selectors.block(fx.selector(),event.getState())||
-                    !Selectors.item(fx.weapon(),event.getTool())||!Selectors.item(fx.params().get("produce"),stack))continue;
-                rate+=fx.amountPerRank()*a.rank();cap=Math.max(cap,MechanicalSpec.number(fx.params(),"max_bonus",5,0,10));
-            }
-            if(rate<=0||cap<=0)continue;
-            int extra=LootBonusMath.harvestExtra(stack.getCount(),Math.min(rate,cap),p.getRandom().nextDouble());
+            double rate=produceRate(p,event.getState(),event.getTool(),stack);
+            if(rate<=0)continue;
+            int extra=LootBonusMath.harvestExtra(stack.getCount(),rate,p.getRandom().nextDouble());
             int size=Math.max(1,stack.getMaxStackSize());
             while(extra>0){int count=Math.min(size,extra);extra-=count;
                 event.getDrops().add(new ItemEntity(event.getLevel(),drop.getX(),drop.getY(),drop.getZ(),stack.copyWithCount(count)));
             }
         }
+        // Legacy crop_bonus is deliberately unchanged: mature CropBlock only.
+        if(!(event.getState().getBlock() instanceof CropBlock))return;
         for(var a:active){
             var fx=a.effect();if(!fx.type().equals("crop_bonus")||!Selectors.block(fx.selector(),event.getState())||
                 !Selectors.item(fx.weapon(),event.getTool())||!roll(p,a))continue;
