@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.tyr.progression.runtime.forms;
 
+import io.github.heatwaveqc.tyr.progression.foundation.NativeProviderVersions;
 import io.github.heatwaveqc.tyr.progression.foundation.Comparison;
 import io.github.heatwaveqc.tyr.progression.foundation.Condition;
 import io.github.heatwaveqc.tyr.progression.mxp.hooks.MxpReflect;
@@ -14,7 +15,12 @@ public final class NativeFormConditions {
     private static final String FM="dev.sterner.witchery_forbidden_magic.feature.affliction.lich.LichPlayerAttachment";
     private NativeFormConditions(){}
     private static boolean pin(String mod,String version){
-        return ModList.get().getModContainerById(mod).filter(c->c.getModInfo().getVersion().toString().startsWith(version)).isPresent();
+        return ModList.get().getModContainerById(mod).filter(c->{String actual=c.getModInfo().getVersion().toString();return switch(mod){
+            case "witchery" -> NativeProviderVersions.witchery(actual);
+            case "witchery_forbidden_magic" -> NativeProviderVersions.forbiddenPair(io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime());
+            case "dragonsurvival" -> NativeProviderVersions.dragon(actual);
+            default -> actual.startsWith(version);
+        };}).isPresent();
     }
     private static boolean server(ServerPlayer p){return p.getServer()!=null&&p.getServer().isSameThread();}
     public static Condition.Result jawrShape(ServerPlayer p,String shape){

@@ -6,7 +6,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import io.github.heatwaveqc.tyr.progression.runtime.SpellMiningScope;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,8 +18,8 @@ import java.util.UUID;
 @Mixin(targets="com.hollingsworth.arsnouveau.common.spell.effect.EffectBreak",remap=false)
 public abstract class ArsBreakMiningMixin {
     @WrapOperation(method="onResolveBlock",at=@At(value="INVOKE",
-        target="Lcom/hollingsworth/arsnouveau/api/util/BlockUtil;destroyRespectsClaim(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"),require=0,remap=false)
-    private boolean tmm$claim(Entity actor,Level level,BlockPos pos,Operation<Boolean> original,
+        target="Lcom/hollingsworth/arsnouveau/api/util/BlockUtil;destroyRespectsClaim(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"),require=0,remap=false)
+    private boolean tmm$claim(LivingEntity actor,Level level,BlockPos pos,Operation<Boolean> original,
                              @Local(argsOnly=true) LivingEntity shooter){
         return SpellMiningScope.claim(shooter,level,pos,()->original.call(actor,level,pos));
     }

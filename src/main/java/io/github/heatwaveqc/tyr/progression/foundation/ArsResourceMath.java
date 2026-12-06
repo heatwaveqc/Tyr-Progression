@@ -4,6 +4,10 @@ package io.github.heatwaveqc.tyr.progression.foundation;
  * Add a configured share of that reference, not a share of gear or prior bonuses. */
 public final class ArsResourceMath {
     private ArsResourceMath(){}
+    /** Exact native ADD_VALUE capacity calculation verified in both binaries. */
+    public static boolean supportsNativeCapacity(String version){
+        return "5.13.5".equals(version)||"5.14.0".equals(version);
+    }
     public static final int STORAGE_HEADROOM=Integer.MAX_VALUE/4;
     public static double capacity(double nativeValue,double earnedBase,double rate){
         if(!Double.isFinite(nativeValue)||nativeValue<=0||

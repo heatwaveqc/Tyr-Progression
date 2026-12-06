@@ -17,7 +17,7 @@ import java.util.UUID;
 import io.github.heatwaveqc.tyr.progression.mxp.core.PaymentReceiptPolicy;
 
 /**
- * Botania Revived 2.0.2. Observe only actual mana taken from whitelisted
+ * Botania Revived 2.0.2 / 3.0.1. Observe only actual mana taken from whitelisted
  * portable storage stacks physically present in player inventory or Curios.
  * NEVER use the handler's overall return value as the credited resource
  * amount: PlayerManaSources can provide Ars or other outside energy.
