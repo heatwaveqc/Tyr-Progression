@@ -37,7 +37,7 @@ public final class DeathRetributionPolicy {
             return start>=0&&until>start&&until-start<=MAX_TICKS&&now>=start&&now<until
                 &&Double.isFinite(bonus)&&bonus>0&&bonus<=MAX_BONUS;
         }
-        public String encode(){return start+"/"+until+"/"+Double.toString(bonus);}
+        public String encode(){return start+"/"+until+"/"+Double.toString(bonus).toLowerCase(java.util.Locale.ROOT).replace("e+","e");}
         public static Window decode(String raw){
             try{
                 var fields=raw.split("/",-1);

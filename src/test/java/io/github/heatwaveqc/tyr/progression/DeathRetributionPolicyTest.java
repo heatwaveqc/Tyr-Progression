@@ -26,6 +26,9 @@ class DeathRetributionPolicyTest {
         var first=DeathRetributionPolicy.start(1000,b);
         var loaded=DeathRetributionPolicy.Window.decode(first.encode());
         assertEquals(first,loaded);
+        var tiny=DeathRetributionPolicy.start(1000,DeathRetributionPolicy.benefit(1,120,1e-8));
+        assertTrue(tiny.encode().matches("[a-z0-9_./-]+"));
+        assertEquals(tiny,DeathRetributionPolicy.Window.decode(tiny.encode()));
         assertFalse(loaded.active(999));assertTrue(loaded.active(1599));assertFalse(loaded.active(1600));
         var refresh=DeathRetributionPolicy.start(1200,b);
         assertEquals(1800,refresh.until());assertEquals(4,refresh.bonus());
