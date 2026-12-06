@@ -56,12 +56,7 @@ public final class LichEffects {
         int duration=0;
         for(var a:EffectRuntime.active(p)){
             if(!a.effect().type().equals("lich_rescue_resistance")||a.effect().amountPerRank()*a.rank()<=0)continue;
-            try{
-                var params=a.effect().params();
-                int fixed=Integer.parseInt(params.getOrDefault("duration_ticks","100"));
-                int perRank=Integer.parseInt(params.getOrDefault("duration_per_rank_ticks","0"));
-                duration=Math.max(duration,io.github.heatwaveqc.tyr.progression.foundation.RescueHealthPolicy.guardDuration(fixed,perRank,a.rank()));
-            }
+            try{duration=Math.max(duration,Integer.parseInt(a.effect().params().getOrDefault("duration_ticks","100")));}
             catch(NumberFormatException ignored){}
         }
         // Resistance I only; no extra death save or removal of native rescue debuffs.

@@ -8,5 +8,5 @@ Inactive skill recipe: eligibility tyr_progression:archlich, max_rank 5, one poi
 
 Tests authored, not executed. Runtime acceptance: both native rescue providers, ordinary/dual/dracolich/cure, paid vs failed rescue, duplicate event, full-health native rescue, armor/health changes, possession and teleport routes, ordinary Final Passage after extension, event cancellation, compatibility with direct health interceptors. No CI, merges, PR, log retrieval or live activation. Reconcile FormSchemas additive edits with other source slices.
 
-## Optional ranked rescue guard (candidate allocation)
-Five Immortality ranks still unallocated in #994. Proposed Death's Reprieve: 2 seconds native Resistance I per rank, 10 seconds at five, after the existing verified native rescue only. Existing lich_rescue_resistance gains optional duration_per_rank_ticks, mutually exclusive with fixed duration_ticks. Legacy fixed duration and longest-effect selection retained. This is a configurable engine extension; the five-rank skill proposal is not approved for activation. Tests authored, not executed. Reconcile shared LichEffects with 18x Soul Dominion and FormSchemas additive changes.
+## Superseded proposal
+Owner rejected the provisional Death's Reprieve allocation and approved Death's Retribution instead. Removed optional rank-scaled Resistance I extension in a forward commit; original legacy fixed-duration resistance behavior remains intact. Separate typed-rescue source branch feature/1-archlich-death-retribution owns the replacement. Death Denied health mechanics unchanged.
