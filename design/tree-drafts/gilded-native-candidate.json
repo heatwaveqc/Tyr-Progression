@@ -8,7 +8,8 @@
     "Pending block/entity loot tags deliberately absent, and hybrid claw/breath effects deliberately not emitted; confirm conditional gold-tool/weapon permission and native DS claw/breath source. No runtime promotion; ordinary path and skill scope need full review. No Netherite weapons looting. Source food bonuses use actual positive delta, no second potion application.",
     "Gold weapon/armor changes are player-scoped native equivalence with original numerical values. Harvest extension is limited to correct golden pickaxe and known vanilla requirements. Native and crafted items retain original NBT.",
     "First runtime recovery: held-tool Fortune now requires an exact real block loot scope and respects stored Silk Touch; direct melee Looting explicitly requires native player_attack, not projectile or spell damage. Candidate remains inactive; pending selectors, XP/level authority and remaining 86 paid ranks must be resolved before activation.",
-    "Equipment recovery: native armor and attack-damage attribute IDs corrected for 1.21.1; held gold harvest uses matching native diamond tool legality. Repair stays one durability per pulse, both materials and both legal slot groups share the 5-tick baseline (historical donor amount scaling replaced by the later one-point design), with mutually exclusive exact 5/4.5/4/3.5/3/2.5 tick average cadences selected by paid rank. Lasting Gilt provides +1/rank in addition to free Unbreaking (first innate rank moved from 4 to enrollment; subsequent historical ranks 8/12 retained). No live activation. Gold Grip and Metallurgist still pending."
+    "Equipment recovery: native armor and attack-damage attribute IDs corrected for 1.21.1; held gold harvest uses matching native diamond tool legality. Repair stays one durability per pulse, both materials and both legal slot groups share the 5-tick baseline (historical donor amount scaling replaced by the later one-point design), with mutually exclusive exact 5/4.5/4/3.5/3/2.5 tick average cadences selected by paid rank. Lasting Gilt provides +1/rank in addition to free Unbreaking (first innate rank moved from 4 to enrollment; subsequent historical ranks 8/12 retained). No live activation. Gold Grip and Metallurgist still pending.",
+    "Third source pass: Goldcraft 32/32 purchased ranks represented; Hoglin Pursuit adds 4 Piglin branch ranks. New opt-in percent melee basis evaluates the original native hit once and uses existing additive settlement; hostile-only and exact player_attack/weapon gates. Gilded Grip uses a scoped real held tool and native representative legality, with client prediction deliberately withheld until matching scoped rules are added (no unconditional client boost). All data still inactive."
   ],
   "experience_system": {
     "schema": 1,
@@ -1006,6 +1007,111 @@
           "tyr_progression:gilded_lasting_gilt"
         ],
         "effects": []
+      },
+      {
+        "id": "tyr_progression:gilded_gilded_grip_mastery",
+        "title": "Gilded Grip Mastery",
+        "description": "+5% mining speed per rank with eligible gold tools on legally harvestable blocks.",
+        "lane": "Goldcraft & Enchantment",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "break_speed",
+            "target": "#minecraft:mineable/pickaxe",
+            "weapon": "minecraft:golden_pickaxe",
+            "per_rank": 0.05,
+            "params": {
+              "representative_tool": "minecraft:diamond_pickaxe"
+            }
+          },
+          {
+            "type": "break_speed",
+            "target": "#minecraft:mineable/axe",
+            "weapon": "minecraft:golden_axe",
+            "per_rank": 0.05,
+            "params": {
+              "representative_tool": "minecraft:diamond_axe"
+            }
+          },
+          {
+            "type": "break_speed",
+            "target": "#minecraft:mineable/shovel",
+            "weapon": "minecraft:golden_shovel",
+            "per_rank": 0.05,
+            "params": {
+              "representative_tool": "minecraft:diamond_shovel"
+            }
+          },
+          {
+            "type": "break_speed",
+            "target": "#minecraft:mineable/hoe",
+            "weapon": "minecraft:golden_hoe",
+            "per_rank": 0.05,
+            "params": {
+              "representative_tool": "minecraft:diamond_hoe"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_metallurgist",
+        "title": "Metallurgist",
+        "description": "+4% direct physical gold sword/axe damage per rank against hostile mobs.",
+        "lane": "Goldcraft & Enchantment",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [
+          "tyr_progression:gilded_gilded_grip_mastery"
+        ],
+        "effects": [
+          {
+            "type": "melee_bonus",
+            "target": "*",
+            "weapon": "#tyr_progression:gilded_gold_weapons",
+            "damage_tag": "minecraft:player_attack",
+            "per_rank": 0.04,
+            "params": {
+              "basis": "hit_fraction",
+              "hostile_only": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "tyr_progression:gilded_hoglin_pursuit",
+        "title": "Hoglin Pursuit",
+        "description": "+4% direct physical gold sword/axe damage per rank against Hoglins and Zoglins.",
+        "lane": "Piglin Kinship & Barter",
+        "max_rank": 4,
+        "required_rank": 1,
+        "base_cost": 1,
+        "step_cost": 0,
+        "xp_channel": "tyr_progression:mxp",
+        "level_system": "tyr_progression:gilded",
+        "requires_skills": [],
+        "effects": [
+          {
+            "type": "melee_bonus",
+            "target": "#tyr_progression:gilded_hoglin_prey",
+            "weapon": "#tyr_progression:gilded_gold_weapons",
+            "damage_tag": "minecraft:player_attack",
+            "per_rank": 0.04,
+            "params": {
+              "basis": "hit_fraction",
+              "hostile_only": true
+            }
+          }
+        ]
       }
     ]
   },
@@ -1224,6 +1330,13 @@
         "minecraft:golden_apple",
         "minecraft:enchanted_golden_apple",
         "minecraft:golden_carrot"
+      ]
+    },
+    "entity_type/gilded_hoglin_prey": {
+      "replace": false,
+      "values": [
+        "minecraft:hoglin",
+        "minecraft:zoglin"
       ]
     }
   }
