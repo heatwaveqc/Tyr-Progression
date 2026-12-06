@@ -33,11 +33,17 @@ class LichOrdinaryCandidateTest {
             lanes.merge(s.get("lane").getAsString(),rank,Integer::sum);paid++;
         }
         assertEquals(Map.of("Sorcery",40,"Necromancy",40,"Undeath",20),lanes);
-        assertEquals(12,paid);assertEquals(2,free);
+        assertEquals(12,paid);assertEquals(3,free);
         assertEquals(1,raw.getAsJsonArray("milestones").size());
         var deed=raw.getAsJsonArray("milestones").get(0).getAsJsonObject();
         assertEquals(0,deed.get("points").getAsInt());assertEquals(0,deed.get("xp").getAsInt());
         assertEquals(4,deed.getAsJsonObject("observed_trial").getAsJsonObject("armor").size());
+        var sight=java.util.stream.StreamSupport.stream(raw.getAsJsonArray("skills").spliterator(),false).map(v->v.getAsJsonObject())
+            .filter(s->s.get("id").getAsString().equals("tyr_progression:lich/otherworld_sight")).findFirst().orElseThrow();
+        assertEquals(0,sight.get("base_cost").getAsInt());
+        assertEquals(2,sight.getAsJsonArray("effects").get(0).getAsJsonObject().get("tier").getAsInt());
+        for(var node:raw.getAsJsonArray("skills"))for(var effect:node.getAsJsonObject().getAsJsonArray("effects"))
+            assertNotEquals("otherworld_harvest",effect.getAsJsonObject().get("type").getAsString());
         assertFalse(Files.exists(ROOT.resolve("src/main/resources/data/tyr_progression/tyr_progression/paths/lich.json")),
             "Promotion requires replacing this inactive-candidate guard with strict bundled-path tests");
     }

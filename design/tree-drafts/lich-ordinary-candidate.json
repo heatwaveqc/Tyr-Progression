@@ -411,6 +411,23 @@
           "target": "*"
         }
       ]
+    },
+    {
+      "id": "tyr_progression:lich/otherworld_sight",
+      "title": "Otherworld Sight",
+      "description": "Reveal native Otherworld textures without the Demon's Dream shader or potion. Native tool requirements remain unchanged.",
+      "lane": "Innate & Challenges",
+      "max_rank": 1,
+      "base_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "otherworld_sight",
+          "tier": 2
+        }
+      ]
     }
   ]
 }
