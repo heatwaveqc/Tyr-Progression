@@ -919,7 +919,7 @@
       {
         "id": "tyr_progression:gilded_undying_ember",
         "max_rank": 1,
-        "required_rank": 18,
+        "required_rank": 1,
         "base_cost": 0,
         "step_cost": 0,
         "effects": [
@@ -945,15 +945,6 @@
         "title": "Fortune's Favor",
         "max_rank": 7,
         "required_rank": 1,
-        "rank_costs": [
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1
-        ],
         "effects": [
           {
             "type": "virtual_fortune",
@@ -972,22 +963,15 @@
               }
             }
           }
-        ]
+        ],
+        "base_cost": 1,
+        "step_cost": 0
       },
       {
         "id": "tyr_progression:tmm_gilded_looting_mastery",
         "title": "Golden Spoils",
         "max_rank": 7,
         "required_rank": 1,
-        "rank_costs": [
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1
-        ],
         "effects": [
           {
             "type": "virtual_looting",
@@ -1006,7 +990,9 @@
               }
             }
           }
-        ]
+        ],
+        "base_cost": 1,
+        "step_cost": 0
       },
       {
         "id": "tyr_progression:gilded_lasting_gilt",
