@@ -165,3 +165,13 @@ def verifyModuleEvidence = tasks.register('verifyModuleEvidence', Exec) {
     commandLine 'python3', 'tools/verify_module_checks.py', 'evidence', layout.buildDirectory.get().asFile.absolutePath
 }
 tasks.named('check') { dependsOn verifyModuleEvidence }
+
+// Reviewed content-only CI contract (Standards #129). The full check graph above
+// remains unchanged. This task deliberately does not depend on check or jar.
+def verifyResourceStatic = tasks.register('verifyResourceStatic', Exec) {
+    commandLine 'python3', 'tools/verify_module_checks.py', 'resource-static', layout.buildDirectory.get().asFile.absolutePath
+}
+tasks.register('verifyResourceEvidence', Exec) {
+    dependsOn tasks.named('test'), tasks.named('processResources'), verifyResourceStatic
+    commandLine 'python3', 'tools/verify_module_checks.py', 'resource-evidence', layout.buildDirectory.get().asFile.absolutePath
+}

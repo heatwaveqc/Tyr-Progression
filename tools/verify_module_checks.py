@@ -66,7 +66,41 @@ def static(inputs):
     ]
     run_checks(commands, inputs.parent / "diagnostics" / "static")
 
-def evidence(build):
+def resource_static(build):
+    # Every modified Path can affect resource and namespace contracts.
+    # Source-only ABI and provider audits are reusable only under shared CI's
+    # exact unchanged-input classifier and successful full baseline.
+    def unique_object(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError("duplicate JSON key: " + key)
+            obj[key] = value
+        return obj
+
+    def invalid_constant(value):
+        raise ValueError("invalid JSON numeric constant: " + value)
+
+    paths = sorted((ROOT / "src/main/resources/data").glob("*/tyr_progression/paths/**/*.json"))
+    if not paths:
+        raise ValueError("no shipped Path JSON")
+    for path in paths:
+        try:
+            if not isinstance(json.loads(path.read_text(encoding="utf-8"),
+                                         object_pairs_hook=unique_object,
+                                         parse_constant=invalid_constant), dict):
+                raise ValueError("Path must be a JSON object")
+        except ValueError as exc:
+            raise ValueError(f"{path.relative_to(ROOT)}: {exc}") from exc
+    run_checks([
+        ("bounded-diagnostics-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_verify_module_checks.py"]),
+        ("runtime-namespace", [sys.executable, "tools/validate_runtime_namespace.py"]),
+        ("invisible-powers", [sys.executable, "tools/verify_invisible_powers.py"]),
+        ("test-execution-inventory-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_test_execution_inventory.py"]),
+    ], build / "diagnostics" / "static")
+
+
+def evidence(build, resource_only=False):
     from test_execution_inventory import verify_execution
     root = ROOT / "src/main"
     files = sorted((build / "test-results/test").glob("TEST-*.xml"))
@@ -77,8 +111,11 @@ def evidence(build):
     assert any("ConfigurationPublicationTest" in p.name for p in files)
     assert any("EnchantingProviderPolicyTest" in p.name for p in files)
     assert any("EncounterProviderPolicyTest" in p.name for p in files)
-    jars = list((build / "libs").glob("*.jar"))
-    assert len(jars) == 1, jars
+    if not resource_only:
+        jars = list((build / "libs").glob("*.jar"))
+        assert len(jars) == 1, jars
+    assert any("ShippedPathValidationTest" in p.name for p in files)
+    assert any("NativeSkillKeyCatalogTest" in p.name for p in files)
     assert not (root / "java/io/github/heatwaveqc/tyr/library").exists()
     assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ConfigurationPublication.java").exists()
     assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ProtectionGuards.java").exists()
@@ -97,9 +134,15 @@ def evidence(build):
     assert not (root / "resources/tyr_progression_encounters.mixins.json").exists()
     assert (root / "resources/data/tmm_economy/recipe/arcane_discrimination.json").is_file()
     assert (root / "resources/assets/tyr_progression/dracolich/shared.mesh.json").is_file()
-    print("PASS Progression JUnit", totals, "mode published")
+    print("PASS Progression JUnit", totals, "mode resource-only" if resource_only else "mode published")
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in {"static", "evidence"}:
-        raise SystemExit("usage: verify_module_checks.py static|evidence <directory>")
-    (static if sys.argv[1] == "static" else evidence)(Path(sys.argv[2]).resolve())
+    if len(sys.argv) != 3 or sys.argv[1] not in {"static", "evidence", "resource-static", "resource-evidence"}:
+        raise SystemExit("usage: verify_module_checks.py static|evidence|resource-static|resource-evidence <directory>")
+    mode, directory = sys.argv[1], Path(sys.argv[2]).resolve()
+    if mode == "static":
+        static(directory)
+    elif mode == "resource-static":
+        resource_static(directory)
+    else:
+        evidence(directory, resource_only=mode == "resource-evidence")
