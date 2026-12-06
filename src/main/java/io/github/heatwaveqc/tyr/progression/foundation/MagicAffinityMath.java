@@ -6,6 +6,9 @@ import java.util.HashMap;
 /** Signed, per-effect affinity contribution, independent of provider and Path. */
 public final class MagicAffinityMath {
     private MagicAffinityMath(){}
+    /** Shared engineering guard, not a skill grant or a cap on native spell stats. */
+    public static final float MAX_FACTOR=20f;
+    public static final float MIN_FACTOR=.05f;
     public enum Match { UNKNOWN, FAVORABLE, OPPOSED, NEUTRAL, CONFLICT }
     public static Match classify(Set<String> tags,Set<String> favorable,Set<String> opposed){
         if(tags==null||tags.isEmpty())return Match.UNKNOWN;
@@ -47,7 +50,7 @@ public final class MagicAffinityMath {
      * Never turn healing or damage negative, or create an effect from zero. */
     public static double apply(double nativeValue,double signedContribution){
         if(!Double.isFinite(nativeValue)||nativeValue<=0||!Double.isFinite(signedContribution))return nativeValue;
-        double factor=1+Math.max(-0.95,Math.min(4,signedContribution));
+        double factor=1+Math.max(-.95,Math.min(MAX_FACTOR-1d,signedContribution));
         double value=nativeValue*factor;
         return Double.isFinite(value)?value:nativeValue;
     }
