@@ -40,9 +40,13 @@
     "CompanionMobGoalsAccess",
     "CompanionPatrolAccess",
     "ElixirFoodDataMixin",
-    "OwnedCurioExclusionMixin"
+    "OwnedCurioExclusionMixin",
+    "HungerConsumptionMixin"
   ],
-  "client": ["ThreatOutlineMixin","ThreatColorMixin"],
+  "client": [
+    "ThreatOutlineMixin",
+    "ThreatColorMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
