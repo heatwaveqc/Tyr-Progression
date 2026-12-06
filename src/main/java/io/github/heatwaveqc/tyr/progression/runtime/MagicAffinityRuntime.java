@@ -27,8 +27,7 @@ public final class MagicAffinityRuntime {
                 contributions.add(new MagicAffinityMath.Contribution("",a.rank()*effect.amountPerRank()));
             }else if(effect.type().equals("magic_affinity_potency")){
                 var spec=MagicAffinityEffect.read(effect);
-                var match=spec.classify(tags,exactTags);
-                double signed=a.rank()*MagicAffinityMath.contribution(match,spec.favoredRate(),spec.opposedRate(),spec.neutralRate());
+                double signed=a.rank()*spec.contribution(tags,exactTags);
                 contributions.add(new MagicAffinityMath.Contribution(spec.maximumGroup(),signed));
             }
         }

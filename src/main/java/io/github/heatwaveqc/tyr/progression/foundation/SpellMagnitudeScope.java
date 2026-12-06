@@ -25,7 +25,7 @@ public final class SpellMagnitudeScope implements AutoCloseable {
         s.claimed=true;
         return s.factor;
     }
-    public static boolean valid(float factor){return Float.isFinite(factor)&&factor>=.05f&&factor<=5f;}
+    public static boolean valid(float factor){return Float.isFinite(factor)&&factor>=MagicAffinityMath.MIN_FACTOR&&factor<=MagicAffinityMath.MAX_FACTOR;}
     public static float scale(float nativeMagnitude,float factor){
         if(!Float.isFinite(nativeMagnitude)||nativeMagnitude<=0||!valid(factor)||factor==1)return nativeMagnitude;
         return (float)Math.min(Float.MAX_VALUE,(double)nativeMagnitude*factor);
