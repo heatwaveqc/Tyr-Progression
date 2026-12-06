@@ -58,8 +58,22 @@ class UnlimitedMonkRecoveryTest {
             assertEquals(1,node.get("max_rank").getAsInt());
             assertEquals(id+"_deed",node.getAsJsonArray("auto_achievements").get(0).getAsString());
             assertFalse(live.get("mastery_completion").toString().contains(id));
-            assertEquals(key.equals("crystallizing_palm"),node.has("activation"));
-            assertEquals("fist",node.getAsJsonArray("effects").get(0).getAsJsonObject().getAsJsonObject("params").get("attack_mode").getAsString());
+            boolean crystal=key.equals("crystallizing_palm");
+            assertEquals(crystal,node.has("activation"));
+            if(crystal)assertEquals("toggle",node.getAsJsonObject("activation").get("mode").getAsString());
+            var effect=node.getAsJsonArray("effects").get(0).getAsJsonObject();
+            assertEquals(crystal?"eidolon_soul_harvest":"malum_soul_harvest",effect.get("type").getAsString());
+            assertEquals("fist",effect.getAsJsonObject("params").get("attack_mode").getAsString());
+            var deed=liveMilestones.asList().stream().map(JsonElement::getAsJsonObject)
+                .filter(m->(id+"_deed").equals(m.get("id").getAsString())).findFirst().orElseThrow();
+            assertEquals(0,deed.get("xp").getAsInt());
+            assertEquals(0,deed.get("points").getAsInt());
+            assertEquals(1,deed.getAsJsonArray("criteria").size());
+            var criterion=deed.getAsJsonArray("criteria").get(0).getAsJsonObject();
+            assertEquals("external",criterion.get("event").getAsString());
+            assertEquals(crystal?"tyr_progression:eidolon_crystal_five":"tyr_progression:malum_spirit_collection",
+                criterion.get("target").getAsString());
+            assertEquals(1,criterion.get("count").getAsInt());
         }
         assertEquals(4,RankPurchaseSpec.grants(live).size());
         int purchased=0;
