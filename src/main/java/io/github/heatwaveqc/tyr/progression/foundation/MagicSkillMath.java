@@ -10,8 +10,9 @@ public final class MagicSkillMath {
      * +1000% specialist plus two +100% compatible tracks. Not a skill grant,
      * not a recovery/discount/potency ceiling, and not a native provider override. */
     public static final double LARGE_PERSONAL_CAPACITY_LIMIT=12;
-    /** Positive personal recovery headroom for Lich +200% and two +100% tracks. */
-    public static final double LARGE_PERSONAL_RECOVERY_LIMIT=4;
+    /** Positive recovery headroom for Lich +200%, Archlich +500% and two +100% tracks.
+     * Engineering bound only, not a rank grant or a change to native pulse frequency. */
+    public static final double LARGE_PERSONAL_RECOVERY_LIMIT=9;
 
     /** Preserve the native integer baseline and headroom for provider additions.
      * Never wrap, shrink an already-large native baseline, or convert a drain. */
