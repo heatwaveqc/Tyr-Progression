@@ -22,7 +22,15 @@ public final class LichServantEffects {
     private LichServantEffects(){}
     private static final String ETHEREAL="dev.sterner.witchery_forbidden_magic.feature.necromancy.EtherealEntityAttachment";
     private static ServerPlayer owner(Entity entity){
-        if(!(entity instanceof Mob mob)||!mob.isAlive()||!(mob.level() instanceof net.minecraft.server.level.ServerLevel level)||
+        if(!(entity instanceof Mob mob)||!mob.isAlive())return null;
+        return nativeOwner(mob);
+    }
+    /** Only used at the actual cancellable death boundary; ordinary callers still require a live servant. */
+    static ServerPlayer dyingOwner(Mob mob){
+        return mob.isDeadOrDying()&&!mob.isRemoved()?nativeOwner(mob):null;
+    }
+    private static ServerPlayer nativeOwner(Mob mob){
+        if(!(mob.level() instanceof net.minecraft.server.level.ServerLevel level)||
             level.getServer()==null||!level.getServer().isSameThread())return null;
         ServerPlayer ethereal=etherealOwner(mob,level);
         ServerPlayer goety=goetyOwner(mob);
@@ -60,6 +68,23 @@ public final class LichServantEffects {
             if(fx.type().equals(type)&&Selectors.entity(fx.selector(),mob))result+=fx.amountPerRank()*a.rank();
         }
         return Double.isFinite(result)?Math.max(0,result):0;
+    }
+    /** One native combat death attempt, not expiry/discard or a replacement entity. */
+    public static void deathless(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e){
+        if(e.isCanceled()||!(e.getEntity() instanceof Mob servant)||!servant.isDeadOrDying()||
+            servant.isRemoved()||e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)||
+            e.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)||
+            e.getSource().is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)||
+            !(e.getSource().getEntity() instanceof LivingEntity attacker)||attacker==servant||
+            attacker.level()!=servant.level())return;
+        ServerPlayer master=dyingOwner(servant);
+        if(master==null||!LichEffects.goety(master)||!LichEffects.forbidden(master)||
+            attacker==master||master.isAlliedTo(attacker)||servant.isAlliedTo(attacker)||owner(attacker)==master)return;
+        double chance=rate(master,"lich_servant_resurrection",servant);
+        float hp=(float)io.github.heatwaveqc.tyr.progression.foundation.LethalRescuePolicy.health(servant.getMaxHealth(),.5);
+        if(hp<=0||chance<=0||!io.github.heatwaveqc.tyr.progression.foundation.ServantResurrectionPolicy.roll(chance,servant.getRandom().nextDouble()))return;
+        servant.setHealth(hp);
+        if(servant.isAlive())e.setCanceled(true);
     }
     public static void incoming(LivingIncomingDamageEvent e){
         if(e.isCanceled()||e.getAmount()<=0||e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
