@@ -12,7 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Design candidate invariants before dependent native capabilities land. */
 class LichOrdinaryCandidateTest {
-    private static final Path CANDIDATE=Path.of("design/tree-drafts/lich-ordinary-candidate.json");
+    private static final Path ROOT=Path.of(System.getProperty("tyr.progression.test.root","."));
+    private static final Path CANDIDATE=ROOT.resolve("design/tree-drafts/lich-ordinary-candidate.json");
     @Test void exactlyOneHundredPaidPointsAndNoPrematureActivation() throws Exception {
         JsonObject raw=JsonParser.parseString(Files.readString(CANDIDATE)).getAsJsonObject();
         assertEquals("manual",raw.get("enrollment").getAsString());
@@ -37,7 +38,7 @@ class LichOrdinaryCandidateTest {
         var deed=raw.getAsJsonArray("milestones").get(0).getAsJsonObject();
         assertEquals(0,deed.get("points").getAsInt());assertEquals(0,deed.get("xp").getAsInt());
         assertEquals(4,deed.getAsJsonObject("observed_trial").getAsJsonObject("armor").size());
-        assertFalse(Files.exists(Path.of("src/main/resources/data/tyr_progression/tyr_progression/paths/lich.json")),
+        assertFalse(Files.exists(ROOT.resolve("src/main/resources/data/tyr_progression/tyr_progression/paths/lich.json")),
             "Promotion requires replacing this inactive-candidate guard with strict bundled-path tests");
     }
 }
