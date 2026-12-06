@@ -7,7 +7,10 @@ import java.util.Set;
 public final class EquipmentPolicy {
     private EquipmentPolicy(){}
     public enum Slot { MAINHAND,OFFHAND,HEAD,CHEST,LEGS,FEET,ARMOR,ALL }
-    public record Durability(String selector,Slot slot,boolean repair,int interval,double perRank){
+    public record Durability(String selector,Slot slot,boolean repair,int interval,double perRank,int intervalTenths){
+        public Durability(String selector,Slot slot,boolean repair,int interval,double perRank){
+            this(selector,slot,repair,interval,perRank,interval*10);
+        }
         public static Durability decode(Definition.Effect e){
             var p=e.params();
             String slot=p.getOrDefault("slot","mainhand"),action=p.getOrDefault("action","repair");
@@ -15,11 +18,18 @@ public final class EquipmentPolicy {
             if(!Set.of("mainhand","offhand","head","chest","legs","feet","armor","all").contains(slot)||
                 !Set.of("repair","damage").contains(action)||!Double.isFinite(n)||n<0||n>64)
                 throw new IllegalArgumentException("Unsafe gear durability effect");
+            int interval=ParameterValues.integer(p,"interval_ticks",20,1,72000);
+            if(p.containsKey("interval_tenths")&&(!action.equals("repair")||p.containsKey("interval_ticks")))
+                throw new IllegalArgumentException("Fractional repair cadence replaces interval_ticks and cannot damage gear");
+            int tenths=ParameterValues.integer(p,"interval_tenths",interval*10,10,720000);
             return new Durability(e.selector(),Slot.valueOf(slot.toUpperCase(java.util.Locale.ROOT)),action.equals("repair"),
-                ParameterValues.integer(p,"interval_ticks",20,1,72000),n);
+                p.containsKey("interval_tenths")?(tenths+9)/10:interval,n,tenths);
         }
         public int amount(int tick,int rank){
-            return tick%interval==0?(int)Math.min(64,Math.floor(perRank*rank)):0;
+            // One pulse at most per tick. Fractional intervals alternate adjacent whole-tick
+            // gaps, preserving the configured long-run rate without a second repair stream.
+            boolean due=Math.floorDiv(10L*tick,intervalTenths)!=Math.floorDiv(10L*(tick-1L),intervalTenths);
+            return due?(int)Math.min(64,Math.floor(perRank*rank)):0;
         }
         public int repairedDamage(int damage,int amount){return Math.max(0,damage-amount);}
     }
