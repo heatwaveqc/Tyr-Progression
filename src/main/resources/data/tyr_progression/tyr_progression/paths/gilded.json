@@ -795,32 +795,33 @@
       ]
     },
     {
-      "id": "tyr_progression:gilded_last_gilt",
+      "id": "tyr_progression:gilded_all_that_glitters",
       "max_rank": 3,
       "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
         {
-          "type": "virtual_unbreaking",
-          "target": "#tyr_progression:gilded_repairable_equipment",
+          "type": "virtual_fortune",
+          "target": "#tyr_progression:gilded_precious_fortune_blocks",
+          "weapon": "#tyr_progression:gilded_fortune_tools",
           "per_rank": 1,
           "params": {
-            "slot": "mainhand"
-          }
-        },
-        {
-          "type": "virtual_unbreaking",
-          "target": "#tyr_progression:gilded_repairable_equipment",
-          "per_rank": 1,
-          "params": {
-            "slot": "armor"
+            "max_total": 13,
+            "held_mining": true
+          },
+          "when": {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "id": "tyr_progression:dragon"
+            }
           }
         }
       ],
-      "title": "Unbreaking",
+      "title": "All That Glitters",
       "lane": "Goldcraft & Enchantment",
-      "description": "+1 virtual Unbreaking per purchased rank on equipped gold and Netherite gear (3 ranks). Stacks with stored enchantments."
+      "description": "+1 virtual Fortune per rank (up to +3) on eligible gold ore, diamond ore and gilded blackstone, using the same real gold or Netherite tools as Fortune Mastery. Stacks with general Fortune and stored enchantments; Silk Touch takes precedence."
     },
     {
       "id": "tyr_progression:gilded_looting",
@@ -932,7 +933,7 @@
     {
       "id": "tyr_progression:gilded_lasting_gilt",
       "title": "Lasting Gilt",
-      "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear, in addition to Unbreaking mastery. Existing five ranks retained pending owner review of overlap.",
+      "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear (up to +5), in addition to stored enchantments.",
       "max_rank": 5,
       "required_rank": 1,
       "base_cost": 1,
@@ -1424,7 +1425,7 @@
       "base_cost": 1,
       "step_cost": 0,
       "requires_skills": [
-        "tyr_progression:gilded_last_gilt",
+        "tyr_progression:gilded_all_that_glitters",
         "tyr_progression:tmm_gilded_fortune_mastery",
         "tyr_progression:tmm_gilded_looting_mastery",
         "tyr_progression:gilded_lasting_gilt",
@@ -1615,7 +1616,7 @@
               {
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
-                "id": "tyr_progression:gilded_last_gilt",
+                "id": "tyr_progression:gilded_all_that_glitters",
                 "minimum": 3
               }
             ]
@@ -1787,7 +1788,7 @@
               {
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
-                "id": "tyr_progression:gilded_last_gilt",
+                "id": "tyr_progression:gilded_all_that_glitters",
                 "minimum": 3
               }
             ]
@@ -1959,7 +1960,7 @@
               {
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
-                "id": "tyr_progression:gilded_last_gilt",
+                "id": "tyr_progression:gilded_all_that_glitters",
                 "minimum": 3
               }
             ]
@@ -2116,7 +2117,7 @@
               {
                 "type": "skill_rank",
                 "path": "tyr_progression:gilded",
-                "id": "tyr_progression:gilded_last_gilt",
+                "id": "tyr_progression:gilded_all_that_glitters",
                 "minimum": 3
               }
             ]

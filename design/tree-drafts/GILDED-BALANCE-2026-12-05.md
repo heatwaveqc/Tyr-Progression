@@ -6,8 +6,8 @@ Supersedes the November 22 ordinary balance and six-rank sovereign proposal. **1
 |---|---:|---|
 | Fortune Mastery | 7 | +7 virtual Fortune, +10 including free +3 |
 | Looting Mastery | 7 | +7 virtual Looting, +10 including free +3 |
-| Unbreaking | 3 | +3 virtual Unbreaking on gold and Netherite |
-| Lasting Gilt | 5 | +5 virtual Unbreaking (existing overlap, pending design resolution) |
+| All That Glitters | 3 | +3 virtual Fortune on qualifying gold/diamond blocks |
+| Lasting Gilt | 5 | +5 virtual Unbreaking on gold and Netherite |
 | Golden Renewal | 5 | 50% shorter repair interval |
 | Gilded Grip Mastery | 4 | +100% scoped mining speed |
 | Metallurgist | 4 | +100% gold melee damage vs hostile mobs |
@@ -43,3 +43,7 @@ Undying Ember is a zero-point challenge for becoming a genuine Gilded Lich (Goet
 ## Owner Unbreaking correction
 
 Convert the old three automatic Unbreaking ranks into a three-rank paid skill (+1 virtual enchantment level per rank, gold and Netherite). Fund them by reducing Golden Penetration from six ranks to three, still 10% per rank. No automatic Unbreaking or mastery-stage projection. Existing Lasting Gilt five paid Unbreaking ranks overlap the new skill; preserve those approved ranks until owner resolves the duplication rather than inventing a replacement trait. Total ordinary budget remains 100; capstone requires all 23 ordinary skills at their new maxima.
+
+## Owner clarification — final durability and Fortune allocation
+
+The previous Unbreaking conversion is superseded. Keep Lasting Gilt (five purchased ranks, +1 virtual Unbreaking per rank, gold/Netherite held equipment and armor), and replace the new three-rank Unbreaking with All That Glitters. Same native held-tool and Silk Touch rules as general Fortune, dedicated extensible tag of vanilla gold/deepslate/nether gold ore, diamond/deepslate diamond ore and gilded blackstone. Scoped +3 stacks with innate +3 and general paid +7 (13 virtual total only on qualifying blocks; ordinary cap remains 10). Native loot controls the actual yield. Golden Penetration stays three ranks/30%; Glittering Luck stays four. 100 ordinary ranks plus capstone, all 23 ordinary skill maxima required. No remaining post-initiation legacy level unlocks.

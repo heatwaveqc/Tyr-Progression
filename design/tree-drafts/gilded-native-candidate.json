@@ -16,7 +16,8 @@
     "Sixth pass continued: full 100 ordinary purchased ranks and 1 capstone represented, all 23 paid nodes. Prospector uses existing source-specific economy modifier candidate (merge into actual economy.json upon activation), proposed initial MXP base 10/5 ported from native XP nominal values, not independently balance-tested. Capstone purchase and live effect explicitly require every ordinary max rank; never only total count. Golden Penetration scales native armor argument, keeps toughness and original vanilla enchanting/absorption. NDU 3.3 exact JAR SHA1 0b6f05e55b516588364d0710a326904c267759a5 verified; private own fields timeUntilLured/timeUntilHooked/nibble/hookedEntity, event reads modified getRodDamage; use cached reflective exact ABI and fail closed. AQ and Lava Fishing exact JAR SHA1 972b0ab7f0f07f4dbcb00af80c1addf5325d0683/d3d7db677c6c4c669455de577bd258c791415df6 verified; actual native tables in both providers contain one pool, three named nested categories with weights 10/5/85 and quality -2/+2/-1. Ember Salvage scopes native table raw generation to original provider root ID and genuine catch; checks loaded pool's encoded shape and exact categories, uses current native effective weights and exactly one selected original entry with treasure probability +pp and others proportional. Unsupported overrides unchanged. No extra loot rolls, general Luck or global table mutations. Candidate inactive; runtime mixin composition and exact parser/economy integration still outstanding.",
     "Owner clarification 2026-12-05: Royal Authority must recruit against non-Gilded player attackers as well as hostile mobs. All joined Gilded exempt, including initiates and those not wearing gold. Preserve real positive damage, native PvP and ally attack permission, no self/creative/spectator targets, no anger override. This is an exemption from new royal recruitment, not a blanket cancellation of independent native hostility. Added pure regression policy test; actual multiplayer gameplay acceptance remains required.",
     "Owner 2026-12-05: Undying Ember is a free Gilded Lich challenge, not native level18 or purchased; live confirmed lichdom required for native lava damage immunity only; no blanket fire immunity, no cost or MXP award. Molten Reflex independent of lichdom. Native-compatible forms Goety/JAWR lich and existing intended Cave Dragon coexistence. All paid ranks use MXP; old native curve retained in design provenance only, old free Unbreaking stages 8/12 projected at 35/55 paid points using 5-point mastery stages (migration interpretation, owner review). Old 50/250 milestone rewards migrated to fixed MXP; 10/5 base activity defaults unchanged. Direct native melee Looting now accepts explicit all nonplayer living targets under direct_melee schema, not simulated or projectile contexts; Fortune covers standard mineable tags with real scoped tool; alcohol aliases canonical tag. Bundled path and tags, Prospector modifier and full tree regression. Client held-tool speed/tier prediction, exact genuine fishing catch, actual Lava Fishing root IDs. Runtime crossbow fireworks still pending.",
-    "Owner correction 2026-12-05: convert all three previously free/staged Unbreaking ranks to paid one-point Unbreaking (gold and Netherite +1 virtual level per rank, 3 ranks); Golden Penetration 3 ranks/30% instead of 6/60%; remove obsolete mastery stage projection; capstone requires new rank maxima. Existing separate five-rank Lasting Gilt also affects virtual Unbreaking: retained to avoid silently redesigning five previously approved points; overlapping trait requires owner resolution before final handoff. 100 ordinary + 1 capstone, 24 paid nodes."
+    "Owner correction 2026-12-05: convert all three previously free/staged Unbreaking ranks to paid one-point Unbreaking (gold and Netherite +1 virtual level per rank, 3 ranks); Golden Penetration 3 ranks/30% instead of 6/60%; remove obsolete mastery stage projection; capstone requires new rank maxima. Existing separate five-rank Lasting Gilt also affects virtual Unbreaking: retained to avoid silently redesigning five previously approved points; overlapping trait requires owner resolution before final handoff. 100 ordinary + 1 capstone, 24 paid nodes.",
+    "Owner clarification supersedes previous Unbreaking conversion: keep Lasting Gilt as sole five-rank virtual Unbreaking skill. Replace proposed three-rank Unbreaking with All That Glitters (+1 scoped Fortune/rank, max +3), same tool and native mining context as Fortune's Favor, dedicated extensible precious-block tag; six vanilla blocks, gilded blackstone interpreted as gilded basalt, no unaudited modded IDs. Cap only on matching scoped effect increases to 13; general Fortune remains 10. Golden Penetration stays 3/30%, Glittering Luck stays four. All capstone references replaced; budget 100 ordinary + 1. No level gates beyond innate rank1."
   ],
   "experience_system": {
     "schema": 1,
@@ -859,32 +860,33 @@
         ]
       },
       {
-        "id": "tyr_progression:gilded_last_gilt",
+        "id": "tyr_progression:gilded_all_that_glitters",
         "max_rank": 3,
         "required_rank": 1,
         "base_cost": 1,
         "step_cost": 0,
         "effects": [
           {
-            "type": "virtual_unbreaking",
-            "target": "#tyr_progression:gilded_repairable_equipment",
+            "type": "virtual_fortune",
+            "target": "#tyr_progression:gilded_precious_fortune_blocks",
+            "weapon": "#tyr_progression:gilded_fortune_tools",
             "per_rank": 1,
             "params": {
-              "slot": "mainhand"
-            }
-          },
-          {
-            "type": "virtual_unbreaking",
-            "target": "#tyr_progression:gilded_repairable_equipment",
-            "per_rank": 1,
-            "params": {
-              "slot": "armor"
+              "max_total": 13,
+              "held_mining": true
+            },
+            "when": {
+              "type": "not",
+              "condition": {
+                "type": "flag",
+                "id": "tyr_progression:dragon"
+              }
             }
           }
         ],
-        "title": "Unbreaking",
+        "title": "All That Glitters",
         "lane": "Goldcraft & Enchantment",
-        "description": "+1 virtual Unbreaking per purchased rank on equipped gold and Netherite gear (3 ranks). Stacks with stored enchantments."
+        "description": "+1 virtual Fortune per rank (up to +3) on eligible gold ore, diamond ore and gilded blackstone, using the same real gold or Netherite tools as Fortune Mastery. Stacks with general Fortune and stored enchantments; Silk Touch takes precedence."
       },
       {
         "id": "tyr_progression:gilded_looting",
@@ -996,7 +998,7 @@
       {
         "id": "tyr_progression:gilded_lasting_gilt",
         "title": "Lasting Gilt",
-        "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear, in addition to Unbreaking mastery. Existing five ranks retained pending owner review of overlap.",
+        "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear (up to +5), in addition to stored enchantments.",
         "max_rank": 5,
         "required_rank": 1,
         "base_cost": 1,
@@ -1488,7 +1490,7 @@
         "base_cost": 1,
         "step_cost": 0,
         "requires_skills": [
-          "tyr_progression:gilded_last_gilt",
+          "tyr_progression:gilded_all_that_glitters",
           "tyr_progression:tmm_gilded_fortune_mastery",
           "tyr_progression:tmm_gilded_looting_mastery",
           "tyr_progression:gilded_lasting_gilt",
@@ -1679,7 +1681,7 @@
                 {
                   "type": "skill_rank",
                   "path": "tyr_progression:gilded",
-                  "id": "tyr_progression:gilded_last_gilt",
+                  "id": "tyr_progression:gilded_all_that_glitters",
                   "minimum": 3
                 }
               ]
@@ -1851,7 +1853,7 @@
                 {
                   "type": "skill_rank",
                   "path": "tyr_progression:gilded",
-                  "id": "tyr_progression:gilded_last_gilt",
+                  "id": "tyr_progression:gilded_all_that_glitters",
                   "minimum": 3
                 }
               ]
@@ -2023,7 +2025,7 @@
                 {
                   "type": "skill_rank",
                   "path": "tyr_progression:gilded",
-                  "id": "tyr_progression:gilded_last_gilt",
+                  "id": "tyr_progression:gilded_all_that_glitters",
                   "minimum": 3
                 }
               ]
@@ -2180,7 +2182,7 @@
                 {
                   "type": "skill_rank",
                   "path": "tyr_progression:gilded",
-                  "id": "tyr_progression:gilded_last_gilt",
+                  "id": "tyr_progression:gilded_all_that_glitters",
                   "minimum": 3
                 }
               ]
@@ -2486,6 +2488,17 @@
           "id": "#c:foods/alcohol",
           "required": false
         }
+      ]
+    },
+    "block/gilded_precious_fortune_blocks": {
+      "replace": false,
+      "values": [
+        "minecraft:gold_ore",
+        "minecraft:deepslate_gold_ore",
+        "minecraft:nether_gold_ore",
+        "minecraft:diamond_ore",
+        "minecraft:deepslate_diamond_ore",
+        "minecraft:gilded_blackstone"
       ]
     }
   },
