@@ -19,6 +19,7 @@ final class FormSchemas {
             double a=fx.amountPerRank();
             bounded(a,0,16);
         },"lich_servant_capacity");
+        catalog.add(true,false,fx->bounded(fx.amountPerRank(),0,5),"archlich_phylactery_capacity");
         catalog.add(true,false,fx->{
             double a=fx.amountPerRank();
             bounded(a,0,0.25);
