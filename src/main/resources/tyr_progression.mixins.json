@@ -41,7 +41,8 @@
     "CompanionPatrolAccess",
     "ElixirFoodDataMixin",
     "OwnedCurioExclusionMixin",
-    "HungerConsumptionMixin"
+    "HungerConsumptionMixin",
+    "LichPotionInversionMixin"
   ],
   "client": [
     "ThreatOutlineMixin",
