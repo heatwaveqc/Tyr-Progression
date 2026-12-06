@@ -38,9 +38,14 @@ public final class NativeMagicIdentity {
         return false;
     }
     public static MagicActionIdentity ars(Object context){
+        try{return arsSpell(MxpReflect.call(context,"getSpell"),Evidence.PAID_CAST);}
+        catch(RuntimeException|LinkageError unavailable){return null;}
+    }
+    /** Actual Ars recipe at a native preparation boundary, not inferred from the payer. */
+    public static MagicActionIdentity arsSpell(Object spell,Evidence evidence){
         try{
             var actions=new ArrayList<Action>();
-            Object raw=MxpReflect.call(MxpReflect.call(context,"getSpell"),"recipe");
+            Object raw=MxpReflect.call(spell,"recipe");
             if(!(raw instanceof Iterable<?> parts))return null;
             for(Object part:parts){
                 if(!effect(part))continue; // no delivery forms or augments becoming affinities
@@ -49,7 +54,7 @@ public final class NativeMagicIdentity {
                 if(schools instanceof Iterable<?> list)for(Object s:list)school(actions,"ars_nouveau",MxpReflect.call(s,"getId"));
             }
             // Composition snapshot, NOT proof every glyph hit or resolved.
-            return identity("ars_nouveau",Evidence.PAID_CAST,actions);
+            return identity("ars_nouveau",evidence,actions);
         }catch(RuntimeException|LinkageError unavailable){return null;}
     }
     public static MagicActionIdentity goety(Object spell,ItemStack wand){

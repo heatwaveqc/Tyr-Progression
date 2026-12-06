@@ -26,7 +26,7 @@ class RootsResourceMathTest {
             assertTrue(RootsResourceMath.validSnapshot(21,max));
         }
         assertEquals(new RootsResourceMath.Plan(480,21,true),RootsResourceMath.regen(40,20,21,0,11,0));
-        assertEquals(new RootsResourceMath.Plan(520,23,true),RootsResourceMath.regen(40,20,21,0,100,100));
+        assertEquals(new RootsResourceMath.Plan(520,25,true),RootsResourceMath.regen(40,20,21,0,100,100));
         assertEquals(new RootsResourceMath.Plan(40,40,false),RootsResourceMath.regen(440,420,421,440,0,0));
         assertEquals(new RootsResourceMath.Plan(440,440,true),RootsResourceMath.regen(440,439,440,440,10,2));
         assertFalse(RootsResourceMath.validSnapshot(21,521));
@@ -34,6 +34,14 @@ class RootsResourceMathTest {
         assertFalse(RootsResourceMath.validSnapshot(Float.NaN,440));
         assertFalse(RootsResourceMath.validSnapshot(1,Float.POSITIVE_INFINITY));
         assertNull(RootsResourceMath.regen(440,20,21,0,10,0));
+    }
+    @Test void lichRecoveryStacksWithExistingRanksWithoutIncreasingPulseFrequency(){
+        for(int rank=0;rank<=5;rank++){
+            var plan=RootsResourceMath.regen(40,20,21,0,1+rank*.4,1+rank*.4);
+            assertEquals(40*(2+rank*.4),plan.maximum(),1e-5);
+            assertEquals(22+rank*.4,plan.current(),1e-5);
+        }
+        assertEquals(new RootsResourceMath.Plan(200,25,true),RootsResourceMath.regen(40,20,21,0,4,4));
     }
     @Test void foreignCapAndNegativeOrInvalidInputsFailClosed(){
         assertNull(RootsResourceMath.regen(60,20,21,0,1,1));
