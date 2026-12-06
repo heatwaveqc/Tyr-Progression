@@ -1,0 +1,2159 @@
+{
+  "schema": 1,
+  "xp_channel": "tyr_progression:mxp",
+  "exclusive_group": "",
+  "enrollment": "food",
+  "food_rite": {
+    "target": "#tyr_progression:gilded_rite_foods",
+    "when": {
+      "type": "and",
+      "conditions": [
+        {
+          "type": "dimension",
+          "id": "minecraft:the_nether"
+        },
+        {
+          "type": "equipped",
+          "slot": "head",
+          "target": "minecraft:golden_helmet"
+        },
+        {
+          "type": "equipped",
+          "slot": "chest",
+          "target": "minecraft:golden_chestplate"
+        },
+        {
+          "type": "equipped",
+          "slot": "legs",
+          "target": "minecraft:golden_leggings"
+        },
+        {
+          "type": "equipped",
+          "slot": "feet",
+          "target": "minecraft:golden_boots"
+        }
+      ]
+    }
+  },
+  "milestones": [
+    {
+      "id": "tyr_progression:gilded_gold_prospecting",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:gilded_gold_ore_broken_without_silk",
+          "count": 32
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "fixed_reward": {
+        "system": "tyr_progression:mxp",
+        "xp": 50
+      }
+    },
+    {
+      "id": "tyr_progression:gilded_gold_mastery",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:gilded_gold_ore_broken_without_silk",
+          "count": 256
+        }
+      ],
+      "after": [
+        "tyr_progression:gilded_gold_prospecting"
+      ],
+      "xp": 0,
+      "points": 0,
+      "fixed_reward": {
+        "system": "tyr_progression:mxp",
+        "xp": 250
+      }
+    },
+    {
+      "id": "tyr_progression:gilded_lich_challenge",
+      "title": "Undying Ember",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:gilded_lich_observed",
+          "count": 1
+        }
+      ],
+      "eligibility": {
+        "type": "flag",
+        "id": "tyr_progression:lich"
+      },
+      "xp": 0,
+      "points": 0,
+      "hud": {
+        "group": "golden_journey",
+        "objectives": [
+          {
+            "text": "Become a Lich while enrolled in Gilded."
+          }
+        ]
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "tyr_progression:gilded_nether_diet",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "diet_permission",
+          "target": "#tyr_progression:gilded_alcohol",
+          "params": {
+            "category": "alcohol"
+          }
+        },
+        {
+          "type": "food_restriction",
+          "target": "#tyr_progression:gilded_nether_foods",
+          "params": {
+            "gold_recipes": true,
+            "lava_caught": true,
+            "drink_permission": true
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:dragon"
+                }
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:jawr_lich"
+                }
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:goety_lich"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "food_efficiency",
+          "target": "#tyr_progression:gilded_gold_foods",
+          "per_rank": 1,
+          "params": {
+            "gold_recipes": true
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:dragon"
+                }
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:jawr_lich"
+                }
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:goety_lich"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "food_restriction",
+          "target": "#tyr_progression:gilded_golden_dragon_foods",
+          "params": {
+            "drink_permission": true
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "dragon_species",
+                "id": "dragonsurvival:cave_dragon"
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:jawr_lich"
+                }
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:goety_lich"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "food_efficiency",
+          "target": "#tyr_progression:gilded_golden_dragon_foods",
+          "per_rank": 1,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "dragon_species",
+                "id": "dragonsurvival:cave_dragon"
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:jawr_lich"
+                }
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "flag",
+                  "id": "tyr_progression:goety_lich"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_piglin_kin",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "piglin_kinship",
+          "params": {
+            "alarm_protection": true
+          }
+        },
+        {
+          "type": "ore_practice",
+          "target": "#tyr_progression:gilded_gold_ores",
+          "params": {
+            "event": "tyr_progression:gilded_gold_ore_broken_without_silk"
+          }
+        },
+        {
+          "type": "lava_fishing_practice",
+          "params": {
+            "event": "tyr_progression:gilded_lava_fish_caught"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_gold_diamond_equivalence",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "per_rank": 1,
+          "when": {
+            "type": "equipped",
+            "slot": "head",
+            "target": "minecraft:golden_helmet"
+          },
+          "operation": "add_value"
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "per_rank": 2,
+          "when": {
+            "type": "equipped",
+            "slot": "head",
+            "target": "minecraft:golden_helmet"
+          },
+          "operation": "add_value"
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "per_rank": 3,
+          "when": {
+            "type": "equipped",
+            "slot": "chest",
+            "target": "minecraft:golden_chestplate"
+          },
+          "operation": "add_value"
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "per_rank": 2,
+          "when": {
+            "type": "equipped",
+            "slot": "chest",
+            "target": "minecraft:golden_chestplate"
+          },
+          "operation": "add_value"
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "per_rank": 3,
+          "when": {
+            "type": "equipped",
+            "slot": "legs",
+            "target": "minecraft:golden_leggings"
+          },
+          "operation": "add_value"
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "per_rank": 2,
+          "when": {
+            "type": "equipped",
+            "slot": "legs",
+            "target": "minecraft:golden_leggings"
+          },
+          "operation": "add_value"
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "per_rank": 2,
+          "when": {
+            "type": "equipped",
+            "slot": "feet",
+            "target": "minecraft:golden_boots"
+          },
+          "operation": "add_value"
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor_toughness",
+          "per_rank": 2,
+          "when": {
+            "type": "equipped",
+            "slot": "feet",
+            "target": "minecraft:golden_boots"
+          },
+          "operation": "add_value"
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_value",
+          "per_rank": 3,
+          "when": {
+            "type": "equipped",
+            "slot": "mainhand",
+            "target": "minecraft:golden_sword"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_value",
+          "per_rank": 3,
+          "when": {
+            "type": "equipped",
+            "slot": "mainhand",
+            "target": "minecraft:golden_pickaxe"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_value",
+          "per_rank": 3,
+          "when": {
+            "type": "equipped",
+            "slot": "mainhand",
+            "target": "minecraft:golden_shovel"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_value",
+          "per_rank": 2,
+          "when": {
+            "type": "equipped",
+            "slot": "mainhand",
+            "target": "minecraft:golden_axe"
+          }
+        },
+        {
+          "type": "held_harvest_tier",
+          "target": "#minecraft:mineable/pickaxe",
+          "weapon": "minecraft:golden_pickaxe",
+          "tier": 3
+        },
+        {
+          "type": "held_harvest_tier",
+          "target": "#minecraft:mineable/axe",
+          "weapon": "minecraft:golden_axe",
+          "tier": 3
+        },
+        {
+          "type": "held_harvest_tier",
+          "target": "#minecraft:mineable/shovel",
+          "weapon": "minecraft:golden_shovel",
+          "tier": 3
+        },
+        {
+          "type": "held_harvest_tier",
+          "target": "#minecraft:mineable/hoe",
+          "weapon": "minecraft:golden_hoe",
+          "tier": 3
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_renewal",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "armor",
+            "action": "repair",
+            "interval_tenths": 50
+          },
+          "when": {
+            "type": "not",
+            "condition": {
+              "type": "skill_rank",
+              "path": "tyr_progression:gilded",
+              "id": "tyr_progression:gilded_golden_renewal",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand",
+            "action": "repair",
+            "interval_tenths": 50
+          },
+          "when": {
+            "type": "not",
+            "condition": {
+              "type": "skill_rank",
+              "path": "tyr_progression:gilded",
+              "id": "tyr_progression:gilded_golden_renewal",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "armor",
+            "action": "repair",
+            "interval_tenths": 45
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 1
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand",
+            "action": "repair",
+            "interval_tenths": 45
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 1
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "armor",
+            "action": "repair",
+            "interval_tenths": 40
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 2
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand",
+            "action": "repair",
+            "interval_tenths": 40
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 2
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "armor",
+            "action": "repair",
+            "interval_tenths": 35
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 3
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 4
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand",
+            "action": "repair",
+            "interval_tenths": 35
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 3
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 4
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "armor",
+            "action": "repair",
+            "interval_tenths": 30
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 4
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 5
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand",
+            "action": "repair",
+            "interval_tenths": 30
+          },
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 4
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:gilded",
+                  "id": "tyr_progression:gilded_golden_renewal",
+                  "minimum": 5
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "armor",
+            "action": "repair",
+            "interval_tenths": 25
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:gilded",
+            "id": "tyr_progression:gilded_golden_renewal",
+            "minimum": 5
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand",
+            "action": "repair",
+            "interval_tenths": 25
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:gilded",
+            "id": "tyr_progression:gilded_golden_renewal",
+            "minimum": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_fortunes_favor",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "virtual_fortune",
+          "target": "#tyr_progression:gilded_fortune_blocks",
+          "weapon": "#tyr_progression:gilded_fortune_tools",
+          "per_rank": 3,
+          "params": {
+            "max_total": 10,
+            "held_mining": true
+          },
+          "when": {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "id": "tyr_progression:dragon"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_all_that_glitters",
+      "max_rank": 3,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "virtual_fortune",
+          "target": "#tyr_progression:gilded_precious_fortune_blocks",
+          "weapon": "#tyr_progression:gilded_fortune_tools",
+          "per_rank": 1,
+          "params": {
+            "max_total": 13,
+            "held_mining": true
+          },
+          "when": {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "id": "tyr_progression:dragon"
+            }
+          }
+        }
+      ],
+      "title": "All That Glitters",
+      "lane": "Goldcraft & Enchantment",
+      "description": "+1 virtual Fortune per rank (up to +3) on eligible gold ore, diamond ore and gilded blackstone, using the same real gold or Netherite tools as Fortune Mastery. Stacks with general Fortune and stored enchantments; Silk Touch takes precedence."
+    },
+    {
+      "id": "tyr_progression:gilded_looting",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_ranks": [
+        1
+      ],
+      "effects": [
+        {
+          "type": "virtual_looting",
+          "target": "*",
+          "weapon": "#tyr_progression:gilded_gold_weapons",
+          "per_rank": 3,
+          "params": {
+            "max_total": 10,
+            "direct_melee": true
+          },
+          "when": {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "id": "tyr_progression:dragon"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_undying_ember",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_multiplier",
+          "damage_tag": "minecraft:lava",
+          "per_rank": 1,
+          "when": {
+            "type": "flag",
+            "id": "tyr_progression:lich"
+          }
+        }
+      ],
+      "auto_achievements": [
+        "tyr_progression:gilded_lich_challenge"
+      ],
+      "title": "Undying Ember",
+      "lane": "Golden Journey",
+      "description": "Free challenge reward for becoming a Gilded Lich. Immune to direct lava damage while genuinely a Lich."
+    },
+    {
+      "id": "tyr_progression:tmm_gilded_fortune_mastery",
+      "title": "Fortune's Favor",
+      "max_rank": 7,
+      "required_rank": 1,
+      "effects": [
+        {
+          "type": "virtual_fortune",
+          "target": "#tyr_progression:gilded_fortune_blocks",
+          "weapon": "#tyr_progression:gilded_fortune_tools",
+          "per_rank": 1,
+          "params": {
+            "max_total": 10,
+            "held_mining": true
+          },
+          "when": {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "id": "tyr_progression:dragon"
+            }
+          }
+        }
+      ],
+      "base_cost": 1,
+      "step_cost": 0
+    },
+    {
+      "id": "tyr_progression:tmm_gilded_looting_mastery",
+      "title": "Golden Spoils",
+      "max_rank": 7,
+      "required_rank": 1,
+      "effects": [
+        {
+          "type": "virtual_looting",
+          "target": "*",
+          "weapon": "#tyr_progression:gilded_gold_weapons",
+          "per_rank": 1,
+          "params": {
+            "max_total": 10,
+            "direct_melee": true
+          },
+          "when": {
+            "type": "not",
+            "condition": {
+              "type": "flag",
+              "id": "tyr_progression:dragon"
+            }
+          }
+        }
+      ],
+      "base_cost": 1,
+      "step_cost": 0
+    },
+    {
+      "id": "tyr_progression:gilded_lasting_gilt",
+      "title": "Lasting Gilt",
+      "description": "+1 virtual Unbreaking per rank on equipped gold and Netherite gear (up to +5), in addition to stored enchantments.",
+      "max_rank": 5,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "virtual_unbreaking",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand"
+          }
+        },
+        {
+          "type": "virtual_unbreaking",
+          "target": "#tyr_progression:gilded_repairable_equipment",
+          "per_rank": 1,
+          "params": {
+            "slot": "armor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_golden_renewal",
+      "title": "Golden Renewal",
+      "description": "Reduce the innate equipped gold and Netherite repair interval by 10% per rank, to 50% shorter. Changes the single innate cadence; no second repair stream.",
+      "max_rank": 5,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_lasting_gilt"
+      ],
+      "effects": []
+    },
+    {
+      "id": "tyr_progression:gilded_gilded_grip_mastery",
+      "title": "Gilded Grip Mastery",
+      "description": "+25% legal golden-tool mining speed per rank (100% maximum).",
+      "lane": "Goldcraft & Enchantment",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "break_speed",
+          "target": "#minecraft:mineable/pickaxe",
+          "weapon": "minecraft:golden_pickaxe",
+          "per_rank": 0.25,
+          "params": {
+            "representative_tool": "minecraft:diamond_pickaxe"
+          }
+        },
+        {
+          "type": "break_speed",
+          "target": "#minecraft:mineable/axe",
+          "weapon": "minecraft:golden_axe",
+          "per_rank": 0.25,
+          "params": {
+            "representative_tool": "minecraft:diamond_axe"
+          }
+        },
+        {
+          "type": "break_speed",
+          "target": "#minecraft:mineable/shovel",
+          "weapon": "minecraft:golden_shovel",
+          "per_rank": 0.25,
+          "params": {
+            "representative_tool": "minecraft:diamond_shovel"
+          }
+        },
+        {
+          "type": "break_speed",
+          "target": "#minecraft:mineable/hoe",
+          "weapon": "minecraft:golden_hoe",
+          "per_rank": 0.25,
+          "params": {
+            "representative_tool": "minecraft:diamond_hoe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_metallurgist",
+      "title": "Metallurgist",
+      "description": "+25% direct gold sword/axe melee damage per rank against hostile mobs (100% maximum).",
+      "lane": "Goldcraft & Enchantment",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_gilded_grip_mastery"
+      ],
+      "effects": [
+        {
+          "type": "melee_bonus",
+          "target": "*",
+          "weapon": "#tyr_progression:gilded_gold_weapons",
+          "damage_tag": "minecraft:player_attack",
+          "per_rank": 0.25,
+          "params": {
+            "basis": "hit_fraction",
+            "hostile_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_hoglin_pursuit",
+      "title": "Hoglin Pursuit",
+      "description": "+50% direct gold sword/axe melee damage per rank against Hoglins and Zoglins (200% maximum).",
+      "lane": "Piglin Kinship & Barter",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "melee_bonus",
+          "target": "#tyr_progression:gilded_hoglin_prey",
+          "weapon": "#tyr_progression:gilded_gold_weapons",
+          "damage_tag": "minecraft:player_attack",
+          "per_rank": 0.5,
+          "params": {
+            "basis": "hit_fraction",
+            "hostile_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_piglin_diplomacy",
+      "title": "Piglin Diplomacy",
+      "description": "15% shorter accepted barter wait per rank (75% maximum).",
+      "lane": "Piglin Kinship & Barter",
+      "max_rank": 5,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "piglin_barter_speed",
+          "per_rank": 0.15
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_barter_acumen",
+      "title": "Barter Acumen",
+      "description": "12.5 percentage points per rank chance to roll the full native barter table again, repeating until failure (50% maximum; safety-bounded).",
+      "lane": "Piglin Kinship & Barter",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_piglin_diplomacy"
+      ],
+      "effects": [
+        {
+          "type": "piglin_barter_exploding",
+          "per_rank": 0.125
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_warband_camaraderie",
+      "title": "Warband Camaraderie",
+      "description": "10% ordinary physical hit reduction per rank near two calm Piglins/Brutes in the Nether (50% maximum).",
+      "lane": "Piglin Kinship & Barter",
+      "max_rank": 5,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_piglin_diplomacy"
+      ],
+      "effects": [
+        {
+          "type": "piglin_warband",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_lava_angler",
+      "title": "Lava Angler",
+      "description": "15% shorter legal lava bite wait per rank (75% maximum; audited provider adapters).",
+      "lane": "Lava Livelihood & Food",
+      "max_rank": 5,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "lava_bite_speed",
+          "per_rank": 0.15
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_magma_linecraft",
+      "title": "Magma Linecraft",
+      "description": "25% per rank chance to prevent one actual rod durability loss on a genuine lava catch (100% maximum).",
+      "lane": "Lava Livelihood & Food",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_lava_angler"
+      ],
+      "effects": [
+        {
+          "type": "lava_rod_conservation",
+          "per_rank": 0.25
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_gold_nourishment",
+      "title": "Gold Nourishment",
+      "description": "Heal 2 HP per rank after verified golden food (8 HP maximum), 10-second personal cooldown; resets on server restart.",
+      "lane": "Lava Livelihood & Food",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "gold_food_heal",
+          "per_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_nether_forager",
+      "title": "Nether Forager",
+      "description": "+50% native theoretical saturation points per rank for non-golden Nether food (150% maximum); no extra hunger.",
+      "lane": "Lava Livelihood & Food",
+      "max_rank": 3,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "nether_food_saturation",
+          "per_rank": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_nether_affinity",
+      "title": "Nether Affinity",
+      "description": "+20% grounded movement speed per rank on Nether stone/soil in the Nether (100% maximum).",
+      "lane": "Nether Mastery",
+      "max_rank": 5,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "operation": "add_multiplied_total",
+          "per_rank": 0.2,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "dimension",
+                "id": "minecraft:the_nether"
+              },
+              {
+                "type": "player_state",
+                "state": "on_ground"
+              },
+              {
+                "type": "standing_on",
+                "target": "#tyr_progression:gilded_nether_ground"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_basalt_footing",
+      "title": "Basalt Footing",
+      "description": "25% less native fall damage per rank when landing on basalt/blackstone in the Nether (immunity at rank four).",
+      "lane": "Nether Mastery",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "nether_landing_resistance",
+          "per_rank": 0.25,
+          "when": {
+            "type": "dimension",
+            "id": "minecraft:the_nether"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_molten_reflex",
+      "title": "Molten Reflex",
+      "description": "10 percentage points per rank projectile evasion in the Nether (40% maximum).",
+      "lane": "Nether Mastery",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_nether_affinity"
+      ],
+      "effects": [
+        {
+          "type": "nether_projectile_evasion",
+          "per_rank": 0.1,
+          "when": {
+            "type": "dimension",
+            "id": "minecraft:the_nether"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_ashen_resolve",
+      "title": "Ashen Resolve",
+      "description": "+50% healing received per rank below half health in the Nether (150% maximum).",
+      "lane": "Nether Mastery",
+      "max_rank": 3,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_basalt_footing"
+      ],
+      "effects": [
+        {
+          "type": "ashen_healing",
+          "per_rank": 0.5,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "dimension",
+                "id": "minecraft:the_nether"
+              },
+              {
+                "type": "health_fraction",
+                "comparison": "<",
+                "value": 0.5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_glittering_luck",
+      "title": "Glittering Luck",
+      "description": "+1 Luck per rank (4 maximum).",
+      "lane": "Sovereignty",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.luck",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_ember_salvage",
+      "title": "Ember Salvage",
+      "description": "+10 percentage points per rank to original eligible lava treasure-category chance (40pp maximum), renormalizing fish and junk; no additional catch.",
+      "lane": "Lava Livelihood & Food",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_lava_angler"
+      ],
+      "effects": [
+        {
+          "type": "lava_treasure_bonus",
+          "per_rank": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_prospectors_practice",
+      "title": "Prospector's Practice",
+      "description": "+50% original eligible Gilded gold-mining MXP per rank (200% maximum); exact configured source multiplier, not a separate award.",
+      "lane": "Nether Mastery",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_nether_affinity"
+      ],
+      "effects": []
+    },
+    {
+      "id": "tyr_progression:gilded_golden_penetration",
+      "title": "Golden Penetration",
+      "description": "Ignore 10% effective enemy armor per rank with golden sword/axe and full gold armor in the Nether (30% maximum).",
+      "lane": "Sovereignty",
+      "max_rank": 3,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [],
+      "effects": [
+        {
+          "type": "golden_penetration",
+          "per_rank": 0.1,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "dimension",
+                "id": "minecraft:the_nether"
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "equipped",
+                    "slot": "head",
+                    "target": "minecraft:golden_helmet"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "chest",
+                    "target": "minecraft:golden_chestplate"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "legs",
+                    "target": "minecraft:golden_leggings"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "feet",
+                    "target": "minecraft:golden_boots"
+                  }
+                ]
+              },
+              {
+                "type": "equipped",
+                "slot": "mainhand",
+                "target": "#tyr_progression:gilded_gold_weapons"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:gilded_gilded_sovereign",
+      "title": "Gilded Sovereign",
+      "description": "After mastering all 100 ordinary ranks, full golden armor grants 50% damage reduction, +150% direct melee and crossbow damage, and nearby friendly Piglin defense against hostile mobs and non-Gilded player attackers. All other Gilded are exempt from Royal Authority; no legacy level-20 or Nether-only gate.",
+      "lane": "Sovereignty",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "requires_skills": [
+        "tyr_progression:gilded_all_that_glitters",
+        "tyr_progression:tmm_gilded_fortune_mastery",
+        "tyr_progression:tmm_gilded_looting_mastery",
+        "tyr_progression:gilded_lasting_gilt",
+        "tyr_progression:gilded_golden_renewal",
+        "tyr_progression:gilded_gilded_grip_mastery",
+        "tyr_progression:gilded_metallurgist",
+        "tyr_progression:gilded_hoglin_pursuit",
+        "tyr_progression:gilded_piglin_diplomacy",
+        "tyr_progression:gilded_barter_acumen",
+        "tyr_progression:gilded_warband_camaraderie",
+        "tyr_progression:gilded_lava_angler",
+        "tyr_progression:gilded_magma_linecraft",
+        "tyr_progression:gilded_gold_nourishment",
+        "tyr_progression:gilded_nether_forager",
+        "tyr_progression:gilded_nether_affinity",
+        "tyr_progression:gilded_basalt_footing",
+        "tyr_progression:gilded_molten_reflex",
+        "tyr_progression:gilded_ashen_resolve",
+        "tyr_progression:gilded_glittering_luck",
+        "tyr_progression:gilded_ember_salvage",
+        "tyr_progression:gilded_prospectors_practice",
+        "tyr_progression:gilded_golden_penetration"
+      ],
+      "effects": [
+        {
+          "type": "gilded_sovereign_damage",
+          "per_rank": 1.5,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "equipped",
+                    "slot": "head",
+                    "target": "minecraft:golden_helmet"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "chest",
+                    "target": "minecraft:golden_chestplate"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "legs",
+                    "target": "minecraft:golden_leggings"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "feet",
+                    "target": "minecraft:golden_boots"
+                  }
+                ]
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:tmm_gilded_fortune_mastery",
+                "minimum": 7
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:tmm_gilded_looting_mastery",
+                "minimum": 7
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_lasting_gilt",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_gilded_grip_mastery",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_metallurgist",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_hoglin_pursuit",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_piglin_diplomacy",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_barter_acumen",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_warband_camaraderie",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_lava_angler",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_magma_linecraft",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_gold_nourishment",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_nether_forager",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_nether_affinity",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_basalt_footing",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_molten_reflex",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_ashen_resolve",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_glittering_luck",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_ember_salvage",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_prospectors_practice",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_penetration",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_all_that_glitters",
+                "minimum": 3
+              }
+            ]
+          }
+        },
+        {
+          "type": "gilded_sovereign_resistance",
+          "per_rank": 0.5,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "equipped",
+                    "slot": "head",
+                    "target": "minecraft:golden_helmet"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "chest",
+                    "target": "minecraft:golden_chestplate"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "legs",
+                    "target": "minecraft:golden_leggings"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "feet",
+                    "target": "minecraft:golden_boots"
+                  }
+                ]
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:tmm_gilded_fortune_mastery",
+                "minimum": 7
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:tmm_gilded_looting_mastery",
+                "minimum": 7
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_lasting_gilt",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_gilded_grip_mastery",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_metallurgist",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_hoglin_pursuit",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_piglin_diplomacy",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_barter_acumen",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_warband_camaraderie",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_lava_angler",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_magma_linecraft",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_gold_nourishment",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_nether_forager",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_nether_affinity",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_basalt_footing",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_molten_reflex",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_ashen_resolve",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_glittering_luck",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_ember_salvage",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_prospectors_practice",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_penetration",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_all_that_glitters",
+                "minimum": 3
+              }
+            ]
+          }
+        },
+        {
+          "type": "royal_authority",
+          "per_rank": 1,
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "equipped",
+                    "slot": "head",
+                    "target": "minecraft:golden_helmet"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "chest",
+                    "target": "minecraft:golden_chestplate"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "legs",
+                    "target": "minecraft:golden_leggings"
+                  },
+                  {
+                    "type": "equipped",
+                    "slot": "feet",
+                    "target": "minecraft:golden_boots"
+                  }
+                ]
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:tmm_gilded_fortune_mastery",
+                "minimum": 7
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:tmm_gilded_looting_mastery",
+                "minimum": 7
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_lasting_gilt",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_gilded_grip_mastery",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_metallurgist",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_hoglin_pursuit",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_piglin_diplomacy",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_barter_acumen",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_warband_camaraderie",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_lava_angler",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_magma_linecraft",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_gold_nourishment",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_nether_forager",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_nether_affinity",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_basalt_footing",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_molten_reflex",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_ashen_resolve",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_glittering_luck",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_ember_salvage",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_prospectors_practice",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_penetration",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_all_that_glitters",
+                "minimum": 3
+              }
+            ]
+          }
+        }
+      ],
+      "presentation_role": "capstone",
+      "rank_invested_requirements": [
+        100
+      ],
+      "rank_purchase_when": [
+        {
+          "label": "Master every ordinary Gilded skill",
+          "when": {
+            "type": "and",
+            "conditions": [
+              {
+                "type": "invested_ranks",
+                "path": "tyr_progression:gilded",
+                "minimum": 100
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:tmm_gilded_fortune_mastery",
+                "minimum": 7
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:tmm_gilded_looting_mastery",
+                "minimum": 7
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_lasting_gilt",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_renewal",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_gilded_grip_mastery",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_metallurgist",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_hoglin_pursuit",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_piglin_diplomacy",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_barter_acumen",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_warband_camaraderie",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_lava_angler",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_magma_linecraft",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_gold_nourishment",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_nether_forager",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_nether_affinity",
+                "minimum": 5
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_basalt_footing",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_molten_reflex",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_ashen_resolve",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_glittering_luck",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_ember_salvage",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_prospectors_practice",
+                "minimum": 4
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_golden_penetration",
+                "minimum": 3
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:gilded",
+                "id": "tyr_progression:gilded_all_that_glitters",
+                "minimum": 3
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "unified_mxp_sources": [
+    {
+      "system": "tyr_progression:mxp",
+      "source": "tyr_progression:gilded_gold_ore",
+      "event": "external",
+      "target": "tyr_progression:gilded_gold_ore_broken_without_silk",
+      "base_mxp": 10
+    },
+    {
+      "system": "tyr_progression:mxp",
+      "source": "tyr_progression:gilded_lava_fishing",
+      "event": "external",
+      "target": "tyr_progression:gilded_lava_fish_caught",
+      "base_mxp": 5
+    }
+  ],
+  "title": "Gilded",
+  "description": "Master golden equipment, Piglin kinship and Nether survival.",
+  "native_compatible_forms": [
+    "goety_lich",
+    "forbidden_magic_lich",
+    "cave_dragon"
+  ],
+  "challenge_hud": [
+    {
+      "id": "golden_journey",
+      "title": "Golden Journey",
+      "menu_side": "left"
+    }
+  ]
+}

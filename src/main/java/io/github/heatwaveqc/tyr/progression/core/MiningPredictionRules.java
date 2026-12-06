@@ -27,6 +27,12 @@ public final class MiningPredictionRules {
                     throw new IllegalArgumentException("Invalid native harvest tool");}
                 case "native_speed" -> {if(!tool.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")||tool.length()>256||amount<1||!emptyHand||!unarmored||selector.isEmpty()||selector.equals("*"))
                     throw new IllegalArgumentException("Invalid native speed rule");}
+                case "held_speed","held_tier" -> {
+                    if(!tool.matches("[a-z0-9_.-]+:[a-z0-9_./-]+,[a-z0-9_.-]+:[a-z0-9_./-]+")||
+                       tool.length()>512||emptyHand||selector.isEmpty()||selector.equals("*")||amount<0||
+                       kind.equals("held_tier")&&(amount<1||amount>3||amount!=Math.floor(amount)))
+                        throw new IllegalArgumentException("Invalid held-tool projection");
+                }
                 case "tier" -> {if(!tool.isEmpty()||amount<0||amount>1000000||amount!=Math.floor(amount))
                     throw new IllegalArgumentException("Invalid harvest tier");}
                 default -> throw new IllegalArgumentException("Unknown mining rule");

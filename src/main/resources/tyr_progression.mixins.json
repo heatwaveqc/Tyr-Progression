@@ -42,6 +42,11 @@
     "ElixirFoodDataMixin",
     "OwnedCurioExclusionMixin",
     "HungerConsumptionMixin",
+    "FishingWaitAccess",
+    "GoldenPenetrationMixin",
+    "LavaTreasureTableMixin",
+    "LavaTreasurePoolMixin",
+    "CrossbowRocketOriginMixin",
     "LichPotionInversionMixin"
   ],
   "client": [
