@@ -1,0 +1,43 @@
+package io.github.heatwaveqc.tyr.progression.foundation;
+
+import io.github.heatwaveqc.tyr.progression.model.Definition;
+import java.util.Map;
+import java.util.Set;
+
+/** Configurable boolean entitlement; only separately verified native offensive attacks may be named. */
+public final class SoulHarvestPolicy {
+    private SoulHarvestPolicy(){}
+    public static final String MALUM="malum_soul_harvest", EIDOLON="eidolon_soul_harvest";
+    public static final Set<String> SPIRITS=Set.of("malum:aerial_spirit","malum:aqueous_spirit","malum:arcane_spirit",
+        "malum:earthen_spirit","malum:eldritch_spirit","malum:infernal_spirit","malum:sacred_spirit","malum:umbral_spirit","malum:wicked_spirit");
+    private static final Map<String,String> SPELLS=Map.of(
+        "com.Polarice3.Goety.common.magic.spells.necromancy.KillingSpell","goety:killing_focus",
+        "com.Polarice3.Goety.common.magic.spells.necromancy.LeechingSpell","goety:leeching_focus");
+    public static String nativeSpell(String exactClass){return exactClass==null?null:SPELLS.get(exactClass);}
+    public static boolean collection(Map<String,Integer> counts){
+        return SPIRITS.stream().allMatch(id->counts.getOrDefault(id,0)>=5);
+    }
+    private static Set<String> spells(Map<String,String> p){
+        String raw=p.getOrDefault("spells","");
+        if(raw.isEmpty())return Set.of();
+        var ids=new java.util.HashSet<String>();
+        for(String id:raw.split(",",-1))if(!SPELLS.containsValue(id)||!ids.add(id))
+            throw new IllegalArgumentException("Unsupported/duplicate soul-harvest spell "+id);
+        return Set.copyOf(ids);
+    }
+    public static void validate(Definition.Effect e){
+        var p=e.params();
+        if(e.amountPerRank()!=1||!e.selector().isEmpty()||!e.attribute().isEmpty()||!e.weapon().isEmpty()||
+            !e.damageTag().isEmpty()||e.emptyHand()||e.unarmored()||
+            !Set.of("attack_mode","spells").containsAll(p.keySet()))
+            throw new IllegalArgumentException("Soul harvesting is a boolean native entitlement");
+        String mode=p.get("attack_mode");
+        var spells=spells(p);
+        if(!("fist".equals(mode)&&spells.isEmpty()||"spell".equals(mode)&&!spells.isEmpty()))
+            throw new IllegalArgumentException("Soul harvest needs exact fists or a verified spell allowlist");
+    }
+    public static boolean matches(Map<String,String> params,boolean fist,String spell){
+        return "fist".equals(params.get("attack_mode"))?fist:
+            "spell".equals(params.get("attack_mode"))&&spell!=null&&spells(params).contains(spell);
+    }
+}
