@@ -24,12 +24,12 @@ public final class ArchlichRescueChain {
     private static final String NATIVE="dev.sterner.witchery_forbidden_magic.feature.affliction.lich.";
     private static final String DEED="tyr_progression:lich/death_knows_no_borders_deed";
     private static final String PATH="tyr_progression:lich";
-    private static final Set<LivingDeathEvent> MANAGED=Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Map<LivingDeathEvent,Boolean> MANAGED=new WeakHashMap<>();
     private static final ThreadLocal<Scope> ACTIVE=new ThreadLocal<>();
     public static final class Scope {
         final LivingDeathEvent event; final ServerPlayer player; final ServerLevel level;
         final PhylacteryRescuePlan.Anchor anchor;
-        boolean entered,draining,counting,spent;
+        boolean entered,draining,counting,debitAttempted,spent;
         Scope(LivingDeathEvent e,ServerPlayer p,ServerLevel l,PhylacteryRescuePlan.Anchor a){
             event=e;player=p;level=l;anchor=a;
         }
@@ -47,21 +47,32 @@ public final class ArchlichRescueChain {
     private static boolean remote(ServerPlayer p){return LichEffects.rate(p,"archlich_remote_phylactery")>0;}
     public static boolean begin(LivingDeathEvent e,ServerPlayer p){
         if(!compatible(p)||e.isCanceled()||ACTIVE.get()!=null)return false;
-        synchronized(MANAGED){if(!MANAGED.add(e))return true;}
+        synchronized(MANAGED){
+            if(MANAGED.containsKey(e))return true;
+            MANAGED.put(e,false);
+        }
         attempt(e,p,GREATER);
         return true;
     }
     public static void lesser(LivingDeathEvent e){
-        boolean managed;
-        synchronized(MANAGED){managed=MANAGED.contains(e);}
-        if(managed&&!e.isCanceled()&&e.getEntity() instanceof ServerPlayer p&&compatible(p))
-            attempt(e,p,LESSER);
+        if(e.isCanceled()||!(e.getEntity() instanceof ServerPlayer p)||!compatible(p))return;
+        synchronized(MANAGED){
+            if(!Boolean.FALSE.equals(MANAGED.get(e)))return;
+            MANAGED.put(e,true);
+        }
+        attempt(e,p,LESSER);
     }
-    public static boolean allowNative(LivingDeathEvent e,LivingEntity entity){
-        synchronized(MANAGED){if(!MANAGED.contains(e))return true;}
+    public static void nativeDeath(LivingDeathEvent e,LivingEntity entity,Runnable original){
         var s=ACTIVE.get();
-        if(s==null||s.event!=e||s.player!=entity||s.entered)return false;
-        s.entered=true;return true;
+        boolean managed;
+        synchronized(MANAGED){managed=MANAGED.containsKey(e);}
+        if(managed){
+            if(s==null||s.event!=e||s.player!=entity||s.entered)return;
+            s.entered=true;original.run();return;
+        }
+        // An unrelated nested death must not inherit another player's anchor.
+        if(s!=null)ACTIVE.remove();
+        try{original.run();}finally{if(s!=null)ACTIVE.set(s);}
     }
     private static void attempt(LivingDeathEvent e,ServerPlayer p,PhylacteryRescuePlan.Charge charge){
         var snapshot=NativePhylacterySurvey.inspect(p).orElse(null);
@@ -84,7 +95,7 @@ public final class ArchlichRescueChain {
             try{
                 Class.forName(NATIVE+"LichdomEvents").getMethod("onDeath",LivingDeathEvent.class,LivingEntity.class)
                     .invoke(null,e,p);
-                if(s.spent&&!e.isCanceled())log(s,"native handler did not cancel death");
+                if(s.debitAttempted&&!e.isCanceled())log(s,"native handler did not cancel death");
                 if(e.isCanceled()&&charge==LESSER){
                     Object pool=MxpReflect.field(Class.forName(NATIVE+"LichdomSoulPoolHandler"),"INSTANCE");
                     MxpReflect.call(pool,"syncToClient",p);
@@ -98,8 +109,8 @@ public final class ArchlichRescueChain {
         }
     }
     private static void log(Scope s,String reason){
-        ProgressionMod.LOGGER.warn("Archlich rescue incomplete: player={}, type={}, dimension={}, anchor={}, debitAttempted={}, reason={}",
-            s.player.getUUID(),s.anchor.charge(),s.anchor.dimension(),s.pos(),s.spent,reason);
+        ProgressionMod.LOGGER.warn("Archlich rescue incomplete: player={}, type={}, dimension={}, anchor={}, debitAttempted={}, debitConfirmed={}, reason={}",
+            s.player.getUUID(),s.anchor.charge(),s.anchor.dimension(),s.pos(),s.debitAttempted,s.spent,reason);
     }
     public static Scope scope(){return ACTIVE.get();}
     public static ServerLevel selectedLevel(ServerPlayer p,ServerLevel original){
@@ -111,8 +122,8 @@ public final class ArchlichRescueChain {
     public static List<?> admission(List<?> records,UUID owner){
         var s=ACTIVE.get();return s==null||!s.player.getUUID().equals(owner)?records:onlySelected(records);
     }
-    public static List<?> drainRecords(List<?> records){
-        var s=ACTIVE.get();return s!=null&&s.draining?onlySelected(records):records;
+    public static List<?> drainRecords(ServerPlayer p,List<?> records){
+        var s=ACTIVE.get();return s!=null&&s.player==p&&s.draining?onlySelected(records):records;
     }
     private static List<?> onlySelected(List<?> records){
         var s=ACTIVE.get();
@@ -129,17 +140,34 @@ public final class ArchlichRescueChain {
         var s=ACTIVE.get();return s!=null&&s.player.getUUID().equals(owner)?s.level:nativeLevel;
     }
     public static void startDrain(ServerPlayer p){
-        var s=ACTIVE.get();if(s==null)return;
-        if(s.player!=p||s.draining||s.spent)throw new FailedRescue("invalid or repeated drain");
+        var s=ACTIVE.get();if(s==null||s.player!=p)return;
+        if(s.draining||s.debitAttempted)throw new FailedRescue("invalid or repeated drain");
         s.draining=true;
     }
-    public static void endDrain(){var s=ACTIVE.get();if(s!=null)s.draining=false;}
-    public static void startCount(){var s=ACTIVE.get();if(s!=null&&s.draining)s.counting=true;}
-    public static void endCount(){var s=ACTIVE.get();if(s!=null)s.counting=false;}
-    public static void verifyDebit(ServerLevel level,BlockPos pos,boolean hasSoul){
-        var s=ACTIVE.get();if(s==null||!s.draining)return;
-        if(s.spent||hasSoul||s.level!=level||!s.pos().equals(pos))
-            throw new FailedRescue("native debit did not match selected anchor");
+    public static void endDrain(ServerPlayer p){var s=ACTIVE.get();if(s!=null&&s.player==p)s.draining=false;}
+    public static void startCount(ServerPlayer p){var s=ACTIVE.get();if(s!=null&&s.player==p&&s.draining)s.counting=true;}
+    public static void endCount(ServerPlayer p){var s=ACTIVE.get();if(s!=null&&s.player==p)s.counting=false;}
+    private static List<?> nativeRecords(ServerLevel level){
+        Object data=MxpReflect.staticCall(NATIVE+"PhylacteryLevelDataAttachment","getData",level);
+        if(!(MxpReflect.call(data,"getPhylacteries") instanceof List<?> records))
+            throw new FailedRescue("native records unavailable");
+        return records;
+    }
+    public static void verifyDebit(ServerPlayer p,ServerLevel level,BlockPos pos,boolean hasSoul){
+        var s=ACTIVE.get();if(s==null||s.player!=p||!s.draining)return;
+        if(s.debitAttempted||hasSoul||s.level!=level||!s.pos().equals(pos)
+            ||onlySelected(nativeRecords(level)).size()!=1)
+            throw new FailedRescue("native debit did not match selected charged anchor");
+        s.debitAttempted=true;
+    }
+    public static void confirmDebit(ServerPlayer p,ServerLevel level,BlockPos pos){
+        var s=ACTIVE.get();if(s==null||s.player!=p||!s.draining)return;
+        var records=nativeRecords(level).stream().filter(record->pos.equals(MxpReflect.call(record,"getPos"))).toList();
+        if(!s.debitAttempted||s.spent||records.size()!=1
+            ||!(MxpReflect.call(records.getFirst(),"getOwner") instanceof ResolvableProfile owner)
+            ||!p.getUUID().equals(owner.gameProfile().getId())
+            ||!Boolean.FALSE.equals(MxpReflect.call(records.getFirst(),"getHasSoul")))
+            throw new FailedRescue("native charge debit not confirmed");
         s.spent=true;
     }
     public static void teleport(ServerPlayer player,double x,double y,double z){
@@ -152,7 +180,9 @@ public final class ArchlichRescueChain {
     }
     /** Bounded reconciliation only while the configured deed is incomplete. */
     public static void observeDeed(ServerPlayer p){
-        if(p.tickCount%100!=0||!p.isAlive()||PathRegistry.get(PATH)==null||!compatible(p))return;
+        if(p.tickCount%100!=0||!p.isAlive())return;
+        var path=PathRegistry.get(PATH);
+        if(path==null||path.milestones().stream().noneMatch(m->m.id().equals(DEED))||!compatible(p))return;
         var track=ProgressionApi.track(p,PATH);
         if(!track.joined()||track.completed(DEED))return;
         NativePhylacterySurvey.inspect(p).filter(s->s.deedReady(5)).ifPresent(s->

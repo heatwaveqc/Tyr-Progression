@@ -64,7 +64,12 @@ public final class ArchlichResurrectionEvents {
             return;
         }
 
-        if (io.github.heatwaveqc.tyr.progression.runtime.forms.ArchlichRescueChain.begin(event, player)) return;
+        var versions=io.github.heatwaveqc.tyr.library.compat.NeoForgeProviderVersions.runtime();
+        if (io.github.heatwaveqc.tyr.progression.foundation.PhylacteryCapacityPolicy.supported(
+                versions.apply("witchery"),versions.apply("witchery_forbidden_magic"))) {
+            io.github.heatwaveqc.tyr.progression.runtime.forms.ArchlichRescueChain.begin(event, player);
+            return; // never fall through to legacy any-charge dispatch on the audited pair
+        }
 
         // A dragon with both lich providers is an invalid combination,
         // never a legitimate Archlich. Do not let this adapter pre-empt the

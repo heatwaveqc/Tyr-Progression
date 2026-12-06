@@ -20,7 +20,7 @@ import java.util.UUID;
 public abstract class ArchlichTypedDeathMixin {
     @WrapMethod(method="onDeath(Lnet/neoforged/neoforge/event/entity/living/LivingDeathEvent;Lnet/minecraft/world/entity/LivingEntity;)V",require=1,remap=false)
     private static void tyr$ordered(LivingDeathEvent e,LivingEntity player,Operation<Void> original){
-        if(ArchlichRescueChain.allowNative(e,player))original.call(e,player);
+        ArchlichRescueChain.nativeDeath(e,player,()->original.call(e,player));
     }
     @WrapOperation(method="onDeath",at=@At(value="INVOKE",target="Ldev/sterner/witchery_forbidden_magic/feature/affliction/lich/PhylacteryLevelDataAttachment;listPhylacteriesForPlayer(Lnet/minecraft/server/level/ServerLevel;Ljava/util/UUID;)Ljava/util/List;"),require=1,allow=1,remap=false)
     private static List<?> tyr$admit(@Coerce Object attachment,ServerLevel level,UUID owner,Operation<List<?>> original){
