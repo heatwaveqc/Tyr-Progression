@@ -45,3 +45,30 @@ class CompiledStaticnessTest(unittest.TestCase):
 
     def test_decoder_respects_operand_bytes(self):
         self.assertEqual([(0xb8,42)],list(instructions(bytes([0x10,0xb6,0xb8,0,42,0xb1]))))
+
+    def test_fail_closed_on_unimplemented_and_empty_anchors(self):
+        self.assertIn("unimplemented",shape("ModifyArgs","()V","()V",[],()))
+        self.assertIn("missing",shape("WrapOperation","("+OPERATION+")V","()V",[],()))
+
+    def test_capture_and_coercion(self):
+        anchor=(("INVOKE","Lexample/Target;pay()Z",-1,-1,-1),)
+        sites=[(0xb8,"example/Target","pay","()Z")]
+        good="("+OPERATION+"Ljava/lang/Object;)Z"
+        self.assertIsNone(shape("WrapOperation",good,"(Ljava/lang/String;)V",sites,anchor,(1,)))
+        bad="("+OPERATION+"Ljava/lang/Integer;)Z"
+        self.assertIn("captured",shape("WrapOperation",bad,"(Ljava/lang/String;)V",sites,anchor,(1,)))
+        self.assertIn("captured",shape("WrapOperation",good,"()V",sites,anchor,(1,)))
+        sugar=((1,"Local",1,-1,-1,""),)
+        self.assertIsNone(shape("WrapOperation","("+OPERATION+"Ljava/lang/String;)Z","(Ljava/lang/String;)V",sites,anchor,sugar=sugar))
+        self.assertIn("ambiguous",shape("WrapOperation","("+OPERATION+"Ljava/lang/String;)Z","(Ljava/lang/String;Ljava/lang/String;)V",sites,anchor,sugar=sugar))
+
+    def test_argument_slot_and_wide_primitive(self):
+        anchor=(("HEAD","",-1,-1,-1),)
+        self.assertIsNone(shape("ModifyVariable","(I)I","(JI)V",[],anchor,target_static=True,variable=(1,2,-1)))
+        self.assertIn("absent",shape("ModifyVariable","(I)I","(JI)V",[],anchor,target_static=True,variable=(1,1,-1)))
+
+    def test_inject_must_have_native_callsite(self):
+        anchor=(("INVOKE","Lexample/Target;pay()Z",-1,-1,-1),)
+        cb="(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V"
+        self.assertIn("anchor missing",shape("Inject",cb,"()V",[],anchor))
+        self.assertIsNone(shape("Inject",cb,"()V",[(0xb8,"example/Target","pay","()Z")],anchor))

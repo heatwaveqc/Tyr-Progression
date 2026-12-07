@@ -17,7 +17,7 @@ import tempfile
 import tomllib
 import urllib.request
 import zipfile
-from mixin_callback_shape import instructions, shape
+from mixin_callback_shape import instructions, shape, descriptor
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = 0x0008
@@ -25,12 +25,17 @@ INTERFACE = 0x0200
 INJECTORS = {"Inject", "Redirect", "WrapOperation", "ModifyExpressionValue",
              "ModifyArg", "ModifyArgs", "ModifyVariable", "ModifyConstant",
              "WrapWithCondition", "WrapMethod"}
+IMPLEMENTED = INJECTORS - {"ModifyArgs", "WrapWithCondition"}
+JAWR_ROOTS = ("dev/sterner/witchery/", "dev/sterner/witchery_forbidden_magic/")
+VAMPIRE_MIXIN = "io/github/heatwaveqc/tmm/transformations/mixin/JawrVampireFoodPenaltyMixin"
+VAMPIRE_OWNER = "dev/sterner/witchery/feature/affliction/vampire/VampireEvents"
 MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;"
 NATIVE_ROOTS = ("net/minecraft/", "net/neoforged/neoforge/")
 
 def parse(data):
     f = io.BytesIO(data)
     def read(n):
+        if n < 0: raise ValueError("invalid classfile attribute size")
         out = f.read(n)
         if len(out) != n:
             raise ValueError("truncated classfile")
@@ -82,6 +87,7 @@ def parse(data):
                     calls.append((op,cp[cp[owner]],cp[member],cp[desc]))
                 result.append(("code",calls)); read(end-f.tell())
             else: read(size)
+            if f.tell() != end: raise ValueError("invalid classfile attribute size")
         return result
     flags, name, parent = u2(), cp[u2()], u2()
     read(2 * u2())
@@ -90,7 +96,9 @@ def parse(data):
         for _ in range(u2()):
             access, member, desc = u2(), cp[u2()], cp[u2()]
             members.append((access, member, desc, attrs()))
-    return cp[name], flags, fields, methods, attrs()
+    result = cp[name], flags, fields, methods, attrs()
+    if f.read(1): raise ValueError("trailing classfile bytes")
+    return result
 
 def hooks(module):
     with zipfile.ZipFile(module) as z:
@@ -118,6 +126,8 @@ def hooks(module):
                     for access, member, desc, annotations in methods:
                         for annotation, values in annotations:
                             kind = annotation.rsplit("/", 1)[-1].rstrip(";")
+                            if kind in INJECTORS and kind not in IMPLEMENTED:
+                                raise ValueError("unimplemented injector contract: " + name + " " + annotation)
                             if kind not in INJECTORS:
                                 if "method" in values and annotation.startswith(("Lorg/spongepowered/asm/mixin/", "Lcom/llamalad7/mixinextras/")):
                                     raise ValueError("unsupported injector: " + name + " " + annotation)
@@ -127,11 +137,14 @@ def hooks(module):
                             anchors = tuple((v.get("value",""),v.get("target",""),v.get("ordinal",-1),v.get("opcode",-1),values.get("index",-1)) for _,v in at)
                             coerced = tuple(sorted({i for k,ps in annotations if k=="parameter_annotations" for i,p in enumerate(ps) if any(a.endswith("/Coerce;") for a,_ in p)}))
                             rc = any(a.endswith("/Coerce;") for a,_ in annotations)
+                            sugar = tuple(sorted((i,a.rsplit("/",1)[-1].rstrip(";"),v.get("argsOnly",0),v.get("index",-1),v.get("ordinal",-1),v.get("value",""))
+                                for k,ps in annotations if k=="parameter_annotations" for i,p in enumerate(ps) for a,v in p
+                                if a.startswith("Lcom/llamalad7/mixinextras/sugar/")))
                             if not selectors or not isinstance(selectors, list):
                                 raise ValueError("unsupported method selector: " + name + "::" + member)
                             for owner in owners:
                                 for sel in selectors:
-                                    yield (name, side, owner, member, desc, kind, bool(access & STATIC), sel, anchors, coerced, rc, values.get("require",-1))
+                                    yield (name, side, owner, member, desc, kind, bool(access & STATIC), sel, anchors, coerced, rc, values.get("require",-1), sugar, (values.get("argsOnly",0), values.get("index",-1), values.get("ordinal",-1)))
 
 def matching(methods, selector):
     if "(" in selector:
@@ -149,35 +162,52 @@ def mismatch(row, target):
     # this gate deliberately does not assert equivalence for all kinds.
     return None
 
-def audit(module, jars, *, native_classpath=(), require_complete=False, historical=()):
-    census = list(hooks(module))
+def audit(module, jars, *, native_classpath=(), require_complete=False, historical=(), negative_jars=()):
+    census = [row for row in hooks(module) if not negative_jars or row[2].startswith(JAWR_ROOTS)]
     if not census or len(set(census)) != len(census):
         raise ValueError("empty/duplicate compiled injector census")
     covered, unresolved, failures = set(), [], []
     evaluations = 0
     alternatives, successful = [], set()
+    historical_covered, owner_digests = set(), {}
+    runtime_review = set()
     def inspect(jar, scope, *, history=False):
         nonlocal evaluations
         with zipfile.ZipFile(jar) as z:
             names = set(z.namelist())
             cache = {}
             for row in census:
-                name, side, owner, member, desc, kind, is_static, sel, anchors, coerced, rc, required = row
+                name, side, owner, member, desc, kind, is_static, sel, anchors, coerced, rc, required, sugar, variable = row
                 if not scope(owner) or owner+".class" not in names: continue
-                if owner not in cache: cache[owner] = parse(z.read(owner+".class"))[3]
+                if owner not in cache:
+                    data = z.read(owner+".class")
+                    digest = hashlib.sha256(data).digest()
+                    key = (history, owner)
+                    if key in owner_digests and owner_digests[key] != digest:
+                        raise ValueError("ambiguous target class across audit archives: " + owner)
+                    owner_digests[key] = digest
+                    identity, _, _, methods, _ = parse(data)
+                    if identity != owner: raise ValueError("native class identity mismatch " + owner)
+                    cache[owner] = methods
                 matches = matching(cache[owner], sel)
                 if not matches:
                     unresolved.append((jar.name, row, "missing/unsupported selector"))
                     continue
-                if not history: covered.add(row)
+                (historical_covered if history else covered).add(row)
                 evaluations += 1
                 for target in matches:
                     reason = mismatch(row, target)
                     if reason:
                         failures.append((jar.name, row, target[2], reason))
                         continue
-                    calls = next((v for f,m,d,anns in cache[owner] if m==target[1] and d==target[2] for k,v in anns if k=="code"), [])
-                    reason = shape(kind, desc, target[2], calls, anchors, coerced, rc)
+                    calls = next((v for f,m,d,anns in cache[owner] if m==target[1] and d==target[2] for k,v in anns if k=="code"), None)
+                    if calls is None:
+                        failures.append((jar.name,row,target[2],"target has no executable Code"))
+                        continue
+                    reason = shape(kind, desc, target[2], calls, anchors, coerced, rc,
+                                   sugar=sugar, target_static=bool(target[0]&STATIC), owner=owner, variable=variable)
+                    if any(k=="Share" or (k=="Local" and not arg) for _,k,arg,_,_,_ in sugar) or kind=="ModifyConstant" or (kind=="ModifyVariable" and any(at[0]=="STORE" for at in anchors)):
+                        runtime_review.add((name,member,kind,owner,sel))
                     short = name.rsplit("/",1)[-1]
                     if not reason:
                         successful.add((jar.name,short,owner,member,sel))
@@ -213,15 +243,28 @@ def audit(module, jars, *, native_classpath=(), require_complete=False, historic
         if not ok: failures.append((jar,row,reason,"alternative proof missing"))
         else: print("REVIEWED_ALTERNATIVE_ABSENT",jar,owner,member,flush=True)
     missing = sorted(set(census)-covered)
+    missing_history = sorted({row for row in census if row[2].startswith(JAWR_ROOTS)}-historical_covered) if historical else []
+    for item in missing_history: print("UNVERIFIED_HISTORICAL", item, flush=True)
+    for item in sorted(runtime_review): print("RUNTIME_SEMANTICS_REVIEW", item, flush=True)
     print("COMPILED_MIXIN_CENSUS", len(census), "covered", len(covered),
           "evaluations", evaluations, "unresolved", len(unresolved), "callback_contract_holds", len(failures),
           "unverified", len(missing), flush=True)
     for item in failures: print("CALLBACK_CONTRACT_HOLD", item, flush=True)
     for item in unresolved: print("UNRESOLVED", item, flush=True)
     for item in missing: print("UNVERIFIED", item, flush=True)
-    if failures or unresolved or (require_complete and missing):
-        raise ValueError(f"compiled mixin audit holds: mismatch={len(failures)}, unresolved={len(unresolved)}, unverified={len(missing)}")
-    return {"census":len(census), "covered":len(covered), "evaluations":evaluations, "unverified":len(missing)}
+    if negative_jars:
+        # Require the real released class to fail for precisely the known
+        # reason in BOTH reviewed provider versions; not merely any exception.
+        found = Counter(jar for jar,row,_,reason in failures
+                        if row[0]==VAMPIRE_MIXIN and row[2]==VAMPIRE_OWNER and row[3]=="tmm$approvedFoodWithoutPenalty"
+                        and row[7]=="onItemUseFinish" and reason=="non-static callback targets static method")
+        if found != Counter(negative_jars) or len(failures)!=len(negative_jars) or unresolved or missing or missing_history:
+            raise ValueError("released-JAR negative control did not produce exactly the expected defects: " + repr(found))
+        print("PASS released-JAR negative control", sorted(found), flush=True)
+    elif failures or unresolved or missing_history or (require_complete and missing):
+        raise ValueError(f"compiled mixin audit holds: mismatch={len(failures)}, unresolved={len(unresolved)}, unverified={len(missing)}, historical_unverified={len(missing_history)}")
+    return {"census":len(census), "covered":len(covered), "historical_covered":len(historical_covered),
+            "evaluations":evaluations, "unverified":len(missing), "runtime_review":len(runtime_review)}
 
 def verify_digest(path, pin):
     with path.open("rb") as f:
@@ -264,6 +307,17 @@ def verify(module, build, classpath):
             paths = list(pool.map(lambda p: acquire(p, cache, prepared), pins))
         current = [p for p, pin in zip(paths,pins) if not pin.get("historical")]
         historical = [p for p, pin in zip(paths,pins) if pin.get("historical")]
+        # Real previous immutable artifact is a negative control, not an
+        # additional build dependency or bundled file. Reuse downloaded native bytes.
+        broken = acquire({"filename":"tyr_progression-0.1.1-dev.jar","algorithm":"sha256",
+                          "digest":"69423b2eb88fd939b480f03281e80d2072d0888ac4ad55ebb248f553a6aac144",
+                          "url":"https://github.com/heatwaveqc/Tyr-Progression/releases/download/v0.1.1-dev/tyr_progression-0.1.1-dev.jar"},cache,[])
+        jawr_current = [p for p in current if p.name.startswith(("witchery-","witchery_forbidden_magic-"))]
+        jawr_old = [p for p in historical if p.name.startswith(("witchery-","witchery_forbidden_magic-"))]
+        if len(jawr_current)!=2 or len(jawr_old)!=2 or not all(any(p.name.startswith(prefix) for p in family) for family in (jawr_current,jawr_old) for prefix in ("witchery-","witchery_forbidden_magic-")):
+            raise ValueError("negative control requires both complete exact JAWR pairs")
+        audit(broken,jawr_current,historical=jawr_old,require_complete=True,
+              negative_jars=tuple(p.name for p in jawr_current+jawr_old if p.name.startswith("witchery-")))
         result = audit(module, current, native_classpath=classpath,
                        require_complete=True, historical=historical)
         print("PASS compiled callback staticness/primary operand shape", result, flush=True)
