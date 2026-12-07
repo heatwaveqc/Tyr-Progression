@@ -30,7 +30,12 @@ class PhylacteryCapacityPolicyTest {
     @Test void onlyAuditedPairAdmitted(){
         assertTrue(PhylacteryCapacityPolicy.supported("0.5.39","0.5.37"));
         assertTrue(PhylacteryCapacityPolicy.supported("0.5.39+mc1.21.1","0.5.37+mc1.21.1"));
-        assertFalse(PhylacteryCapacityPolicy.supported("0.5.42","0.5.42"));
+        assertTrue(PhylacteryCapacityPolicy.supported("0.5.42","0.5.42"));
+        assertTrue(PhylacteryCapacityPolicy.supported("0.5.42+mc1.21.1","0.5.42+mc1.21.1"));
+        assertFalse(PhylacteryCapacityPolicy.supported("0.5.42","0.5.37"));
+        assertFalse(PhylacteryCapacityPolicy.supported("0.5.39","0.5.42"));
+        assertFalse(PhylacteryCapacityPolicy.supported("0.5.43","0.5.43"));
+        assertFalse(PhylacteryCapacityPolicy.supported("0.5.42","0.5.42+mc1.21.4"));
         assertFalse(PhylacteryCapacityPolicy.supported("0.5.39","0.5.37+mc26.1.2"));
         assertFalse(PhylacteryCapacityPolicy.supported(null,null));
     }

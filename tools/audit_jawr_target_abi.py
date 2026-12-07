@@ -109,7 +109,8 @@ CURIOS_PIN = ("vvuO3ImH", "8lywiRts", "curios-neoforge-9.6.1%2B1.21.1.jar",
 def curios_report(old, new, directory):
     curios = Path(directory) / "curios-9.6.1.jar"
     fetch(CURIOS_PIN, curios, algorithm="sha512")
-    native_version(curios, "curios")
+    if native_version(curios, "curios") not in ("9.6.1", "9.6.1+1.21.1"):
+        raise ValueError("unexpected Curios native version")
     for jar in (old, new):
         names = sorted(c for c in classes(jar) if c.endswith(".keep_inv.CuriosMixin"))
         print("CURIOS_MIXIN_CENSUS", jar.name, names, flush=True)
@@ -119,7 +120,7 @@ def curios_report(old, new, directory):
             # The classfile annotations, not the upstream changelog, disclose
             # the actual mixin target, injector methods, descriptors and anchors.
             lines = [line.strip() for line in verbose.splitlines()
-                     if re.match(r"\s+(?:method|target|value|targets|ordinal|require|remap)=", line)
+                     if re.match(r"\s+(?:method|target|value|targets|ordinal|require|remap|argsOnly|index)=", line)
                      or re.match(r"\s+(?:org\.spongepowered\.asm\.mixin|com\.llamalad7\.mixinextras)\..*\($", line)]
             print("CURIOS_MIXIN_ANNOTATIONS", jar.name, name, "\n" + "\n".join(lines), flush=True)
     # Enumerate the actual native death-drop methods, including compiler-
@@ -130,9 +131,30 @@ def curios_report(old, new, directory):
     for owner in owners:
         lines = javap(curios, owner)
         for i, line in enumerate(lines[:-1]):
-            if "playerDrops(" in line or "lambda$playerDrops$" in line:
+            if "playerDrops(" in line or "lambda$playerDrops$" in line or "handleDrops(" in line:
                 print("CURIOS_NATIVE_DROP_METHOD", owner, line.strip(), lines[i+1].strip(), flush=True)
-    print("CURIOS_REPORT_COMPLETE: manually compare exact selectors, target owner and anchors; runtime smoke still required", flush=True)
+    owner = "top.theillusivec4.curios.common.event.CuriosEventHandler"
+    lines = javap(curios, owner)
+    headers = [(line, lines[i+1].strip().removeprefix("descriptor: "))
+               for i, line in enumerate(lines[:-1]) if " handleDrops(" in line]
+    if len(headers) != 1:
+        raise ValueError("Curios handleDrops selector absent or ambiguous")
+    header, desc = headers[0]
+    args = desc.partition("(")[2].partition(")")[0]
+    types = re.findall(r"\\[*(?:L[^;]+;|[BCDFIJSZ])", args)
+    if "".join(types) != args:
+        raise ValueError("unparsed Curios handleDrops descriptor: " + desc)
+    slot = 0 if " static " in header else 1
+    slots = {}
+    for arg in types:
+        slots[slot] = arg
+        slot += 2 if arg in ("J", "D") else 1
+    # Exact candidate annotation: ModifyVariable at HEAD, argsOnly index 7;
+    # MixinExtras @Local(argsOnly=true) LivingEntity. No generated-lambda dependence.
+    if slots.get(7) != "Z" or types.count("Lnet/minecraft/world/entity/LivingEntity;") != 1:
+        raise ValueError("Curios handleDrops argument contract changed: " + repr(slots))
+    print("PASS_CURIOS_DROP_ARGUMENTS", desc, slots, flush=True)
+    print("CURIOS_REPORT_COMPLETE: exact selector/argument check; runtime smoke still required", flush=True)
 
 def main():
     from audit_mixin_anchors import report
