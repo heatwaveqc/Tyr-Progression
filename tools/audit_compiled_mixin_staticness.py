@@ -17,6 +17,7 @@ import tempfile
 import tomllib
 import urllib.request
 import zipfile
+from mixin_callback_shape import instructions, shape
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = 0x0008
@@ -45,10 +46,12 @@ def parse(data):
     while i < len(cp):
         tag = u1()
         if tag == 1: cp[i] = read(u2()).decode("utf-8", "replace")
-        elif tag in (3, 4): cp[i] = u4()
+        elif tag == 3: cp[i] = struct.unpack('>i', read(4))[0]
+        elif tag == 4: cp[i] = u4()
         elif tag in (5, 6): cp[i] = read(8); i += 1
         elif tag in (7, 8, 16, 19, 20): cp[i] = u2()
-        elif tag in (9, 10, 11, 12, 17, 18): read(4)
+        elif tag in (9, 10, 11, 12): cp[i] = (u2(),u2())
+        elif tag in (17,18): read(4)
         elif tag == 15: read(3)
         else: raise ValueError("unknown constant-pool tag " + str(tag))
         i += 1
@@ -70,6 +73,14 @@ def parse(data):
             if name in ("RuntimeVisibleAnnotations", "RuntimeInvisibleAnnotations"):
                 result.extend(annotation() for _ in range(u2()))
                 if f.tell() != end: raise ValueError("invalid annotation size")
+            elif name in ("RuntimeVisibleParameterAnnotations", "RuntimeInvisibleParameterAnnotations"):
+                result.append(("parameter_annotations", [[annotation() for _ in range(u2())] for _ in range(u1())]))
+            elif name == "Code":
+                read(4); code = read(u4()); calls = []
+                for op,idx in instructions(code):
+                    owner,nt = cp[idx]; member,desc = cp[nt]
+                    calls.append((op,cp[cp[owner]],cp[member],cp[desc]))
+                result.append(("code",calls)); read(end-f.tell())
             else: read(size)
         return result
     flags, name, parent = u2(), cp[u2()], u2()
@@ -112,11 +123,15 @@ def hooks(module):
                                     raise ValueError("unsupported injector: " + name + " " + annotation)
                                 continue
                             selectors = values.get("method", [])
+                            at = values.get("at",[]); at = [at] if isinstance(at,tuple) else at
+                            anchors = tuple((v.get("value",""),v.get("target",""),v.get("ordinal",-1),v.get("opcode",-1),values.get("index",-1)) for _,v in at)
+                            coerced = tuple(sorted({i for k,ps in annotations if k=="parameter_annotations" for i,p in enumerate(ps) if any(a.endswith("/Coerce;") for a,_ in p)}))
+                            rc = any(a.endswith("/Coerce;") for a,_ in annotations)
                             if not selectors or not isinstance(selectors, list):
                                 raise ValueError("unsupported method selector: " + name + "::" + member)
                             for owner in owners:
                                 for sel in selectors:
-                                    yield (name, side, owner, member, desc, kind, bool(access & STATIC), sel)
+                                    yield (name, side, owner, member, desc, kind, bool(access & STATIC), sel, anchors, coerced, rc, values.get("require",-1))
 
 def matching(methods, selector):
     if "(" in selector:
@@ -140,13 +155,14 @@ def audit(module, jars, *, native_classpath=(), require_complete=False, historic
         raise ValueError("empty/duplicate compiled injector census")
     covered, unresolved, failures = set(), [], []
     evaluations = 0
+    alternatives, successful = [], set()
     def inspect(jar, scope, *, history=False):
         nonlocal evaluations
         with zipfile.ZipFile(jar) as z:
             names = set(z.namelist())
             cache = {}
             for row in census:
-                name, side, owner, member, desc, kind, is_static, sel = row
+                name, side, owner, member, desc, kind, is_static, sel, anchors, coerced, rc, required = row
                 if not scope(owner) or owner+".class" not in names: continue
                 if owner not in cache: cache[owner] = parse(z.read(owner+".class"))[3]
                 matches = matching(cache[owner], sel)
@@ -157,18 +173,50 @@ def audit(module, jars, *, native_classpath=(), require_complete=False, historic
                 evaluations += 1
                 for target in matches:
                     reason = mismatch(row, target)
-                    if reason: failures.append((jar.name, row, target[2], reason))
+                    if reason:
+                        failures.append((jar.name, row, target[2], reason))
+                        continue
+                    calls = next((v for f,m,d,anns in cache[owner] if m==target[1] and d==target[2] for k,v in anns if k=="code"), [])
+                    reason = shape(kind, desc, target[2], calls, anchors, coerced, rc)
+                    short = name.rsplit("/",1)[-1]
+                    if not reason:
+                        successful.add((jar.name,short,owner,member,sel))
+                    elif reason.startswith("native operation anchor missing ") and required==0 and (
+                        (short=="ExtraBotanyManualSpawnObservationMixin" and member in ("tyr$spawn","tyr$serverSpawn","tyr$buff"))
+                        or (short=="MahouDeliveryScrollObservationMixin" and member=="tyr$insert")):
+                        alternatives.append((jar.name,row,calls,reason))
+                    else:
+                        failures.append((jar.name,row,target[2],reason))
     for jar in jars:
         inspect(jar, lambda owner: not owner.startswith(NATIVE_ROOTS))
     for jar in native_classpath:
         inspect(jar, lambda owner: owner.startswith(NATIVE_ROOTS))
     for jar in historical:
         inspect(jar, lambda owner: owner.startswith(("dev/sterner/witchery/", "dev/sterner/witchery_forbidden_magic/")), history=True)
+    # Only explicitly reviewed disjoint native alternatives can be absent.
+    # ExtraBotany requires at least one concrete accepted action per owner.
+    # Mahou's two indirect scrolls use the native helper; verify both
+    # helper hooks and actual invocation rather than treating require=0 as a waiver.
+    for jar,row,calls,reason in alternatives:
+        name,side,owner,member,desc,kind,is_static,sel,*_ = row
+        short = name.rsplit("/",1)[-1]
+        if short=="ExtraBotanyManualSpawnObservationMixin":
+            ok = any(j==jar and m==short and o==owner and cb in ("tyr$spawn","tyr$serverSpawn","tyr$buff") and selector==sel
+                     for j,m,o,cb,selector in successful)
+        else:
+            helper = "stepsword/mahoutsukai/util/Utils"
+            invocation = (0xb8,helper,"giveOrDrop","(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Z")
+            # Every registered helper injector must have validated shape.
+            expected = {r[3] for r in census if r[0].endswith("/MahouGiveOrDropObservationMixin") and r[2]==helper}
+            observed = {cb for j,m,o,cb,selector in successful if j==jar and m=="MahouGiveOrDropObservationMixin" and o==helper}
+            ok = invocation in calls and bool(expected) and expected==observed
+        if not ok: failures.append((jar,row,reason,"alternative proof missing"))
+        else: print("REVIEWED_ALTERNATIVE_ABSENT",jar,owner,member,flush=True)
     missing = sorted(set(census)-covered)
     print("COMPILED_MIXIN_CENSUS", len(census), "covered", len(covered),
-          "evaluations", evaluations, "unresolved", len(unresolved), "mismatches", len(failures),
+          "evaluations", evaluations, "unresolved", len(unresolved), "callback_contract_holds", len(failures),
           "unverified", len(missing), flush=True)
-    for item in failures: print("STATIC_MISMATCH", item, flush=True)
+    for item in failures: print("CALLBACK_CONTRACT_HOLD", item, flush=True)
     for item in unresolved: print("UNRESOLVED", item, flush=True)
     for item in missing: print("UNVERIFIED", item, flush=True)
     if failures or unresolved or (require_complete and missing):
@@ -218,7 +266,7 @@ def verify(module, build, classpath):
         historical = [p for p, pin in zip(paths,pins) if pin.get("historical")]
         result = audit(module, current, native_classpath=classpath,
                        require_complete=True, historical=historical)
-        print("PASS compiled callback staticness", result, flush=True)
+        print("PASS compiled callback staticness/primary operand shape", result, flush=True)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
