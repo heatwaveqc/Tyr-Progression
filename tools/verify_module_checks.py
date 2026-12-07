@@ -58,6 +58,7 @@ def static(inputs):
         ("ans-abi", [sys.executable, "tools/audit_ans_target_abi.py"]),
         ("additional-abi", [sys.executable, "tools/audit_additional_target_abi.py"]),
         ("test-execution-inventory-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_test_execution_inventory.py"]),
+        ("compiled-mixin-staticness-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_compiled_mixin_staticness.py"]),
         ("native-anchor-inventory-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_native_anchor_inventory.py"]),
         ("historical-abi", [sys.executable, "tools/audit_historical_target_abi.py"]),
         ("addon-linkage-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_addon_linkage.py"]),
@@ -80,7 +81,7 @@ def verify_pastel_interface_archive(jar):
         raise ValueError(f"Pastel interface mixin has unexpected identity or fields: {name}, {fields}")
     print("PASS Pastel compiled interface mixin: no emitted fields", flush=True)
 
-def evidence(build):
+def evidence(build, classpath):
     from test_execution_inventory import verify_execution
     root = ROOT / "src/main"
     files = sorted((build / "test-results/test").glob("TEST-*.xml"))
@@ -94,6 +95,8 @@ def evidence(build):
     jars = list((build / "libs").glob("*.jar"))
     assert len(jars) == 1, jars
     verify_pastel_interface_archive(jars[0])
+    from audit_compiled_mixin_staticness import verify
+    verify(jars[0], build, classpath)
     assert not (root / "java/io/github/heatwaveqc/tyr/library").exists()
     assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ConfigurationPublication.java").exists()
     assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ProtectionGuards.java").exists()
@@ -115,6 +118,9 @@ def evidence(build):
     print("PASS Progression JUnit", totals, "mode published")
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in {"static", "evidence"}:
+    if len(sys.argv) < 3 or sys.argv[1] not in {"static", "evidence"} or (sys.argv[1] == "static" and len(sys.argv) != 3):
         raise SystemExit("usage: verify_module_checks.py static|evidence <directory>")
-    (static if sys.argv[1] == "static" else evidence)(Path(sys.argv[2]).resolve())
+    if sys.argv[1] == "static":
+        static(Path(sys.argv[2]).resolve())
+    else:
+        evidence(Path(sys.argv[2]).resolve(), [Path(arg) for arg in sys.argv[3:]])

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Exactly pinned JAWR 0.5.39:
+ * Audited JAWR 0.5.39 and 0.5.42:
  * VampireEvents.onItemUseFinish(Finish) consults isSolidFood(ItemStack)
  * before applying Hunger/Nausea. Modify ONLY that one decision, not the
  * finished item stack, native blood pool, event propagation or effects.
@@ -21,7 +21,7 @@ public abstract class JawrVampireFoodPenaltyMixin {
         at = @At(value = "INVOKE",
             target = "Ldev/sterner/witchery/feature/affliction/vampire/VampireEvents;isSolidFood(Lnet/minecraft/world/item/ItemStack;)Z"),
         require = 1, remap = false)
-    private boolean tmm$approvedFoodWithoutPenalty(boolean nativeSolidFood,
+    private static boolean tmm$approvedFoodWithoutPenalty(boolean nativeSolidFood,
             LivingEntityUseItemEvent.Finish event) {
         return nativeSolidFood && !JawrDietPenaltyAdapter.suppress(event);
     }
