@@ -1,5 +1,9 @@
 import unittest
-from audit_compiled_mixin_staticness import matching, mismatch, parse, STATIC
+from pathlib import Path
+import subprocess
+import tempfile
+import zipfile
+from audit_compiled_mixin_staticness import matching, mismatch, parse, STATIC, audit
 from mixin_callback_shape import shape, instructions, OPERATION
 
 class CompiledStaticnessTest(unittest.TestCase):
@@ -72,3 +76,45 @@ class CompiledStaticnessTest(unittest.TestCase):
         cb="(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V"
         self.assertIn("anchor missing",shape("Inject",cb,"()V",[],anchor))
         self.assertIsNone(shape("Inject",cb,"()V",[(0xb8,"example/Target","pay","()Z")],anchor))
+
+    def test_return_value_shape(self):
+        anchor=(("RETURN","",-1,-1,-1),)
+        self.assertIsNone(shape("ModifyReturnValue","(II)I","(I)I",[],anchor))
+        self.assertIn("mismatch",shape("ModifyReturnValue","(II)Z","(I)I",[],anchor))
+        self.assertIn("captured",shape("ModifyReturnValue","(IJ)I","(I)I",[],anchor))
+        self.assertIn("mismatch",shape("ModifyReturnValue","(I)I","()V",[],anchor))
+
+    def test_compiled_fixture_detects_real_static_mismatch_and_return_handler(self):
+        sources={
+            "org/spongepowered/asm/mixin/Mixin.java":
+                'package org.spongepowered.asm.mixin; @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.CLASS) public @interface Mixin { String[] targets(); }',
+            "org/spongepowered/asm/mixin/injection/At.java":
+                'package org.spongepowered.asm.mixin.injection; public @interface At { String value(); }',
+            "com/llamalad7/mixinextras/injector/ModifyReturnValue.java":
+                'package com.llamalad7.mixinextras.injector; @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.CLASS) public @interface ModifyReturnValue { String[] method(); org.spongepowered.asm.mixin.injection.At[] at(); }',
+            "example/Native.java":
+                'package example; public class Native { public static int work(int x) { return x+1; } }',
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); classes=root/"classes"; classes.mkdir()
+            for path,code in sources.items():
+                p=root/path; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(code)
+            native=root/"native.jar"
+            for modifier,should_pass in (("static ",True),("",False)):
+                hook=root/"example/Hook.java"
+                hook.write_text('package example; @org.spongepowered.asm.mixin.Mixin(targets="example.Native") public class Hook { '
+                    '@com.llamalad7.mixinextras.injector.ModifyReturnValue(method={"work(I)I"},at={@org.spongepowered.asm.mixin.injection.At("RETURN")}) '
+                    'private '+modifier+'int callback(int value, int original) { return value; } }')
+                subprocess.run(["javac","-d",str(classes),*[str(root/p) for p in sources],str(hook)],check=True,capture_output=True)
+                with zipfile.ZipFile(native,"w") as z:
+                    z.write(classes/"example/Native.class","example/Native.class")
+                module=root/"module.jar"
+                with zipfile.ZipFile(module,"w") as z:
+                    z.write(classes/"example/Hook.class","example/Hook.class")
+                    z.writestr("META-INF/neoforge.mods.toml",'[[mixins]]\nconfig="test.mixins.json"\n')
+                    z.writestr("test.mixins.json",'{"package":"example","mixins":["Hook"]}')
+                if should_pass:
+                    self.assertEqual(1,audit(module,[native],require_complete=True)["covered"])
+                else:
+                    with self.assertRaisesRegex(ValueError,"mismatch=1"):
+                        audit(module,[native],require_complete=True)

@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = 0x0008
 INTERFACE = 0x0200
 INJECTORS = {"Inject", "Redirect", "WrapOperation", "ModifyExpressionValue",
-             "ModifyArg", "ModifyArgs", "ModifyVariable", "ModifyConstant",
+             "ModifyArg", "ModifyArgs", "ModifyVariable", "ModifyConstant", "ModifyReturnValue",
              "WrapWithCondition", "WrapMethod"}
 IMPLEMENTED = INJECTORS - {"ModifyArgs", "WrapWithCondition"}
 JAWR_ROOTS = ("dev/sterner/witchery/", "dev/sterner/witchery_forbidden_magic/")

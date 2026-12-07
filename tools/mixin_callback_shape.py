@@ -93,6 +93,11 @@ def shape(kind, callback, native, sites, anchors, coerced=(), return_coerced=Fal
                 choices=[s for s in sites if s[1:]==(target_owner,name,"("+desc) and (opcode<0 or s[0]==opcode)]
                 if not choices or ordinal>=len(choices): return "native Inject anchor missing " + target
         return tail(args.index(expected)+1,capture=False)
+    elif kind == "ModifyReturnValue":
+        if not anchors or any(at not in ("RETURN","TAIL") for at,*_ in anchors): return "unsupported ModifyReturnValue anchor"
+        if result=="V" or not args or not compatible(args[0],result,0 in coerced) or not return_ok(result):
+            return "ModifyReturnValue primary value/return mismatch"
+        return tail(1)
     elif kind in ("ModifyVariable","ModifyConstant"):
         if not args or not compatible(args[0],ret,0 in coerced): return kind + " primary value/return mismatch"
         if kind=="ModifyVariable":
