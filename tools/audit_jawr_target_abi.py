@@ -141,7 +141,7 @@ def curios_report(old, new, directory):
         raise ValueError("Curios handleDrops selector absent or ambiguous")
     header, desc = headers[0]
     args = desc.partition("(")[2].partition(")")[0]
-    types = re.findall(r"\\[*(?:L[^;]+;|[BCDFIJSZ])", args)
+    types = re.findall(r"\[*(?:L[^;]+;|[BCDFIJSZ])", args)
     if "".join(types) != args:
         raise ValueError("unparsed Curios handleDrops descriptor: " + desc)
     slot = 0 if " static " in header else 1
