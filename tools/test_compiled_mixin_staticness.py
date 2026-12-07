@@ -118,3 +118,42 @@ class CompiledStaticnessTest(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(ValueError,"mismatch=1"):
                         audit(module,[native],require_complete=True)
+
+    def test_compiled_overload_payment_anchor_requires_exact_implementation(self):
+        # A name-only selector includes the forwarding overload, even though
+        # it contains no payment invocation. The exact body selector must
+        # pass without waiving the missing anchor on the forwarder.
+        sources={
+            "org/spongepowered/asm/mixin/Mixin.java":
+                'package org.spongepowered.asm.mixin; @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.CLASS) public @interface Mixin { String[] targets(); }',
+            "org/spongepowered/asm/mixin/injection/At.java":
+                'package org.spongepowered.asm.mixin.injection; public @interface At { String value(); String target(); }',
+            "com/llamalad7/mixinextras/injector/wrapoperation/WrapOperation.java":
+                'package com.llamalad7.mixinextras.injector.wrapoperation; @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.CLASS) public @interface WrapOperation { String[] method(); org.spongepowered.asm.mixin.injection.At[] at(); int require() default 0; }',
+            "com/llamalad7/mixinextras/injector/wrapoperation/Operation.java":
+                'package com.llamalad7.mixinextras.injector.wrapoperation; public interface Operation<T> {}',
+            "example/Native.java":
+                'package example; public class Native { public static int cast(int x) { return cast(x,0); } public static int cast(int x,int extra) { return pay(x); } private static int pay(int x) { return x; } }',
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); classes=root/"classes"; classes.mkdir()
+            for path,code in sources.items():
+                p=root/path; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(code)
+            for selector,should_pass in (("cast(II)I",True),("cast",False)):
+                hook=root/"example/Hook.java"
+                hook.write_text('package example; @org.spongepowered.asm.mixin.Mixin(targets="example.Native") public class Hook { '
+                    '@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method="'+selector+'",at=@org.spongepowered.asm.mixin.injection.At(value="INVOKE",target="Lexample/Native;pay(I)I"),require=0) '
+                    'private static int callback(int value,com.llamalad7.mixinextras.injector.wrapoperation.Operation<Integer> original) { return value; } }')
+                subprocess.run(["javac","-d",str(classes),*[str(root/p) for p in sources],str(hook)],check=True,capture_output=True)
+                native=root/"native.jar"; module=root/"module.jar"
+                with zipfile.ZipFile(native,"w") as z:
+                    z.write(classes/"example/Native.class","example/Native.class")
+                with zipfile.ZipFile(module,"w") as z:
+                    z.write(classes/"example/Hook.class","example/Hook.class")
+                    z.writestr("META-INF/neoforge.mods.toml",'[[mixins]]\nconfig="test.mixins.json"\n')
+                    z.writestr("test.mixins.json",'{"package":"example","mixins":["Hook"]}')
+                if should_pass:
+                    self.assertEqual(1,audit(module,[native],require_complete=True)["covered"])
+                else:
+                    with self.assertRaisesRegex(ValueError,"mismatch=1"):
+                        audit(module,[native],require_complete=True)
