@@ -1,0 +1,101 @@
+{
+  "source": "heatwaveqc/Too-Much-Magic-Modpack@b1c4ad4031b6eb1ba84bcc793678377738316aaf",
+  "providers": [
+    {
+      "mod": "lets-do-beachparty",
+      "filename": "letsdo-beachparty-neoforge-2.1.5.jar",
+      "algorithm": "sha512",
+      "digest": "b992f87e638c3642816046b44bec1a3f41df01c61204bcedf3fee5ee7b229f64c0d327fcb3fbb758c7ded5b9d50da6b1a310ea23dcfbba8177022e8f9468ef36",
+      "url": "https://cdn.modrinth.com/data/GyKzAh3l/versions/HN4rzKRl/letsdo-beachparty-neoforge-2.1.5.jar",
+      "pack_path": "mods/lets-do-beachparty.pw.toml"
+    },
+    {
+      "mod": "mahou-tsukai",
+      "filename": "mahoutsukai-1.21.1-v1.36.31.jar",
+      "algorithm": "sha512",
+      "digest": "0c4f3bc823d681ad9cb00895d348d2b414201c4d397ca3aa6427b45b8d2b369e0bae8c1f354a9541e4205dadb58c49203d3570e2433d772c3eef1227bc8bfa5a",
+      "url": "https://cdn.modrinth.com/data/7jOxn6qJ/versions/GrYWbBFj/mahoutsukai-1.21.1-v1.36.31.jar",
+      "pack_path": "mods/mahou-tsukai.pw.toml"
+    },
+    {
+      "mod": "malum",
+      "filename": "malum-1.21.1-1.8.2.jar",
+      "algorithm": "sha512",
+      "digest": "dd9ccc1dea3b090f69f807be3e7a8b99ec6d3d7d6b047e2893cb49ca505860bbf640cf767082c1a32ea403b35e2a9f9d1755327890bbfb2f8778058a9597a99e",
+      "url": "https://cdn.modrinth.com/data/jgzwYsAN/versions/BIbVs1fo/malum-1.21.1-1.8.2.jar",
+      "pack_path": "mods/malum.pw.toml"
+    },
+    {
+      "mod": "more-darkness",
+      "filename": "more_darkness-neoforge-1.21.1-2.0.1+1.21.1.jar",
+      "algorithm": "sha512",
+      "digest": "e08c8e75c249e2c74cc2f223bbd8c89b66270533d1835fc525e5223813009c6ccd406f5b81c0893fa315fdbf60ab2e379ff8fb0f22ffed84f5963776158773d1",
+      "url": "https://cdn.modrinth.com/data/ghnOnAJe/versions/6jywYHaX/more_darkness-neoforge-1.21.1-2.0.1%2B1.21.1.jar",
+      "pack_path": "mods/more-darkness.pw.toml"
+    },
+    {
+      "mod": "neovitae",
+      "filename": "neovitae-1.21.1-1.1.55.jar",
+      "algorithm": "sha512",
+      "digest": "6384cacfcc0d4a57eefe3e02972dc5642ff7a3ad6ad43554fa0407e573c5ee87d49da2207bdedc02424eba15d058fca4cb22e6f68c7d4ae4be08faafb3097d88",
+      "url": "https://cdn.modrinth.com/data/rvaW4C93/versions/BbmpgYXw/neovitae-1.21.1-1.1.55.jar",
+      "pack_path": "mods/neovitae.pw.toml"
+    },
+    {
+      "mod": "occultism",
+      "filename": "occultism-1.21.1-neoforge-1.227.0.jar",
+      "algorithm": "sha512",
+      "digest": "063d775420e1efa916d1ed94f3f5bfc3b00b976b1de6fc333eda9886ea3665aa38254407a18469ed0a334bcac67b204392c9bf197fc10916ce36a9e29abd5ef0",
+      "url": "https://cdn.modrinth.com/data/sbJh4AZw/versions/SFDVXWYt/occultism-1.21.1-neoforge-1.227.0.jar",
+      "pack_path": "mods/occultism.pw.toml"
+    },
+    {
+      "mod": "pastel",
+      "filename": "Pastel-1.1.5.5.jar",
+      "algorithm": "sha1",
+      "digest": "53a582520b78aebd56c9be1fd041472047dca3d3",
+      "url": "https://edge.forgecdn.net/files/7591/337/Pastel-1.1.5.5.jar",
+      "pack_path": "mods/pastel.pw.toml"
+    },
+    {
+      "mod": "psi",
+      "filename": "Psi-neoforge-1.21.1-110.jar",
+      "algorithm": "sha512",
+      "digest": "2bbe6b40f230cd495a5342db61fb5a6c2a4d03fda0ee5fe0a21d8b7ccc8494d1d3e7fa5f54236d5f90cbe78a8bb75c27e3bb9cd9b85e4b6eed67aa976ffe857a",
+      "url": "https://cdn.modrinth.com/data/pOeA0exL/versions/j9TFdTKC/Psi-neoforge-1.21.1-110.jar",
+      "pack_path": "mods/psi.pw.toml"
+    },
+    {
+      "mod": "roots-classic",
+      "filename": "RootsClassic-1.21.1-1.5.10.jar",
+      "algorithm": "sha1",
+      "digest": "7d02ec46e4d276ebf556cdd529a75108b4724efd",
+      "url": "https://edge.forgecdn.net/files/8860/609/RootsClassic-1.21.1-1.5.10.jar",
+      "pack_path": "mods/roots-classic.pw.toml"
+    },
+    {
+      "mod": "scriptor-magicae",
+      "filename": "scriptor-neoforge-2.0.14-1.21.1-sgd.jar",
+      "algorithm": "sha1",
+      "digest": "32fece570d3f1086cc59229b1b861fd277da41e8",
+      "url": "https://edge.forgecdn.net/files/8899/737/scriptor-neoforge-2.0.14-1.21.1-sgd.jar",
+      "pack_path": "mods/scriptor-magicae.pw.toml"
+    },
+    {
+      "mod": "the-bumblezone",
+      "filename": "the_bumblezone-7.20.2+1.21.1-neoforge.jar",
+      "algorithm": "sha512",
+      "digest": "5445e929d9a8b42862c19d8ec17831751a363f02b9cf5b57c078bfc8147d8bd0b931e549fbb8ec39f18edb4f0643a95bd305a6685a7922ff2d9cb4f9aeb7a217",
+      "url": "https://cdn.modrinth.com/data/38tpSycf/versions/AMCf0ZjG/the_bumblezone-7.20.2%2B1.21.1-neoforge.jar",
+      "pack_path": "mods/the-bumblezone.pw.toml"
+    },
+    {
+      "mod": "treechop",
+      "filename": "TreeChop-1.21.1-neoforge-0.19.3.jar",
+      "algorithm": "sha512",
+      "digest": "f7e2dba5b40d544383048e9cb846977b01eca7f653d6513cf9d2b26abd10ab5d73eefe3956a0759cb342c7ac8af41e61fc338873ca47a8e4899e4407cb44b17d",
+      "url": "https://cdn.modrinth.com/data/gHoB7SHO/versions/iLXWmfax/TreeChop-1.21.1-neoforge-0.19.3.jar",
+      "pack_path": "mods/treechop.pw.toml"
+    }
+  ]
+}
