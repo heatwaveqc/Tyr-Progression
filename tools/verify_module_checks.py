@@ -66,6 +66,20 @@ def static(inputs):
     ]
     run_checks(commands, inputs.parent / "diagnostics" / "static")
 
+def verify_pastel_interface_archive(jar):
+    # Mixin classes cannot be loaded as ordinary classes in ModLauncher.
+    # Inspect shipped classfile bytes without loading or executing them.
+    import zipfile
+    from addon_linkage import parse
+    expected = "io/github/heatwaveqc/tyr/progression/mxp/mixin/PastelInkPaymentMixin"
+    with zipfile.ZipFile(jar) as archive:
+        data = archive.read(expected + ".class")
+    name, (_, members, _) = parse(data)
+    fields = sorted(member for member in members if member[0] == "field")
+    if name != expected or fields:
+        raise ValueError(f"Pastel interface mixin has unexpected identity or fields: {name}, {fields}")
+    print("PASS Pastel compiled interface mixin: no emitted fields", flush=True)
+
 def evidence(build):
     from test_execution_inventory import verify_execution
     root = ROOT / "src/main"
@@ -79,6 +93,7 @@ def evidence(build):
     assert any("EncounterProviderPolicyTest" in p.name for p in files)
     jars = list((build / "libs").glob("*.jar"))
     assert len(jars) == 1, jars
+    verify_pastel_interface_archive(jars[0])
     assert not (root / "java/io/github/heatwaveqc/tyr/library").exists()
     assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ConfigurationPublication.java").exists()
     assert not (root / "java/io/github/heatwaveqc/tyr/progression/foundation/ProtectionGuards.java").exists()

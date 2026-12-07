@@ -28,8 +28,21 @@ public final class NativeProviderVersions {
         return exactMc1211(version,"0.5.37")||exactMc1211(version,"0.5.42");
     }
     public static boolean forbiddenPair(String witchery,String forbidden){
-        return (exactMc1211(witchery,"0.5.39")&&exactMc1211(forbidden,"0.5.37"))
-            ||(exactMc1211(witchery,"0.5.42")&&exactMc1211(forbidden,"0.5.42"));
+        return historicalForbiddenPair(witchery,forbidden)||recoveryForbiddenPair(witchery,forbidden);
+    }
+    // Each sensitive feature admits the independently reviewed native families.
+    // Adding an ordinary provider family must not implicitly admit its death/charge hooks.
+    public static boolean forbiddenInversion(String witchery,String forbidden){
+        return historicalForbiddenPair(witchery,forbidden)||recoveryForbiddenPair(witchery,forbidden);
+    }
+    public static boolean forbiddenArchlich(String witchery,String forbidden){
+        return historicalForbiddenPair(witchery,forbidden)||recoveryForbiddenPair(witchery,forbidden);
+    }
+    private static boolean historicalForbiddenPair(String witchery,String forbidden){
+        return exactMc1211(witchery,"0.5.39")&&exactMc1211(forbidden,"0.5.37");
+    }
+    private static boolean recoveryForbiddenPair(String witchery,String forbidden){
+        return exactMc1211(witchery,"0.5.42")&&exactMc1211(forbidden,"0.5.42");
     }
     public static boolean forbiddenPair(java.util.function.Function<String,String> versions){
         return forbiddenPair(versions.apply("witchery"),versions.apply("witchery_forbidden_magic"));

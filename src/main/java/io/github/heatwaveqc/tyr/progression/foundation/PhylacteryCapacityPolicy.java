@@ -10,7 +10,6 @@ public final class PhylacteryCapacityPolicy {
     }
     /** Exact binary family audited for placement, display and pendant removal. */
     public static boolean supported(String witchery,String forbidden){
-        return ("0.5.39".equals(witchery)||"0.5.39+mc1.21.1".equals(witchery))
-            &&("0.5.37".equals(forbidden)||"0.5.37+mc1.21.1".equals(forbidden));
+        return NativeProviderVersions.forbiddenArchlich(witchery,forbidden);
     }
 }

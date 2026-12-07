@@ -5,11 +5,7 @@ public final class LichPhysiologyPolicy {
     private LichPhysiologyPolicy() {}
 
     public static boolean supportsInversion(String witchery, String forbidden) {
-        return exact(witchery, "0.5.39") && exact(forbidden, "0.5.37");
-    }
-
-    private static boolean exact(String actual, String release) {
-        return release.equals(actual) || (release + "+mc1.21.1").equals(actual);
+        return NativeProviderVersions.forbiddenInversion(witchery, forbidden);
     }
 
     public static boolean inverted(boolean nativeInverted, boolean supported, boolean forbiddenLich) {

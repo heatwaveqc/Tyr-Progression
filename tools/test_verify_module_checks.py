@@ -7,7 +7,9 @@ import sys
 import tempfile
 import unittest
 
-from verify_module_checks import bounded_tail, run_checks
+from verify_module_checks import bounded_tail, run_checks, verify_pastel_interface_archive
+from unittest.mock import patch
+import zipfile
 
 
 class BoundedDiagnosticsTest(unittest.TestCase):
@@ -52,6 +54,30 @@ class BoundedDiagnosticsTest(unittest.TestCase):
             self.assertTrue(all(line.startswith("| ") for line in excerpt.splitlines()))
             self.assertNotIn("\r", excerpt)
             self.assertNotIn("\x1b", excerpt)
+
+
+class PastelArchiveTest(unittest.TestCase):
+    def test_fields_rejected_and_fieldless_accepted(self):
+        name = "io/github/heatwaveqc/tyr/progression/mxp/mixin/PastelInkPaymentMixin"
+        with tempfile.TemporaryDirectory() as tmp:
+            jar = Path(tmp) / "fixture.jar"
+            with zipfile.ZipFile(jar, "w") as archive:
+                archive.writestr(name + ".class", b"fixture")
+            with patch("addon_linkage.parse", return_value=(name, ([], {("method", "pay", "()V")}, set()))) as parser:
+                verify_pastel_interface_archive(jar)
+                parser.assert_called_once_with(b"fixture")
+            with patch("addon_linkage.parse", return_value=(name, ([], {("field", "PLAYER_PAY", "Ljava/lang/String;")}, set()))):
+                with self.assertRaisesRegex(ValueError, "PLAYER_PAY"):
+                    verify_pastel_interface_archive(jar)
+            with patch("addon_linkage.parse", return_value=("wrong/Class", ([], set(), set()))):
+                with self.assertRaises(ValueError):
+                    verify_pastel_interface_archive(jar)
+        with tempfile.TemporaryDirectory() as tmp:
+            jar = Path(tmp) / "missing.jar"
+            with zipfile.ZipFile(jar, "w"):
+                pass
+            with self.assertRaises(KeyError):
+                verify_pastel_interface_archive(jar)
 
 
 if __name__ == "__main__":
