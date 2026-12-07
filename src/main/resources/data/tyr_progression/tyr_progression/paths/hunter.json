@@ -25,7 +25,17 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "title": "Undead Studies",
+      "notify_progress": true,
+      "hud": {
+        "group": "hunters_trials",
+        "objectives": [
+          {
+            "text": "Defeat 20 eligible undead personally."
+          }
+        ]
+      }
     },
     {
       "id": "tyr_progression:raider_studies",
@@ -37,114 +47,69 @@
         }
       ],
       "xp": 0,
-      "points": 0
+      "points": 0,
+      "title": "Raider Studies",
+      "notify_progress": true,
+      "hud": {
+        "group": "hunters_trials",
+        "objectives": [
+          {
+            "text": "Defeat 20 eligible raiders personally."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_venom_studies",
+      "title": "Venom Studies",
+      "criteria": [
+        {
+          "event": "kill",
+          "target": "#tyr_progression:arthropod",
+          "count": 50
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "notify_progress": true,
+      "hud": {
+        "group": "hunters_trials",
+        "objectives": [
+          {
+            "text": "Defeat 50 eligible arthropods personally."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_mastery_complete",
+      "title": "Master Hunter",
+      "criteria": [
+        {
+          "event": "external",
+          "target": "tyr_progression:hunter_mastery_observed",
+          "count": 1
+        }
+      ],
+      "xp": 0,
+      "points": 0,
+      "hud": {
+        "group": "hunters_trials",
+        "objectives": [
+          {
+            "text": "Master all shared training, one style and one favored prey branch (100 points)."
+          }
+        ]
+      }
     }
   ],
   "skills": [
     {
-      "id": "tyr_progression:undead_slayer",
-      "max_rank": 10,
-      "required_rank": 1,
-      "base_cost": 1,
-      "step_cost": 1,
-      "effects": [
-        {
-          "type": "melee_bonus",
-          "target": "#tyr_progression:undead",
-          "weapon": "#tyr_progression:swords",
-          "per_rank": 1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:raider_slayer",
-      "max_rank": 10,
-      "required_rank": 1,
-      "base_cost": 1,
-      "step_cost": 1,
-      "effects": [
-        {
-          "type": "melee_bonus",
-          "target": "#tyr_progression:raiders",
-          "weapon": "#tyr_progression:axes",
-          "per_rank": 1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:monster_resilience",
-      "max_rank": 5,
-      "required_rank": 5,
-      "base_cost": 2,
-      "step_cost": 1,
-      "requires_milestones": [
-        "tyr_progression:undead_studies"
-      ],
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:generic.armor",
-          "per_rank": 1
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:ranged_quarry",
-      "max_rank": 5,
-      "required_rank": 4,
-      "base_cost": 2,
-      "step_cost": 1,
-      "effects": [
-        {
-          "type": "damage_bonus",
-          "target": "#tyr_progression:undead",
-          "weapon": "#tyr_progression:ranged_weapons",
-          "per_rank": 0.5,
-          "params": {
-            "delivery": "arrow"
-          }
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:equipment_care",
-      "max_rank": 3,
-      "required_rank": 8,
-      "base_cost": 2,
-      "step_cost": 1,
-      "choice_group": "tyr_progression:hunter_training_style",
-      "effects": [
-        {
-          "type": "gear_durability",
-          "target": "*",
-          "per_rank": 1,
-          "params": {
-            "slot": "all",
-            "action": "repair",
-            "interval_ticks": "200"
-          }
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:fortified_training",
-      "max_rank": 3,
-      "required_rank": 8,
-      "base_cost": 2,
-      "step_cost": 1,
-      "choice_group": "tyr_progression:hunter_training_style",
-      "effects": [
-        {
-          "type": "attribute",
-          "attribute": "minecraft:generic.armor",
-          "per_rank": 1
-        }
-      ]
-    },
-    {
       "id": "tyr_progression:rooted",
+      "title": "Rooted",
+      "lane": "Hunter Training",
       "max_rank": 5,
-      "required_rank": 2,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -156,40 +121,27 @@
       ]
     },
     {
-      "id": "tyr_progression:evasion_undead",
-      "title": "Undead Evasion",
-      "description": "Existing Hunter defense: 4% per purchased rank against verified undead; test no protection against other families.",
-      "lane": "Defense & Evasion",
+      "id": "tyr_progression:monster_resilience",
+      "title": "Monster Resilience",
+      "lane": "Hunter Training",
       "max_rank": 5,
-      "required_rank": 2,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
         {
-          "type": "evasion",
-          "target": "#tyr_progression:undead",
-          "per_rank": 0.04
-        }
-      ]
-    },
-    {
-      "id": "tyr_progression:evasion_raiders",
-      "max_rank": 5,
-      "required_rank": 2,
-      "base_cost": 1,
-      "step_cost": 0,
-      "effects": [
-        {
-          "type": "evasion",
-          "target": "#tyr_progression:raiders",
-          "per_rank": 0.04
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "per_rank": 2
         }
       ]
     },
     {
       "id": "tyr_progression:sword_specialist",
+      "title": "Sword Specialist",
+      "lane": "Weapons",
       "max_rank": 5,
-      "required_rank": 2,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -197,7 +149,7 @@
           "type": "damage_bonus",
           "target": "*",
           "weapon": "#tyr_progression:swords",
-          "per_rank": 0.5,
+          "per_rank": 2,
           "params": {
             "delivery": "melee"
           }
@@ -206,8 +158,10 @@
     },
     {
       "id": "tyr_progression:axe_specialist",
+      "title": "Axe Specialist",
+      "lane": "Weapons",
       "max_rank": 5,
-      "required_rank": 2,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -215,7 +169,7 @@
           "type": "damage_bonus",
           "target": "*",
           "weapon": "#tyr_progression:axes",
-          "per_rank": 0.5,
+          "per_rank": 2,
           "params": {
             "delivery": "melee"
           }
@@ -224,8 +178,10 @@
     },
     {
       "id": "tyr_progression:scythe_specialist",
+      "title": "Scythe Specialist",
+      "lane": "Weapons",
       "max_rank": 5,
-      "required_rank": 2,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -233,7 +189,7 @@
           "type": "damage_bonus",
           "target": "*",
           "weapon": "#tyr_progression:scythes",
-          "per_rank": 0.5,
+          "per_rank": 2,
           "params": {
             "delivery": "melee"
           }
@@ -242,8 +198,10 @@
     },
     {
       "id": "tyr_progression:bow_specialist",
+      "title": "Bow Specialist",
+      "lane": "Weapons",
       "max_rank": 5,
-      "required_rank": 2,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -251,7 +209,7 @@
           "type": "damage_bonus",
           "target": "*",
           "weapon": "#tyr_progression:bows",
-          "per_rank": 0.5,
+          "per_rank": 2,
           "params": {
             "delivery": "arrow"
           }
@@ -260,8 +218,10 @@
     },
     {
       "id": "tyr_progression:crossbow_specialist",
+      "title": "Crossbow Specialist",
+      "lane": "Weapons",
       "max_rank": 5,
-      "required_rank": 2,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -269,7 +229,7 @@
           "type": "damage_bonus",
           "target": "*",
           "weapon": "#tyr_progression:crossbows",
-          "per_rank": 0.5,
+          "per_rank": 2,
           "params": {
             "delivery": "arrow"
           }
@@ -278,8 +238,10 @@
     },
     {
       "id": "tyr_progression:fast_hands_bow",
+      "title": "Fast Hands: Bow",
+      "lane": "Weapons",
       "max_rank": 5,
-      "required_rank": 3,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -292,8 +254,10 @@
     },
     {
       "id": "tyr_progression:fast_hands_crossbow",
+      "title": "Fast Hands: Crossbow",
+      "lane": "Weapons",
       "max_rank": 5,
-      "required_rank": 3,
+      "required_rank": 1,
       "base_cost": 1,
       "step_cost": 0,
       "effects": [
@@ -303,6 +267,127 @@
           "per_rank": 0.2
         }
       ]
+    },
+    {
+      "id": "tyr_progression:silver_hunter",
+      "title": "Silver Hunter",
+      "lane": "Weapons",
+      "max_rank": 5,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:lycanthropes",
+          "weapon": "#tyr_progression:silver_weapons",
+          "per_rank": 3,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:hunter_vitality",
+      "title": "Hardy Constitution",
+      "lane": "Hunter Training",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.max_health",
+          "operation": "add_value",
+          "per_rank": 2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:hunter_alchemical_practice",
+      "title": "Alchemical Practice",
+      "lane": "Hunter Training",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "beneficial_duration_bonus",
+          "target": "*",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:hunter_fleet_footed",
+      "title": "Fleet Footed",
+      "lane": "Hunter Training",
+      "max_rank": 4,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "operation": "add_multiplied_base",
+          "per_rank": 0.2
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:equipment_care",
+      "title": "Equipment Care",
+      "lane": "Training Style",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "gear_durability",
+          "target": "*",
+          "per_rank": 1,
+          "params": {
+            "slot": "armor",
+            "action": "repair",
+            "interval_ticks": "200"
+          }
+        },
+        {
+          "type": "gear_durability",
+          "target": "*",
+          "per_rank": 1,
+          "params": {
+            "slot": "mainhand",
+            "action": "repair",
+            "interval_ticks": "200"
+          }
+        }
+      ],
+      "choice_group": "tyr_progression:hunter_training_style",
+      "description": "Repair damageable worn armor and main-hand equipment by one durability per invested rank each ten seconds."
+    },
+    {
+      "id": "tyr_progression:fortified_training",
+      "title": "Fortified Training",
+      "lane": "Training Style",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "attribute",
+          "attribute": "minecraft:generic.armor",
+          "operation": "add_value",
+          "per_rank": 1
+        }
+      ],
+      "choice_group": "tyr_progression:hunter_training_style"
     },
     {
       "id": "tyr_progression:specialty_undead",
@@ -504,22 +589,2125 @@
       ]
     },
     {
-      "id": "tyr_progression:silver_hunter",
-      "max_rank": 5,
-      "required_rank": 5,
-      "base_cost": 2,
-      "step_cost": 1,
+      "id": "tyr_progression:undead_slayer",
+      "title": "Undead Slayer",
+      "lane": "Undead Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
       "effects": [
         {
           "type": "damage_bonus",
-          "target": "#tyr_progression:lycanthropes",
-          "weapon": "#tyr_progression:silver_weapons",
-          "per_rank": 1,
+          "target": "#tyr_progression:undead",
+          "weapon": "#tyr_progression:swords",
+          "per_rank": 1.5,
           "params": {
             "delivery": "melee"
           }
         }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_undead"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_undead",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:evasion_undead",
+      "title": "Undead Evasion",
+      "lane": "Undead Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:undead",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_undead"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_undead",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:ranged_quarry",
+      "title": "Ranged Quarry",
+      "lane": "Undead Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:undead",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_undead"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_undead",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:raider_slayer",
+      "title": "Illager Slayer",
+      "lane": "Illager Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:illager",
+          "weapon": "#tyr_progression:axes",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_illager"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_illager",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:evasion_raiders",
+      "title": "Illager Evasion",
+      "lane": "Illager Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:illager",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_illager"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_illager",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_illager_ranged_mastery",
+      "title": "Illager Marksman",
+      "lane": "Illager Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:illager",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_illager"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_illager",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_dragon_slayer",
+      "title": "Dragon Slayer",
+      "lane": "Dragon Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:dragon",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_dragon"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_dragon",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_dragon_evasion",
+      "title": "Dragon Evasion",
+      "lane": "Dragon Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:dragon",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_dragon"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_dragon",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_dragon_ranged_mastery",
+      "title": "Dragon Marksman",
+      "lane": "Dragon Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:dragon",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_dragon"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_dragon",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_void_slayer",
+      "title": "Void Slayer",
+      "lane": "Void Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:void",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_void"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_void",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_void_evasion",
+      "title": "Void Evasion",
+      "lane": "Void Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:void",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_void"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_void",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_void_ranged_mastery",
+      "title": "Void Marksman",
+      "lane": "Void Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:void",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_void"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_void",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_piglin_slayer",
+      "title": "Piglin Slayer",
+      "lane": "Piglin Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:piglin",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_piglin"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_piglin",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_piglin_evasion",
+      "title": "Piglin Evasion",
+      "lane": "Piglin Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:piglin",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_piglin"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_piglin",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_piglin_ranged_mastery",
+      "title": "Piglin Marksman",
+      "lane": "Piglin Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:piglin",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_piglin"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_piglin",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_sculk_slayer",
+      "title": "Sculk Slayer",
+      "lane": "Sculk Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:sculk",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_sculk"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_sculk",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_sculk_evasion",
+      "title": "Sculk Evasion",
+      "lane": "Sculk Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:sculk",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_sculk"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_sculk",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_sculk_ranged_mastery",
+      "title": "Sculk Marksman",
+      "lane": "Sculk Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:sculk",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_sculk"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_sculk",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_aquatic_slayer",
+      "title": "Aquatic Slayer",
+      "lane": "Aquatic Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:aquatic",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_aquatic"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_aquatic",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_aquatic_evasion",
+      "title": "Aquatic Evasion",
+      "lane": "Aquatic Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:aquatic",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_aquatic"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_aquatic",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_aquatic_ranged_mastery",
+      "title": "Aquatic Marksman",
+      "lane": "Aquatic Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:aquatic",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_aquatic"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_aquatic",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_construct_slayer",
+      "title": "Construct Slayer",
+      "lane": "Construct Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:construct",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_construct"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_construct",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_construct_evasion",
+      "title": "Construct Evasion",
+      "lane": "Construct Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:construct",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_construct"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_construct",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_construct_ranged_mastery",
+      "title": "Construct Marksman",
+      "lane": "Construct Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:construct",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_construct"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_construct",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_beast_slayer",
+      "title": "Beast Slayer",
+      "lane": "Beast Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:beast",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_beast"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_beast",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_beast_evasion",
+      "title": "Beast Evasion",
+      "lane": "Beast Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:beast",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_beast"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_beast",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_beast_ranged_mastery",
+      "title": "Beast Marksman",
+      "lane": "Beast Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:beast",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_beast"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_beast",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_arthropod_slayer",
+      "title": "Arthropod Slayer",
+      "lane": "Arthropod Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:arthropod",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_arthropod"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_arthropod",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_arthropod_evasion",
+      "title": "Arthropod Evasion",
+      "lane": "Arthropod Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:arthropod",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_arthropod"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_arthropod",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_arthropod_ranged_mastery",
+      "title": "Arthropod Marksman",
+      "lane": "Arthropod Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:arthropod",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_arthropod"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_arthropod",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_plant_slayer",
+      "title": "Plant Slayer",
+      "lane": "Plant Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:plant",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_plant"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_plant",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_plant_evasion",
+      "title": "Plant Evasion",
+      "lane": "Plant Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:plant",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_plant"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_plant",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_plant_ranged_mastery",
+      "title": "Plant Marksman",
+      "lane": "Plant Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:plant",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_plant"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_plant",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_elemental_slayer",
+      "title": "Elemental Slayer",
+      "lane": "Elemental Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:elemental",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_elemental"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_elemental",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_elemental_evasion",
+      "title": "Elemental Evasion",
+      "lane": "Elemental Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:elemental",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_elemental"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_elemental",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_elemental_ranged_mastery",
+      "title": "Elemental Marksman",
+      "lane": "Elemental Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:elemental",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_elemental"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_elemental",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_ooze_slayer",
+      "title": "Ooze Slayer",
+      "lane": "Ooze Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:ooze",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_ooze"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_ooze",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_ooze_evasion",
+      "title": "Ooze Evasion",
+      "lane": "Ooze Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:ooze",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_ooze"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_ooze",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_ooze_ranged_mastery",
+      "title": "Ooze Marksman",
+      "lane": "Ooze Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:ooze",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_ooze"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_ooze",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_demon_slayer",
+      "title": "Demon Slayer",
+      "lane": "Demon Specialty",
+      "max_rank": 12,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:demon",
+          "weapon": "*",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "melee"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_demon"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_demon",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_demon_evasion",
+      "title": "Demon Evasion",
+      "lane": "Demon Specialty",
+      "max_rank": 8,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:demon",
+          "per_rank": 0.05
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_demon"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_demon",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_demon_ranged_mastery",
+      "title": "Demon Marksman",
+      "lane": "Demon Specialty",
+      "max_rank": 10,
+      "required_rank": 1,
+      "base_cost": 1,
+      "step_cost": 0,
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:demon",
+          "weapon": "#tyr_progression:ranged_weapons",
+          "per_rank": 1.5,
+          "params": {
+            "delivery": "arrow"
+          }
+        }
+      ],
+      "requires_skills": [
+        "tyr_progression:specialty_demon"
+      ],
+      "eligibility": {
+        "type": "skill_rank",
+        "path": "tyr_progression:hunter",
+        "id": "tyr_progression:specialty_demon",
+        "minimum": 1
+      }
+    },
+    {
+      "id": "tyr_progression:hunter_danger_sense",
+      "title": "Hunter's Instinct",
+      "description": "Privately highlights eligible creatures targeting you within 24 blocks.",
+      "lane": "Hunter's Trials",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:undead_studies"
+      ],
+      "effects": [
+        {
+          "type": "danger_sense",
+          "target": "#tyr_progression:hunt_eligible",
+          "per_rank": 24
+        }
       ]
+    },
+    {
+      "id": "tyr_progression:hunter_ammunition_economy",
+      "title": "Ammunition Economy",
+      "description": "40% chance to conserve plain arrows fired from a vanilla crossbow.",
+      "lane": "Hunter's Trials",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:raider_studies"
+      ],
+      "effects": [
+        {
+          "type": "ammo_conservation",
+          "target": "minecraft:arrow",
+          "weapon": "minecraft:crossbow",
+          "per_rank": 0.4
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:hunter_venom_ward",
+      "title": "Venom Ward",
+      "description": "Become immune to new applications of vanilla Poison.",
+      "lane": "Hunter's Trials",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:hunter_venom_studies"
+      ],
+      "effects": [
+        {
+          "type": "status_immunity",
+          "params": {
+            "effect": "minecraft:poison",
+            "harmful_only": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "tyr_progression:hunter_master_hunter",
+      "title": "Master Hunter",
+      "description": "While the complete 100-point build remains mastered, add 5 direct melee or arrow damage and 15 percentage points of evasion against your selected prey.",
+      "lane": "Hunter's Trials",
+      "max_rank": 1,
+      "required_rank": 1,
+      "base_cost": 0,
+      "step_cost": 0,
+      "auto_achievements": [
+        "tyr_progression:hunter_mastery_complete"
+      ],
+      "effects": [
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:undead",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_undead",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:undead",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_undead",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:illager",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_illager",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:illager",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_illager",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:dragon",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_dragon",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:dragon",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_dragon",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:void",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_void",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:void",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_void",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:piglin",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_piglin",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:piglin",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_piglin",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:sculk",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_sculk",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:sculk",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_sculk",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:aquatic",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_aquatic",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:aquatic",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_aquatic",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:construct",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_construct",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:construct",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_construct",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:beast",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_beast",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:beast",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_beast",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:arthropod",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_arthropod",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:arthropod",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_arthropod",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:plant",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_plant",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:plant",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_plant",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:elemental",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_elemental",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:elemental",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_elemental",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:ooze",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_ooze",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:ooze",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_ooze",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "damage_bonus",
+          "target": "#tyr_progression:demon",
+          "weapon": "*",
+          "per_rank": 5,
+          "params": {
+            "delivery": "any"
+          },
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_demon",
+            "minimum": 1
+          }
+        },
+        {
+          "type": "evasion",
+          "target": "#tyr_progression:demon",
+          "per_rank": 0.15,
+          "when": {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:specialty_demon",
+            "minimum": 1
+          }
+        }
+      ],
+      "eligibility": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "invested_ranks",
+            "path": "tyr_progression:hunter",
+            "minimum": 100
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:rooted",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:monster_resilience",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:sword_specialist",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:axe_specialist",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:scythe_specialist",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:bow_specialist",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:crossbow_specialist",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:fast_hands_bow",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:fast_hands_crossbow",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:silver_hunter",
+            "minimum": 5
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:hunter_vitality",
+            "minimum": 4
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:hunter_alchemical_practice",
+            "minimum": 4
+          },
+          {
+            "type": "skill_rank",
+            "path": "tyr_progression:hunter",
+            "id": "tyr_progression:hunter_fleet_footed",
+            "minimum": 4
+          },
+          {
+            "type": "or",
+            "conditions": [
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:hunter",
+                "id": "tyr_progression:equipment_care",
+                "minimum": 8
+              },
+              {
+                "type": "skill_rank",
+                "path": "tyr_progression:hunter",
+                "id": "tyr_progression:fortified_training",
+                "minimum": 8
+              }
+            ]
+          },
+          {
+            "type": "or",
+            "conditions": [
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_undead",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:undead_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:evasion_undead",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:ranged_quarry",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_illager",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:raider_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:evasion_raiders",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_illager_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_dragon",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_dragon_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_dragon_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_dragon_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_void",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_void_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_void_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_void_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_piglin",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_piglin_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_piglin_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_piglin_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_sculk",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_sculk_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_sculk_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_sculk_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_aquatic",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_aquatic_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_aquatic_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_aquatic_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_construct",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_construct_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_construct_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_construct_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_beast",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_beast_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_beast_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_beast_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_arthropod",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_arthropod_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_arthropod_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_arthropod_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_plant",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_plant_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_plant_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_plant_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_elemental",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_elemental_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_elemental_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_elemental_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_ooze",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_ooze_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_ooze_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_ooze_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              },
+              {
+                "type": "and",
+                "conditions": [
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:specialty_demon",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_demon_slayer",
+                    "minimum": 12
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_demon_evasion",
+                    "minimum": 8
+                  },
+                  {
+                    "type": "skill_rank",
+                    "path": "tyr_progression:hunter",
+                    "id": "tyr_progression:hunter_demon_ranged_mastery",
+                    "minimum": 10
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "presentation_role": "capstone"
     }
   ],
   "enrollment": "potion",
@@ -567,5 +2755,533 @@
       "minecraft:mining_fatigue",
       "minecraft:unluck"
     ]
+  },
+  "title": "Hunter",
+  "description": "Hunt monsters, master weapons and alchemy, specialize against one prey family.",
+  "challenge_hud": [
+    {
+      "id": "hunters_trials",
+      "title": "Hunter's Trials"
+    }
+  ],
+  "mastery_completion": {
+    "milestone": "tyr_progression:hunter_mastery_complete",
+    "event": "tyr_progression:hunter_mastery_observed",
+    "when": {
+      "type": "and",
+      "conditions": [
+        {
+          "type": "invested_ranks",
+          "path": "tyr_progression:hunter",
+          "minimum": 100
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:rooted",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:monster_resilience",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:sword_specialist",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:axe_specialist",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:scythe_specialist",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:bow_specialist",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:crossbow_specialist",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:fast_hands_bow",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:fast_hands_crossbow",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:silver_hunter",
+          "minimum": 5
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:hunter_vitality",
+          "minimum": 4
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:hunter_alchemical_practice",
+          "minimum": 4
+        },
+        {
+          "type": "skill_rank",
+          "path": "tyr_progression:hunter",
+          "id": "tyr_progression:hunter_fleet_footed",
+          "minimum": 4
+        },
+        {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:hunter",
+              "id": "tyr_progression:equipment_care",
+              "minimum": 8
+            },
+            {
+              "type": "skill_rank",
+              "path": "tyr_progression:hunter",
+              "id": "tyr_progression:fortified_training",
+              "minimum": 8
+            }
+          ]
+        },
+        {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_undead",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:undead_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:evasion_undead",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:ranged_quarry",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_illager",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:raider_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:evasion_raiders",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_illager_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_dragon",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_dragon_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_dragon_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_dragon_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_void",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_void_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_void_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_void_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_piglin",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_piglin_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_piglin_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_piglin_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_sculk",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_sculk_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_sculk_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_sculk_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_aquatic",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_aquatic_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_aquatic_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_aquatic_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_construct",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_construct_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_construct_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_construct_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_beast",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_beast_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_beast_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_beast_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_arthropod",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_arthropod_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_arthropod_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_arthropod_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_plant",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_plant_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_plant_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_plant_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_elemental",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_elemental_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_elemental_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_elemental_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_ooze",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_ooze_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_ooze_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_ooze_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            },
+            {
+              "type": "and",
+              "conditions": [
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:specialty_demon",
+                  "minimum": 1
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_demon_slayer",
+                  "minimum": 12
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_demon_evasion",
+                  "minimum": 8
+                },
+                {
+                  "type": "skill_rank",
+                  "path": "tyr_progression:hunter",
+                  "id": "tyr_progression:hunter_demon_ranged_mastery",
+                  "minimum": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   }
 }
