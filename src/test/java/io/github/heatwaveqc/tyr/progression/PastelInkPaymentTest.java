@@ -6,6 +6,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PastelInkPaymentTest {
+    @Test void interfaceMixinHasNoEmittedFields(){
+        var mixin=io.github.heatwaveqc.tyr.progression.mxp.mixin.PastelInkPaymentMixin.class;
+        assertTrue(mixin.isInterface());
+        assertEquals(0,mixin.getDeclaredFields().length,
+                "Mixin rejects non-shadow fields in interface mixins before applying injection");
+    }
     @Test void allSixteenFrozenSurveyAnchors(){
         assertEquals(16,PastelInkValuation.DYE_EMC.size());
         for(var e:PastelInkValuation.DYE_EMC.entrySet()){

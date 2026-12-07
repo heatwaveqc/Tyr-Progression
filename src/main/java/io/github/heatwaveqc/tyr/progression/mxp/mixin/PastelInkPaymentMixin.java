@@ -15,14 +15,13 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 @Pseudo
 @Mixin(targets="earth.terrarium.pastel.api.energy.InkPowered",remap=false)
 public interface PastelInkPaymentMixin {
-    String PLAYER_PAY="tryDrainEnergy(Lnet/minecraft/world/entity/player/Player;Learth/terrarium/pastel/api/energy/color/InkColor;J)Z";
-
-    @WrapMethod(method=PLAYER_PAY,require=0,remap=false)
+    // Interface mixins cannot declare non-shadow fields; keep exact selectors inline.
+    @WrapMethod(method="tryDrainEnergy(Lnet/minecraft/world/entity/player/Player;Learth/terrarium/pastel/api/energy/color/InkColor;J)Z",require=0,remap=false)
     private static boolean tmm$pay(Player player,@Coerce Object color,long price,Operation<Boolean> original){
         return PastelInkPayments.pay(player,color,price,()->original.call(player,color,price));
     }
 
-    @WrapOperation(method=PLAYER_PAY,at=@At(value="INVOKE",target="Learth/terrarium/pastel/api/energy/InkPowered;tryDrainEnergy(Lnet/minecraft/world/item/ItemStack;Learth/terrarium/pastel/api/energy/color/InkColor;JLnet/minecraft/world/entity/player/Player;)J"),require=0,remap=false)
+    @WrapOperation(method="tryDrainEnergy(Lnet/minecraft/world/entity/player/Player;Learth/terrarium/pastel/api/energy/color/InkColor;J)Z",at=@At(value="INVOKE",target="Learth/terrarium/pastel/api/energy/InkPowered;tryDrainEnergy(Lnet/minecraft/world/item/ItemStack;Learth/terrarium/pastel/api/energy/color/InkColor;JLnet/minecraft/world/entity/player/Player;)J"),require=0,remap=false)
     private static long tmm$drain(ItemStack stack,@Coerce Object color,long amount,Player player,Operation<Long> original){
         return PastelInkPayments.drain(stack,color,amount,player,()->original.call(stack,color,amount,player));
     }

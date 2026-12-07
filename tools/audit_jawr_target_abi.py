@@ -37,13 +37,13 @@ CORE = {
     "dev.sterner.witchery_forbidden_magic.feature.affliction.lich.LichdomLeveling",
 }
 
-def fetch(pin, dest):
+def fetch(pin, dest, *, algorithm="sha256"):
     project, version, name, expected = pin
     url = f"https://cdn.modrinth.com/data/{project}/versions/{version}/{name}"
     req = urllib.request.Request(url, headers={"User-Agent": "Tyr-Progression-static-ABI/1.0"})
     with urllib.request.urlopen(req, timeout=90) as stream:
         data = stream.read(80_000_001)
-    if len(data) > 80_000_000 or hashlib.sha256(data).hexdigest() != expected:
+    if len(data) > 80_000_000 or hashlib.new(algorithm, data).hexdigest() != expected:
         raise ValueError("provider digest or size mismatch: " + name)
     dest.write_bytes(data)
     if not zipfile.is_zipfile(dest):
@@ -100,6 +100,40 @@ def core_anchor(jar, clazz):
             raise ValueError("native acquisition selector changed: "+clazz)
     print("PASS_JAWR_CORE_ANCHOR",jar.name,clazz,flush=True)
 
+
+# TMM #1061: exact retained Curios artifact. This focused diagnostic is not
+# a runtime Mixin application proof or permission to change a provider gate.
+CURIOS_PIN = ("vvuO3ImH", "8lywiRts", "curios-neoforge-9.6.1%2B1.21.1.jar",
+              "da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0")
+
+def curios_report(old, new, directory):
+    curios = Path(directory) / "curios-9.6.1.jar"
+    fetch(CURIOS_PIN, curios, algorithm="sha512")
+    native_version(curios, "curios")
+    for jar in (old, new):
+        names = sorted(c for c in classes(jar) if c.endswith(".keep_inv.CuriosMixin"))
+        print("CURIOS_MIXIN_CENSUS", jar.name, names, flush=True)
+        for name in names:
+            verbose = subprocess.run(["javap", "-classpath", str(jar), "-p", "-v", name],
+                                     capture_output=True, text=True, check=True, timeout=30).stdout
+            # The classfile annotations, not the upstream changelog, disclose
+            # the actual mixin target, injector methods, descriptors and anchors.
+            lines = [line.strip() for line in verbose.splitlines()
+                     if re.match(r"\s+(?:method|target|value|targets|ordinal|require|remap)=", line)
+                     or re.match(r"\s+(?:org\.spongepowered\.asm\.mixin|com\.llamalad7\.mixinextras)\..*\($", line)]
+            print("CURIOS_MIXIN_ANNOTATIONS", jar.name, name, "\n" + "\n".join(lines), flush=True)
+    # Enumerate the actual native death-drop methods, including compiler-
+    # generated lambdas, without assuming the target owner or lambda suffix.
+    with zipfile.ZipFile(curios) as archive:
+        owners = sorted(n[:-6].replace("/", ".") for n in archive.namelist()
+                        if n.endswith(".class") and b"playerDrops" in archive.read(n))
+    for owner in owners:
+        lines = javap(curios, owner)
+        for i, line in enumerate(lines[:-1]):
+            if "playerDrops(" in line or "lambda$playerDrops$" in line:
+                print("CURIOS_NATIVE_DROP_METHOD", owner, line.strip(), lines[i+1].strip(), flush=True)
+    print("CURIOS_REPORT_COMPLETE: manually compare exact selectors, target owner and anchors; runtime smoke still required", flush=True)
+
 def main():
     from audit_mixin_anchors import report
     from focused_native_review import methods
@@ -145,6 +179,7 @@ def main():
                     core_anchor(new,clazz)
                     print("CORE_TARGET_DISASSEMBLY", clazz, "\n" + "\n".join(javap(new, clazz, code=True)), flush=True)
             if key=="witchery":
+                curios_report(old, new, d)
                 methods(old,new,prefix+"content.block.ritual.GoldenRitualChalkBlockEntity",
                         {"beginRitual","tickCurrentEvent","finishRitual","resetRitual","saveAdditional","loadAdditional"})
             else:
