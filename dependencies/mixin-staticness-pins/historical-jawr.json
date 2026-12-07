@@ -1,0 +1,21 @@
+{
+  "source": "Previously audited exact JAWR baseline, #61/#64",
+  "providers": [
+    {
+      "mod": "witchery",
+      "filename": "witchery-0.5.39+mc1.21.1.jar",
+      "algorithm": "sha256",
+      "digest": "81557ceb1b878d2aa8df5fcbcc468b82479d1e38d38097873a6ffb225324e256",
+      "url": "https://cdn.modrinth.com/data/LCO8KZvC/versions/TWcJbsjg/witchery-0.5.39%2Bmc1.21.1.jar",
+      "historical": true
+    },
+    {
+      "mod": "witchery_forbidden_magic",
+      "filename": "witchery_forbidden_magic-0.5.37+mc1.21.1.jar",
+      "algorithm": "sha256",
+      "digest": "e1f8a919946bc7997106fce1163dcfb5e436ae0f4482bbe7f4b0a81d35028fc0",
+      "url": "https://cdn.modrinth.com/data/pitZv4pV/versions/YgPMe2M7/witchery_forbidden_magic-0.5.37%2Bmc1.21.1.jar",
+      "historical": true
+    }
+  ]
+}

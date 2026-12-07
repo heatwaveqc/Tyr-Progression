@@ -162,6 +162,12 @@ def verifyArtifact = tasks.register('verifyArtifact', Exec) {
 }
 def verifyModuleEvidence = tasks.register('verifyModuleEvidence', Exec) {
     dependsOn tasks.named('test'), verifyArtifact, verifyModuleStatic
-    commandLine 'python3', 'tools/verify_module_checks.py', 'evidence', layout.buildDirectory.get().asFile.absolutePath
+    // Inspect actual shipped callback bytecode and the exact native method flags.
+    // Resolve Minecraft/NeoForge from the same compile classpath, not a guessed mapping.
+    doFirst {
+        commandLine(['python3', 'tools/verify_module_checks.py', 'evidence',
+            layout.buildDirectory.get().asFile.absolutePath] +
+            sourceSets.main.compileClasspath.files.findAll { it.isFile() && it.name.endsWith('.jar') }.collect { it.absolutePath })
+    }
 }
 tasks.named('check') { dependsOn verifyModuleEvidence }

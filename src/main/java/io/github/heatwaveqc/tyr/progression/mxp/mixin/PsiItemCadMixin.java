@@ -10,15 +10,19 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Source-verified Psi 110 standard CAD cast boundaries, optional on other installations. */
+/** Exact Psi 110 CAD payment boundaries. The shorter cast overload delegates
+ * to the implementation with a trailing int. Both payment sites belong only
+ * to that implementation; preserve the existing cleanup on both returns.
+ * Optional on other installations.
+ */
 @Pseudo
 @Mixin(targets="vazkii.psi.common.item.ItemCAD",remap=false)
 public abstract class PsiItemCadMixin {
-    @WrapOperation(method="cast",at=@At(value="INVOKE",target="Lvazkii/psi/api/spell/PreSpellCastEvent;getCost()I"),require=0,remap=false)
+    @WrapOperation(method="cast(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lvazkii/psi/common/core/handler/PlayerData;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;IIFLjava/util/function/Consumer;I)Ljava/util/Optional;",at=@At(value="INVOKE",target="Lvazkii/psi/api/spell/PreSpellCastEvent;getCost()I"),require=0,remap=false)
     private static int tmm$postedCost(@Coerce Object event,Operation<Integer> original){
         return PsiCastHooks.price(event,original.call(event));
     }
-    @WrapOperation(method="cast",at=@At(value="INVOKE",target="Lvazkii/psi/common/core/handler/PlayerData;deductPsi(IIZ)V"),require=0,remap=false)
+    @WrapOperation(method="cast(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lvazkii/psi/common/core/handler/PlayerData;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;IIFLjava/util/function/Consumer;I)Ljava/util/Optional;",at=@At(value="INVOKE",target="Lvazkii/psi/common/core/handler/PlayerData;deductPsi(IIZ)V"),require=0,remap=false)
     private static void tmm$observeDebit(@Coerce Object data,int psi,int cooldown,boolean sync,Operation<Void> original){
         var before=PsiCastHooks.before(data,psi);
         original.call(data,psi,cooldown,sync);

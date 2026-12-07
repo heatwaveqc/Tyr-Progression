@@ -1,0 +1,101 @@
+{
+  "source": "heatwaveqc/Too-Much-Magic-Modpack@b1c4ad4031b6eb1ba84bcc793678377738316aaf",
+  "providers": [
+    {
+      "mod": "embers-re-ignited",
+      "filename": "embers-reignited-1.21.1-1.5.9.jar",
+      "algorithm": "sha512",
+      "digest": "7e0f7b72f6c3516f28f3fc4b7539088c1ae320d557a0c80fb01dd80d5479ce504f4ff2a8bedf2a8f90bae9d8445baabe0fd887aef4afd61efa2d239fffcbf361",
+      "url": "https://cdn.modrinth.com/data/8znVCTxA/versions/2r51o0lC/embers-reignited-1.21.1-1.5.9.jar",
+      "pack_path": "mods/embers-re-ignited.pw.toml"
+    },
+    {
+      "mod": "enchanted-witchcraft",
+      "filename": "enchanted-neoforge-1.21.1-4.2.7.jar",
+      "algorithm": "sha1",
+      "digest": "2380cb5a49c7eb86afa6f790a920d1872d5cb85e",
+      "url": "https://edge.forgecdn.net/files/8055/168/enchanted-neoforge-1.21.1-4.2.7.jar",
+      "pack_path": "mods/enchanted-witchcraft.pw.toml"
+    },
+    {
+      "mod": "evilcraft",
+      "filename": "evilcraft-1.21.1-neoforge-1.2.103.jar",
+      "algorithm": "sha512",
+      "digest": "10d3b323b695bcce153ef4dacad7c78c7589b03ddb5ef38c17463ec086b6066c033a84f243ecd4064dcc64ef8a8f9511d33a37b32050cc32dbd553353e032049",
+      "url": "https://cdn.modrinth.com/data/3ANq2btA/versions/Xq3b1K2q/evilcraft-1.21.1-neoforge-1.2.103.jar",
+      "pack_path": "mods/evilcraft.pw.toml"
+    },
+    {
+      "mod": "fenns_totemic",
+      "filename": "Totemic-neoforge-1.21.1-0.12.18.jar",
+      "algorithm": "sha512",
+      "digest": "4b3c4a6c926b8bf203b5593c558264b096f870ecfe74e6b6dbeef850825c9814a3b9a2d9f03c3a91680042dd684574f0259280210b9173750c921ff733e94896",
+      "url": "https://cdn.modrinth.com/data/GLffYJtD/versions/6Vny8MoL/Totemic-neoforge-1.21.1-0.12.18.jar",
+      "pack_path": "mods/fenns_totemic.pw.toml"
+    },
+    {
+      "mod": "feywild",
+      "filename": "feywild-1.21.1-5.6.4.jar",
+      "algorithm": "sha1",
+      "digest": "e59b68dd85b92ebbdbde478ea4e52fdb8b84c9d0",
+      "url": "https://edge.forgecdn.net/files/9321/431/feywild-1.21.1-5.6.4.jar",
+      "pack_path": "mods/feywild.pw.toml"
+    },
+    {
+      "mod": "forbidden-arcanus",
+      "filename": "forbidden_arcanus-2.6.1.jar",
+      "algorithm": "sha512",
+      "digest": "012a1d5c779a0173a5c76ea79f429486753f040dfe59739bc45fd0817182d705a80110032f024757f0ac51a9bd10c546a11a730899aa9adbf7251a5040472724",
+      "url": "https://cdn.modrinth.com/data/MdlnLS7Q/versions/fNjxgZPH/forbidden_arcanus-2.6.1.jar",
+      "pack_path": "mods/forbidden-arcanus.pw.toml"
+    },
+    {
+      "mod": "geckolib",
+      "filename": "geckolib-neoforge-1.21.1-4.9.6.jar",
+      "algorithm": "sha512",
+      "digest": "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33",
+      "url": "https://edge.forgecdn.net/files/9939/003/geckolib-neoforge-1.21.1-4.9.6.jar",
+      "pack_path": "mods/geckolib.pw.toml"
+    },
+    {
+      "mod": "goety",
+      "filename": "goety-3.2.3.jar",
+      "algorithm": "sha512",
+      "digest": "372e59756123de38cc30a521f776f885a52f5317bbde1b95452a6be9dcc6efca8c9d717e4f534b19e21ffbc18d6d071775f3e30929de0b6f6f5e9cb6b520ae74",
+      "url": "https://cdn.modrinth.com/data/4ZVIxU8x/versions/9DZs33ZX/goety-3.2.3.jar",
+      "pack_path": "mods/goety.pw.toml"
+    },
+    {
+      "mod": "hexcast-neoforged",
+      "filename": "hexcast-neoforged-1.21.1-0.11.1-19+neoforge.1.21.1.jar",
+      "algorithm": "sha512",
+      "digest": "1b57619c9298d4ee7f77db44d0d860bcc7e0f48939a9a57657b6ae7ed386fcc14e4412d5358145cd58e3a85bf0f30c46ccde954a86cea53c6293534e81d2a889",
+      "url": "https://cdn.modrinth.com/data/lZGsiJ1L/versions/3qkLQwpf/hexcast-neoforged-1.21.1-0.11.1-19%2Bneoforge.1.21.1.jar",
+      "pack_path": "mods/hexcast-neoforged.pw.toml"
+    },
+    {
+      "mod": "hexerei",
+      "filename": "hexerei-0.5.0.3.jar",
+      "algorithm": "sha512",
+      "digest": "6ad9f14ad23e84e693c8a02fa210871f7f9f7abb34acb342d9c72aacaa822dc4d06d203d78803ab40dd5eb334344961586a3f223ae877c362f1788b7be1dad6a",
+      "url": "https://cdn.modrinth.com/data/IQSOHVhI/versions/9KSwA9O9/hexerei-0.5.0.3.jar",
+      "pack_path": "mods/hexerei.pw.toml"
+    },
+    {
+      "mod": "improvable-skills",
+      "filename": "ImprovableSkills-1.21-21.0.2.jar",
+      "algorithm": "sha1",
+      "digest": "b082c298dafdf74dbe96cdfb5422d262b3499643",
+      "url": "https://edge.forgecdn.net/files/5685/129/ImprovableSkills-1.21-21.0.2.jar",
+      "pack_path": "mods/improvable-skills.pw.toml"
+    },
+    {
+      "mod": "just-another-witchery-remake",
+      "filename": "witchery-0.5.42+mc1.21.1.jar",
+      "algorithm": "sha512",
+      "digest": "ee9a6ef92a6e14a9a1d34ea99630502ccb08012af48b8207a1ba39fa2398dfc9872b4ffd51d96a3d20692b7d98d1562c2e8d4162be0b7f9adcb1215da6d978ea",
+      "url": "https://cdn.modrinth.com/data/LCO8KZvC/versions/CiFDLZF3/witchery-0.5.42%2Bmc1.21.1.jar",
+      "pack_path": "mods/just-another-witchery-remake.pw.toml"
+    }
+  ]
+}

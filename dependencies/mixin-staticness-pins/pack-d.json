@@ -1,0 +1,61 @@
+{
+  "source": "heatwaveqc/Too-Much-Magic-Modpack@b1c4ad4031b6eb1ba84bcc793678377738316aaf",
+  "providers": [
+    {
+      "mod": "unicorn-academy-bonded-magic-unofficial",
+      "filename": "unicornacademy-1.0.0.jar",
+      "algorithm": "sha1",
+      "digest": "b989b1dfec0d4c1360f52682adfa4f2196c38c50",
+      "url": "https://mediafilez.forgecdn.net/files/9150/781/unicornacademy-1.0.0.jar",
+      "pack_path": "mods/unicorn-academy-bonded-magic-unofficial.pw.toml"
+    },
+    {
+      "mod": "voidscape",
+      "filename": "Voidscape-1.21.1-1.9.588.jar",
+      "algorithm": "sha512",
+      "digest": "704b7358c3b961a54b7ca3ac566d976faf026464188aaab979658a208d0c4210a47dd78816dad1558702e0cd9cf4821a71c96896bd673ba0d87e49d252db6759",
+      "url": "https://mediafilez.forgecdn.net/files/8175/491/Voidscape-1.21.1-1.9.588.jar",
+      "pack_path": "mods/voidscape.pw.toml"
+    },
+    {
+      "mod": "extra-botany-revived",
+      "filename": "ExtraBotany-1.21.1-1.0.4-NeoForge.jar",
+      "algorithm": "sha1",
+      "digest": "246e372964413d09c5f2fa0c93b95a4c224d1949",
+      "url": "https://edge.forgecdn.net/files/9599/226/ExtraBotany-1.21.1-1.0.4-NeoForge.jar",
+      "pack_path": "mods/extra-botany-revived.pw.toml"
+    },
+    {
+      "mod": "jawr-forbidden-magic",
+      "filename": "witchery_forbidden_magic-0.5.42+mc1.21.1.jar",
+      "algorithm": "sha512",
+      "digest": "0009999e2ff26a3fe30f76786b40b67b439dd33d5c7465e283d28f0bcf31dd55b6a6f8fabd5264d92f0fb86c2b0677a325379a34d997de1a94fe8b2abb770dc7",
+      "url": "https://cdn.modrinth.com/data/pitZv4pV/versions/CE3XBUXp/witchery_forbidden_magic-0.5.42%2Bmc1.21.1.jar",
+      "pack_path": "mods/jawr-forbidden-magic.pw.toml"
+    },
+    {
+      "mod": "primal-magick",
+      "filename": "primalmagick-neoforge-1.21.1-6.0.7.jar",
+      "algorithm": "sha1",
+      "digest": "165a849fe2b95355067ede9cda014dec08129731",
+      "url": "https://edge.forgecdn.net/files/6677/090/primalmagick-neoforge-1.21.1-6.0.7.jar",
+      "pack_path": "mods/primal-magick.pw.toml"
+    },
+    {
+      "mod": "twilight-forest",
+      "filename": "twilightforest-1.21.1-4.8.3345-universal.jar",
+      "algorithm": "sha512",
+      "digest": "371dd7079b174091363327df70ed64c84e8e36fcab49b4c33bbcbe39650f6bccc12d3e14818cdfbbaa519a999f64a0a92c03ec981f55a315b044dc7cb5c27ef4",
+      "url": "https://mediafilez.forgecdn.net/files/7797/302/twilightforest-1.21.1-4.8.3345-universal.jar",
+      "pack_path": "mods/twilight-forest.pw.toml"
+    },
+    {
+      "mod": "irons-spells-n-spellbooks",
+      "filename": "irons_spellbooks-1.21.1-3.16.4.jar",
+      "algorithm": "sha512",
+      "digest": "05309957ea3fee35c337b001b8a6d9d457a2d299f1c36ab376de18fae10a8d7ae61688b0a746ddde15667bab532627999e7c8ae140f23e9af721c4a0e642d957",
+      "url": "https://cdn.modrinth.com/data/s4OWxYQQ/versions/Gzh2DpBL/irons_spellbooks-1.21.1-3.16.4.jar",
+      "pack_path": "mods/irons-spells-n-spellbooks.pw.toml"
+    }
+  ]
+}
