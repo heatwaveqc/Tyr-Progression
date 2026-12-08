@@ -7,6 +7,10 @@ public final class NativeProviderVersions {
     public static boolean goety(String version){
         return "3.2.2".equals(version)||"3.2.3".equals(version);
     }
+    /** Exact loader metadata of the audited Mahou Tsukai 1.21.1 binary. */
+    public static boolean mahou(String version){
+        return "1.21.1-v1.36.31".equals(version);
+    }
     /** Exact native White arena providers; retain the original baseline. */
     public static boolean bumblezoneWhite(String version){
         return "7.17.3+1.21.1-neoforge".equals(version)||"7.20.2+1.21.1-neoforge".equals(version);

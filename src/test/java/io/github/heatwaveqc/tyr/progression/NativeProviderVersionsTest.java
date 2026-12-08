@@ -17,6 +17,13 @@ class NativeProviderVersionsTest {
         assertFalse(NativeProviderVersions.bumblezoneWhite("7.20.3+1.21.1-neoforge"));
         assertFalse(NativeProviderVersions.bumblezoneWhite(null));
     }
+    @Test void mahouUsesNativeLoaderMetadataRatherThanDisplayRelease(){
+        assertTrue(NativeProviderVersions.mahou("1.21.1-v1.36.31"));
+        assertFalse(NativeProviderVersions.mahou("1.36.31"));
+        assertFalse(NativeProviderVersions.mahou("1.21.1-v1.36.310"));
+        assertFalse(NativeProviderVersions.mahou("1.21.4-v1.36.31"));
+        assertFalse(NativeProviderVersions.mahou(null));
+    }
     @Test void dracolichGeckoLibAdmitsOnlyAuditedReleases(){
         assertTrue(NativeProviderVersions.dracolichGeckoLib("4.9.3"));
         assertTrue(NativeProviderVersions.dracolichGeckoLib("4.9.6"));

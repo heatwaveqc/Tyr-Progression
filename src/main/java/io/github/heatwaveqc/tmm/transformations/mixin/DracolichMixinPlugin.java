@@ -36,7 +36,7 @@ public final class DracolichMixinPlugin implements IMixinConfigPlugin {
                 list.getMods().stream().anyMatch(mod -> mod.getModId().equals("botania")
                     && NativeProviderVersions.botania(mod.getVersion().toString()));
             case "MahouCatalystExchangeMixin" ->
-                pinned(list, "mahoutsukai", "1.36.31");
+                reviewed(list,"mahoutsukai",NativeProviderVersions::mahou);
             default -> false; // Explicitly review every future optional target
         };
     }
