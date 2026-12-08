@@ -2,18 +2,18 @@
   "schema": 1,
   "repository": "heatwaveqc/Tyr-Library",
   "mod_id": "tyr_library",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "status": "verified",
-  "development_source": "94523bb9f181041bb30524a49e989ab29fda7b30",
+  "development_source": "2a40429c467fb42ea861a03c03c4a500a9268a79",
   "release": {
-    "tag": "v0.2.0",
-    "source_sha": "6dbd2a7bca4f67ca70c67070c1e9e5116b769674",
-    "source_tree": "6c08f3b8e10b7b2fd8bcf538db56d77ff97d4518",
-    "verification_run_id": 47017016852,
-    "jar_url": "https://github.com/heatwaveqc/Tyr-Library/releases/download/v0.2.0/tyr_library-0.2.0.jar",
-    "manifest_url": "https://github.com/heatwaveqc/Tyr-Library/releases/download/v0.2.0/release-manifest.json",
-    "jar_sha256": "f2f7d8d5a9d7a6a175090c70e74826ceec0f55e9197a5ee0178aecac5eed03b1",
-    "manifest_sha256": "54c497c6d7277b7fb6304e5705a5c47718251c89111ffa13e564d2fa8b769338",
-    "jar_bytes": 100033
+    "tag": "v0.2.1",
+    "source_sha": "2a40429c467fb42ea861a03c03c4a500a9268a79",
+    "source_tree": "153d66ed1cef1d7b7a5a36b3c236f8a8ef177502",
+    "verification_run_id": 47997097078,
+    "jar_url": "https://github.com/heatwaveqc/Tyr-Library/releases/download/v0.2.1/tyr_library-0.2.1.jar",
+    "manifest_url": "https://github.com/heatwaveqc/Tyr-Library/releases/download/v0.2.1/release-manifest.json",
+    "jar_sha256": "cbb13ba65e39b63d5821aaaed63cb52a7c24986e3103f5c9e8d67893f34554b1",
+    "manifest_sha256": "2198d36153e9305ec672ae8b6b97729a904040c4362848066cc755789892f9e6",
+    "jar_bytes": 100326
   }
 }

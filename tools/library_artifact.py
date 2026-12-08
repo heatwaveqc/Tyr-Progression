@@ -63,7 +63,7 @@ def verify_files(lock, jar, manifest):
     print(f"PASS verified Library {version} {r['source_sha']} {r['jar_sha256']}")
 
 def fetch(lock, dest):
-    require(lock["status"] == "verified", "Library v0.2.0 public verification pending")
+    require(lock["status"] == "verified", "Library public verification pending")
     r = lock["release"]
     require(not dest.exists(), "Use a fresh dependency directory")
     dest.parent.mkdir(parents=True, exist_ok=True)
